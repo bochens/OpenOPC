@@ -9,20 +9,33 @@ S = "Socket head screw"
 X, Y, Z = np.eye(3)
 
 
+# Screws get new numbers whenever the drawing gains one, so they are found by where they are: number in this plan, centre in mm.
+SCREWS = {1: (-12.2, 32.0, -38.5), 2: (-14.5, -5.0, 21.0), 3: (14.5, -5.0, 21.0), 4: (-14.5, -7.0, -21.0), 5: (14.5, -7.0, -21.0),
+          6: (-84.0, -17.0, -38.5), 7: (-84.0, 17.0, -38.5), 8: (42.0, -8.0, -38.5), 9: (42.0, 8.0, -38.5), 10: (-112.5, -20.0, -34.5),
+          11: (-112.5, 8.0, -34.5), 12: (59.0, -21.5, -34.5), 13: (59.0, 10.0, -34.5), 14: (43.7, -20.0, -0.2), 15: (43.7, -20.0, 6.2),
+          16: (-89.2, 43.1, 28.8), 17: (-82.8, 43.1, 28.8), 18: (39.7, -19.7, 28.8), 19: (46.2, -19.7, 28.8), 20: (15.5, 10.5, 15.5),
+          21: (-15.5, 10.5, 15.5), 22: (15.5, 10.5, -15.5), 23: (-15.5, 10.5, -15.5), 24: (-33.0, -26.4, -25.0), 25: (-107.0, -26.4, -25.0),
+          26: (-33.0, -26.4, 15.0), 27: (-107.0, -26.4, 15.0), 28: (-12.0, -19.4, -12.0), 29: (12.0, -19.4, -12.0), 30: (-12.0, -19.4, 12.0),
+          31: (12.0, -19.4, 12.0), 32: (0.0, 28.0, 35.0)}
+
+
 def screw(n):
     return S if n == 1 else f"{S} #{n}"
 
 
+WHERE = {screw(n): at for n, at in SCREWS.items()}
+
 # Hoses and cables bend, so they are checked where they end up, but not moved. They are joined as the parts go in.
 SOFT = ["Outlet hose", "Pump hose", "Flow tube hose", "Short hose", *[f"Short hose #{k}" for k in range(2, 7)],
         "Monitor cable", "Laser cable", "Pump cable", "Front cover switch cable", "Rear cover switch cable", "Trap switch cable",
-        "Flow sensor cable", "Detector cable", "Ground wire", *["Rubber foot"], *[f"Rubber foot #{k}" for k in range(2, 7)]]
+        "Flow sensor cable", "Detector cable", "Ground wire", *["Rubber foot"], *[f"Rubber foot #{k}" for k in range(2, 7)],
+        "Cable tie", "Cable tie #2", "Cable tie #3", "Cable tie #4"]
 MIRROR = ["Mirror cell", "Concave mirror, 25 mm", "Mirror seal", "Corner O-rings", "Corner O-rings #2", "Corner O-rings #3", "Corner O-rings #4"]
-DETECTOR = ["Detector board", "Detector board chips", "Detector board capacitors", "Detector board sockets", "Detector board cable plugs"]
+DETECTOR = ["Detector board", "Detector board chips", "Detector board capacitors", "Detector board sockets", "Detector board cable plugs", "O-ring #4"]
 LASER = ["Laser module, 658 nm", "Laser sleeve", "Focus wheel", "Set screw #3", "Set screw #4"]
 BLOCK = ["Optics block", *LASER, "Cylindrical lens, 50 mm", "Lens tube", "Beam trap", "Metal strip in the trap", "Black glass",
          "Laser monitor photodiode", "Monitor cap", *MIRROR, *DETECTOR, "Inlet nozzle", "Sample tube, 1/8 inch steel", "Outlet elbow",
-         "Spring plunger, M4 x 15", "Spring plunger, M4 x 15 #2", *[screw(k) for k in (2, 3, 4, 5, 20, 21, 22, 23, 28, 29, 30, 31)],
+         "Spring plunger, M4 x 15", "Spring plunger, M4 x 15 #2", "O-ring", "O-ring #2", "O-ring #3", *[screw(k) for k in (2, 3, 4, 5, 20, 21, 22, 23, 28, 29, 30, 31)],
          "Set screw", "Set screw #2", "Set screw #5", "Set screw #6", "Set screw #7"]
 UP, DOWN = 2**-.5, -(2**-.5)
 
@@ -33,12 +46,13 @@ STEPS = [
     ("cover screws, right", [screw(12), screw(13)], [(X, 30)], X, ["Base"]),
     ("collar", ["Inlet collar"], [(Z, 40)], None, []),
     ("cover, with its plate and pad", ["Cover", "Metal plate on the cover", "Focus slot pad"], [(Z, 110)], None, []),
+    ("clean air screw", [screw(32)], [(Z, 30)], Z, ["Air manifold"]),
     ("flow sensor", ["Pressure sensor SDP810"], [(Z, 60)], None, []),
     ("flow tube coil", ["Flow tube"], [(Z, 60)], None, []),
     ("upper filter", ["Inline filter #2"], [(Y, 50)], None, []),
     ("lower filter", ["Inline filter"], [(Y, 50)], None, []),
     ("manifold screw", [screw(1)], [(-Z, 30)], -Z, ["Air manifold"]),
-    ("pump, joined to the manifold", ["Rotary vane pump", "Air manifold"], [(-X, 36), (Z, 80)], None, []),
+    ("pump, joined to the manifold", ["Rotary vane pump", "Air manifold", "Air bottle lid"], [(-X, 36), (Z, 80)], None, []),
     ("temperature sensor on the strip", ["Laser temperature sensor"], [(-X, 3), (Z, 60)], None, []),
     ("cooling strip, straight out to the left", ["Laser cooling strip"], [(-X, 60)], None, []),
     ("upper main board screws", [screw(26), screw(27)], [(Y, 5.2), (Z, 40)], Y, ["Base"]),
@@ -48,9 +62,9 @@ STEPS = [
     ("block screws", [screw(k) for k in (6, 7, 8, 9)], [(-Z, 30)], -Z, ["Optics block"]),
     ("optics block and what is on it", BLOCK, [(Z, 100)], None, []),
     ("outlet screws", [screw(4), screw(5)], [(-Z, 40)], -Z, ["Optics block"]),
-    ("outlet", ["Outlet elbow"], [(-Z, 50)], None, []),
+    ("outlet", ["Outlet elbow", "O-ring #3"], [(-Z, 50)], None, []),
     ("nozzle screws", [screw(2), screw(3)], [(Z, 40)], Z, ["Optics block"]),
-    ("nozzle with its tube", ["Inlet nozzle", "Sample tube, 1/8 inch steel"], [(Z, 60)], None, []),
+    ("nozzle with its tube", ["Inlet nozzle", "Sample tube, 1/8 inch steel", "O-ring #2"], [(Z, 60)], None, []),
     ("detector screws", [screw(k) for k in (28, 29, 30, 31)], [(-Y, 30)], -Y, ["Optics block"]),
     ("detector board", DETECTOR, [(-Y, 40)], None, []),
     ("mirror cell screws", [screw(k) for k in (20, 21, 22, 23)], [(Y, 40)], Y, ["Optics block"]),
@@ -62,7 +76,7 @@ STEPS = [
     ("aiming screw, front", ["Set screw"], [((DOWN * Y + UP * Z), 25)], DOWN * Y + UP * Z, ["Optics block"]),
     ("aiming screw, back", ["Set screw #2"], [((UP * Y + UP * Z), 25)], UP * Y + UP * Z, ["Optics block"]),
     ("laser, sleeve and focus wheel", LASER, [(-X, 60)], None, []),
-    ("lens tube with lens", ["Lens tube", "Cylindrical lens, 50 mm"], [(-X, 90)], None, []),
+    ("lens tube with lens", ["Lens tube", "Cylindrical lens, 50 mm", "O-ring"], [(-X, 90)], None, []),
     ("beam trap", ["Beam trap", "Metal strip in the trap", "Black glass"], [(X, 45)], None, []),
 ]
 KEEP_AFTER = "optics block and what is on it"        # after this step, go on with these parts only
@@ -72,7 +86,7 @@ PRINTED = {
     "Optics block": ("FDM", (-1, 0, 0)), "Base": ("FDM", (0, 0, 1)), "Cover": ("FDM", (0, 0, -1)),
     "Mirror cell": ("FDM", (0, -1, 0)), "Lens tube": ("FDM", (-1, 0, 0)), "Laser sleeve": ("FDM", (1, 0, 0)),
     "Beam trap": ("FDM", (-1, 0, 0)), "Inlet collar": ("TPU", (0, 0, -1)), "Focus wheel": ("SLA", (1, 0, 0)),
-    "Inlet nozzle": ("SLA", (0, 0, 1)), "Outlet elbow": ("SLA", (0, 0, -1)), "Air manifold": ("SLA", (0, 0, 1)),
+    "Inlet nozzle": ("SLA", (0, 0, 1)), "Outlet elbow": ("SLA", (0, 0, -1)), "Air manifold": ("SLA", (0, 0, 1)), "Air bottle lid": ("SLA", (0, 1, 0)),
 }
 
 # parts that slide into others: (inner, outer, sideways directions to push it, maker's tolerance on the inner part's width,
@@ -80,7 +94,8 @@ PRINTED = {
 FITS = [
     ("Laser sleeve", "Optics block", (Y, Z), 0), ("Lens tube", "Optics block", (Y, Z), 0), ("Beam trap", "Optics block", (Y, Z), 0),
     ("Laser module, 658 nm", "Laser sleeve", (Y, Z), 0.05), ("Cylindrical lens, 50 mm", "Lens tube", (Y, Z), 0.1),
-    ("Concave mirror, 25 mm", "Mirror cell", (X, Z), 0.5, -0.5 * Y),       # half a millimetre forward, off the edge its domed back rests on ("Black glass", "Beam trap", (Y, (X - Z) / 2**.5), 0.5),
+    ("Concave mirror, 25 mm", "Mirror cell", (X, Z), 0.5, -0.5 * Y),       # half a millimetre forward, off the edge its domed back rests on
+    ("Black glass", "Beam trap", (Y, (X - Z) / 2**.5), 0.5),
     ("Mirror cell", "Optics block", (X, Z), 0), ("Inlet nozzle", "Optics block", (X, Y), 0), ("Outlet elbow", "Optics block", (X, Y), 0),
     ("Sample tube, 1/8 inch steel", "Inlet nozzle", (X, Y), 0.05), ("Base", "Cover", (X, Y), 0),
     ("Rotary vane pump", "Base", (Y,), 0.3), ("Laser monitor photodiode", "Optics block", (X, Y), 0.2), ("Monitor cap", "Optics block", (X, Y), 0),

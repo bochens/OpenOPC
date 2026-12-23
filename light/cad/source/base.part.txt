@@ -43,6 +43,9 @@ part "Base" {
   // Post for the cover switch.
   sketch post_plan on xy(f) { post = rect(16.2, 4.4, center: [-87.4, 47.1]) + rect(3, 8, center: [-94, 45.5]) }
   post = extrude(post_plan, floor_z + 35)
+  // Thicker at the foot, where a knock from the side bends it most.
+  sketch post_foot_plan on xy(f) { post_foot = rect(16.2, 6, center: [-87.4, 46.3]) }
+  post_foot = extrude(post_foot_plan, floor_z - 14)
   // Upright slots let the switch slide, so it can be set to open as soon as the cover lifts. M2 nuts sit in the grooves behind.
   sketch switch_slots_plan on xz(-36) { slots = repeat(slot(from: [0, 27.2], to: [0, 30.3], width: 2.2), at: [[-89.25, 0], [-82.75, 0]]) }
   switch_slots = cut(switch_slots_plan, depth: 20)
@@ -53,6 +56,8 @@ part "Base" {
   // To leave the second cover switch out, delete the lines named second_ here, in the cover and in the assembly.
   sketch trap_post_plan on xy(f) { trap_post = rect(16.2, 4.4, center: [41.1, -23.7]) + rect(3, 8.4, center: [34.5, -25.7]) }
   trap_post = extrude(trap_post_plan, floor_z + 35)
+  sketch trap_foot_plan on xy(f) { trap_foot = rect(16.2, 5.9, center: [41.1, -24.45]) }
+  trap_foot = extrude(trap_foot_plan, floor_z - 14)
   sketch second_slots_plan on xz(30) { slots = repeat(slot(from: [0, 27.2], to: [0, 30.3], width: 2.2), at: [[39.7, 0], [46.2, 0]]) }
   second_slots = cut(second_slots_plan, depth: 15)
   sketch second_nuts_plan on xz(29) { nuts = repeat(rect(4.1, 7.4, center: [0, 28.75]), at: [[39.7, 0], [46.2, 0]]) }
@@ -123,7 +128,7 @@ part "Base" {
   vents = cut(vent_plan, depth: 4)
   // Places to tie down the cables with 2.5 mm cable ties, so no wire can rub on metal or pull on its plug.
   // Laser cable: a tab on top of the board's frame.
-  sketch laser_tie_plan on xy(18.5) { tab = rect(5, 2.6, center: [-102.3, -29.1]) }
+  sketch laser_tie_plan on xy(18.5) { tab = rect(9, 2.6, center: [-102.3, -29.1]) }
   laser_tie = extrude(laser_tie_plan, 10)
   sketch laser_tie_slots on xz(40) { slots = repeat(rect(3, 1.6), at: [[-102.3, 20.9], [-102.3, 26.1]]) }
   laser_tie_holes = cut(laser_tie_slots, depth: 20)

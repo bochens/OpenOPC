@@ -28,7 +28,7 @@ SHORT_ARM = 18.0        # an L-shaped key turned round fits where this much is f
 HOSES = ("Outlet hose", "Pump hose", "Short hose", "Flow tube hose")
 CABLES = ("Monitor cable", "Laser cable", "Pump cable", "Front cover switch cable", "Rear cover switch cable",
           "Trap switch cable", "Flow sensor cable", "Detector cable", "Ground wire", "Cable tie")
-SOFT = ("Mirror seal", "Corner O-rings", "Focus slot pad", "Rubber foot") + HOSES + CABLES
+SOFT = ("Mirror seal", "Corner O-rings", "O-ring", "Focus slot pad", "Rubber foot") + HOSES + CABLES
 
 
 def mesh_of(shape, fine=0.05):

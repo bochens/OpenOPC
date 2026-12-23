@@ -6,7 +6,7 @@ from common import Instrument, cone
 ins = Instrument("OpenOPC Trio", claimed=(0.15, 10))
 put = ins.put
 ins.speed = put("air speed", 80.0, "calculated", "nozzle at 3.85 kPa, airflow simulation", "m/s")
-ins.flow = put("sampled air", 0.40, "calculated", "airflow simulation", "cm3/s")
+ins.flow = put("sampled air", 0.41, "calculated", "airflow simulation", "cm3/s")
 ins.stream_mm = put("particle stream", 0.072, "calculated", "airflow simulation", "mm")
 wide = put("light sheets, half across", 0.125, "calculated", "50 mm lenses", "mm")
 ins.lasers = [dict(name=n, nm=nm, power_w=put(f"{n} power at the air", p, "calculated", "diode, lenses 0.97 and 0.92 twice, two mirrors 0.88 (green, violet)", "W"),
@@ -14,14 +14,14 @@ ins.lasers = [dict(name=n, nm=nm, power_w=put(f"{n} power at the air", p, "calcu
               for n, nm, p, t, z in (("green", 520, 0.025, 18.0, 0.0), ("red", 658, 0.045, 20.0, 0.2), ("violet", 405, 0.120, 15.0, 0.4))]
 PLAIN = put("plain photodiode, A/W", {"green": 0.33, "red": 0.44, "violet": 0.20}, "data sheet", "S5971 graph; violet read off roughly")
 LENS = put("side lenses pass", 0.92, "data sheet", "coated lens pair")
-GAIN = put("violet detector gain", 30, "assumed", "20 to 30, set by its supply")
+GAIN = put("violet detector gain", 10, "drawn", "set by its supply")
 QE = put("violet electrons per photon", 0.60, "assumed", "avalanche photodiode graph")
 AMP = dict(rf=put("feedback resistor", 200e3, "drawn", "amplifier design", "ohm"), cf=put("feedback capacitor", 0.4e-12, "drawn", "amplifier design", "F"),
            en=3.3e-9, gbw=900e6, poles=[1.4e6, 1.4e6], full_a=put("largest photocurrent", 1.45 / 200e3, "calculated", "1.45 V of room", "A"), adc_a=put("converter noise", 58e-6 / 2.7 / 200e3, "calculated", "94 dB converter", "A"))
 
 
-VIOLET = put("stray light on the violet detector, traced", 0.6e-9, "calculated", "ray trace of the drawn parts", "W")
-OTHERS = put("stray light on each other detector, traced", 5e-9, "calculated", "ray trace of the drawn parts, largest of the five", "W")
+VIOLET = put("stray light on the violet detector, traced", 0.8e-9, "calculated", "ray trace of the drawn parts, worst of eight cases", "W")
+OTHERS = put("stray light on each other detector, traced", 41e-9, "calculated", "ray trace of the drawn parts, largest of the five with poorly polished lenses", "W")
 
 
 def at(deg):

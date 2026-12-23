@@ -4,7 +4,7 @@ Full 3D model of the instrument: laser, lens, mirror, photodiode, air jet, filte
 pump, flow meter, circuit boards, hoses, cables and housing.
 
 > **Do not build or power it yet.** Nothing here has been built or measured. This housing passed our laser safety check on
-> paper, but no independent specialist has looked at the design, and the safety checklist still has to be brought in line with it.
+> paper, but no independent specialist has looked at the design. Work through the [safety checklist](../../SAFETY.md) first.
 
 - `openopc_light.step`: the whole assembly, for FreeCAD or any other CAD program
 - `source/`: the editable source, in Partdown, the text format of Claude's 3D Builds page.
@@ -59,7 +59,7 @@ plastic lets red laser light through.
 | Focus wheel | SLA, black resin | flat | none |
 | Inlet nozzle | SLA, black resin | tilted, supports off the tip and O-ring groove | from the slicer |
 | Outlet elbow | SLA, black resin | same | from the slicer |
-| Air manifold, with the air bottle inside | SLA, black resin | same, with its open back facing down or sideways so resin can run out | from the slicer |
+| Air manifold, with the air bottle inside | SLA, black resin | standing, with the bottle's open back facing up. The other way round it needs supports inside, where you can't see them | from the slicer |
 | Air bottle lid | SLA, black resin | flat | from the slicer |
 
 The nozzle, outlet and manifold carry air. Resin is airtight and smooth, and it can make the 0.5 mm wall of the tips. Flush their
@@ -82,7 +82,7 @@ There are 14 printed parts, plus printed tools. Hardware:
 | M3 x 10 set screw | 2 | the slanted screws that aim the laser |
 | M4 x 15 spring plunger with a plastic bolt (such as Ganter GN 616) | 2 | opposite the slanted screws, to push back |
 | M3 x 3 set screw | 2 | in the sides of the laser sleeve, to grip the laser |
-| O-ring | 4 | 15 x 1.5 detector board and lens tube, two 7 x 1.5 nozzle and outlet |
+| O-ring | 4 | 15 x 1.5 detector board, 15 x 2 lens tube, two 8 x 1.5 nozzle and outlet |
 | Heat-set insert | 20 | block 12 M3 and 4 M2.5, base 4 M3 |
 | Black glass, 12.5 mm round x 2.85 mm (Edmund 36-272) | 1 | beam trap, in a slot 3.85 mm wide |
 | Aluminium strip, 13 x 6.8 x 1 mm | 1 | beam trap, behind the glass |
@@ -133,7 +133,7 @@ Do steps 1 to 6 with no laser connected.
    into the block for good and tighten its set screw. Glue the plate into its seat in the cover, and glue the black sponge
    pad to the foot of the post inside the cover. Glue in the monitor photodiode now too (see Laser monitor).
 3. Lens: glue it into the lens tube, flat face against the shoulder. The seat leans 1.5 degrees, so the lens sits slightly turned, which is right. Fix it with three small dots of epoxy at its edge. Then run a thin ring of
-   black silicone all the way round the lens edge, because a gap there leaks. Grease a 15 x 1.5 O-ring and put it in the tube's groove. Push the tube into the block
+   black silicone all the way round the lens edge, because a gap there leaks. Grease a 15 x 2 O-ring and put it in the tube's groove. Push the tube into the block
    with the depth gauge, tongue in the notch, until the gauge's bar touches the block. Keep the bar level with the top of the
    block and tighten the set screw. The tube's back face is then 41.0 mm inside the block.
 4. Laser: turn it in the sleeve so that the wide direction of its beam runs side to side, level with the table. Don't glue the cooling plate yet, because it
@@ -294,6 +294,7 @@ smooth cone, so particles should never reach a narrow wall. `light/analysis/part
 - Use 1/8 inch stainless tube with a 0.085 inch bore, cut square and deburred, wired to circuit ground.
 - For a longer inlet use the same steel tube, or carbon-filled conductive silicone. Avoid PTFE and PVC, which hold charge.
   Conductive silicone gives off siloxane vapour that can coat particles, so keep it short.
+- Use it in still air for now. In wind above 0.5 m/s it undercounts particles larger than 3 um, because air enters the tube at only 0.27 m/s and large particles can't turn into it.
 - Keep the inlet vertical. In a level 3.2 mm tube, 10 cm loses about 9% at 3 um, 23% at 5 um and 74% at 10 um.
 
 ## Checked so far
@@ -316,6 +317,11 @@ Everything here was checked in the 3D model or by calculation. Nothing was built
 | Pump pulses | Passed with the air bottle. If the pump's flow swings by 10%, the air at the light swings by at most 9.5%, and the limit is 10%. Without the bottle it was 21%. **The pump's real pulse size is unknown** | same |
 | Printing without supports | Passed for the parts printed from filament | |
 | Dropped flat from 10 cm, or pressed with a thumb | Passed. 9.8 MPa at most, where the limit used is 12.5. The front wall bends 1.5 mm under a thumb | |
+| Cover lifted 110 mm in steps | Passed. It touches nothing. Its switches open after about 0.5 mm, while it still overlaps the base by 6.5 mm | |
+| Plugs pulled with the cover off | Passed, with at least 3.7 mm of room. Cut the laser cable's tie before pulling its plug | |
+| O-rings squeezed when parts sit to one side and holes are printed 0.1 mm too large | Passed after a change. The first rings of the lens tube, nozzle and outlet would have left a gap, so they are thicker or larger now | `tools/parts_loads.py` |
+| Springs, hose bends, barbs, posts and tabs | Passed. A 10 cm drop can still make the laser jump off its aiming screws and back, so check its aim after a drop | same |
+| Air drawn in from wind | **Fails outdoors.** In a 0.5 m/s draught the bare tube takes in about 75% of 5 um and 40% of 10 um particles, and in a 2 m/s breeze only 22% of 3 um | 3D air calculation, not in this folder yet |
 | Light from the mirror that reaches the photodiode | 84% when aligned. The nozzles block the rest | `light/analysis/nozzle_shadow.py` |
 
 Needs real parts: how the screws feel, whether the settings stay after shaking and warming, how well the seals hold, pump pulses, stray light, and the laser's real pointing error.

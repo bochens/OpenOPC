@@ -1,0 +1,13 @@
+partdown 2
+part "O-ring" {
+  bought
+  mass 0.1 g
+  color "#161616"
+  // A rubber ring, drawn squeezed the way it sits in its groove, so it fills the room between the two parts.
+  param inner: length = 8 in 2..40 "Inner radius when squeezed"
+  param outer: length = 9.1 in 3..45 "Outer radius when squeezed"
+  param width: length = 1.7 in 0.5..6 "Width along the axis when squeezed"
+  sketch half on xz { ring = rect(outer - inner, width, center: [(inner + outer) / 2, 0], corner: 0.4) }
+  ring = revolve(half, axis: y)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
