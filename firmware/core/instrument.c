@@ -97,6 +97,7 @@ static laser_cfg_t laser_settings(void)
         .stray_ref_ma = s.cfg.stray_ref_ma,
         .monitor = (monitor_t)s.cfg.monitor,
         .monitor_n = (int)s.cfg.monitor_n,
+        .hold_light = s.cfg.hold_light != 0,
     };
     memcpy(l.monitor_ma, s.cfg.monitor_ma, sizeof l.monitor_ma);
     memcpy(l.monitor_v, s.cfg.monitor_v, sizeof l.monitor_v);
@@ -350,6 +351,8 @@ static void send_result(void)
     report_num(&rep, "laser_c", s.laser.temp_c, 1);
     report_num(&rep, "stray_na", s.laser.stray_na, 1);
     report_num(&rep, "trap_v", s.cfg.monitor == MONITOR_FITTED ? s.laser.monitor_v : NAN, 3);
+    report_num(&rep, "light", s.laser.light, 3);
+    report_num(&rep, "laser_trim_ma", s.laser.trim_ma, 2);
     report_num(&rep, "noise_na", noise_na(), 3);
     report_num(&rep, "width_us", c->width_n ? c->width_sum / c->width_n : NAN, 1);
     report_num(&rep, "gain_ratio", c->ratio_n >= 20 ? c->hi_sum / c->lo_sum : NAN, 2);
@@ -369,6 +372,12 @@ static void send_result(void)
         report_word(&rep, "pump near full speed: filters are filling up");
     if (live < 0.9f)
         report_word(&rep, "many overlapping particles");
+    if (s.laser.hold == HOLD_AT_LIMIT)
+        report_word(&rep, "laser light not steady: current at its limit");
+    if (s.laser.hold == HOLD_ODD)
+        report_word(&rep, "laser light far from its stored value: check trap and photodiode");
+    if (s.cfg.monitor == MONITOR_FITTED && s.cfg.hold_light && s.laser.hold == HOLD_UNUSED)
+        report_word(&rep, "laser light not held: no stored signal for this current");
     if (s.laser.stray_drifted)
         report_word(&rep, "stray light differs from setup");
     if (isnan(s.air_pa))
@@ -623,6 +632,9 @@ static void send_status(void)
         report_num(&rep, "stray_na", s.laser.stray_na, 1);
         report_bool(&rep, "stray_drifted", s.laser.stray_drifted);
         report_num(&rep, "trap_v", s.cfg.monitor == MONITOR_FITTED ? s.laser.monitor_v : NAN, 3);
+        report_num(&rep, "light", s.laser.light, 3);
+        report_num(&rep, "laser_trim_ma", s.laser.trim_ma, 2);
+        report_text(&rep, "light_hold", laser_hold_text(s.laser.hold));
     }
     report_num(&rep, "flow_cm3_s", s.flow, 3);
     report_num(&rep, "pump_v", s.pump.state == PUMP_OFF ? 0 : s.pump.volts, 2);
@@ -694,6 +706,8 @@ static const char *laser_command(char **w, int n)
             if (s.laser.state != LASER_ON || s.laser.mode != LASER_MODE_NORMAL ||
                 s.laser.t < 1000)
                 return "needs: laser on, for 1 s or more";
+            if (s.laser.hold != HOLD_UNUSED)
+                return "stored already, and used to hold the light: to start over, laser monitor clear";
             laser_cfg_t c = laser_settings();
             const char *e = laser_store_monitor(&c, s.laser.target_ma, s.laser.monitor_v);
             if (e)

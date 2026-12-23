@@ -16,6 +16,7 @@ typedef struct {
     float laser_c;
     float current_error;         /* driver gives this times the setting */
     float imon_error;            /* and the monitor reads this times it */
+    float efficiency;            /* light at a given current, 1 = as designed */
     float trap_reflection;       /* 1 = normal, 0 = glass gone */
     float pump_gain;             /* cm3/s per volt above 0.6 V */
     bool flow_sensor;

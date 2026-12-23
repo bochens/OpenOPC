@@ -74,6 +74,10 @@ typedef enum { MONITOR_UNDECIDED, MONITOR_FITTED, MONITOR_NOT_FITTED } monitor_t
 #define MONITOR_POINTS 9           /* 71 to 150 mA in steps of 10 */
 #define LASER_NO_BASE_MAX_MA 71.0f /* highest current without a stored trap signal */
 #define MONITOR_REACH_MA 10.0f     /* how far past the highest stored point */
+/* Holding the light steady: how far the current may move from the one asked
+ * for. The current limit holds as well. */
+#define HOLD_UP_MA 10.0f
+#define HOLD_DOWN_MA 20.0f
 #define MONITOR_MIN_V 0.01f        /* weaker signals are too small to store */
 #define MONITOR_TOP_V 3.0f         /* at the pin: the circuit is close to its end */
 
@@ -84,7 +88,16 @@ typedef struct {
     monitor_t monitor;
     int monitor_n;        /* stored trap signals, rising current */
     float monitor_ma[MONITOR_POINTS], monitor_v[MONITOR_POINTS];
+    bool hold_light;      /* trim the current to keep the trap signal steady */
 } laser_cfg_t;
+
+typedef enum {
+    HOLD_UNUSED,          /* off, or no stored signal for this current */
+    HOLD_ADJUSTING,
+    HOLD_STEADY,          /* within 2% of the stored signal */
+    HOLD_AT_LIMIT,        /* the current can't go further */
+    HOLD_ODD,             /* too far from the stored signal to act on */
+} hold_t;
 
 typedef struct {
     bool cover_ok, cover_mid;
@@ -119,12 +132,15 @@ typedef struct {
     volatile bool seen_open;      /* they were, since the last stop by the cover */
     volatile float current_ma, temp_c, stray_na, monitor_v; /* monitor: dark removed */
     volatile bool stray_drifted;  /* differs from the stored value */
+    volatile hold_t hold;
+    volatile float trim_ma;       /* added to target_ma to hold the light */
+    volatile float light;         /* trap signal / stored signal, NAN if unused */
     laser_mode_t mode;
     float target_ma, scale;       /* scale: setting / current, 1 with JP1 on */
     float set_ma;                 /* setting, as the current JP1 on would give */
     uint32_t t, total_ms, open_ms, high_ms, wrong_ms, stray_ms, trap_ms;
     bool jumper_known;
-    float dark_na, fast_na, slow_na, monitor_dark_v;
+    float dark_na, fast_na, slow_na, monitor_dark_v, light_v;
 } laser_t;
 
 /* must_see_open: as remembered from before the power-up. The caller clears
@@ -150,4 +166,5 @@ const char *laser_store_monitor(laser_cfg_t *c, float ma, float v);
 
 const char *laser_reason_text(laser_reason_t r);
 const char *laser_state_text(laser_state_t s);
+const char *laser_hold_text(hold_t h);
 #endif

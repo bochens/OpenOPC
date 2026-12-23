@@ -483,6 +483,7 @@ static void trap_steps(void)
     static const int ma[] = {71, 80, 90, 100, 110, 120, 130, 140, 150};
     fresh();
     command("set monitor 1");
+    command("set hold_light 0");
     command("laser limit 150 85");
     rule.limit = 150;
     for (int i = 0; i < 9; i++) {
@@ -493,6 +494,8 @@ static void trap_steps(void)
     }
     command("laser off");
     sim_run(100);
+    command("set hold_light 1");
+    command("set laser_ma 120");
     command("save");
     sim_reset(6); /* all points survive a power-up */
     sim.quiet_signal = true;
@@ -500,6 +503,161 @@ static void trap_steps(void)
     on(150);
     sim.trap_reflection = 0.4f;
     expect_off("beam trap signal", 30);
+}
+
+/* Store the trap signal from 71 mA up to top, with the laser as designed. */
+static void store_up_to(int top)
+{
+    fresh();
+    command("set monitor 1");
+    for (int ma = 71; ma <= top; ma = ma == 71 ? 80 : ma + 10) {
+        on((float)ma);
+        command("laser monitor store");
+    }
+    command("laser off");
+    sim_run(500);
+}
+
+static float light(void) { return sim.efficiency * (sim.current_ma - 60) / 70; }
+
+/* Run and return the highest current seen */
+static float top_current(int ms)
+{
+    float top = 0;
+    while (ms--) {
+        sim_run(1);
+        top = fmaxf(top, sim.current_ma);
+    }
+    return top;
+}
+
+static void hold(void)
+{
+    /* the laser warms up and gets 10% weaker, then 10% stronger than at first */
+    store_up_to(130);
+    on(120);
+    float want = 60.0f / 70, low = 9, high = 0;
+    for (int i = 0; i < 600; i++) {
+        sim.efficiency = i < 300 ? 1 - 0.1f * (float)i / 300 : 0.9f + 0.2f * (float)(i - 300) / 300;
+        sim_run(1000);
+        low = fminf(low, light() / want);
+        high = fmaxf(high, light() / want);
+    }
+    printf("light while the laser changes by 20%%: %.3f to %.3f of the stored value\n",
+           (double)low, (double)high);
+    CHECK(low > 0.985f && high < 1.015f, "%.3f to %.3f", (double)low, (double)high);
+    sim_run(60000);
+    CHECK_NEAR(light() / want, 1, 0.003);
+    sim_clear();
+    command("status");
+    CHECK(sim_saw("\"light_hold\":\"steady\"") && sim_value("laser_trim_ma") < -4, "%s", sim_log);
+    command("laser monitor store"); /* would store a trimmed current */
+    CHECK(sim_saw("laser monitor clear"), "%s", sim_log);
+
+    /* a store while the laser is on: the average must not start from an old value */
+    for (int again = 0; again < 2; again++) {
+        fresh();
+        command("set monitor 1");
+        if (again) {
+            store_up_to(130);
+            on(130);
+            command("laser off");
+            sim_run(500);
+            command("laser monitor clear");
+        }
+        on(71);
+        command("laser monitor store");
+        for (int i = 0; i < 30; i++) {
+            sim_run(100);
+            sim_clear();
+            command("status");
+            CHECK(fabs(sim_value("light") - 1) < 0.02 && !sim_saw("odd"),
+                  "light %.3f after a store, run %d", sim_value("light"), again);
+            CHECK(fabsf(sim.current_ma - 71) < 0.3f, "trimmed to %.2f", (double)sim.current_ma);
+        }
+    }
+
+    /* no room above the limit */
+    store_up_to(130);
+    on(130);
+    sim.efficiency = 0.9f;
+    CHECK(top_current(120000) < 130.3f, "went above the limit");
+    sim_clear();
+    command("status");
+    CHECK(sim_saw("at its limit") && lit(), "%s", sim_log);
+    command("laser off");
+    sim_run(500);
+    sim.efficiency = 1;
+    on(130); /* and it starts from the asked current again */
+    CHECK(sim.current_ma < 130.3f, "%.1f mA", (double)sim.current_ma);
+
+    /* never above the highest current that was stored */
+    store_up_to(100);
+    on(100);
+    sim.efficiency = 0.85f;
+    CHECK(top_current(120000) < 100.3f, "rose above the highest stored current");
+
+    /* JP1 off: 70 mA stays the most */
+    store_up_to(80);
+    sim.jp1 = false;
+    on(70); /* below the first stored point: nothing to hold to */
+    sim.efficiency = 0.7f;
+    CHECK(top_current(60000) < 70.5f, "rose without a stored signal");
+
+    /* switched off by the setting */
+    store_up_to(120);
+    command("set hold_light 0");
+    on(110);
+    sim.efficiency = 0.9f;
+    CHECK(top_current(60000) < 110.3f, "trimmed although switched off");
+}
+
+/* The light is right and the reading is wrong */
+static void hold_misled(void)
+{
+    /* dust or a loose photodiode, up to where the trap check acts */
+    static const float reads[] = {0.95f, 0.88f, 0.82f, 0.78f, 0.7f, 0.6f, 0.55f, 1.3f, 1.8f};
+    for (int i = 0; i < 9; i++) {
+        store_up_to(130);
+        on(100);
+        sim.trap_reflection = reads[i];
+        float top = top_current(120000);
+        CHECK(lit() && top < 110.3f, "reading %g: %.1f mA", (double)reads[i], (double)top);
+        if (reads[i] < 0.8f || reads[i] > 1.25f)
+            CHECK(top < 100.3f, "believed a reading of %g: %.1f mA", (double)reads[i], (double)top);
+    }
+    /* a trim that was right is taken back when the reading becomes odd */
+    store_up_to(130);
+    on(100);
+    sim.efficiency = 0.9f;
+    sim_run(60000);
+    CHECK(sim.current_ma > 103, "not trimmed: %.1f", (double)sim.current_ma);
+    sim.trap_reflection = 0.7f;
+    sim_clear();
+    sim_run(60000);
+    CHECK(sim.current_ma < 100.3f, "kept a trim it can't trust: %.1f", (double)sim.current_ma);
+    command("status");
+    CHECK(sim_saw("reading is odd"), "%s", sim_log);
+    /* unplugged, or at the top: the trap check switches off, without a rise */
+    for (int i = 0; i < 2; i++) {
+        store_up_to(130);
+        on(100);
+        sim_clear();
+        sim.trap_reflection = i ? 50 : 0;
+        CHECK(top_current(30) < 100.3f, "rose");
+        expect_off("beam trap signal", 1);
+    }
+    /* slowly dirty glass: rises by 10 mA at most, then is taken back */
+    store_up_to(130);
+    on(100);
+    float top = 0;
+    for (int i = 0; i < 400; i++) {
+        sim.trap_reflection = 1 - 0.4f * (float)i / 400;
+        top = fmaxf(top, top_current(1000));
+    }
+    sim_run(30000); /* it is taken back at 0.2 mA/s */
+    CHECK(top < 110.3f && sim.current_ma < 100.3f, "top %.1f, end %.1f", (double)top,
+          (double)sim.current_ma);
 }
 
 static void trap_monitor(void)
@@ -590,7 +748,8 @@ static void random_events(uint64_t seed)
         "laser test 150 resistor", "start", "stop", "status", "laser limit 100",
         "laser limit 130", "pump on", "pump off", "laser stray store", "set monitor 1",
         "set monitor 2", "laser monitor store", "pulses list", "save", "get", "burst",
-        "laser", "laser on 1e9", "laser on -5", "set laser_ma 80", "laser on 70 70 70"};
+        "laser", "laser on 1e9", "laser on -5", "set laser_ma 80", "laser on 70 70 70",
+        "laser on 100", "laser monitor clear"};
     signal_t r;
     int starts = 0;
     fresh();
@@ -612,7 +771,7 @@ static void random_events(uint64_t seed)
             sim.usb = signal_random(&r) < 0.8;
         if (signal_random(&r) < 0.3) {
             /* the limit for test mode is higher */
-            const char *c = words[(int)(signal_random(&r) * 26)];
+            const char *c = words[(int)(signal_random(&r) * 28)];
             rule.limit = 150;
             command(c);
         }
@@ -637,7 +796,7 @@ int main(int argc, char **argv)
         {"starting", starting}, {"cover", cover}, {"stuck_switch", stuck_switch}, {"remembered", remembered},
         {"current", current}, {"limits", limits}, {"jumper", jumper},
         {"temperature", temperature}, {"resistor", resistor}, {"stray", stray},
-        {"trap_monitor", trap_monitor}, {"trap_steps", trap_steps}, {"random1", random1},
+        {"trap_monitor", trap_monitor}, {"trap_steps", trap_steps}, {"hold", hold}, {"hold_misled", hold_misled}, {"random1", random1},
         {"random2", random2}, {"random3", random3}, {"random4", random4},
     };
     int ran = 0;

@@ -83,11 +83,22 @@ test of the switches covers both cases.
 Settings can't be changed while the laser is on. Give plain numbers: `80mA` is
 refused.
 
-Before the laser may go above 71 mA you must say whether the optional
-photodiode at the beam trap is fitted: `set monitor 1` if it is, `set monitor 2`
-if not. If it is, run `laser on 71`, then `laser monitor store`, and go up in
-steps of 10 mA with a store at each step, to the current you measure at. Then
-`laser off` and `save`.
+Before the laser may go above 71 mA you must say whether the photodiode at the
+beam trap is fitted: `set monitor 1` if it is, `set monitor 2` if not. If it is,
+store its signal on the way up, together with section 7 of `SAFETY.md`:
+
+1. With the laser off, `set hold_light 0` and `save`, so that nothing trims the
+   current.
+2. `laser on 71`. Search for leaking light. Only when that has passed, send
+   `laser monitor store`.
+3. Do the same in steps of 10 mA, up to 130 mA. Let the laser warm up for
+   10 minutes before the last few.
+4. `laser off`, `set hold_light 1`, `set laser_ma 120`, `save`.
+
+Why 120 and not 130: the firmware then has 10 mA of room to keep the light
+steady (see [How it works](#how-it-works)). The calculated size table is for
+130 mA, and at 120 mA the light is about 15% weaker. Until you calibrate with
+spheres, `set size_scale 0.85` corrects for that.
 
 **After changing the laser diode or its holder**, run `laser limit 130`,
 `laser stray clear`, `laser monitor clear`, then `save`. The stored values
@@ -110,6 +121,17 @@ separately and not sized.
 **Concentration.** Counts are divided by the measured air volume and by the
 share of time in which the detector was free to see a new particle.
 
+**Steady light.** With the photodiode fitted, the current is trimmed slowly, by
+0.2 mA per second at most, so that its reading stays at the stored value. This
+makes up for the laser getting weaker as it warms or ages. It doesn't need to
+know the true power. The reading also falls when dust settles on the trap glass,
+and more current would then be wrong. So the trim adds at most 10 mA, and never
+passes the current limit or the highest current at which you stored a reading.
+Added current is taken back if the reading is more than 20% too low or 25% too
+high. `status` and the results show `light` (1 = as stored) and
+`laser_trim_ma`. A trim that keeps growing over weeks means: clean the glass, or
+the laser is ageing. `set hold_light 0` switches this off.
+
 **Pump.** The voltage rises to `pump_start` in one second and then further, until
 air flows. If nothing moves within 2 s of reaching `pump_start`, the pump is
 switched off. It is also switched off if the 5 V supply sags below 4.3 V during
@@ -120,13 +142,14 @@ above 4.2 V, and another when full voltage (4.7 V) is no longer enough.
 **Stray light.** The high-gain channel has little room, so BASE_SET follows the
 steady level and keeps the channel near its lower end.
 
-**Laser.** It is off after power-up and after every stop, and only a new
-command brings it back. Before each start the program checks that the enable
-line is really low, and that no cover switch is remembered as stuck. The current then rises in 5 mA steps, and the measured current has to
-follow. While on, it switches off if a cover opens, the current is wrong, the
-laser is below 0 or above 60 °C or its sensor is missing, the stray light jumps
-by 30%, the beam trap signal halves or doubles, or detector samples stop. A
-watchdog resets the chip if the program hangs for 250 ms.
+**Laser.** It is off after power-up and after every stop, and only a new command
+brings it back. Before each start the program checks that the enable line is
+really low, and that no cover switch is remembered as stuck. The current then
+rises in 5 mA steps, and the measured current has to follow. While on, it
+switches off if a cover opens, the current is wrong, the laser is below 0 or
+above 60 °C or its sensor is missing, the stray light jumps by 30%, the beam
+trap signal halves or doubles, or detector samples stop. A watchdog resets the
+chip if the program hangs for 250 ms.
 
 | Folder | Content |
 | --- | --- |
@@ -151,7 +174,7 @@ signals (noise 0.23 nA, pulses of 5.2 nA at 0.3 µm). They are not measurements.
 - The laser stopped in every simulated fault: covers, a stuck switch, wrong
   current, heat, stray light, missing trap glass, lost samples. In 2 simulated
   hours of random commands and faults it never came on without a new command.
-- The program takes 76 KB of the 124 KB set aside for it and 88 of 96 KB of
+- The program takes 79 KB of the 124 KB set aside for it and 88 of 96 KB of
   main memory.
 
 ## What only the real board can show
@@ -203,9 +226,9 @@ Do these in order. Steps 1 to 6 need no laser.
 9. **USB speed.** `pulses raw` in room air: the warnings "pulses lost" and "USB
    too slow" should not appear, and `results_lost` must stay 0.
 10. **With the laser**, only after working through `SAFETY.md`:
-    stray light and its flicker, the beam trap photodiode, the pulse width
-    (about 18 µs expected), and then sizes with calibration spheres to set
-    `size_scale`.
+    stray light and its flicker, the beam trap photodiode, whether `light` stays
+    within 1% of 1 while the laser warms up, the pulse width (about 18 µs
+    expected), and then sizes with calibration spheres to set `size_scale`.
 
 Until steps 7 and 10 are done, every result carries the warnings "flow not
 calibrated" and "size not calibrated". The USB id 1209:0001 is meant for

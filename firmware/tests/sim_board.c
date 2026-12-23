@@ -174,7 +174,7 @@ void sim_reset(uint64_t seed)
     sim.signal.light = 0;
     sim.trap = sim.sw1 = sim.sw2 = sim.jp1 = sim.diode = sim.temp_sensor = true;
     sim.laser_c = 28;
-    sim.current_error = sim.imon_error = sim.trap_reflection = 1;
+    sim.current_error = sim.imon_error = sim.trap_reflection = sim.efficiency = 1;
     sim.pump_gain = 0.5f;
     sim.supply_v = 5.02f;
     sim.pump_ma = 200;
@@ -203,7 +203,7 @@ static void step_ms(void)
     float ma = sim.c29_v * 3 * MA_PER_V_ON / (sim.jp1 ? 1 : SCALE_OFF);
     sim.current_ma = arm && sim.diode ? ma * sim.current_error : 0;
     sim.light_ms += sim.current_ma > 5;
-    float light = fmaxf(0, sim.current_ma - 60) / 70;
+    float light = sim.efficiency * fmaxf(0, sim.current_ma - 60) / 70;
     sim.signal.light = light;
 
     /* pins */

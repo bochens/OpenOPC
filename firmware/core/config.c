@@ -14,6 +14,7 @@ const config_item_t config_items[] = {
     {"interval", offsetof(config_t, interval_s), 1, 3600, "seconds per result"},
     {"laser_ma", offsetof(config_t, laser_ma), LASER_MIN_MA, LASER_HW_MAX_MA, "laser current for measuring"},
     {"monitor", offsetof(config_t, monitor), 0, 2, "trap photodiode: 0 undecided, 1 fitted, 2 not fitted"},
+    {"hold_light", offsetof(config_t, hold_light), 0, 1, "1: keep the light steady with the photodiode"},
     {"size_scale", offsetof(config_t, size_scale), 0.02f, 20, "measured / calculated pulse height"},
     {"gain_ratio", offsetof(config_t, gain_ratio), 12, 20, "high gain / low gain"},
     {"sigma", offsetof(config_t, threshold_sigma), 4, 20, "threshold in noise widths"},
@@ -27,6 +28,7 @@ const int config_item_count = sizeof config_items / sizeof config_items[0];
 static bool is_whole(const config_item_t *it)
 {
     return it->offset == offsetof(config_t, monitor) ||
+           it->offset == offsetof(config_t, hold_light) ||
            it->offset == offsetof(config_t, size_calibrated) ||
            it->offset == offsetof(config_t, flow_calibrated);
 }
@@ -68,6 +70,7 @@ void config_defaults(config_t *c)
     c->flow_r1 = FLOW_R1_DEFAULT;
     c->flow_r2 = FLOW_R2_DEFAULT;
     c->pump_start_v = PUMP_START_V;
+    c->hold_light = 1;
     c->interval_s = 10;
     c->laser_ma = LASER_DEFAULT_LIMIT_MA;
     c->laser_limit_ma = LASER_DEFAULT_LIMIT_MA;

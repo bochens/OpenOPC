@@ -28,6 +28,12 @@
 #define STRAY_MIN_NA 30.0f
 #define STRAY_MAX_NA 2500.0f
 #define TRAP_TRIP_MS 20u
+#define HOLD_START_MS 2000u
+#define HOLD_GAIN 5.0f        /* mA/s for a light error of 100% */
+#define HOLD_RATE 0.2f        /* mA/s at most */
+#define HOLD_LOW 0.8f         /* a signal outside this range is not believed */
+#define HOLD_HIGH 1.25f
+#define HOLD_NEAR 0.02f
 #define TRAP_SETTLE_MS 150u
 #define TRAP_USABLE 0.2f     /* near threshold the light depends on temperature */
 
@@ -64,6 +70,13 @@ const char *laser_state_text(laser_state_t s)
     return t[s];
 }
 
+const char *laser_hold_text(hold_t h)
+{
+    static const char *const t[] = {"not used", "adjusting", "steady", "at its limit",
+                                    "reading is odd"};
+    return t[h];
+}
+
 const char *laser_check_limit(float ma, float mw)
 {
     if (!(ma >= LASER_MIN_MA && ma <= LASER_HW_MAX_MA))
@@ -81,7 +94,7 @@ void laser_init(laser_t *l, const laser_cfg_t *cfg, bool must_see_open)
     l->cfg = *cfg;
     if (!(l->cfg.limit_ma >= LASER_MIN_MA && l->cfg.limit_ma <= LASER_HW_MAX_MA))
         l->cfg.limit_ma = LASER_DEFAULT_LIMIT_MA;
-    l->temp_c = NAN;
+    l->temp_c = l->light = NAN;
     l->scale = 1;
     l->must_see_open = must_see_open;
 }
@@ -152,6 +165,9 @@ static void go(laser_t *l, laser_state_t s)
 {
     l->state = s;
     l->t = 0;
+    l->trim_ma = 0;
+    l->light = NAN;
+    l->hold = HOLD_UNUSED;
 }
 
 static void off(laser_t *l, laser_reason_t why)
@@ -385,15 +401,81 @@ static void state_jumper(laser_t *l, const laser_in_t *in)
     go(l, LASER_RAMP);
 }
 
+/* The stored trap signal for a current, or 0 if there is none. Only between
+ * stored points: beyond them it would be a guess. */
+static float stored_signal(const laser_cfg_t *c, float ma)
+{
+    int n = c->monitor_n;
+    for (int i = 0; i < n; i++)
+        if (fabsf(c->monitor_ma[i] - ma) < 0.5f)
+            return c->monitor_v[i];
+    for (int i = 1; i < n; i++)
+        if (ma > c->monitor_ma[i - 1] && ma < c->monitor_ma[i])
+            return c->monitor_v[i - 1] + (c->monitor_v[i] - c->monitor_v[i - 1]) *
+                                             (ma - c->monitor_ma[i - 1]) /
+                                             (c->monitor_ma[i] - c->monitor_ma[i - 1]);
+    return 0;
+}
+
+/* Trim the current slowly so that the trap signal stays at its stored value.
+ * The signal can also change because of dust or a loose photodiode, and more
+ * current would then be wrong. So the trim is small, stays below the current
+ * limit and the highest stored current, and is taken back when the signal can't be believed. */
+static void hold_light(laser_t *l)
+{
+    const laser_cfg_t *c = &l->cfg;
+    float want = stored_signal(c, l->target_ma), trim = l->trim_ma;
+    if (l->mode != LASER_MODE_NORMAL || c->monitor != MONITOR_FITTED || !c->hold_light ||
+        !(want >= MONITOR_MIN_V)) {
+        l->hold = HOLD_UNUSED;
+        l->light = NAN;
+        l->trim_ma = 0;
+        return;
+    }
+    if (l->hold == HOLD_UNUSED) /* just begun: no average yet */
+        l->light_v = l->monitor_v;
+    l->light_v += (l->monitor_v - l->light_v) / 1000.0f;
+    l->light = l->light_v / want;
+    if (l->t < HOLD_START_MS) {
+        l->hold = HOLD_ADJUSTING;
+        return;
+    }
+    const float step = HOLD_RATE / 1000.0f;
+    if (!(l->light > HOLD_LOW && l->light < HOLD_HIGH) ||
+        !(l->monitor_v > HOLD_LOW * want && l->monitor_v < HOLD_HIGH * want) ||
+        l->monitor_v + l->monitor_dark_v > MONITOR_TOP_V) {
+        l->hold = HOLD_ODD;
+        l->trim_ma = trim > 0 ? fmaxf(0, trim - step) : trim;
+        return;
+    }
+    float error = 1.0f - l->light;
+    /* Never above the highest stored current: up to there a person has checked
+     * the instrument for leaking light. */
+    float checked = c->monitor_ma[c->monitor_n - 1];
+    float top = fminf(l->target_ma + HOLD_UP_MA, fminf(c->limit_ma, checked));
+    if (!l->jumper_on)
+        top = fminf(top, LASER_HW_MAX_MA / JUMPER_OFF_SCALE);
+    float up = fmaxf(0, top - l->target_ma);
+    float down = -fminf(HOLD_DOWN_MA, l->target_ma - LASER_MIN_MA);
+    trim += fmaxf(-step, fminf(step, HOLD_GAIN / 1000.0f * error));
+    l->hold = fabsf(error) < HOLD_NEAR                                ? HOLD_STEADY
+              : (error > 0 && trim >= up) || (error < 0 && trim <= down) ? HOLD_AT_LIMIT
+                                                                      : HOLD_ADJUSTING;
+    l->trim_ma = fmaxf(down, fminf(up, trim));
+}
+
 static void state_on(laser_t *l, const laser_in_t *in)
 {
-    l->wrong_ms = matches(in->current_ma, l->target_ma) ? 0 : l->wrong_ms + 1;
+    l->wrong_ms = matches(in->current_ma, l->set_ma / l->scale) ? 0 : l->wrong_ms + 1;
     if (l->wrong_ms >= WRONG_MS) {
         off(l, LASER_CURRENT_WRONG);
         return;
     }
-    if (!l->start_request)
+    if (!l->start_request) {
+        hold_light(l);
+        l->set_ma = fminf((l->target_ma + l->trim_ma) * l->scale, LASER_HW_MAX_MA);
         return;
+    }
     l->start_request = false;
     if (!l->jumper_on && l->request_ma > LASER_LOW_MAX_MA + 1) {
         off(l, LASER_JUMPER_OFF);
