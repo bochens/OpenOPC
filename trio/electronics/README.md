@@ -1,10 +1,12 @@
 # OpenOPC Trio electronics
 
-Two boards, drawn in KiCad 9.
+Five boards, drawn in KiCad 9.
 
-- `main-board/`: main board r2, 120 × 90 mm, 6 layers, 593 parts. Three laser drivers with a shared cut-off
-  line, six fast sensor inputs, a data processor, pump supply, sensor supply, air and flow sensors, memory card,
-  clock and USB-C.
+- `main-board/`: main board r4, 120 × 90 mm, 6 layers, 624 parts. Three laser drivers with a shared cut-off
+  line, six fast sensor inputs, a data processor, pump supply, sensor supply, air and flow sensors, clock and USB-C.
+- `power-board/`: 55 × 38 mm, 4 layers, 94 parts. Battery charger, key switch, and the supplies for the fan and the radio.
+- `card-board/`: 46 × 34 mm, 4 layers, 25 parts. Memory card, Wi-Fi and Bluetooth.
+- `screen-board/`: 60 × 38 mm, 4 layers, 17 parts. Sits behind the screen, with plugs for three buttons.
 - `sensor-board/`: sensor board r2, 14 × 14 mm, 4 layers, one light sensor with its amplifier. The instrument needs six.
 - `analysis/`: the simulations, each with its output.
 - `trio.kicad_sym`, `trio.pretty/`, `trio.3dshapes/`: symbols, footprints and simple bodies.
@@ -21,23 +23,32 @@ moment, so the flight times between the lasers can be compared.
 Two processors share the work.
 
 - **Data processor** (`U31`, STM32N657, 800 MHz). Each sensor has its own serial port into it. It finds and sorts the
-  particles, writes the memory card and talks to a computer over USB-C. It loads its program from `U34`.
-- **Control processor** (`U30`, STM32G474). It runs the lasers, the pump, the sensor supply, the air sensors and the
-  clock. It can reset the data processor. The data processor cannot reset it or reach the lasers.
+  particles, writes the memory card, draws the screen, and talks to a computer over USB-C or radio. It loads its
+  program from `U34`.
+- **Control processor** (`U30`, STM32G474). It runs the lasers, the pump, the fan, the sensor supply, the air sensors and the
+  clock, and reads the charger. It can reset the data processor. The data processor cannot reset it or reach the lasers.
 
 Each laser has two current limits that work without a processor. The power for all three lasers
 passes three electronic fuses that share one enable line, and that line runs through every cover
 switch. If any switch opens, all three lasers lose power. A small photodiode behind the beam trap
 (`MONITOR` plug) lets the firmware measure each laser in turn and correct its current.
 
-Trio is powered from outside, through one plug: 11 to 17 V, 2.5 A or more. A 12 V mains adapter or a 12 V field
-supply fits. USB-C carries only data.
+**Power.** Trio runs from its battery, or from outside through one socket: 11 to 17 V, 2.5 A or more. A 12 V mains adapter
+or a 12 V field supply fits. The outside supply runs the instrument and charges the battery at the same time. USB-C
+carries only data.
+
+The key plug carries the whole supply current of the main board. With the key pulled out, neither the battery nor the outside
+supply can reach the lasers. Only the charger stays live. The power board also switches itself off when the battery falls to about 11.2 V,
+and stays off until the key is pulled and put back, or the outside supply is plugged in.
+
+**Cooling.** The fan has its own 12 V supply on the power board. The control processor sets its speed and counts its
+turns. If the fan stops, the firmware must switch the lasers off.
 
 ## Calculated and simulated
 
 | Subject | Result |
 | --- | --- |
-| Electrical and design rules, both boards | no errors, nothing unconnected. Harmless warnings are left: one pin type, printed lines at the board edge, one edited footprint |
+| Electrical and design rules, all boards | no errors, nothing unconnected. Harmless warnings are left: one pin type, printed lines at the board edge, one edited footprint |
 | Signal filter | 0.96 to 1.08 MHz over 200 boards with random part errors, 5% overshoot |
 | Sensor supply | 99 to 184 V, 98% of the way in 0.33 s, never above 187 V, ripple under 0.1 mV at the plug |
 | 9 V, 6 V, 5 V and pump supplies | inside their limits. 8.5 W in normal use, 1.9 A at most from an 11 V supply |
@@ -88,9 +99,18 @@ With everything closed, one broken part can raise a laser's current above its se
   marked COM and to the **middle** lug (NO). Leave the other outer lug (NC) empty. With COM and NC the switch works
   backwards: the lasers could run with the cover open. Check with a meter before you plug it in: no
   connection when the lever is free, a connection when it is pressed.
-- **Lamps** (`J8`). Pin 1 is the plus of the laser lamp, pin 3 the plus of the power lamp, pin 2 the minus of both. Use plain
-  light-emitting diodes, because their resistors are on the board. The supplies drive both lamps directly, so
+- **Lamps** (`J8`). Pin 1 is the plus of the two laser lamps, pin 3 the plus of the power lamp, pin 2 the minus of all. Use plain
+  light-emitting diodes. Wire the two laser lamps in parallel, with a 100 Ω resistor in the plus lead of each. The supplies drive both lamps directly, so
   they work even if a processor hangs.
+- **Battery** (`BATTERY` on the power board). Use a 14.4 V lithium-ion pack of four cells in series with its own protection
+  circuit. Two wires go to the plus pins and two to the minus pins. Tape a 10 kΩ thermistor (103AT type) to the pack and
+  wire it to pins 4 and 5. Without it the charger does not charge. Charging runs at 1 A and stops at 45 °C.
+- **Key** (`KEY` on the power board). The key is a cord plug with a wire loop inside, rated for 3 A or more, that
+  joins pins 1 and 2 to pins 6 and 7. Pull it before you open the cover. The power lamp must go dark.
+- **Flat cable** from `J30` to the card board: 24 ways, 0.5 mm pitch, contacts on the same side at both ends. The other type
+  reverses the order of the wires.
+- **Antenna.** Connect one of a type listed in the radio module's certificate. Keep the card board at least 20 mm from the
+  laser and switch cables.
 - **Programming.** Bridge `DEV BOOT` (JP5) with solder to load test programs through `DEBUG U31`. To load
   the first program over USB, hold `USB LOAD` while you switch the power on.
 
@@ -121,6 +141,12 @@ A solder bridge to a digital line that happens to be low during the checks can b
 
 The processor cannot see a broken Q72, Q82 or Q92, the transistors that hold each laser's setting at zero. Only the second
 bench test below finds that.
+
+**Fan.** `PC11` counts the turns. No pulses means that the fan is blocked: switch the lasers off, then shut down. A high level
+on `PB6` slows the fan, a low level runs it at full speed.
+
+**Radio and buttons.** Both reach only the data processor. A start over the radio is allowed only after someone has
+pressed button 1, which the control processor reads itself on `PC13`. No command can bypass the cover switches.
 
 **Reading the sensors.** Use one trigger for all six receivers, circular buffers and an interrupt every 256 samples. At
 start, check each channel with the converter's test pattern. Chip select realigns every reading.
