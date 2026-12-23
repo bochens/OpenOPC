@@ -1,0 +1,10 @@
+partdown 2
+part "Outside sensor cable" {
+  mass 1.2 g
+  color "#5a4a7a"
+  bought
+  designation "JST SH plug, four wires, 28 AWG, 100 mm long, cut from a ready-made Qwiic cable"
+  // From T/RH, J9, along the floor in front of the optics block to the socket in the left end wall. Drawn as one round bundle on a path that keeps clear of everything. The origin is the instrument's origin.
+  wires = tube(along: [[-40.6, -21.0, -25.4], [-40.6, -18.0, -25.6], [-44.0, -17.0, -31.0], [-62.0, -17.5, -31.0], [-96.5, -17.5, -30.0], [-95.0, -8.0, -22.0]], d: 2.2, bend: 2)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

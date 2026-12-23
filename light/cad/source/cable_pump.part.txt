@@ -3,12 +3,9 @@ part "Pump cable" {
   mass 2.2 g
   color "#33506e"
   bought
-  designation "JST PH plug PHR-3, two wires, 28 AWG, cut 230 mm long"
-  // From PUMP, J7, over the floor behind the optics block to the pump's two terminals. Drawn as one round bundle on a path that keeps clear of everything. The origin is the instrument's origin.
-  wires = tube(along: [[-80.35, -22.5, 20.2], [-80.35, -22.5, 24.71], [-72.14, -16.7, 19.7], [-38.9, -14.43, -14.97], [-38.5, -13.0, -20.0], [-25.0, -2.9, -22.4], [-13.0, 3.0, -23.0], [0.0, 11.0, -23.0], [50.0, 16.0, -24.0], [56.0, 22.0, -26.0], [56.84, 35.5, -26.0], [53.8, 35.5, -26.0]], d: 2.0, bend: 2.5)
-  // A 3.3 ohm, 1 W resistor sits in the plus wire, in heatshrink. It takes over part of the heat of the board's pump supply.
-  // why: it can get hot if the pump jams, so it hangs in free air, several mm from plastic and hoses.
-  resistor = tube(along: [[-37.28, -12.09, -20.22], [-26.21, -3.81, -22.18]], d: 4)
-  color resistor "#1f2023"
+  designation "JST PH plug PHR-3, three wires, 28 AWG, cut 250 mm long, twisted, in a 3 mm insulating sleeve"
+  // From PUMP, J7, over the floor behind the optics block to the two pumps. Plus wires on pins 1 and 2, both minus wires on pin 3. Drawn as round bundles on paths that keep clear of everything. The origin is the instrument's origin.
+  wires = tube(along: [[-80.35, -22.5, 20.2], [-80.35, -22.5, 23.0], [-80.35, -26.5, 27.5], [-80.35, -26.5, 36.0], [-79.0, -17.0, 36.0], [-74.0, -14.9, 16.0], [-50.5, -14.8, -18.2], [-44.5, -10.8, -24.0], [-26.0, 0.0, -23.2], [-13.0, 3.0, -23.0], [0.0, 11.0, -23.0], [50.5, 16.0, -24.0], [57.2, 18.9, -24.0], [57.2, 35.5, -19.9], [55.2, 35.5, -19.9]], d: 2.0, bend: 1.8)
+  second = tube(along: [[56.6, 18.8, -24.0], [57.2, 27.0, -12.0], [57.2, 35.5, 2.6], [55.2, 35.5, 2.6]], d: 1.6, bend: 1.5)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

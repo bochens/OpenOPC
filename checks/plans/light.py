@@ -45,7 +45,9 @@ STEPS = [
     ("cover screws, left", [screw(10), screw(11)], [(-X, 30)], -X, ["Base"]),
     ("cover screws, right", [screw(12), screw(13)], [(X, 30)], X, ["Base"]),
     ("inlet funnel, whose soft lip bends past the cover", ["Inlet funnel"], [(Z, 40)], None, ["Cover"]),
+    # The memory card stays in on purpose: the cover has to come off when somebody forgot it.
     ("cover, with its plate and pad", ["Cover", "Metal plate on the cover", "Focus slot pad"], [(Z, 110)], None, []),
+    ("memory card", ["Micro-SD card"], [(-X, 25)], None, []),
     ("clean air screw", [screw(32)], [(Z, 30)], Z, ["Air manifold"]),
     ("flow sensor", ["Pressure sensor SDP810"], [(Z, 60)], None, []),
     ("flow tube coil", ["Flow tube"], [(Z, 60)], None, []),

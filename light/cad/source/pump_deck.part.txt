@@ -1,0 +1,26 @@
+partdown 2
+part "Pump deck" {
+  material "PETG"
+  color "#26282b"
+  made by print(walls: 5, infill: 60)
+  // Lid over the two pumps. It presses the upper foam pads together by about a fifth, and carries the flow sensor.
+  // Print it with the flat top on the bed. The origin is the instrument's origin.
+  sketch deck_plan on xy(14.7) { deck = rect(42.4, 26.5, center: [32.2, 36.05], corner: 3) + rect(30, 7.4, center: [39, 22.7]) + rect(9.2, 8, center: [26.4, 21.25]) }
+  deck = extrude(deck_plan, 7.5)
+  // Hollow over the pumps
+  sketch hollow_plan on xy(17.2) { hollow = rect(37.5, 21.4, center: [26.75, 35.5]) + rect(5, 10, center: [46.5, 35.5]) }
+  hollow = cut(hollow_plan, depth: 4)
+  // Lower beside the air manifold
+  sketch step_plan on xy(23) { step = rect(16, 40, center: [15.9, 36]) }
+  step = cut(step_plan, depth: 2.5)
+  frame top = place(origin: [0, 0, 22.2], z: [0, 0, 1], x: [1, 0, 0])
+  screws = hole(top, at: [[50, 23.6], [50, 47], [27.5, 19.9]], d: 3.4)
+  // Sunk places for the screw heads, under the sensor
+  sketch sunk_plan on xy(23) { sunk = repeat(circle(d: 6.4), at: [[50, 23.6], [50, 47], [27.5, 19.9]]) }
+  sunk = cut(sunk_plan, depth: 4.3)
+  // A cable tie through these slots holds the sensor.
+  sketch tie_plan on xy(23) { slots = repeat(rect(3, 1.8), at: [[42.5, 22], [42.5, 48]]) }
+  ties = cut(tie_plan, depth: 10)
+  frame heads = axis(screws, at: sunk.floor)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

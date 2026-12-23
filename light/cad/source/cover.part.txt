@@ -35,8 +35,25 @@ part "Cover" {
   sketch nail_plan on xy(top_z) { nail = rect(12, 7, center: [0, 16.5], corner: 3) }
   nail = cut(nail_plan, depth: 1)
   // Opening for a USB-C plug.
-  sketch usb_plan on yz(-110) { usb = rect(8.6, 14, center: [-23.8, -5], corner: 3) }
+  sketch usb_plan on yz(-110) { usb = rect(8.6, 13.2, center: [-23.8, -0.5], corner: 3) }
   usb = cut(usb_plan, depth: 8)
+  // Slot for the micro-SD card, just big enough for it, in a hollow for the fingertip that pushes it in.
+  frame left_wall = place(origin: [-115, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch card_plan on yz(-110) { card = rect(1.8, 11.8, center: [-24.75, -15.1], corner: 0.5) }
+  card_slot = cut(card_plan, depth: 8)
+  sketch hollow_plan on left_wall { hollow = rect(12, 12.6, center: [24.75, -15.1], corner: 4) }
+  card_hollow = cut(hollow_plan, depth: 1.6)
+  // Groove inside, so that the cover can be lifted when a card has been left in.
+  sketch groove_plan on yz(-111) { groove = rect(1.8, 22.7, center: [-24.75, -27]) }
+  card_groove = cut(groove_plan, depth: 1.8)
+  // Opening for the plug of the outside temperature and humidity sensor.
+  sketch sensor_plan on yz(-110) { sensor = circle(d: 11.4, center: [-5, -22]) }
+  sensor_opening = cut(sensor_plan, depth: 8)
+  // Window for the status light. The light itself sits on the back of the main board, so nothing hangs on the cover.
+  sketch status_plan on xz(36) { status = circle(d: 4, center: [-89.5, 9]) }
+  status_window = cut(status_plan, depth: 8)
+  sketch status_rim_plan on xz(36) { status_rim = circle(d: 6, center: [-89.5, 9]) }
+  status_rim = cut(status_rim_plan, depth: 2)
   // Tab that presses the cover switch only when the cover is fully down.
   sketch tab_plan on xy(top_z - 2.5) { tab = rect(10, 4, center: [-86, 42]) }
   tab = extrude(tab_plan, 7.45, down: true)
@@ -59,17 +76,27 @@ part "Cover" {
     line_b = text("Disconnect power before opening", height: 3.6, font: sans, at: [-105, -23])
   }
   warning_text = cut(warn_plan, depth: 0.6)
+  sketch status_text_plan on xz(35) { status_label = text("STATUS", height: 3.6, font: bold, at: [-84.5, 7.2]) }
+  status_text = cut(status_text_plan, depth: 0.6)
   sketch name_plan on xy(top_z) {
     name = text("OpenOPC", height: 9, font: bold, at: [-104, -13.5])
     model = text("Light", height: 7, font: sans, at: [-104, -25])
   }
   name_text = cut(name_plan, depth: 0.6)
+  sketch port_plan on left_wall {
+    usb_label = text("USB-C 5 V", height: 3.6, font: bold, at: [17.5, -2.3], align: right)
+    sensor_label = text("T/RH", height: 3.6, font: bold, at: [-3, -23.8], align: right)
+    card_label = text("CARD", height: 3.6, font: bold, at: [17.5, -14.6], align: right)
+  }
+  port_text = cut(port_plan, depth: 0.6)
   sketch flow_plan on xy(top_z) { label = text("AIR IN", height: 3.6, font: bold, at: [0, -19.5], align: center)
     line_b = text("PUT NOTHING IN THIS HOLE", height: 3.6, font: bold, at: [0, -26], align: center) }
   flow_text = cut(flow_plan, depth: 0.6)
   color warning_text "#f0b92e"
   color name_text "#f3efe6"
   color flow_text "#f3efe6"
+  color port_text "#f3efe6"
+  color status_text "#f3efe6"
   frame left_heads = axis(left_holes, at: body.side(outline.left))
   frame right_heads = axis(right_holes, at: body.side(outline.right))
   frame print_bed = place(body.top, at: [0, 0])

@@ -1,0 +1,15 @@
+partdown 2
+part "Pump link" {
+  material "Black resin" (density: 0.00118 g/mm3)
+  color "#2b2d30"
+  made by print(process: "SLA")
+  // Takes the air from the lower pump's outlet to the upper pump's inlet. It hangs on the pumps and shakes with them. The origin is the instrument's origin.
+  sketch bar_plan on yz(-8) { bar = slot(from: [42.75, -19.9], to: [28.25, 2.6], width: 7) }
+  bar = extrude(bar_plan, 7)
+  sketch barbs_plan on yz(-2) { barbs = circle(d: 4.2, center: [42.75, -19.9]) + circle(d: 4.2, center: [28.25, 2.6]) }
+  barbs = extrude(barbs_plan, 6.8)
+  along = cut(along: [[-4.5, 42.75, -19.9], [-4.5, 28.25, 2.6]], d: 2.8)
+  inlet = cut(along: [[6, 42.75, -19.9], [-5.6, 42.75, -19.9]], d: 2.6)
+  outlet = cut(along: [[-5.6, 28.25, 2.6], [6, 28.25, 2.6]], d: 2.6)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

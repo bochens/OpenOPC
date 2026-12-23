@@ -102,9 +102,10 @@ don't count.
 
 ## 4. Housing, laser unplugged
 
-- [ ] All printed parts round the light are black. In a dark room, a bright torch
-      held against the inside of each one shows no glow, also through the inlet funnel
-      and the hose fitting.
+- [ ] All printed parts round the light are black. In a dark room, a bright
+      torch held against the inside of each one shows no glow, also through the
+      inlet funnel and the hose fitting, and at the card slot, with no card in
+      it.
 - [ ] The beam trap has its black glass and aluminium strip. Both are glued, and
       nothing moves when I shake it.
 - [ ] The trap is glued into the block and I can't pull it out.

@@ -1,0 +1,13 @@
+partdown 2
+part "Steel tube" {
+  material "Stainless steel 304"
+  color "#c9ced3"
+  bought
+  // Thin hypodermic tube. Its narrow bore holds the air flow steady, whatever hangs on the inlet. The origin is one end, and it runs along +X.
+  param length: length = 12.7 in 5..60 "Length"
+  param outside: length = 0.642 in 0.3..2 "Outside diameter"
+  param bore: length = 0.337 in 0.1..1.5 "Bore"
+  sketch ring on yz { ring = circle(d: outside) - circle(d: bore) }
+  tube = extrude(ring, length)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

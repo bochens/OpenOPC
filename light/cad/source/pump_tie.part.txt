@@ -1,0 +1,13 @@
+partdown 2
+part "Pump tie" {
+  material "Nylon" (density: 0.00114 g/mm3)
+  color "#17181a"
+  bought
+  designation "Cable tie, 2.5 mm wide, 160 mm long"
+  // Holds the two pump heads and the spacer together as one block. Its lock sits on top. The origin is the instrument's origin.
+  sketch loop_plan on yz(24) { loop = rect(22.4, 45.2, center: [35.5, -8.9], corner: 2) - rect(20.02, 43.02, center: [35.5, -8.9], corner: 2) }
+  loop = extrude(loop_plan, 2.5)
+  sketch lock_plan on xy(12.7) { lock = rect(4.6, 4.8, center: [25.25, 35.5]) }
+  lock = extrude(lock_plan, 3.6)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

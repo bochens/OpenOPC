@@ -38,7 +38,10 @@ part "Base" {
   // Rib that stiffens the frame's free edge.
   sketch rib_plan on yz(-28.9) { rib = polygon([[-31.6, f], [-14.5, f], [-28.4, 19.5], [-31.6, 19.5]]) }
   rib = extrude(rib_plan, 2.4)
-  board_holes = hole(bosses.end, at: [[107, -25], [33, -25], [107, 15], [33, 15]], d: 2.6)
+  board_holes = hole(bosses.end, at: [[33, -25], [107, 15], [33, 15]], d: 2.6)
+  // The probe socket hides the fourth corner from a screwdriver, so a peg holds that corner in place.
+  sketch board_peg_plan on xz(28) { board_peg = circle(d: 2.9, center: [-107, -25]) }
+  board_peg = extrude(board_peg_plan, 1.9, down: true)
 
   // Post for the cover switch.
   sketch post_plan on xy(f) { post = rect(16.2, 4.4, center: [-87.4, 47.1]) + rect(3, 8, center: [-94, 45.5]) }
@@ -68,38 +71,35 @@ part "Base" {
   sketch trap_heads_plan on xz(30) { heads = repeat(rect(7.4, 4.4, center: [43.75, 0]), at: [[0, -0.25], [0, 6.25]]) }
   trap_heads = cut(trap_heads_plan, depth: 6)
 
-  // Spool for the flow tube, standing over the pump. The coil drops onto its shelf and the pressure sensor lies on top.
-  sketch spool_plan on xy(f - 0.5) { spool = circle(d: 29.4, center: [37.4, 31.4]) }
-  spool = extrude(spool_plan, floor_z + 14.5)
-  sketch shelf_plan on xy(-13.4) { shelf = circle(d: 34.2, center: [37.4, 31.4]) - rect(6, 40, center: [19.1, 31.4]) }
-  shelf = extrude(shelf_plan, 2)
-  // Wider foot under the spool, round the pump.
-  sketch spool_foot_plan on xy(f - 0.5) { spool_foot = rect(30, 26, center: [39, 35.2]) }
-  spool_foot = extrude(spool_foot_plan, 27.1)
-  // Tray for the pump's head, lined with 0.5 mm foam to keep vibration away from the optics.
-  sketch tray_plan on xy(f - 0.5) { tray = rect(16, 26, center: [18, 35.5]) }
-  tray = extrude(tray_plan, 10.5)
-  // Tunnel through both, wide for the pump's head and narrow for its motor. It stops short of the lip, which must stay whole to keep light in.
-  // The pump goes in before the filters: join it to the manifold, set both down on the left and slide them straight in, motor first.
-  sketch head_room_plan on yz(30) { head_room = polygon([[24.2, f + 1], [46.8, f + 1], [46.8, f + 22.5], [42.9, f + 24.4], [28.1, f + 24.4], [24.2, f + 22.5]]) }
-  head_room = cut(head_room_plan, depth: 22)
-  sketch motor_room_plan on yz(55.4) { motor_room = rect(19.6, 14, center: [35.5, f + 8]) + circle(d: 19.6, center: [35.5, f + 14.5]) }
-  motor_room = cut(motor_room_plan, depth: 26)
-  // A cable tie runs through this groove, under and over the pump's head. It ends inside the tray, so the lip stays whole.
-  sketch pump_tie_plan on xz(-20) { groove = rect(5, 3.4, center: [14, f + 0.4]) }
-  pump_tie = cut(pump_tie_plan, depth: 26.8)
-  // A cable tie through this hole holds the sensor.
-  sketch sensor_tie_plan on xz(-15) { hole = rect(4, 2, center: [41.7, 11.2]) }
-  sensor_tie = cut(sensor_tie_plan, depth: 45)
+  // Seat for the two pumps, one above the other. They float between soft foam pads, so their shaking stays out of the optics.
+  // They go in from above, and the pump deck closes the seat. The step carries the pad under the lower motor.
+  sketch motor_step_plan on xy(f - 0.5) { motor_step = rect(18, 10, center: [42, 35.5]) }
+  motor_step = extrude(motor_step_plan, 2.5)
+  sketch pump_walls_plan on xy(f - 0.5) {
+    back = rect(41.5, 1.5, center: [31.75, 48.95])
+    front = rect(30, 3.6, center: [39, 21])
+    front_thick = rect(20.5, 6, center: [34.25, 19.8])
+    back_post = rect(7, 4.6, center: [49, 47.4])
+    front_post = rect(8, 5.8, center: [50, 23.3])
+  }
+  pump_walls = extrude(pump_walls_plan, 53.2)
+  // Guides for the two ears of the pump spacer. They stay 1 to 1.5 mm clear of the ears and only catch them in a drop.
+  sketch guide_plan on xy(f - 0.5) { guides = repeat(rect(3, 2.4), at: [[30, 23.5], [39.5, 23.5], [30, 47.5], [39.5, 47.5]]) }
+  guides = extrude(guide_plan, 53.2)
+  // Low step that stiffens the foot of the front wall
+  sketch wall_foot_plan on xy(f - 0.5) { wall_foot = rect(22, 5.5, center: [35, 24.75]) }
+  wall_foot = extrude(wall_foot_plan, 5.5)
+  sketch guide_foot_plan on xy(f - 0.5) { guide_foot = rect(12.5, 2.7, center: [34.75, 23.35]) }
+  guide_foot = extrude(guide_foot_plan, 21)
+  // Three screws hold the deck.
+  sketch deck_post_plan on xy(f - 0.5) { deck_post = rect(7, 5.5, center: [27.5, 20]) }
+  deck_post = extrude(deck_post_plan, 53.2)
+  frame deck_top = place(origin: [0, 0, 14.7], z: [0, 0, 1], x: [1, 0, 0])
+  deck_holes = hole(deck_top, at: [[50, 23.6], [50, 47], [27.5, 19.9]], d: 2.6, depth: 8)
 
   // Cradle for the air manifold, held by one screw from below.
-  sketch cradle_m_plan on xy(f - 0.5) {
-    walls = rect(23.4, 27.3, center: [-12.5, 35.45]) - rect(19.4, 23.3, center: [-12.5, 35.45])
-  }
+  sketch cradle_m_plan on xy(f - 0.5) { rail = rect(15, 1.8, center: [-15.25, 24.3]) }
   manifold_cradle = extrude(cradle_m_plan, 4.9)
-  // Only the two rails stay, so the pump and the manifold can slide in together.
-  sketch cradle_gap_plan on xy(f + 5) { cradle_gap = rect(26, 23.3, center: [-12.5, 35.45]) }
-  cradle_gap = cut(cradle_gap_plan, depth: 5)
 
   // Stand for the two filters, one above the other. They go in from the back, and a cable tie through the small holes holds each.
   // The seats hold the 25.4 body by its middle, so a longer filter fits too.
@@ -122,7 +122,7 @@ part "Base" {
   // Four screws come up through the floor into the optics block. Everything else is printed in or tied down.
   mount_holes = hole(plate.bottom, at: [[-84, 17], [-84, -17], [42, 8], [42, -8]], d: 3.4)
   // One more holds the air manifold.
-  manifold_hole = hole(plate.bottom, at: [[-12.25, -32]], d: 3.4)
+  manifold_hole = hole(plate.bottom, at: [[-15.25, -35]], d: 3.4)
   // Floor slots let air out toward the table, never straight toward an eye.
   sketch vent_plan on xy(f) { slots = repeat(slot(from: [0, -40], to: [0, -24], width: 2.4), at: row(from: [-50, 32], to: [-22, 32], count: 8)) }
   vents = cut(vent_plan, depth: 4)
@@ -144,6 +144,20 @@ part "Base" {
   rear_tie_holes = cut(rear_tie_slots, depth: 20)
   sketch rear_tie_groove_plan on xz(-47.8) { groove = rect(3, 6.8, center: [-93, 16]) }
   rear_tie_groove = cut(rear_tie_groove_plan, depth: 3)
+  // Block that holds the socket for the outside temperature and humidity sensor. The nut sits in the round hollow, so nothing sticks out and the cover still lifts straight up.
+  sketch port_block_plan on xy(f - 0.5) { port_block = rect(4.4, 17, center: [-109.5, -5]) }
+  port_block = extrude(port_block_plan, 25.5)
+  frame port_face = place(origin: [-111.7, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  port_hole = hole(port_face, at: [[5, -22]], d: 7.2, depth: 6)
+  port_hollow = hole(port_face, at: [[5, -22]], d: 13, depth: 2.1)
+  // Pump wires: a strip that stands behind the board, so that they can't move towards the switch cable.
+  sketch pump_tie_plan on xy(f - 0.5) { pump_tab = rect(12, 2.6, center: [-80.35, -29.1]) }
+  pump_tab = extrude(pump_tie_plan, floor_z + 37)
+  // Room for the header's pins at the back of the board.
+  sketch pin_room_plan on xz(28.9) { pin_room = rect(13, 10, center: [-80.35, -23.5]) }
+  pin_room = cut(pin_room_plan, depth: 2)
+  sketch pump_tie_slots on xz(40) { slots = repeat(rect(1.6, 3), at: [[-82.95, 31], [-77.75, 31]]) }
+  pump_tie_holes = cut(pump_tie_slots, depth: 20)
   // Cover screws go in from the sides.
   frame left_side = place(origin: [-111.7, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
   frame right_side = place(origin: [58.2, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
