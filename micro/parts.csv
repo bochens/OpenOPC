@@ -7,7 +7,7 @@ Optics,Condenser lens,"Edmund 36-168, 25 mm, 20 mm focal length",,2,26.25,2,52.5
 Optics,Photodiode row,"Hamamatsu S4111-16R, 16 elements",https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/ssd/s4111-16r_etc_kmpd1002e.pdf,1,40.00,1,40.00,Guess,No price found. Get a quote first
 Optics,Beam trap glass,"Edmund 36-272, absorbing glass, OD 4",https://www.edmundoptics.com/p/4-od-125mm-dia-absorptive-nd-filter/37251/,1,35.75,1,35.75,Checked,Same part as OpenOPC Light
 Optics,Aluminium pieces,Two pieces cut from 1 mm sheet,,1,4.00,1,4.00,Estimate,Laser cooling piece and beam trap strip
-Air path,Blower,"Delta BFB0405HHA-A, 5 V, 40 x 40 x 10 mm",,1,14.69,1,14.69,Checked,Needs about 55 Pa of its 140 Pa
+Air path,Blower,"Delta BFB0405HHA-A, 5 V, 40 x 40 x 10 mm",,1,14.69,1,14.69,Checked,Needs about 69 Pa of its 140 Pa
 Air path,Lens air filter,32 mm disc cut from an N95 or FFP2 mask,,1,2.00,1,2.00,Estimate,Its resistance has not been measured
 "Switches, cables and sensors",Cover and beam trap switches,"Omron D2F-01L-D3, hinge lever, solder lugs",https://www.digikey.com/en/products/detail/omron-electronics-inc-emc-div/D2F-01L-D3/1811799,3,2.60,3,7.80,Checked,Same part as OpenOPC Light
 "Switches, cables and sensors",Laser temperature sensor,"Vishay NTCLE413E2103F520L, 10k",https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/NTCLE413E2103F520L/2348990,1,1.52,1,1.52,Checked,Same part as OpenOPC Light
