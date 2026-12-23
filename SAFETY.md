@@ -129,8 +129,8 @@ J6 only while USB is unplugged.
 - [ ] The main board is revision 6 or later, and R40 and R44 are empty. **Revision 6
       isn't finished yet, so no board can pass this line today.** On revisions 1 to 5,
       a single fault can keep the laser on with a cover switch open (see
-      `electronics/README.md`). Never connect a laser to them. Revision 5 can still
-      be used for tests without a laser.
+      `electronics/README.md`). Never connect a laser to them, and don't order
+      them. If you already have a revision 5, use it only for tests without a laser.
 - [ ] With the power off, resistor R18 measures 1 kohm from end to end. If it is
       2 kohm, R18 or R47 is missing.
 - [ ] With JP1 fitted and the `interlock_test` program from `firmware/` loaded,
