@@ -32,12 +32,21 @@ hold the earlier, larger one.
 
 ## The four compared
 
-**These numbers are calculated, and prices are partly estimates. Nothing has been built or measured yet.** The sizing numbers come from the
-[same test](checks/sizing/SIZING.md) for all four, in the expected case, for ordinary outdoor particles.
+**These numbers are calculated, and prices are partly estimates. Nothing has been built or measured yet.**
+The sizing numbers come from the [same test](checks/sizing/SIZING.md) for all four, in the expected case, for ordinary
+outdoor particles.
+
+- **Nano** fits inside other equipment and costs the least. In return it samples the least air, and
+  can't tell sizes between 0.45 and 0.9 µm apart.
+- **Micro** covers the widest range of sizes and samples the most air, in a small box. In return its size
+  errors are the largest, and nothing holds its air flow steady.
+- **Light** sizes more accurately than Micro and sees smaller particles. Its flash at 0.3 µm stands 71 times above the noise,
+  against 10 times for Micro. A pump and a flow sensor hold its air flow steady. In return it is bigger, costs more and stops at 10 µm.
+- **Trio** sees the smallest particles, and it sizes them in two ways: by brightness and by flight time. In return it is the
+  largest, needs the most power, costs the most and is the least finished.
 
 | | Nano | Micro ¹ | Light | Trio |
 | --- | --- | --- | --- | --- |
-| Best at | fitting inside other equipment | widest size range in a small box | good sizing with one laser | smallest particles, and a second way to size them |
 | **Instrument** | | | | |
 | Outside size, cm | 4.3 x 3.3 x 1.2 | 10.5 x 4.3 x 4.5 | 17.7 x 8.8 x 9 | 18.4 x 10.4 x 10.8 |
 | Power | 5 V, under 1 W | 5 V, about 1 W, 1.7 W at most | 5 V, about 2 W, 4 W at most | 12 V, about 11 W, 19 W at most ² |
@@ -45,14 +54,17 @@ hold the earlier, larger one.
 | **Sizing** | | | | |
 | Designed for, µm | 0.35 to 10 | 0.3 to 40 | 0.3 to 10 | 0.15 to 10 |
 | Smallest particle, half of them counted, µm | 0.31 | 0.26 | 0.18 | 0.11 |
+| Flash at 0.3 µm, times the noise (more is better) | 5 | 10 | 71 | 298 |
 | Largest size error | 8% | 18% | 10% | 17% |
 | Two sizes are told apart if one is larger by | 63% ³ | 51% | 40% | 33% |
 | **Air** | | | | |
 | Moved by | fan | fan | rotary vane pump | rotary vane pump |
+| Flow measured by | length of the flashes | length of the flashes | flow sensor | flow sensor |
+| Flow held steady by | adjusting the fan | not held: 130 to 200 cm³ per minute, depending on the fan | adjusting the pump | adjusting the pump, planned |
+| Clean air around the sample | no | no | yes | yes |
 | Sample volume: air measured per minute, cm³ | 20 | 160 | 60 | 25 |
 | Volume lit by the laser at any moment, mm³ ⁴ | 0.006 | 0.03 | 0.02 | 0.0002 for each laser |
 | Particles per cm³ at which about 10% are missed ⁵ | 10,000 | 2,300 | 2,900 | far above 10,000 |
-| Air volume known from | length of the flashes | length of the flashes | flow meter | flow meter |
 | **Light** | | | | |
 | Laser, and its power at the air | red, 2 mW | red, 7 mW | red, 54 mW | green 25 mW, red 45 mW, violet 120 mW |
 | Flashes are seen by | one bare photodiode | one photodiode with a curved mirror | one photodiode with a curved mirror | six sensors with lenses, at different angles |
