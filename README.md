@@ -50,7 +50,7 @@ outdoor particles.
 | **Instrument** | | | | |
 | Outside size, cm | 4.3 x 3.3 x 1.2 | 10.5 x 4.3 x 4.5 | 17.7 x 8.8 x 9 | 18.4 x 10.4 x 10.8 |
 | Power | 5 V, under 1 W | 5 V, about 1 W, 1.7 W at most | 5 V, about 2 W, 4 W at most | 12 V, about 11 W, 19 W at most ² |
-| Parts cost | about $94 with the board, if you solder it | about $265 with boards | about $517, boards extra | about $1,800, boards and machined parts extra |
+| Parts cost | about $94 with the board, if you solder it | about $265 with boards | about $508, boards extra | about $3,300 to $4,200 with everything, partly estimated ⁷ |
 | **Sizing** | | | | |
 | Designed for, µm | 0.35 to 10 | 0.3 to 40 | 0.3 to 10 | 0.15 to 10 |
 | Smallest particle, half of them counted, µm | 0.31 | 0.26 | 0.18 | 0.11 |
@@ -87,6 +87,7 @@ None of them reports PM2.5 or any other mass yet, only numbers of particles by s
    are lit at once.
 5. Two particles that cross the light together count as one. The firmware corrects for most of this.
 6. Not on Light's present board (r6), which needs a computer to save results.
+7. The bought parts are about $1,800 of this. The rest, boards and machined parts, has no real quote yet.
 
 ## What it looks like
 
