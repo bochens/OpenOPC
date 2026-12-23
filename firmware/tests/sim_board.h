@@ -4,6 +4,7 @@
 #define SIM_BOARD_H
 #include "cover_log.h"
 #include "signal.h"
+#include "sim_card.h"
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -26,6 +27,8 @@ typedef struct {
     bool quiet_signal;           /* constant detector level: runs faster */
     bool usb;                    /* somebody is listening */
     int usb_rate;                /* bytes per ms through an 8 KB queue, 0 = no limit */
+    bool power_up;               /* how the last start came about */
+    bool crystal;                /* of the battery-backed clock */
     int flash_trouble;           /* 1: writes fail. 2: power fails during the write */
     signal_t signal;
     /* what the board does */
@@ -45,6 +48,9 @@ typedef struct {
     int light_ms;                /* time with more than 5 mA */
 } sim_t;
 extern sim_t sim;
+/* The battery-backed clock, in seconds since 1970, 0: not set. It goes on
+ * through sim_reset; the time without power is up to the test. */
+extern uint32_t sim_clock;
 
 void sim_reset(uint64_t seed);   /* power up with everything in order, flash as it was */
 void sim_run(int ms);
@@ -58,4 +64,5 @@ bool sim_saw(const char *text);
 double sim_value(const char *name);
 /* Called every simulated ms after the firmware ran */
 extern void (*sim_hook)(void);
+extern bool sim_in_card_wait; /* the hook was called while the card was busy */
 #endif

@@ -1,6 +1,8 @@
 #include "sim_board.h"
 #include "board_api.h"
+#include "card.h"
 #include "instrument.h"
+#include "sdcard.h"
 #include "sensors.h"
 #include "sizing.h"
 #include <math.h>
@@ -9,9 +11,11 @@
 #include <string.h>
 
 sim_t sim;
+uint32_t sim_clock;
 char sim_log[1 << 20];
 static int log_len;
 void (*sim_hook)(void);
+bool sim_in_card_wait;
 static float block_us;
 
 #define MA_PER_V_ON (1000.0f / 3 / 732 * 100)
@@ -113,6 +117,21 @@ int board_write_room(void)
     return !sim.usb ? -1 : room < 0 ? 0 : room;
 }
 
+bool board_power_up(void) { return sim.power_up; }
+
+bool board_clock_read(date_t *d)
+{
+    *d = date_from_unix(sim_clock);
+    return sim.crystal && sim_clock;
+}
+
+bool board_clock_write(const date_t *d)
+{
+    if (sim.crystal)
+        sim_clock = unix_from_date(d);
+    return sim.crystal;
+}
+
 bool board_cover_needed(void) { return cover_log_needed(sim.cover_log); }
 
 bool board_store_cover_needed(bool needed)
@@ -178,9 +197,10 @@ void sim_reset(uint64_t seed)
     sim.pump_gain = 0.5f;
     sim.supply_v = 5.02f;
     sim.pump_ma = 200;
-    sim.flow_sensor = sim.usb = true;
+    sim.flow_sensor = sim.usb = sim.power_up = sim.crystal = true;
     block_us = 0;
     sim_clear();
+    sim_card_plug();
     instrument_init();
 }
 
@@ -189,6 +209,8 @@ static void step_ms(void)
     laser_in_t in = {0};
     laser_out_t out;
     sim.ms++;
+    if (sim_clock && sim.crystal && sim.ms % 1000 == 0)
+        sim_clock++;
     sim.usb_queue = sim.usb_queue > sim.usb_rate ? sim.usb_queue - sim.usb_rate : 0;
 
     /* hardware: any open switch drops LASER_ARM and discharges C29 */
@@ -243,15 +265,31 @@ static void step_ms(void)
     sim.enable = out.enable;
     sim.set_connected = out.set_connected;
     sim.set_v = out.set_v;
-    instrument_poll();
+}
+
+static void hook(void)
+{
     if (sim_hook)
         sim_hook();
 }
 
+/* Time goes on while the main loop waits for the card. */
+void card_wait(void)
+{
+    step_ms();
+    instrument_drain();
+    sim_in_card_wait = true;
+    hook();
+    sim_in_card_wait = false;
+}
+
 void sim_run(int ms)
 {
-    while (ms--)
+    for (uint32_t end = sim.ms + (uint32_t)ms; (int32_t)(end - sim.ms) > 0;) {
         step_ms();
+        instrument_poll();
+        hook();
+    }
 }
 
 void sim_lift_cover(void)

@@ -21,6 +21,7 @@ const config_item_t config_items[] = {
     {"gain_ratio", offsetof(config_t, gain_ratio), 12, 20, "high gain / low gain"},
     {"sigma", offsetof(config_t, threshold_sigma), 4, 20, "threshold in noise widths"},
     {"min_na", offsetof(config_t, threshold_min_na), 0.1f, 100, "lowest threshold, nA"},
+    {"autostart", offsetof(config_t, autostart), 0, 1, "1: measure after every power-up, without a command"},
     {"size_calibrated", offsetof(config_t, size_calibrated), 0, 1, "1 after checking with spheres"},
     {"flow_calibrated", offsetof(config_t, flow_calibrated), 0, 1, "1 after checking with a flow meter"},
 };
@@ -32,6 +33,7 @@ static bool is_whole(const config_item_t *it)
     return it->offset == offsetof(config_t, monitor) ||
            it->offset == offsetof(config_t, hold_light) ||
            it->offset == offsetof(config_t, particles) ||
+           it->offset == offsetof(config_t, autostart) ||
            it->offset == offsetof(config_t, size_calibrated) ||
            it->offset == offsetof(config_t, flow_calibrated);
 }

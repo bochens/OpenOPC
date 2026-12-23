@@ -338,10 +338,10 @@ static void card_trouble(void)
     one_result();
     CHECK(sim_saw("does not take data"), "%s", sim_log);
     /* one that is not formatted */
-    memset(&sim_card, 0, sizeof sim_card);
-    sim_card.there = true;
+    sim_card_format(true, -1);
     fresh(3, 300, 0.5);
     sim_run(12000);
+    CHECK(card_state() == CARD_NONE, "%s", card_state_text(card_state()));
     sim_run(100);
 }
 

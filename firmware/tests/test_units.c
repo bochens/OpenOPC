@@ -16,6 +16,9 @@ int checks_failed;
 static char sent[2000];
 bool board_write(const char *t, int len) { memcpy(sent, t, (size_t)len); sent[len] = 0; return true; }
 
+bool board_clock_read(date_t *d) { (void)d; return false; }
+bool board_clock_write(const date_t *d) { (void)d; return false; }
+
 static uint8_t crc(const uint8_t *b)
 {
     uint8_t c = 0xFF;
@@ -278,6 +281,29 @@ static void report(void)
     CHECK(base64(b, (const uint8_t *)"any c", 5) == 8 && !strcmp(b, "YW55IGM="), "%s", b);
 }
 
+static void dates(void)
+{
+    static const struct { uint32_t t; date_t d; int weekday; } known[] = {
+        {1735689600, {2025, 1, 1, 0, 0, 0}, 3},     {1835395199, {2028, 2, 28, 23, 59, 59}, 1},
+        {1835395200, {2028, 2, 29, 0, 0, 0}, 2},    {1835481600, {2028, 3, 1, 0, 0, 0}, 3},
+        {1800000000, {2027, 1, 15, 8, 0, 0}, 5},    {4102444799, {2099, 12, 31, 23, 59, 59}, 4},
+    };
+    for (int i = 0; i < 6; i++) {
+        date_t d = date_from_unix(known[i].t);
+        CHECK(!memcmp(&d, &known[i].d, sizeof d), "%u: %d-%d-%d %d:%d:%d", known[i].t, d.year,
+              d.month, d.day, d.hour, d.minute, d.second);
+        CHECK(date_weekday(&d) == known[i].weekday, "%u: day %d", known[i].t, date_weekday(&d));
+    }
+    int last = 0;
+    for (uint32_t t = CLOCK_MIN; t < CLOCK_MAX - 86399; t += 86399) {
+        date_t d = date_from_unix(t);
+        CHECK(unix_from_date(&d) == t, "%u", t);
+        int day = d.year * 400 + d.month * 32 + d.day;
+        CHECK(day >= last, "%u goes back", t);
+        last = day;
+    }
+}
+
 int main(void)
 {
     sensors();
@@ -287,5 +313,6 @@ int main(void)
     vane_pump();
     offset();
     report();
+    dates();
     return CHECKS_DONE();
 }

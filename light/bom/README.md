@@ -1,6 +1,6 @@
 # Parts list
 
-Everything needed to build OpenOPC Light. Nothing has been bought or fitted yet.
+Everything needed to build OpenOPC Light.
 
 - `parts-to-buy.csv`: optics, air path, sensors, cables, screws and printing material
 - `printed-parts.csv`: the 3D printed parts and printed tools

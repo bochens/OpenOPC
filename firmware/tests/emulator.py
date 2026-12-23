@@ -5,7 +5,8 @@ for the parts of the chip around the processor. That finds crashes, endless loop
 memory. It can't show that the stand-ins behave as the real chip does. USB is left out. Interrupts come at random moments,
 also inside each other, as on the chip.
 
-An instrument makes a subclass of Chip with its own circuit: see nano/firmware/tests/emulate.py. Needs unicorn and numpy.
+An instrument makes a subclass of Chip with its own circuit: see emulate.py here and in nano/firmware/tests.
+Needs unicorn and numpy.
 """
 import struct
 import subprocess
@@ -276,6 +277,100 @@ class Chip:
     def print_times(self):
         for k, v in sorted(self.busy.items()):
             print("       %-6s %6d times, longest %4.0f us, mean %4.0f us" % (k, len(v), max(v) / MHZ, np.mean(v) / MHZ))
+
+
+def crc(data, bits, poly, value=0):
+    top = 1 << bits - 1
+    for byte in data:
+        for k in range(8):
+            value = (value << 1 & 2 * top - 1) ^ (poly if bool(value & top) != bool(byte << k & 128) else 0)
+    return value
+
+
+class Card:
+    """A memory card on SPI, formatted as FAT32"""
+
+    def __init__(self):
+        self.block, self.idle, self.tries, self.app = {}, True, 0, False
+        self.cmd, self.reply, self.data, self.at = bytearray(), bytearray(), None, 0
+        self.fastest_start, self.writes, self.busy = 0, 0, 0
+        fat, size = 640, 81920
+        boot = bytearray(512)
+        boot[0:11] = b"\xeb\x58\x90MSDOS5.0"
+        struct.pack_into("<HBHBHHBHHHII", boot, 11, 512, 1, 32, 2, 0, 0, 0xF8, 0, 63, 255, 0, size)
+        struct.pack_into("<IHHIHH", boot, 36, fat, 0, 0, 2, 1, 6)
+        boot[64], boot[66] = 0x80, 0x29
+        boot[82:90] = b"FAT32   "
+        boot[510:] = b"\x55\xaa"
+        self.block[0] = bytes(boot)
+        for k in (32, 32 + fat):
+            self.block[k] = struct.pack("<III", 0x0FFFFFF8, 0x0FFFFFFF, 0x0FFFFFFF) + bytes(500)
+        self.root = 32 + 2 * fat
+
+    def command(self):
+        c, v = self.cmd[0] & 63, int.from_bytes(self.cmd[1:5], "big")
+        assert self.cmd[5] == crc(self.cmd[:5], 7, 9) * 2 + 1, "wrong check byte for the card"
+        app, self.app, r = self.app, False, bytes([self.idle])
+        if c == 0:
+            self.idle, r = True, b"\x01"
+        elif c == 8:
+            r += bytes(self.cmd[1:5])
+        elif c == 55:
+            self.app = True
+        elif c == 41 and app:
+            self.tries += 1
+            self.idle = self.tries < 4
+            r = bytes([self.idle])
+        elif c == 58:
+            r += b"\xc0\xff\x80\x00"
+        elif c == 13:
+            r += b"\x00"
+        elif c == 17:
+            b = self.block.get(v, bytes(512))
+            r += b"\xff\xfe" + b + struct.pack(">H", crc(b, 16, 0x1021))
+        elif c == 24:
+            self.at, self.data = v, bytearray()
+        else:
+            r = b"\x04"
+        self.reply = bytearray(b"\xff" + r)
+
+    def byte(self, out, selected):
+        if not selected:
+            self.cmd.clear()
+            self.reply.clear()
+            return 0xFF
+        if self.reply:
+            return self.reply.pop(0)
+        if self.busy:
+            self.busy -= 1
+            return 0
+        if self.data is not None:
+            if self.data or out == 0xFE:
+                self.data.append(out)
+            if len(self.data) == 515:
+                b = bytes(self.data[1:513])
+                ok = crc(b, 16, 0x1021) == int.from_bytes(self.data[513:], "big")
+                self.block[self.at], self.data = b, None
+                self.reply = bytearray(b"\x05" if ok else b"\x0b")
+                self.writes, self.busy = self.writes + 1, 200
+            return 0xFF
+        if self.cmd or out & 0xC0 == 0x40:
+            self.cmd.append(out)
+            if len(self.cmd) == 6:
+                self.command()
+                self.cmd.clear()
+        return 0xFF
+
+    def file(self, number):
+        directory = self.block.get(self.root, bytes(512))
+        for k in range(0, 512, 32):
+            e = directory[k:k + 32]
+            if e[:11] == b"OPC%05dTXT" % number:
+                first = struct.unpack_from("<H", e, 26)[0] | struct.unpack_from("<H", e, 20)[0] << 16
+                size = struct.unpack_from("<I", e, 28)[0]
+                # the only file that grows: its blocks follow each other
+                return b"".join(self.block.get(self.root + first - 2 + i, bytes(512)) for i in range(size // 512 + 1))[:size]
+        return b""
 
 
 failed = 0

@@ -13,13 +13,15 @@ include(FetchContent)
 FetchContent_Declare(fatfs GIT_REPOSITORY https://github.com/STMicroelectronics/stm32-mw-fatfs
   GIT_TAG r0.16_stm32cube_20261120 GIT_SHALLOW ON SOURCE_SUBDIR none)
 FetchContent_MakeAvailable(fatfs)
-add_library(files OBJECT ${fatfs_SOURCE_DIR}/source/ff.c)
-target_include_directories(files PUBLIC core SYSTEM PUBLIC ${fatfs_SOURCE_DIR}/source)
-
-# Counting is shared with OpenOPC Light. design.h replaces Light's numbers.
+# Counting and the memory card are shared with OpenOPC Light. design.h replaces
+# Light's numbers.
 set(LIGHT ${CMAKE_SOURCE_DIR}/../../firmware)
+add_library(files OBJECT ${fatfs_SOURCE_DIR}/source/ff.c)
+target_include_directories(files PUBLIC ${LIGHT}/core SYSTEM PUBLIC ${fatfs_SOURCE_DIR}/source)
+
 set(SHARED ${LIGHT}/core/detector.c ${LIGHT}/core/capture.c ${LIGHT}/core/sizing.c
-  ${LIGHT}/core/report.c ${LIGHT}/core/sensors.c ${LIGHT}/core/cover_log.c)
+  ${LIGHT}/core/report.c ${LIGHT}/core/sensors.c ${LIGHT}/core/cover_log.c
+  ${LIGHT}/core/card.c ${LIGHT}/core/sdcard.c)
 file(GLOB CORE CONFIGURE_DEPENDS core/*.c)
 add_library(core OBJECT ${CORE} ${SHARED})
 target_link_libraries(core PUBLIC files)
@@ -32,7 +34,7 @@ if(CMAKE_CROSSCOMPILING)
 else()
   enable_testing()
   find_library(M m)
-  add_library(sim OBJECT tests/sim_board.c tests/sim_card.c)
+  add_library(sim OBJECT tests/sim_board.c ${LIGHT}/tests/sim_card.c)
   target_include_directories(sim PUBLIC tests ${LIGHT}/tests)
   target_link_libraries(sim PUBLIC core)
   target_compile_options(sim PRIVATE -Wall -Wextra)
