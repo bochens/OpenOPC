@@ -1,0 +1,193 @@
+# OpenOPC Micro firmware
+
+The program for the processor on Micro's main board (STM32G474CE). It counts and sizes the flashes, keeps the laser's light
+steady, and writes results to a memory card, to the host's serial lines and to USB.
+
+> **It has never run on a real board**, because none has been built. It is tested on simulated electronics and on an
+> emulated processor. The [list of checks for the real board](#what-only-the-real-board-can-show) comes before the laser is
+> plugged in. Treat an open instrument as a class 3B laser.
+
+It is written for Micro's newer design with one curved mirror, a 10 mW laser and a sensor board with three signals. If the drawings in
+`../cad` still show two lenses, they are of the older design, and this program does not fit its board.
+
+The code that finds, sizes and reports flashes is shared with [OpenOPC Light](../../firmware/). This folder holds what is
+different: the laser, the third signal, the air speed, the memory card, the size table, the commands and the pins.
+
+## Try it without hardware
+
+Needs CMake and a C compiler. The first build downloads FatFs, which writes the files on the card. From this folder:
+
+```sh
+cmake -B build/host && cmake --build build/host
+ctest --test-dir build/host -j4
+```
+
+## Build and load
+
+Install `arm-none-eabi-gcc` with newlib. The first build downloads its [outside code](../../THIRD_PARTY.md) at fixed versions.
+
+```sh
+cmake -B build/board -DCMAKE_TOOLCHAIN_FILE=../../firmware/board/arm-gcc.cmake
+cmake --build build/board
+```
+
+**Unplug the laser (J6) before loading a program.** The chip's built-in loader uses some of the pins of the laser circuit.
+
+1. Take all power away, from USB and from the host plug, and unplug J6.
+2. Join the test pads TP11 (BOOT0) and TP10 (3.3 V), and plug in USB.
+3. `dfu-util -a 0 -s 0x08000000:leave -D build/board/micro.bin`
+4. Take the power away, remove the wire from TP11, plug in USB and check that `status` answers.
+5. Take the power away again and plug in J6.
+
+A debugger on TP7 (SWDIO), TP8 (SWCLK), TP9 (NRST) and TP6 (ground) works too, also with J6 unplugged. Settings are kept in the program
+memory and survive loading.
+
+## Commands
+
+The serial lines run at 115200 baud, 8 data bits, no parity. USB shows up as a serial port. Each command is a line of text
+and each answer a line of JSON. The answer goes back to where the command came from, and results go everywhere.
+
+| Command | What it does |
+| --- | --- |
+| `start`, `stop` | Fan, laser, settling, then one result every `interval` seconds |
+| `status` | All readings, and why the laser is off |
+| `laser setup MA` | Laser alone at a fixed current, to find the light to store |
+| `laser store`, `laser clear` | Remember today's light, current and stray light, or forget them |
+| `laser on`, `laser off` | Hold the stored light, with all checks |
+| `laser focus MA` | JP1 off: 16 mA at most, for 30 s, to focus the laser. Only with the cover closed. Turn the focus wheel only with the power unplugged |
+| `laser test MA resistor` | For a 47 ohm resistor in place of the laser. Stops if it sees a laser |
+| `fan on`, `fan off` | |
+| `flow CM3_S` | While measuring: what a flow meter shows at the inlet |
+| `time SECONDS` | Set the clock, in seconds since 1970 (`date +%s`). It is lost with the power |
+| `pulses off`, `list`, `raw` | Send every pulse; `raw` adds its samples and needs USB |
+| `burst` | Some samples of all three signals in a row |
+| `get`, `set NAME VALUE`, `save`, `defaults` | Settings. `save` keeps them after power-off |
+
+Settings can't be changed while measuring. Give plain numbers: `20mA` is refused.
+
+**Memory card.** If a card is in the slot (FAT32, up to 32 GB), every result and every message is also written to a file, `OPC00001.TXT` and so
+on, a new one after each power-up. No computer is needed. Data reach the card every 10 s, so a power cut costs 10 s at most. A
+card that is missing, full or broken stops nothing: a message says so, and the program tries again every 10 s.
+
+**Starting by itself.** With `set autostart 1` and `save`, the instrument starts to measure 5 s after the power comes on. **This switches the
+laser on without a command**, so it is off by default. Set it only after step 4 of the [setup](#set-up-a-new-instrument), when every
+reading was below 0.2 mW. All checks still apply, and after a stop it does not try again. It does not start by itself after the watchdog
+has reset the chip, because then something was wrong.
+
+After the cover was opened, the program checks that its switches really opened. If one did not, it refuses to start, also after a
+power cut. A new board starts out this way: open and close the cover once before the first start. A stuck
+front switch is noticed when the cover comes off, because the trap's switch stays closed. **A stuck trap switch goes unseen.** The
+photodiode at the trap should then still stop normal use, but don't rely on it: test each switch by hand, as in step 3
+[below](#what-only-the-real-board-can-show), and again whenever the trap has been out.
+
+## Set up a new instrument
+
+Do this once, at 20 to 25 °C, with the cover on and **after** the checks 1 to 9 below. Every laser is a little different, so
+the instrument has to learn its own.
+
+**Cover on and trap in place. Wear laser glasses with OD 2 or more from 650 to 665 nm. Don't look into the inlet, and put nothing shiny in it.**
+
+1. Fit JP1. The electronics then allow 35 mA at most. Send `laser setup 10`, then 2 mA more at a time. While the laser is on, a new
+   `laser setup` changes the current. Once laser light has begun, `status` shows `laser_threshold_ma`, the current at which it
+   began (12 mA is typical). If there is none at 24 mA, stop: check the laser, and the photodiode at the trap.
+2. Set the threshold plus 10 mA. By the diode's data sheet this gives 4 to 10 mW, usually 7.5 mW. **10 mW is the diode's limit**, so the program goes no higher
+   than 10.5 mA above the threshold.
+3. Let the laser and the box warm up for ten minutes, and send `laser setup` once more with the same current. Then `laser store`, `laser off`, `save`. In normal use the program never
+   sets more than this stored current. A laser that is later warmer than at this step gives less light, and the sizes are corrected for it.
+4. Switch the laser on again (`laser on`) and measure around the box and above the inlet with a laser power meter that
+   reads down to 0.01 mW. **Every reading must be below 0.2 mW.** Until then, keep the glasses on.
+5. `start`, in ordinary room air. Once the results show `flash_us`, hold a flow meter to the inlet and send `flow` with its reading in cm³/s. From
+   then on the air is worked out from the length of the flashes. `save` after `stop`.
+6. With calibration spheres, send `set particles 0` and correct `size_scale` until the size is right. Then `set particles 1`,
+   `set size_calibrated 1` and `save`.
+
+Until steps 5 and 6 are done, every result says so.
+
+## How it works
+
+**Laser.** It is off after power-up and after every stop, and only a new command brings it back (or `autostart`, see above). Before each start the program
+checks that all lines read what they should. The current then rises in small steps. A photodiode beside the light trap sees a
+faint reflection from the trap's black glass. It shows where laser light begins and how fast it grows, and both must be near the
+stored values.
+
+After that the program holds the light steady by small changes of the current, but never above the stored current. The laser goes off, and stays off, when
+
+- a switch opens. The three switches do this without the program, and the program makes sure that closing them does not bring
+  the light back;
+- the current is above its limit, or is not what was asked for;
+- the light in the trap falls below half of the stored value, or jumps by 25%. This takes 30 ms;
+- the stray light on the detector jumps, or is far more than was stored;
+- the laser's holder is below -5 °C or above 55 °C, or its temperature sensor is missing;
+- the detector's samples stop, or a line of the laser circuit reads what it can't.
+
+A watchdog resets the chip if the program hangs for 250 ms, and that lets the enable line fall. The photodiode at the trap does not
+protect eyes: it only shows that the light still arrives where it should. While the current rises, for up to 3.5 s, the light in the trap is not watched closely.
+
+**Three signals.** The brightest flash is 10,000 times as bright as the faintest. One amplifier signal serves up to 0.12 µA of photocurrent (particles
+up to about 6 µm), the second up to 0.63 µA, and the third beyond. `core/merge.c` joins the last two.
+
+**Air.** The fan is only on or off, and there is no flow meter. A particle crosses a sheet of light of known thickness, so a longer flash means slower
+air. The median length of the flashes of 0.35 to 1 µm particles is compared with the one stored by the command `flow`. This needs
+500 flashes, so in clean air the stored flow is used, and the result says so.
+
+**Size.** The height of a flash is compared with a table for outdoor particles, and corrected for the present light. Balls of 0.41 to 0.54 µm all give the same
+light in this design. No program can sort them, so there is one class from 0.40 to 0.60 µm, and **no edge at 0.5 µm**. Neighbouring classes
+also mix elsewhere: two sizes are told apart if one is about 1.5 times the other. Add up neighbours before you read much into one class.
+
+| Folder | Content |
+| --- | --- |
+| `core/` | Laser rules, signals, air, memory card, settings, commands, the numbers of Micro's sensor board |
+| `board/` | Pins, converters, both ports, card and air sensor. A new board should need changes only here |
+| `bench/` | A separate program that tries to defeat the switches, for use with a resistor only |
+| `tests/` | The simulated instrument and the tests |
+| `tools/` | Maker of the size table |
+
+## What the simulation shows
+
+These numbers show that the code does what it should with calculated signals. They are not measurements.
+
+- **Laser faults.** 18 tests with a wrong current, stuck switches and lines, a missing or misleading trap photodiode, stray light, heat and
+  more. The laser went off, or never came on. In four long runs with random commands and faults it never came on without a new
+  command, and no limit was passed. During setup the photodiode at the trap may be nearly dead. The program then stops at 28 mA, which is 23 mW with
+  the strongest diode of the data sheet. With all 27 combinations of the best and worst values of the diode's data sheet, the light never passed 10.0 mW.
+- **Memory card.** The files were read back by a computer's own tools. A missing, full or broken card, and one pulled out while writing, did not disturb the counting.
+- **Particles through the real circuit** (`tests/chain_test.py`): the light of each particle from the [sizing test](../../checks/sizing/SIZING.md),
+  the response of the sensor board from its schematic, and this program. The full list is in [`tests/chain_test_output.txt`](tests/chain_test_output.txt).
+  - 95% of 0.30 µm particles are found, 74% at 0.28 µm and 14% at 0.25 µm.
+  - Outdoor particles of 0.35 to 35 µm come out within 10% of their size on average, except that 0.5 µm reads 0.43 µm, for the reason above.
+  - Made-up city air, smoke and dust are counted 13 to 17% too high above 0.3 µm. Many particles are just below 0.3 µm, and some of them look a little
+    larger than they are. The volume of the particles from 0.3 to 2.5 µm, which PM2.5 follows, is 110% of the real one in city air, 131% in smoke and 101% in dust.
+  - Particles that are not like the table shift the counts: -6% for moist ones and +30% for sulfate-like ones in the same air.
+  - In dust, only three quarters of the particles above 5 µm were counted there. The rest landed in smaller classes, because this dust absorbs some light.
+  - No false counts in 5 minutes of air without particles.
+  - After a very bright flash the most sensitive signal needs 10 ms to recover. If particles above 20 µm come less than 2 ms apart, 10 to 20% false small counts appear with them.
+- **The compiled program on an emulated processor** (`tests/emulate.py`): start, switch check, laser setup, saving, measuring, card, air sensor, an opened cover,
+  a restart by the watchdog and a power cut. The parts of the chip around the processor are simple stand-ins there, and USB is left out, so this
+  finds crashes and forgotten settings, not wrong assumptions about the chip. The answers are in [`tests/emulate_output.txt`](tests/emulate_output.txt).
+- The program takes 85 KB of the 124 KB set aside for it and 84 KB of 96 KB of main memory. By count of instructions, finding flashes takes about 60% of the processor's time.
+
+## What only the real board can show
+
+**The laser is not plugged in for steps 1 to 9.** A 47 ohm, 1/4 W resistor sits in its place, between pins 1 and 3 of J6. The program
+`interlock_test.bin` in step 3 drives the laser lines on purpose and must never be loaded on a board with a laser.
+
+1. **Ports.** `status` answers on the serial lines and on USB. The time in the results should agree with a clock to 1%.
+2. **Laser lines at rest.** Cover and trap closed, JP1 fitted: the voltage across the resistor must stay below 0.1 V through power-up, reset and
+   loading a program.
+3. **Switches.** Load `interlock_test.bin`. The lamp blinks for 5 s, then it is steady and the program drives the lines the wrong way.
+   First the control: with all three switches closed there must be at least 1.3 V across the resistor. Without it, a dead board would
+   pass this test. Then open **each of the three switches by itself**: the voltage must fall below 0.1 V every time. A reading counts
+   only while the lamp is steady: the program stops after 10 minutes. Repeat the control at the end.
+4. **The normal program and the switches.** Load `micro.bin` and use `laser test 15 resistor`. Opening any switch must stop
+   the current, and closing it must not bring it back. `status` names the reason.
+5. **Current.** Compare `laser_ma` with a meter at 8, 15 and 30 mA. Without JP1, 30 mA must be refused.
+6. **Watchdog.** Halt the program with the debugger while the resistor carries current. The current must stop within 0.3 s.
+7. **Processor time.** `status` must answer without delay while `pulses list` runs in smoky air, and `pulses_lost` must stay 0.
+8. **Memory card.** Try several makes. Pull the card out while it writes, and cut the power many times. The files must open on a computer.
+9. **Settings.** `save`, take the power away, `get`. Hold the rear switch down while the others open: `laser test` must then refuse, also after
+   a power cut. Then cut the power many times during `save`. The instrument must start every time.
+10. **With the laser:** the steps under [Set up a new instrument](#set-up-a-new-instrument). Then watch `light` in the results while the box
+    warms up. Take a `burst` in clean air and look for flicker, for steps every 1 ms, and at `noise_na` (0.05 nA expected).
+11. **Air.** Cover the inlet by half and check that `flow_cm3_s` follows a flow meter. The air sensor sits near warm parts: compare `air_c` with a thermometer.
+
+The USB id 1209:0001 is for testing only and has to be replaced before anyone sells or hands out boards.

@@ -17,8 +17,15 @@
 
 #define DET_SAMPLE_HZ 1000000u
 #define DET_HISTORY 16
-#define DET_FIND_GAIN 64   /* the finding filter sums 8 x 8 samples */
-#define DET_HEIGHT_GAIN 4  /* the height filter sums 4 samples */
+/* Lengths of the two filters, as powers of two. Shorter flashes need shorter
+ * filters: another instrument's design.h can set its own. */
+#ifndef DET_FIND_BITS
+#define DET_FIND_BITS 3    /* two running sums of 8 samples */
+#define DET_HEIGHT_BITS 2  /* one of 4 samples */
+#endif
+#define DET_FIND_LEN (1 << DET_FIND_BITS)
+#define DET_FIND_GAIN (1 << 2 * DET_FIND_BITS)
+#define DET_HEIGHT_GAIN (1 << DET_HEIGHT_BITS)
 
 enum {
     PULSE_LOW_GAIN = 1,    /* high gain was full, height is from low gain */

@@ -13,7 +13,7 @@ and the shapes and sizes may still change. The picture shows earlier housings of
 - **OpenOPC Light** is the first instrument and the most complete design. It uses a small
   pump and a built-in flow meter. This page is about Light.
 - **[OpenOPC Micro](micro/README.md)** is a concept with a fan instead of a pump and a
-  wider size range.
+  wider size range. Its firmware was tested only on simulated electronics.
 - **[OpenOPC Nano](nano/README.md)** is a module of 4.3 x 3.3 x 1.2 cm that goes inside other equipment.
   It has a routed board, and firmware that was tested only on simulated electronics.
 - **[OpenOPC Trio](trio/README.md)** has three lasers in a row. It is meant to size particles by their
@@ -74,7 +74,7 @@ which ends inside the box, and leaves through slots in the floor. The box has no
   - `analysis/`: calculations for the light, signal, noise, air, heat and laser safety, with their
     output. `instrument_model.py` estimates the whole instrument and makes the pulse height
     table used by the firmware
-- `micro/`: the OpenOPC Micro concept: calculations, 3D model and parts list
+- `micro/`: the OpenOPC Micro concept: calculations, 3D model, firmware and parts list
 - `nano/`: OpenOPC Nano: 3D model, board, firmware, calculations and parts list
 - `trio/`: OpenOPC Trio: 3D model, calculations and parts list
 - `electronics/`: KiCad detector board and main board for Light, see its

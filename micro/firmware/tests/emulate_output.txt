@@ -1,0 +1,34 @@
+$ python tests/emulate.py build/board/micro
+  ok   starts, and answers on the serial lines
+  ok   finds the memory card, clock at 332 kHz at first
+  ok   the card starts at 400 kHz or less
+  ok   laser on in setup: 21.0 mA, 7.5 mW
+  ok   laser off by command
+  ok   air and laser start
+       {"type":"result","time_s":26.6,"seconds":1.00,"per_cm3":1024.592,"per_cm3_error":20.255,"size_table":"outdoor air, index 1.50","edges_um":[0.30,0.35,0.40,0.60,0.72,0.86,1.00,1.25,1.50,1.80,2.20,2.50,3.00,3.70,4.50,5.50,6.60,8.00,10.00,12.50,16.00,20.00,28.00,40.00],"bins_per_cm3":[0.000,0.000,0.000,0.000,0.000,0.000,983.427,8.900,7.282,0.405,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,24.579],"bin_counts":[0,0,0,0,0,0,2469,22,18,1,0,0,0,0,0,0,0,0,0,0,0,0,51],"below":0,"above":0,"spikes":2,"too_long":0,"air_c":23.0,"humidity":45,"flow_cm3_s":2.690,"flash_us":null,"live":0.9553,"light":1.001,"laser_ma":20.94,"laser_c":25.0,"stray_na":20.2,"noise_na":0.0485,"smallest_um":0.28,"gain_ratio":null,"supply_v":5.02,"results_lost":0,"warnings":["size not calibrated","flow not calibrated"]}
+  ok   gives results, laser at 7.46 mW
+  ok   reads the air sensor
+  ok   3 pulses on the trigger line
+  ok   cover switch opened: both laser pins off within 3 ms
+  ok   stays off when the switch closes again
+  ok   3751 bytes in the file on the card, 4 results
+  ok   stack: 16920 of 20464 bytes never used
+       COVER       2 times, longest    1 us, mean    0 us
+       DMA     39162 times, longest 1268 us, mean  598 us
+       TIM7    40146 times, longest   15 us, mean    8 us
+       USART    2882 times, longest  589 us, mean    2 us
+  ok   longest time between watchdog signals 24 ms of 250
+  ok   flash written only where it was erased
+  ok   the two sense pins were never outputs
+  ok   after a restart by the watchdog it does not start by itself
+  ok   after a power cut it does, with the stored light: 7.50 mW
+RESULT: pass
+
+$ python tests/emulate.py build/board/interlock_test
+  ok   waits 5 s before it drives anything
+  ok   drives all lines: 35 mA with everything closed
+  ok   trap switch open: it still drives, and no current flows
+  ok   front switch open: it still drives, and no current flows
+  ok   rear switch open: it still drives, and no current flows
+  ok   stops when it sees the laser's thermistor
+RESULT: pass
