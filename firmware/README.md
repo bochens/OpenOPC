@@ -115,6 +115,13 @@ height comes from the high-gain channel, or from the low-gain one when the
 first is full. Pulses too short or too long to be a particle are counted
 separately and not sized.
 
+**Smallest size.** The threshold follows the measured noise, down to `min_na`
+(0.2 nA). `smallest_um` in every result is the size at which about half of the
+particles are found. Particles between that and 0.3 µm are counted in `below`.
+They are not in `per_cm3`, which starts at the first size class, 0.3 µm. A
+warning appears when noise hides particles above 0.3 µm, and another when many
+pulses are rejected as too short to be particles.
+
 **Size.** The height is compared with a calculated table made from
 `light/analysis/pulse_height_table.csv`, times `size_scale`. How bright a
 particle is depends on its size and also on its refractive index, which says how
@@ -197,14 +204,17 @@ signals (noise 0.23 nA, pulses of 5.2 nA at 0.3 µm). They are not measurements.
   Published values for dry outdoor particles are mostly
   [1.49 to 1.55](https://doi.org/10.5194/amt-14-4517-2021). Moist particles have
   taken up water (1.33) and lie lower.
-- No false counts in 60 s of filtered air, in each of 7 cases with more stray
+- Smallest size, with the calculated noise: 91% of 0.18 µm calibration spheres
+  are found, and 33% of outdoor particles of that size. At 0.20 µm all are found.
+  Laser flicker and stray light will decide this on the real instrument.
+- One false count in 2 hours of filtered air, spread over 7 cases with more stray
   light, laser flicker, 100 Hz hum or amplifier noise.
 - Of 595 particles/cm³ it reports 594, of 5020 it reports 4924.
 - 538 of 538 electrical spikes were rejected.
 - The laser stopped in every simulated fault: covers, a stuck switch, wrong
   current, heat, stray light, missing trap glass, lost samples. In 2 simulated
   hours of random commands and faults it never came on without a new command.
-- The program takes 79 KB of the 124 KB set aside for it and 88 of 96 KB of
+- The program takes 80 KB of the 124 KB set aside for it and 89 of 96 KB of
   main memory.
 
 ## What only the real board can show

@@ -20,7 +20,7 @@ const config_item_t config_items[] = {
     {"size_scale", offsetof(config_t, size_scale), 0.02f, 20, "measured / calculated pulse height"},
     {"gain_ratio", offsetof(config_t, gain_ratio), 12, 20, "high gain / low gain"},
     {"sigma", offsetof(config_t, threshold_sigma), 4, 20, "threshold in noise widths"},
-    {"min_na", offsetof(config_t, threshold_min_na), 0.2f, 100, "lowest threshold, nA"},
+    {"min_na", offsetof(config_t, threshold_min_na), 0.1f, 100, "lowest threshold, nA"},
     {"size_calibrated", offsetof(config_t, size_calibrated), 0, 1, "1 after checking with spheres"},
     {"flow_calibrated", offsetof(config_t, flow_calibrated), 0, 1, "1 after checking with a flow meter"},
 };
@@ -81,7 +81,7 @@ void config_defaults(config_t *c)
     c->size_scale = 1;
     c->gain_ratio = 16;
     c->threshold_sigma = 6;
-    c->threshold_min_na = 1.0f;
+    c->threshold_min_na = 0.2f;
 }
 
 static uint32_t crc32(const void *data, uint32_t n)

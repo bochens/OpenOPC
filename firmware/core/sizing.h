@@ -20,7 +20,7 @@
 typedef enum { PARTICLES_SPHERES, PARTICLES_AIR, PARTICLE_KINDS } particles_t;
 
 /* Calculated response, made by tools/make_response_table.py */
-#define RESPONSE_POINTS 71
+#define RESPONSE_POINTS 83
 typedef struct { const char *name; float na[RESPONSE_POINTS]; } response_t;
 extern const float response_um[RESPONSE_POINTS];
 extern const response_t response_tables[PARTICLE_KINDS];

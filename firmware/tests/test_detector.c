@@ -10,7 +10,7 @@ int checks_failed;
 
 static detector_cfg_t cfg = {
     .threshold_sigma_x16 = 96,
-    .threshold_min = (int32_t)(1.0f / HI_NA_PER_COUNT * 64 * 0.81f),
+    .threshold_min = (int32_t)(0.2f / HI_NA_PER_COUNT * 64 * 0.81f),
     .hi_full = 3900, .lo_full = 2850,
     .width_min_x16 = 96, .width_max_x16 = 640, .length_max = 400,
 };
@@ -111,6 +111,28 @@ static void sizes(void)
     sizes_of(PARTICLES_AIR);
 }
 
+/* Below the first size class: how small can it still count? */
+static void small(void)
+{
+    static const double um[] = {0.16, 0.18, 0.20, 0.22, 0.25};
+    printf("size um  spheres found  outdoor particles found\n");
+    for (int i = 0; i < 5; i++) {
+        double found[PARTICLE_KINDS];
+        for (int k = 0; k < PARTICLE_KINDS; k++) {
+            signal_t s;
+            signal_init(&s, 40 + (uint64_t)i);
+            s.um = um[i];
+            s.kind = (particles_t)k;
+            s.per_cm3 = 300;
+            run_t r = run(&s, 10);
+            found[k] = r.conc * 10 / (double)r.made;
+        }
+        printf("%6.2f  %11.0f%%  %11.0f%%\n", um[i], 100 * found[0], 100 * found[1]);
+        CHECK(um[i] < 0.21 || (found[0] > 0.98 && found[1] > 0.98), "%g um missed", um[i]);
+        CHECK(found[0] < 1.02 && found[1] < 1.02, "counted twice");
+    }
+}
+
 /* Outdoor particles look too small in the table for spheres. That is why there
  * are two tables, and why a result must name the one it used. */
 static void wrong_table(void)
@@ -138,7 +160,7 @@ static void quiet(void)
         {200, 0.0016 * 1.414, 0, 0.22}, {200, 0.008 * 1.414, 0, 0.22},
         {200, 0, 5, 0.22}, {200, 0, 0, 0.9},
     };
-    printf("\nfiltered air: stray nA, flicker, hum nA, noise nA -> filter noise nA, counts in 60 s\n");
+    printf("\nfiltered air: stray nA, flicker, hum nA, noise nA -> filter noise nA, counts, rejected in 60 s\n");
     for (int i = 0; i < 7; i++) {
         signal_t s;
         signal_init(&s, 100 + (uint64_t)i);
@@ -147,9 +169,11 @@ static void quiet(void)
         s.hum_na = t[i].hum;
         s.blue_na = t[i].blue;
         run_t r = run(&s, 60);
-        printf("%6.0f %.4f %3.0f %.2f -> %.3f  %u\n", t[i].stray, t[i].flicker, t[i].hum,
-               t[i].blue, (double)r.noise, r.counted);
-        CHECK(r.counted + r.c.spikes + r.c.too_long <= 1, "%u false", r.counted);
+        printf("%6.0f %.4f %3.0f %.2f -> %.3f  %u  %u\n", t[i].stray, t[i].flicker, t[i].hum,
+               t[i].blue, (double)r.noise, r.counted, r.c.spikes + r.c.too_long);
+        CHECK(r.counted <= 1, "%u false", r.counted);
+        /* Noise that reached the threshold, but was seen not to be a particle */
+        CHECK(r.c.spikes + r.c.too_long <= 6, "%u rejected", r.c.spikes + r.c.too_long);
     }
 }
 
@@ -312,7 +336,7 @@ static void raw(void)
 int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*f)(void); } part[] = {
-        {"sizes", sizes}, {"wrong_table", wrong_table}, {"quiet", quiet}, {"crowded", crowded}, {"speeds", speeds},
+        {"sizes", sizes}, {"wrong_table", wrong_table}, {"small", small}, {"quiet", quiet}, {"crowded", crowded}, {"speeds", speeds},
         {"spikes", spikes}, {"jumps", jumps}, {"relearn", relearn}, {"raw", raw},
     };
     int ran = 0;

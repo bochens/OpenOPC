@@ -300,11 +300,11 @@ if __name__ == "__main__":
         w = csv.writer(f)
         w.writerow(["diameter_um", "current_nA", "centre_nA", "edge_nA", "smoothed_nA", "current_index_1.45_nA",
                     "current_index_1.50_nA", "smoothed_index_1.50_nA"])
-        table = np.geomspace(0.2, 12, 140)
+        table = np.concatenate([np.geomspace(0.1, 0.2, 25)[:-1], np.geomspace(0.2, 12, 140)])
         for d in table:
             x, y = base.signal(d), base.signal(d, AIR).mean()
             smooth, smooth_air = psl(d)[0], air(d)[0]
-            smooth = smooth if math.isfinite(smooth) else x.mean()      # above the fitted range
+            smooth = smooth if math.isfinite(smooth) else x.mean()      # outside the fitted range
             smooth_air = smooth_air if math.isfinite(smooth_air) else y
             w.writerow(["%.4f" % d] + ["%.4g" % v for v in (x.mean(), x[:6].mean(), x.min(), smooth,
                                                             base.signal(d, 1.45 + 0j).mean(), y, smooth_air)])

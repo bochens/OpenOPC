@@ -75,7 +75,7 @@ static void sizing(void)
         particles_t kind = (particles_t)k;
         sizing_t z;
         sizing_init(&z, kind, 0.5f, 16);
-        for (float um = 0.21f; um < 11; um *= 1.07f)
+        for (float um = 0.11f; um < 11; um *= 1.07f)
             CHECK_NEAR(sizing_um(&z, 0.5f * sizing_response_na(kind, um)) / um, 1, 1e-3);
         for (int i = 0; i < BINS; i++)
             CHECK(sizing_bin(&z, 1.0001f * z.edge_na[i]) == i, "bin %d", i);
