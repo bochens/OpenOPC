@@ -184,7 +184,7 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | Board rules, schematic against board | passed | 0 open connections. One guard outline overlap accepted | KiCad 9 |
 | Amplifier and laser driver | passed | 81° margin against ringing, no overshoot | `electronics/analysis/` |
 | One fault at a time in the laser circuit | passed | 331 faults at the highest current limit, at most 0.62 mA with the lid or loop open | `electronics/analysis/laser_faults.py` |
-| Two faults at once | see below | 396 of 54,946 pairs leave the laser on | the same, with `pairs` |
+| Two faults at once | see below | 396 of 54,615 pairs leave the laser on | the same, with `pairs` |
 | Heat | passed | laser 22 °C above the air around it at worst | `analysis/heat.py` |
 | Laser light in warm air | passed for a typical diode | full 5 mW up to 35 °C. A weak diode: 4.8 mW at 20 °C, 1.8 mW at 35 °C | `analysis/laser_warmth.py` |
 | Gaps in the drawing that let room air into the light chamber or the fan | passed | none wider than 0.05 mm. Without any one of the five seals there is a leak | `analysis/leaks.py` |
