@@ -2,11 +2,12 @@ Part,Quantity,Process,Material,Side on the bed,Supports,Walls and infill,What it
 Optics block,1,FDM,Black PETG,"Beam trap end down, standing up","Brim, and about 1 cm2 inside the mirror opening","5 walls, 40%","Holds laser, lens, chamber and trap on one line"
 Base,1,FDM,Black PETG,Floor down,None,"4 walls, 25%","Holds pump, filters, flow tube and main board"
 Cover,1,FDM,Black PETG,Top down,None,"4 walls, 20%",Blocks the light and presses both switches
-Mirror cell,1,FDM,Black PETG,Mirror side down,None,"5 walls, 40%",Holds the curved mirror
+Mirror cell,1,FDM,Black PETG,On its back,None,"5 walls, 40%",Holds the curved mirror
 Lens tube,1,FDM,Black PETG,Exit end down,None,"5 walls, 60%",Holds the cylindrical lens and light baffles
 Laser sleeve,1,FDM,Black PETG,Either end down,None,"5 walls, 100%","Holds the 12 mm laser, lets it turn and carries its heat away"
 Beam trap,1,FDM,Black PETG,Cap down,None,"5 walls, 100%",Catches the used laser light
 Inlet collar,1,FDM,Black TPU,Top down,None,"3 walls, solid",Seals the inlet tube to the cover
+Focus wheel,1,SLA,Black resin,Flat,None,Solid,"17.2 mm across and 4 mm thick. Glued to the laser's lens, so a 1.5 mm hex key can turn it"
 Inlet nozzle,1,SLA,Black resin,Tilted,"From the slicer, away from the tip and O-ring groove",Solid,Forms the narrow air jet
 Outlet elbow,1,SLA,Black resin,Tilted,"From the slicer, away from the tip and O-ring groove",Solid,Takes air out of the chamber
 Air manifold,1,SLA,Black resin,Tilted,From the slicer,Solid,"Splits the clean air and joins the pump, filters and flow tube. Tap two holes M3, one on top and one underneath"
@@ -15,4 +16,3 @@ Tool: lens depth gauge,1,FDM,PETG,See model,See model,See model,"Sets the lens p
 Tool: camera cap,1,FDM,Black PETG,See model,See model,See model,Use the newest file and measure the camera first. Replaces the mirror cell so a small camera can look at the light sheet with the light path closed
 Tool: blank plugs,2,FDM,Black PETG,See model,See model,See model,Replace the nozzle and outlet during the camera check
 Tool: alignment plug,1,FDM,Black PETG,Flange down,See model,"5 walls, 100%",Holds the fishing line where the air jet will be
-Tool: focus dial,1,SLA,Black resin,Disc down,From the slicer,Solid,Turns the laser's lens. One mark is 8 degrees
