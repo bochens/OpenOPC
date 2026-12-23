@@ -76,6 +76,10 @@ closed and with each switch open.
   diode.
 - Solder a 100 nF ceramic capacitor across the pump motor's terminals, twist
   the pump wires, and keep them away from the detector cable.
+- Solder a 3.3 Ω, 1 W resistor into the pump's plus wire, away from plastic. It
+  takes over part of the heat of pump regulator U9. Without it U9 reaches a
+  calculated 130 °C in a warm room with still air, above its 125 °C limit; with it,
+  118 °C. The pump then gets up to 0.8 V less than the firmware reports.
 - Use low-current switches for the cover and the beam trap (Omron D2F-01 type). They carry about 3 mA.
 - The laser temperature sensor is a 10 kΩ (at 25 °C) NTC thermistor, 1%,
   Vishay NTCLE413E2103F520L. Its beta is 3435 K: use that in the firmware.
