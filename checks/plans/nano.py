@@ -15,7 +15,7 @@ STEPS = [
     ("circuit board", ["pcb", "Board switch", "Board switch 2", "Photodiode BPW34S"], [(Y, 20)], None, []),
     ("light path cover, with its foam and silicone", ["Light path cover", "Silicone under the light path cover", "Photodiode foam"], [(Y, 20)], None, []),
     ("black plate in the light trap", ["Black trap plate"], [(Y, 20)], None, []),
-    ("fan and its foam", ["Fan", "Fan foam"], [(Y, 20)], None, []),
+    ("fan, with its foam and silicone", ["Fan", "Fan foam", "Silicone around the fan"], [(Y, 20)], None, []),
     ("laser in its holder", ["Laser in its holder"], [(Y, 20)], None, []),
     ("glass rod, with the silicone around it", ["Glass rod", "Silicone around the glass rod"], [(Y, 20)], None, []),
     ("nozzle, with the silicone behind it", ["Brass nozzle, 0.6 mm", "Silicone behind the nozzle"], [(Y, 20)], None, []),

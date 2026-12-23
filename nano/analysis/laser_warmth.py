@@ -6,7 +6,7 @@ Calculated, not measured.   python3 laser_warmth.py
 """
 import math
 
-ROOM, WARMER = 25.0, 12.0          # C: where the diode is measured, and how much the laser is above the air in usual running
+ROOM, WARMER = 25.0, 13.0          # C: where the diode is measured, and how much the laser is above the air in usual running
 CURVE = {25: 18.5, 30: 19.2, 40: 21.0, 50: 23.3, 60: 26.5, 70: 30.4}      # mA, threshold read from the maker's curves
 RISE = 45 / math.log(CURVE[70] / CURVE[25])                               # C for a factor of 2.72, used for all diodes
 DIODES = {"typical": (18.5, 0.95, 2.1), "weak": (22.0, 0.70, 2.5), "strong": (15.0, 1.20, 2.0)}   # threshold mA, mW per mA, volts

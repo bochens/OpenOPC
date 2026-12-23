@@ -1,13 +1,13 @@
 Threshold rises 2.72 times in 91 C. This fits the maker's curve to within 1.1 mA.
 
-Light in mW with the brightness held at 5 mW, 4.75 V supply. The laser is 12 C warmer than the air.
+Light in mW with the brightness held at 5 mW, 4.75 V supply. The laser is 13 C warmer than the air.
 diode    rule for the limit             mA      15 C    20 C    25 C    30 C    35 C    40 C    45 C   most in a fault, 15 C
-typical  limit for 6 mW at 25 C       24.8       5.0     4.6     3.5     2.4     1.2     0.0     0.0    7.8 mW
-typical  limit 6 mA above need        29.8       5.0     5.0     5.0     5.0     5.0     4.6     3.3   12.5 mW  (above the 10 mW that the diode survives)
-weak     limit for 6 mW at 25 C       30.6       5.0     4.8     3.8     2.8     1.8     0.7     0.0    7.6 mW
-weak     limit 6 mA above need        33.0       5.0     5.0     4.1     3.1     2.0     0.9     0.0    9.3 mW
-strong   limit for 6 mW at 25 C       20.0       5.0     4.6     3.5     2.3     1.1     0.0     0.0    7.9 mW
-strong   limit 6 mA above need        25.2       5.0     5.0     5.0     5.0     5.0     5.0     4.6   14.1 mW  (above the 10 mW that the diode survives)
+typical  limit for 6 mW at 25 C       24.8       5.0     4.4     3.3     2.1     0.9     0.0     0.0    7.8 mW
+typical  limit 6 mA above need        29.8       5.0     5.0     5.0     5.0     5.0     4.3     3.0   12.5 mW  (above the 10 mW that the diode survives)
+weak     limit for 6 mW at 25 C       30.6       5.0     4.6     3.6     2.6     1.5     0.4     0.0    7.6 mW
+weak     limit 6 mA above need        33.0       5.0     4.8     3.9     2.9     1.8     0.7     0.0    9.3 mW
+strong   limit for 6 mW at 25 C       20.0       5.0     4.3     3.2     2.0     0.8     0.0     0.0    7.9 mW
+strong   limit 6 mA above need        25.2       5.0     5.0     5.0     5.0     5.0     5.0     4.3   14.1 mW  (above the 10 mW that the diode survives)
 
 A fault here means that the processor asks for full current just after switching on in a cool room. The light stays inside
 the closed housing. The firmware must switch off when the monitor photodiode reads 1.3 times its set value.

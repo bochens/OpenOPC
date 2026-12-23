@@ -23,19 +23,22 @@ air through one face, has one 8-pin plug for power and data, and is held by four
 1. Cut two openings in a wall that touches the air you want to measure. The drawing is in
    [`cad/host_cutout.dxf`](cad/host_cutout.dxf). A side wall is best. An opening that points up collects dust and drops.
 2. Stick the 2 mm foam seal on the module. Its middle bar keeps the used air away from the inlet.
-3. Fasten the module by the four M2 inserts in its flat side, from a bracket or a board that stands at a right angle
+3. If anything will stand closer than 50 mm in front of the openings, such as a cover or a grille, put a divider between them.
+   It stands on your wall between the two openings, is 24 mm long across them, and reaches all the way to that cover. Without it the module
+   measures its own used air: 27% of the sample with a cover 15 mm away, 7% at 30 mm. With it, less than 0.1%.
+4. Fasten the module by the four M2 inserts in its flat side, from a bracket or a board that stands at a right angle
    to the wall. Hold it 1.2 mm from the wall, so that the foam is squeezed to a little over half its thickness.
-4. Push in the plug from the short side. Leave about 12 mm there for the plug and the bend of its cable.
-5. Put this on your wall next to the inlet: **"Laser below. Unplug before cleaning the inlet."**
+5. Push in the plug from the short side. Leave about 12 mm there for the plug and the bend of its cable.
+6. Put this on your wall next to the inlet: **"Laser below. Unplug before cleaning the inlet."**
 
 ![Drawing of the wall openings and the screw points, in millimetres](images/mounting.png)
 
 | | |
 | --- | --- |
 | Air in and out | both on the same face, about 17 mm apart, sealed from the inside of your equipment |
-| Air moved | about 25 cm³ a second. Only about 0.35 cm³ a second goes through the light and is measured |
+| Air moved | about 16 cm³ a second. Only about 0.35 cm³ a second goes through the light and is measured |
 | Screws | M2, up to 3.5 mm deep in the module |
-| Heat | about 1 W. The laser runs 12 °C above the air around the module, 21 °C at worst. It must stay below 60 °C |
+| Heat | about 1 W. The laser runs 13 °C above the air around the module, 22 °C at worst. It must stay below 60 °C |
 | Air around the module | up to 35 °C with a typical laser. In warmer air the laser gives less light, and the smallest particles are missed |
 
 Don't put a filter or fine mesh over the openings, and keep strong air streams off them.
@@ -86,21 +89,25 @@ Traced laser rays (red) through the drawn parts. The orange ones are cut off by 
 The routed board, 39.8 x 30.2 mm with four copper layers. The photodiode and the two lid switches go on the left side; these renders leave
 their pads bare.
 
-### Sealing the light path
+### Sealing the module
 
-Air that leaks in beside the nozzle slows the jet. The plug's opening and the edge of the lid are not airtight, so there is always outside
-air around the circuit board. That is why the light path and the space below the air jet form one closed duct, with the light path cover as its lid.
-Black silicone and a foam frame close it. Each of these four seals is needed: [`analysis/leaks.py`](analysis/leaks.py) follows every gap
-wider than 0.05 mm through the drawing, and finds a way in as soon as one of them is left out.
+The plug's opening and the edge of the lid are not airtight, so there is always outside air around the circuit board. It must not
+get any further. If it reaches the fan, the jet almost stops. If it reaches the light, the jet slows down. So the way from the nozzle to the fan
+is one closed duct: the light path cover is its lid, and a roof in the base covers its last part, beside the fan. Black silicone and a foam
+frame close the seams. All five seals are needed: [`analysis/leaks.py`](analysis/leaks.py) follows every gap wider than 0.05 mm through
+the drawing, and finds a way in as soon as one of them is left out.
 
 1. **Nozzle.** Put silicone on its flat back face and around the last millimetre of its thread, then press it into its seat. Keep the hole free.
 2. **Glass rod.** Put silicone into the bottom corners of its seat, press the rod in, and close both ends and the corners on top.
    Keep the middle of the glass clean, where the light goes through.
-3. **Light path cover.** Spread a thin film, about 0.1 mm, on the ledge around the light path, on the three low walls below the air jet and
+3. **Fan.** Measure it first: more than 4.2 mm thick, and it touches the parts on the circuit board. Spread a thin film of silicone, about 0.1 mm, on the ledge
+   under it, up to the round edge but not over it. Press the fan down. Then put a bead along the gap between the fan and the roof beside it, and
+   fill the fan's two corners at the ends of the roof. Keep silicone out of the fan.
+4. **Light path cover.** Spread the same thin film on the ledge around the light path, on the three low walls below the air jet and
    around the top of the rod's seat. Put a little on the side of the cover's small tooth too. Set the cover on it and press it down until the silicone
-   has set. Then close the gap between the cover's end and the block above the nozzle. Keep the silicone out of the light path. The cover can be
-   cut free later with a thin blade.
-4. **Photodiode.** Cut a frame of 6 x 6.5 mm with a hole of 4.2 x 4.7 mm from 0.8 mm foam, and stick it on the step around the photodiode's
+   has set. Then close the gap between the cover's end and the block above the nozzle. Keep the silicone out of the light path. Cover and
+   fan can be cut free later with a thin blade.
+5. **Photodiode.** Cut a frame of 6 x 6.5 mm with a hole of 4.2 x 4.7 mm from 0.8 mm foam, and stick it on the step around the photodiode's
    window. The circuit board squeezes it to about 0.5 mm.
 
 Let all the silicone set before the circuit board goes in. Cut away anything that stands above the edge beside the lower switch. Then press
@@ -165,17 +172,17 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | Stray light | passed | 0.05 µW on the photodiode, 0.12 µW if the black plate is dusty, none found leaving the closed module in clean air | `analysis/stray_light.py` |
 | Something white in the light, module closed | passed for a blink | about 0.1 mW up the air inlet, 0.5 mW with the worst single fault on the board, limit 1 mW. The firmware must then switch off within 0.1 s | separate ray trace, not in the repository yet |
 | 200 modules with printing and gluing errors | passed | 96% of them count 95% of 0.5 µm particles | `analysis/tolerance.py` |
-| Air jet in 3D | passed on the housing before the closed duct, now being repeated | 1.3 m/s at the light on average, 0.6 mm wide, centred. 92% of particles up to 5 µm reach the light, 66% at 20 µm | 3D flow model, not in the repository yet |
+| Air jet in 3D, with room air around the circuit board | passed with a test strip in place of the roof, now being repeated on the drawn roof | 1.0 m/s at the light, 0.63 mm wide, with the fan moving 15 cm³ a second. 93% of particles up to 5 µm reach the light, 90% at 10 µm. Before there was a roof, the jet almost stopped | 3D flow model, not in the repository yet |
 | Flashes through the real counting code | passed | 0 false counts in 60 s, 99.8% at 1000 per cm³ | `analysis/counting_test.py` |
 | Sizes | 5 of 6 rules passed | telling sizes apart near 0.5 µm fails | `analysis/sizing_nano.py` |
 | Board rules, schematic against board | passed | 0 open connections. One guard outline overlap accepted | KiCad 9 |
 | Amplifier and laser driver | passed | 81° margin against ringing, no overshoot | `electronics/analysis/` |
 | One fault at a time in the laser circuit | passed | 328 faults at the highest current limit, at most 0.62 mA with the lid or loop open | `electronics/analysis/laser_faults.py` |
 | Two faults at once | see below | 389 of 53,628 pairs leave the laser on | the same, with `pairs` |
-| Heat | passed | laser 21 °C above the air around it at worst | `analysis/heat.py` |
-| Laser light in warm air | passed for a typical diode | full 5 mW up to 35 °C. A weak diode: only up to 20 °C | `analysis/laser_warmth.py` |
-| Gaps in the drawing that let air in beside the nozzle | passed | none wider than 0.05 mm. Without any one of the four seals there is a leak | `analysis/leaks.py` |
-| Jet speed with outside air at the plug | failed on the housing before the closed duct, now being repeated | air came in around the plug and slowed the jet | 3D flow model, not in the repository yet |
+| Heat | passed | laser 22 °C above the air around it at worst | `analysis/heat.py` |
+| Laser light in warm air | passed for a typical diode | full 5 mW up to 35 °C. A weak diode: 4.8 mW at 20 °C, 1.8 mW at 35 °C | `analysis/laser_warmth.py` |
+| Gaps in the drawing that let room air into the light chamber or the fan | passed | none wider than 0.05 mm. Without any one of the five seals there is a leak | `analysis/leaks.py` |
+| Used air that comes back to the inlet | passed with the divider or 50 mm of free space | 27% of the sample with a cover 15 mm in front and no divider, 7% at 30 mm, 0.01% at 15 mm with the divider | the same |
 
 Two faults at once can leave the laser on with the lid open. In 66 of those pairs one of the two faults could have been there
 unnoticed. The tests for builders below look for these hidden faults one at a time.

@@ -1,7 +1,13 @@
-Air that starts where the jet crosses the light, with the nozzle and the passage to the fan plugged
-case                                               fills, mm3  gets to the board   gets outside
-as drawn                                                  627                 no             no
-without: Photodiode foam                                 6745                YES            YES
-without: Silicone behind the nozzle                      6741                YES            YES
-without: Silicone around the glass rod                   6746                YES            YES
-without: Silicone under the light path cover             6747                YES            YES
+search         case                                           fills, mm3  gets to the board   gets outside
+light chamber  as drawn                                              627                 no             no
+fan            as drawn                                             1020                 no             no
+light chamber  without: Silicone around the glass rod               6138                YES            YES
+fan            without: Silicone around the glass rod               6531                YES            YES
+light chamber  without: Silicone behind the nozzle                  6675                YES            YES
+fan            without: Silicone behind the nozzle                  6673                YES            YES
+light chamber  without: Silicone under the light path cover         6139                YES            YES
+fan            without: Silicone under the light path cover         6533                YES            YES
+light chamber  without: Photodiode foam                             6137                YES            YES
+fan            without: Photodiode foam                             6531                YES            YES
+light chamber  without: Silicone around the fan                      627                 no             no
+fan            without: Silicone around the fan                     6545                YES            YES

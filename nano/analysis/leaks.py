@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Can air reach the OpenOPC Nano's light path by any way other than the nozzle?
+"""Can room air get into the OpenOPC Nano by any way other than its two inlets?
 
-Fills a grid of 0.05 mm cubes from the drawn parts (nano/cad/openopc_nano.step), plugs the two ways that air should
-take (the nozzle's hole and the passage to the fan), and then spreads out from the place where the air jet crosses
-the light. If that reaches the space around the circuit board, there is a leak. Gaps narrower than one cube are not seen,
-and neither is silicone that a builder leaves out.
+The plug's opening and the lid's edge let room air into the space around the circuit board. It must not get further.
+Fills a grid of 0.05 mm cubes from the drawn parts (nano/cad/openopc_nano.step) and makes two searches:
 
-Also runs with one seal missing at a time, to show that the check finds a leak when there is one.
+light chamber: starts where the air jet crosses the light, with the nozzle's hole and the passage to the fan plugged.
+fan:           starts under the fan, where it draws its air, with the nozzle's hole and the extra air slot plugged.
+
+If a search reaches the space around the circuit board or the outside, there is a leak. Gaps narrower than one cube are
+not seen, and neither is silicone that a builder leaves out. The fan's outlet is not joined to its inlet in the drawing.
+
+Also runs with one seal missing at a time, to show that the searches find a leak when there is one.
 Needs numpy, scipy, cadquery, trimesh and embreex.
 Run: python nano/analysis/leaks.py [step file]
 """
@@ -20,9 +24,13 @@ from stray_light import parts
 
 CUBE = 0.05                                             # mm
 LOW, HIGH = np.array([-31.6, -4.6, -9.8]), np.array([11.4, 7.8, 23.6])
-JET, BOARD_SPACE, DUCT = (0, 0, -1.5), (-15, 3.3, -6), (-6, -1, -6)      # places in the air, mm
-PLUGS = [((-1.2, -1, 3), (1.2, 1, 3.6)), ((-7.6, -3.4, 0), (-4.6, -1.9, 0.3))]    # nozzle, passage to the fan
-SEALS = ["Photodiode foam", "Silicone behind the nozzle", "Silicone around the glass rod", "Silicone under the light path cover"]
+BOARD_SPACE = (-15, 3.3, -6)                            # a place in the air around the circuit board, mm
+NOZZLE = ((-1.2, -1, 3), (1.2, 1, 3.6))                 # plugs, as opposite corners of a block
+PASSAGE = ((-7.6, -3.4, 0), (-4.6, -1.9, 0.3))
+EXTRA_AIR = ((-7.8, -3.4, 22.5), (-4.8, -0.7, 23))
+SEARCHES = {"light chamber": ((0, 0, -1.5), (NOZZLE, PASSAGE)), "fan": ((-12, -2.7, 12.8), (NOZZLE, EXTRA_AIR))}
+SEALS = ["Photodiode foam", "Silicone behind the nozzle", "Silicone around the glass rod", "Silicone under the light path cover",
+         "Silicone around the fan"]
 SHAPE = np.round((HIGH - LOW) / CUBE).astype(int)
 
 
@@ -68,21 +76,20 @@ def cast(mesh, dx, dz):
     return solid
 
 
-def flood(solid):
+def flood(solid, start, plugs):
     air = ~solid
-    for a, b in PLUGS:
+    for a, b in plugs:
         a, b = cube(a), cube(b)
         air[a[0]:b[0], a[1]:b[1], a[2]:b[2]] = False
     label, _ = ndimage.label(air)
-    jet = label[cube(JET)]
-    assert jet and label[cube(BOARD_SPACE)] and label[1, 1, 1]
-    return dict(volume=(label == jet).sum() * CUBE**3, duct=label[cube(DUCT)] == jet,
-                board=label[cube(BOARD_SPACE)] == jet, outside=label[1, 1, 1] == jet)
+    here = label[cube(start)]
+    assert here and label[cube(BOARD_SPACE)] and label[1, 1, 1], "a starting place is inside a part"
+    return dict(volume=(label == here).sum() * CUBE**3, board=label[cube(BOARD_SPACE)] == here, outside=label[1, 1, 1] == here)
 
 
 def main():
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "cad" / "openopc_nano.step"
-    base, seals, group = np.zeros(SHAPE, bool), {}, None
+    base, seals = np.zeros(SHAPE, bool), {}
     for name, mesh in parts(path):
         if name == "Laser light":                       # a drawing aid, not a part
             continue
@@ -92,18 +99,19 @@ def main():
             seals[name] = seals.get(name, False) | fill(mesh)
         else:
             base |= fill(mesh)
-    assert set(seals) == set(SEALS), set(SEALS) - set(seals)
-    print("Air that starts where the jet crosses the light, with the nozzle and the passage to the fan plugged")
-    print("%-48s %12s %18s %14s" % ("case", "fills, mm3", "gets to the board", "gets outside"))
-    for missing in [None] + SEALS:
+    for name in SEALS:
+        if name not in seals:
+            print("not in this drawing: " + name)
+    print("%-14s %-44s %12s %18s %14s" % ("search", "case", "fills, mm3", "gets to the board", "gets outside"))
+    for missing in [None] + list(seals):
         solid = base.copy()
         for name, s in seals.items():
             if name != missing:
                 solid |= s
-        r = flood(solid)
-        assert r["duct"]
         case = "as drawn" if missing is None else "without: " + missing
-        print("%-48s %12.0f %18s %14s" % (case, r["volume"], *("YES" if r[k] else "no" for k in ("board", "outside"))))
+        for search, (start, plugs) in SEARCHES.items():
+            r = flood(solid, start, plugs)
+            print("%-14s %-44s %12.0f %18s %14s" % (search, case, r["volume"], *("YES" if r[k] else "no" for k in ("board", "outside"))), flush=True)
 
 
 if __name__ == "__main__":
