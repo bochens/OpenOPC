@@ -18,7 +18,7 @@ Electronics,Clock battery,"Seiko MS621T, 3 V, rechargeable, 6.8 mm, for -40 to 8
 Electronics,Host plug,"JST GHR-08V-S with ready-crimped leads, pins 7 and 8 joined",,1,3.00,0.80,Estimate,"Always needed, also on USB alone: without the joined pins the laser stays off"
 Electronics,Memory card,"micro-SD, 8 GB or more",,1,6.00,4.00,Estimate,Only if you want to record without a computer
 Hardware,Laser spring,Lee Spring LC 020B 01 S,,1,8.04,1.50,Checked for 1,A 0.5 x 4.5 x 6 mm spring from an assortment also fits the numbers
-Hardware,Screws,"M2, M2.5 and M3, and three nylon M3 x 4 set screws",,1,6.00,0.80,Estimate,
+Hardware,Screws,"M2, M2.5 and M3, three black countersunk M3 x 8 (ISO 10642) for the cover, and three nylon M3 x 4 set screws",,1,6.00,0.80,Estimate,
 Hardware,Threaded inserts,"M3 x 5.7 mm, brass",,6,3.00,0.30,Estimate,Price for the set of six
 Hardware,Sponge and rubber,"closed-cell EPDM 1, 1.5 and 2 mm; silicone rubber 30 Shore A, 1.5 mm",,1,12.00,0.50,Estimate,Must be closed-cell. Air goes straight through open-cell foam
 Hardware,Glue,"black neutral-cure silicone, clear epoxy",,1,9.00,0.30,Estimate,
