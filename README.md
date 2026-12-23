@@ -1,9 +1,14 @@
 # OpenOPC
 
-An open source optical particle counter built from cheap, easy to find parts.
+Open source optical particle counters built from cheap, easy to find parts.
 Air is drawn through a thin sheet of laser light. Each particle makes a flash,
 the flash height gives its size, and the count divided by the air volume gives
-the concentration. A built-in flow meter measures that volume.
+the concentration.
+
+- **OpenOPC Light** is the first instrument and the most complete design. It uses a small
+  pump and a built-in flow meter. This page is about Light.
+- **[OpenOPC Micro](micro/README.md)** is a concept with a fan instead of a pump and a
+  wider size range.
 
 > **Warning: this is an unbuilt design. Do not build or power it yet.**
 >
@@ -16,32 +21,32 @@ the concentration. A built-in flow meter measures that volume.
 
 ## What it looks like
 
-These pictures are computer renderings of the 3D model of version 1, called OpenOPC Light, not photos.
+These pictures are computer renderings of the 3D model of OpenOPC Light, not photos.
 Nothing has been built yet.
 
-<img src="docs/images/closed.png" width="560" alt="The closed instrument, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall on its feet, next to a soda can">
+<img src="light/images/closed.png" width="560" alt="The closed instrument, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall on its feet, next to a soda can">
 
 The box is about 18 x 9 x 9 cm, shown next to an ordinary 355 ml soda can. Air goes in through the steel tube on top.
 
-![Inside the instrument, seen from behind, with the main parts labelled](docs/images/inside.png)
+![Inside the instrument, seen from behind, with the main parts labelled](light/images/inside.png)
 
 With the cover off, seen from behind. Three screws with springs aim the curved mirror. The laser is focused by
 turning a small wheel inside the optics block. The soft air tubes and the wires are not drawn.
 
-![Cut through the optics block, seen from above, showing the light path](docs/images/light-path.png)
+![Cut through the optics block, seen from above, showing the light path](light/images/light-path.png)
 
 The light path, cut level and seen from above. A lens flattens the laser beam into a
 sheet of light. When a particle crosses it, the curved mirror gathers part of the
 scattered light onto the photodiode.
 
-<img src="docs/images/air-path.png" width="700" alt="Cut through the optics block, seen from the side, showing the air path">
+<img src="light/images/air-path.png" width="700" alt="Cut through the optics block, seen from the side, showing the air path">
 
 The air path, cut upright through the jet. The laser sheet is drawn thicker than it is.
 After the first filter, the air goes through a rotary vane pump and a second filter.
 Part of it returns as the clean air around the sample. The rest goes through the flow tube,
 which ends inside the box, and leaves through slots in the floor. The box has no exhaust pipe.
 
-## Version 1 targets
+## OpenOPC Light targets
 
 | | Target |
 | --- | --- |
@@ -52,27 +57,28 @@ which ends inside the box, and leaves through slots in the floor. The box has no
 
 ## What is here
 
-- `analysis/`: feasibility model (light collection, signal, noise, overlap) and its output
-- `analysis/instrument_model.py`: whole-instrument estimate with the chosen parts (jet, laser sheet, noise, sizing, counting error) and the pulse height table used by the firmware
-- `cad/opc_single_collection_axis.scad`: first optical layout, in OpenSCAD
-- `cad/v1/`: 3D model of the whole version 1 instrument, as STEP and editable source
-- `electronics/`: KiCad detector board and main board, see its
+- `light/`: everything that belongs to OpenOPC Light only
+  - `cad/`: 3D model of the whole instrument, as STEP and editable source, with printing and
+    assembly steps in its [README](light/cad/README.md)
+  - `bom/`: [parts list](light/bom/README.md) with prices from December 2026
+  - `analysis/`: calculations for the light, signal, noise, air, heat and laser safety, with their
+    output. `instrument_model.py` estimates the whole instrument and makes the pulse height
+    table used by the firmware
+- `micro/`: the OpenOPC Micro concept: calculations, 3D model and parts list
+- `electronics/`: KiCad detector board and main board for Light, see its
   [README](electronics/README.md)
-- `firmware/`: program for the main board, tested only on simulated signals, see
+- `firmware/`: program for Light's main board, tested only on simulated signals, see
   its [README](firmware/README.md)
-- `bom/`: parts list with prices from December 2026
-- `micro/`: OpenOPC Micro, a second instrument with a fan instead of a pump and a wider size
-  range. A calculated concept with a 3D model, see its [README](micro/README.md)
 
 ### Run the model
 
-The scripts in `analysis/` need Python 3.12 or newer with numpy. The scattering
+The scripts in `light/analysis/` need Python 3.12 or newer with numpy. The scattering
 scripts, `feasibility.py` and `instrument_model.py`, also need the
 `sizedistmerge` package, and `instrument_model.py` needs miepython. Each script's
 saved output is next to it.
 
 ```sh
-python analysis/instrument_model.py   # about 1 minute
+python light/analysis/instrument_model.py   # about 1 minute
 ```
 
 ## Safety

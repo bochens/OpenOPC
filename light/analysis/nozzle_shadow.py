@@ -12,7 +12,7 @@ import numpy as np
 FOCUS_R = 20.0              # mm, mirror radius of curvature, Edmund 43-464
 CLEAR_RADIUS = 11.25        # mm, 90% clear aperture of a 25 mm mirror
 JET_RADIUS = 0.4            # mm
-# (side, distance from beam, radius) steps as in cad/v1: +1 is the inlet above the beam, -1 the outlet.
+# (side, distance from beam, radius) steps as in light/cad: +1 is the inlet above the beam, -1 the outlet.
 NOZZLES = [(1, 2.5, 1.35), (1, 13.5, 5.0), (-1, 2.5, 1.7), (-1, 13.5, 5.0)]
 
 

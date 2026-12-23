@@ -5,7 +5,7 @@ Calculated, not measured. Only numpy is needed. Values marked (assumed) have no 
 Axes: laser +x, air flow and laser polarisation along y, z across the flat beam. The air leaves a slot
 5 mm long (x) and 0.8 mm wide (z). A lens pair looks at the crossing from TILT degrees off the laser's
 forward direction, in the x-z plane, and forms an image on a row of small photodiodes.
-Laser power, beam and amplifier noise follow the repo's analysis/instrument_model.py.
+Laser power, beam and amplifier noise follow the repo's light/analysis/instrument_model.py.
 """
 import csv
 import math
@@ -136,7 +136,7 @@ def shares(pts, tab_row, mag, rays=1500):
     return out
 
 
-# ---- noise, as in analysis/instrument_model.py ------------------------------------------------------------
+# ---- noise, as in light/analysis/instrument_model.py ------------------------------------------------------------
 def noise_na(cap_pf, stray_uw, rf=499e3, cf=2e-12, rin_db=-130.0, ripple=0.0):
     f = np.logspace(3.3, 7, 4000)
     en = np.exp(np.interp(np.log(f), np.log([1e3, 1e4, 1e5, 1e8]), np.log([12e-9, 5.5e-9, 4.5e-9, 4.5e-9])))

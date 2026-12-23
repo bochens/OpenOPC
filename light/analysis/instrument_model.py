@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Whole-instrument estimate for version 1, using the parts and shapes chosen so far.
+"""Whole-instrument estimate for OpenOPC Light, using the parts and shapes chosen so far.
 
 Follows one particle at many places across the air jet: how bright the laser is there, how
 much of its light reaches the photodiode past the nozzles, how that compares with the noise,
@@ -25,7 +25,7 @@ LAM = WAVELENGTH_NM / 1000                 # um
 PSL = 1.59 + 0j
 RESP = 0.40                                # A/W, BPW34 near 658 nm (assumed: 0.67 at 950 nm x 0.6)
 VERTEX, DIODE, HALF = 14.3, 17.0, 1.325    # mm
-# Nozzle steps from cad/v1: side, start from beam, outer radius, mm
+# Nozzle steps from light/cad: side, start from beam, outer radius, mm
 NOZZLES = [(1, 2.5, 1.35), (1, 11.0, 3.0), (1, 13.5, 4.95), (-1, 2.5, 1.7), (-1, 11.5, 3.0), (-1, 13.5, 4.95)]
 
 

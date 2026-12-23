@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rough checks of the version 1 housing: pump pulses, air leaks, heat, drift and tolerances.
+"""Rough checks of the OpenOPC Light housing: pump pulses, air leaks, heat, drift and tolerances.
 
 Hand-calculation models, meant to show which problems are big. Nothing here is a measurement.
 SI units inside the functions. Only numpy is needed.

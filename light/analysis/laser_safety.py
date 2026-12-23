@@ -1,4 +1,4 @@
-"""Rough laser hazard numbers for OpenOPC version 1. Standard library only.
+"""Rough laser hazard numbers for OpenOPC Light. Standard library only.
 
 Calculated, not measured. They support the checklist in SAFETY.md.
 The exposure limits are the commonly published ones for a visible, continuous
