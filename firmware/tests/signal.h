@@ -8,6 +8,7 @@
 #define SIGNAL_H
 #include <stdbool.h>
 #include <stdint.h>
+#include "sizing.h"
 
 #define REST_NA (REST_V / AMP_V_PER_NA) /* the detector's level in the dark */
 
@@ -17,6 +18,7 @@ typedef struct {
     /* set these */
     double per_cm3, flow;     /* particles and sample flow, cm3/s */
     double um;                /* size of every particle, or 0 for room air */
+    particles_t kind;         /* what they are made of */
     double white_na, blue_na; /* amplifier noise, rms */
     double stray_na;
     double flicker;           /* 100 kHz sine, share of the stray light */

@@ -3,7 +3,7 @@
 #define OPC_SIZING_H
 #include "detector.h"
 
-/* Analog chain, from the board drawings (detector r3, main board r4). */
+/* Analog chain, from the board drawings (detector r3, main board r6). */
 #define ADC_FULL 4095.0f
 #define ADC_VREF 3.3f
 #define AMP_V_PER_NA 0.000499f             /* 499 kOhm */
@@ -14,22 +14,29 @@
 
 #define BINS 10
 
-typedef struct { float um, na; } response_point_t;
+/* The same light means a larger particle in outdoor air than it does for a
+ * calibration sphere, because polystyrene bends light more. So each kind of
+ * particle has its own size table. */
+typedef enum { PARTICLES_SPHERES, PARTICLES_AIR, PARTICLE_KINDS } particles_t;
+
 /* Calculated response, made by tools/make_response_table.py */
-extern const response_point_t response_table[];
-extern const int response_points;
+#define RESPONSE_POINTS 71
+typedef struct { const char *name; float na[RESPONSE_POINTS]; } response_t;
+extern const float response_um[RESPONSE_POINTS];
+extern const response_t response_tables[PARTICLE_KINDS];
 extern const float bin_edges_um[BINS + 1];
 
 typedef struct {
+    const response_t *table;
     float scale;             /* measured pulse height / calculated height */
     float gain_ratio;        /* high gain / low gain, 16 by design */
     float edge_na[BINS + 1];
 } sizing_t;
 
-void sizing_init(sizing_t *s, float scale, float gain_ratio);
+void sizing_init(sizing_t *s, particles_t kind, float scale, float gain_ratio);
 float sizing_na(const sizing_t *s, const pulse_t *p);
 float sizing_um(const sizing_t *s, float na);   /* limited to the table's range */
-float sizing_response_na(float um);             /* calculated, scale 1 */
+float sizing_response_na(particles_t kind, float um); /* calculated, scale 1 */
 int sizing_bin(const sizing_t *s, float na);    /* -1 below, BINS above */
 
 typedef struct {

@@ -69,4 +69,23 @@
    flow tube bore 0.1 mm off 1.6 mm, never calibrated: 27%
    counts above 0.3 um also move about 10% for each 10% change in laser light
 
+9. Error in the count from 0.3 to 10 um when the air differs from the size table, percent
+   Published indices of dry outdoor particles: mostly 1.49 to 1.55 (Moore et al. 2021,
+   doi 10.5194/amt-14-4517-2021). Water has 1.33, so moist particles are lower (1.45: assumed).
+                                spheres 1.59 outdoor air 1.50
+   city air, 1.40                        -59              -38
+   city air, 1.45                        -43              -19
+   city air, 1.50                        -29               -0
+   city air, 1.53                        -19              +11
+   city air, 1.55                        -13              +19
+   city air, 1.59                         -0              +34
+   city air, soot, 1.75 + 0.5i            +7              +64
+   smoke, 1.40                           -53              -33
+   smoke, 1.45                           -39              -17
+   smoke, 1.50                           -25               -0
+   smoke, 1.53                           -16               +9
+   smoke, 1.55                           -11              +16
+   smoke, 1.59                            -0              +28
+   smoke, soot, 1.75 + 0.5i               +6              +52
+
 Wrote pulse_height_table.csv: average over the jet, 54 mW at the jet

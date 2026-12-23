@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-typedef struct { char text[1400]; int len; bool full; } report_t;
+typedef struct { char text[1600]; int len; bool full; } report_t;
 
 void report_begin(report_t *r, const char *type);
 void report_num(report_t *r, const char *name, double v, int decimals);

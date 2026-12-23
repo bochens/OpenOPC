@@ -42,7 +42,7 @@ static int cmp(const void *a, const void *b)
     return (d > 0) - (d < 0);
 }
 
-static run_t run(signal_t *s, double seconds)
+static run_t run_with(particles_t table, signal_t *s, double seconds)
 {
     static detector_t d;
     sizing_t z;
@@ -52,7 +52,7 @@ static run_t run(signal_t *s, double seconds)
     memset(&r, 0, sizeof r);
     s->base_code = signal_ideal_base(s);
     detector_init(&d, &cfg);
-    sizing_init(&z, 1, 16);
+    sizing_init(&z, table, 1, 16);
     while (!detector_ready(&d)) {
         next_block(s);
         detector_run(&d, hi, lo, N, p, 64);
@@ -80,26 +80,54 @@ static run_t run(signal_t *s, double seconds)
     return r;
 }
 
-static void sizes(void)
+static run_t run(signal_t *s, double seconds) { return run_with(s->kind, s, seconds); }
+
+static void sizes_of(particles_t kind)
 {
     static const double um[] = {0.3, 0.35, 0.47, 0.65, 0.87, 1.25, 2, 3, 4.2, 6, 8.5, 10};
-    printf("size um  found  median um  in its bin  live\n");
+    printf("%s\nsize um  found  median um  in its bin  live\n", response_tables[kind].name);
     for (int i = 0; i < 12; i++) {
         signal_t s;
         signal_init(&s, (uint64_t)i);
         s.um = um[i];
+        s.kind = kind;
         s.per_cm3 = 300;
         run_t r = run(&s, 10);
         double found = r.conc / 300 * 10 * 300 / (double)r.made;
         sizing_t z;
-        sizing_init(&z, 1, 16);
-        int b = sizing_bin(&z, sizing_response_na((float)um[i] * 1.0001f));
+        sizing_init(&z, kind, 1, 16);
+        int b = sizing_bin(&z, sizing_response_na(kind, (float)um[i] * 1.0001f));
         double in = b < BINS ? r.c.bin[b] / (double)r.counted : NAN;
         printf("%6.2f  %5.1f%%  %8.3f  %9.0f%%  %.3f\n", um[i], 100 * found,
                r.mean_um, 100 * in, r.live);
         CHECK_NEAR(found, 1, 0.02);
         CHECK_NEAR(r.mean_um / um[i], 1, um[i] > 0.9 && um[i] < 3.5 ? 0.12 : 0.05);
     }
+}
+
+static void sizes(void)
+{
+    sizes_of(PARTICLES_SPHERES);
+    sizes_of(PARTICLES_AIR);
+}
+
+/* Outdoor particles look too small in the table for spheres. That is why there
+ * are two tables, and why a result must name the one it used. */
+static void wrong_table(void)
+{
+    run_t r[PARTICLE_KINDS];
+    for (int t = 0; t < PARTICLE_KINDS; t++) {
+        signal_t s;
+        signal_init(&s, 70);
+        s.um = 0.5;
+        s.per_cm3 = 300;
+        r[t] = run_with((particles_t)t, &s, 10);
+        printf("0.5 um outdoor particles with the table for %s: %.3f um\n",
+               response_tables[t].name, r[t].mean_um);
+    }
+    CHECK_NEAR(r[PARTICLES_AIR].mean_um, 0.5, 0.02);
+    CHECK(r[PARTICLES_SPHERES].mean_um < 0.45 && r[PARTICLES_SPHERES].mean_um > 0.35,
+          "%g um", r[PARTICLES_SPHERES].mean_um);
 }
 
 static void quiet(void)
@@ -284,7 +312,7 @@ static void raw(void)
 int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*f)(void); } part[] = {
-        {"sizes", sizes}, {"quiet", quiet}, {"crowded", crowded}, {"speeds", speeds},
+        {"sizes", sizes}, {"wrong_table", wrong_table}, {"quiet", quiet}, {"crowded", crowded}, {"speeds", speeds},
         {"spikes", spikes}, {"jumps", jumps}, {"relearn", relearn}, {"raw", raw},
     };
     int ran = 0;
