@@ -1,6 +1,6 @@
 # Firmware
 
-The program for the main board (revision 4, STM32G474CE) with detector board
+The program for the main board (revision 5, STM32G474CE) with detector board
 revision 3. It finds the pulses, sizes and counts them, holds the air flow and
 controls the laser.
 
@@ -171,7 +171,7 @@ Do these in order. Steps 1 to 6 need no laser.
    1.5 V across the resistor. Without it, a dead board would pass this test.
    A reading counts only while the blue light is on without blinking: the
    program stops by itself after 10 minutes, and then everything reads 0 V.
-   Then open the beam trap switch, cover switch 1 and cover switch 2, one at a
+   Then open the trap, front cover and rear cover switches, one at a
    time with the other two closed. The current must be zero each time. Repeat
    the 1.5 V control at the end. After that, load the normal program and check
    with `laser test 100 resistor` that opening each switch stops the current,
