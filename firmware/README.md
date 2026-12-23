@@ -116,7 +116,7 @@ first is full. Pulses too short or too long to be a particle are counted
 separately and not sized.
 
 **Size.** The height is compared with the calculated table made from
-`analysis/pulse_height_table.csv`, times `size_scale`.
+`light/analysis/pulse_height_table.csv`, times `size_scale`.
 
 **Concentration.** Counts are divided by the measured air volume and by the
 share of time in which the detector was free to see a new particle.

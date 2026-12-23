@@ -1,9 +1,9 @@
-# Version 1 housing and optics
+# OpenOPC Light housing and optics
 
 Full 3D model of the instrument: laser, lens, mirror, photodiode, air jet, filters,
 pump, flow meter, circuit boards and housing. **It has not been built or tested.**
 
-- `openopc_v1.step`: the whole assembly, for FreeCAD or any other CAD program
+- `openopc_light.step`: the whole assembly, for FreeCAD or any other CAD program
 - `source/`: the editable source, in Partdown, the text format of Claude's 3D Builds page.
   `main.asm.txt` holds the assembly and its adjustable distances
 - `interface.md`: dimensions shared with the circuit boards
@@ -22,7 +22,7 @@ mirror is at +Y, and air flows down.
 | Nozzle tips to beam | 2.5 |
 
 The photodiode sits at 17 mm rather than the 15 mm first planned. The signal is the same, but the
-light is less easily lost if the mirror is slightly off. See `analysis/nozzle_shadow.py`.
+light is less easily lost if the mirror is slightly off. See `light/analysis/nozzle_shadow.py`.
 The nozzle tips are part of the printed nozzle and outlet, so changing that gap means printing them again.
 
 ## Sizes that are still guesses
@@ -179,7 +179,7 @@ The lens is turned through a slot in the top of the block, with the laser left i
 2. Unplug, then lift the cover. Put a 1.5 mm hex key straight down through the slot into a hole in the focus wheel, and swing it. The marks beside the slot are 8 degrees apart. If the key reaches the end of
    the slot, lift it out and use the next hole.
 3. Take the key out. Check that nothing has fallen in and that the black pad is still on its post. Close the cover, plug in, and take the next picture.
-   `analysis/laser_focus.py` works out how far to turn from two pictures. The sheet stays sharp enough over about 14 degrees of turn.
+   `light/analysis/laser_focus.py` works out how far to turn from two pictures. The sheet stays sharp enough over about 14 degrees of turn.
    Never turn the wheel more than one full turn either way from where it started, because it has only about 1.2 mm of room before the lens tube.
 4. When it is sharp, unplug and let a small drop of black silicone down through the slot onto the edge of the wheel. That holds it and can be cut later.
 
@@ -219,7 +219,7 @@ Before any step with the laser on, work through the [laser safety checklist](../
 ## Keeping particles
 
 The sample comes down a straight steel tube with a 2.16 mm bore. Clean air then squeezes it to about 0.8 mm inside a
-smooth cone, so particles should never reach a narrow wall. `analysis/particle_loss.py` has the estimate.
+smooth cone, so particles should never reach a narrow wall. `light/analysis/particle_loss.py` has the estimate.
 
 | Size (um) | Lost with the earlier 0.84 mm needle | Lost now |
 | --- | --- | --- |
@@ -260,7 +260,7 @@ The box is 176.5 x 88 x 86 mm without its feet and inlet.
 
 ## Estimates behind the design
 
-`analysis/housing_checks.py` has the sums. They are rough, to show which problems are large.
+`light/analysis/housing_checks.py` has the sums. They are rough, to show which problems are large.
 
 - **Pump:** at 3 cm3/s it works against about 5 mbar, and its limit for long running is 25. That leaves room for the filters to fill up. It should run at about a sixth of full speed,
   so check that it starts and runs evenly that slowly.

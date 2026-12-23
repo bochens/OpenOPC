@@ -7,4 +7,4 @@ fp-info-cache
 *.kicad_prl
 # Vendor files: link to them, do not redistribute
 datasheet/
-cad/assets/
+light/cad/assets/

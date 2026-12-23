@@ -3,7 +3,7 @@
 
 Usage: make_response_table.py pulse_height_table.csv > core/response_table.c
 
-The input is analysis/pulse_height_table.csv. Its smoothed_nA column always
+The input is light/analysis/pulse_height_table.csv. Its smoothed_nA column always
 rises with size, which a size table needs.
 """
 import csv
@@ -16,7 +16,7 @@ rows = [(float(r["diameter_um"]), float(r["smoothed_nA"]))
 rows = [r for i, r in enumerate(rows) if i % 2 == 0 or i == len(rows) - 1]
 assert all(a[0] < b[0] and a[1] < b[1] for a, b in zip(rows, rows[1:]))
 
-print("/* Made by tools/make_response_table.py from analysis/pulse_height_table.csv.")
+print("/* Made by tools/make_response_table.py from light/analysis/pulse_height_table.csv.")
 print(" * Calibration spheres, index 1.59, 54 mW at the jet. Calculated, not measured. */")
 print('#include "sizing.h"\n')
 print("const response_point_t response_table[] = {")

@@ -76,7 +76,7 @@ if __name__ == "__main__":
     for name, g, top in (("low gain", 0.499, 2.25), ("high gain", 0.499 * 16, 3.1)):
         print(f"  {name:9} {lsb/g*1e3:6.3f} nA per step, full scale {top/g*1e3:6.0f} nA")
 
-    signal = 5.2                               # nA, 0.3 um particle at 130 mA, from analysis/instrument_model.py
+    signal = 5.2                               # nA, 0.3 um particle at 130 mA, from light/analysis/instrument_model.py
     print("\nLaser flicker (rms, 2 to 200 kHz) on stray light: 0.3 um pulse of 5.2 nA over total noise")
     strays = (0.05, 0.17, 0.5, 1.7)           # uA. 0.17 uA is 0.5 uW, the design value
     print("  flicker  " + "".join(f"{x:7.2f} uA" for x in strays))

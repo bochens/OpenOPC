@@ -104,5 +104,5 @@ row's price is a guess, because no shop price was found.
   Its results are in `model_output.txt` and `pulse_height_table.csv`
 - `cad/openopc_micro.step`: the whole assembly, for any CAD program
 - `cad/source/`: the editable source, in Partdown, the text format of Claude's 3D Builds
-  page. To open it, also copy the `board_main_*` files from `cad/v1/source/`
+  page. To open it, also copy the `board_main_*` files from `light/cad/source/`
 - `parts.csv`: parts and prices

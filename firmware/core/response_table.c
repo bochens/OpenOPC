@@ -1,4 +1,4 @@
-/* Made by tools/make_response_table.py from analysis/pulse_height_table.csv.
+/* Made by tools/make_response_table.py from light/analysis/pulse_height_table.csv.
  * Calibration spheres, index 1.59, 54 mW at the jet. Calculated, not measured. */
 #include "sizing.h"
 

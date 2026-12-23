@@ -28,7 +28,7 @@ The laser is a 658 nm, class 3B diode. It gives about 80 mW at 150 mA, and
 | Light up the air inlet from a shiny object in the beam | could be most of the beam |
 
 A blink is too slow to protect you, and a mirror-like reflection is as
-dangerous as the beam. The sums are in `analysis/laser_safety.py`.
+dangerous as the beam. The sums are in `light/analysis/laser_safety.py`.
 
 ## 1. Learn the basics
 
@@ -107,7 +107,7 @@ don't count.
 - [ ] The laser monitor photodiode is glued over its hole. At least 1 mm of black
       silicone covers its back and its lead channel, 3 mm past every edge. The
       light that comes up this hole is a real beam. If I left the photodiode out,
-      I printed the block and beam trap from `cad/v1/source/no_monitor` instead,
+      I printed the block and beam trap from `light/cad/source/no_monitor` instead,
       which have no hole.
 - [ ] The black pad is glued to the post inside the cover. I drew round the
       focus slot with a wet felt pen, closed the cover and opened it again, and
