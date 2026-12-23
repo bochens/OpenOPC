@@ -79,13 +79,35 @@ class Chain:
         area = sigma_t * math.sqrt(2 * math.pi)
         t = np.linspace(-8, 16, 1500) * sigma_t
         out = 2 * area * np.array([np.trapezoid((h * flash * np.exp(1j * W * u)).real, F) for u in t]) + 2 * F[0] * area * abs(h[0])
-        self.h, self.kept = h, out.max()
+        self.h, self.parts, self.kept = h, parts, out.max()
         self.wide = (out > out.max() / 2).sum() * (t[1] - t[0]) / 2.355         # width of the filtered flash, as a sigma
         p = sum(parts.values()) * abs(h)**2
         self.power = p
         self.noise = math.sqrt(np.trapezoid(p, F)) / self.kept                  # A, as a flash height
         self.share = {k: float(np.trapezoid(v * abs(h)**2, F) / np.trapezoid(p, F)) for k, v in parts.items()}
         self.ups = math.sqrt(np.trapezoid(F**2 * p, F) / np.trapezoid(p, F))    # times per second that the noise crosses zero upwards
+
+
+class Speeds:
+    """How much of a flash's height a filter keeps, and how wide it gets, for particles slower or faster than the mean."""
+
+    def __init__(self, ins, sigma_t, chain):
+        low, high = getattr(ins, "speed_range", (ins.speed, ins.speed))
+        self.v = np.geomspace(low, high, 9) if high > low else np.array([low, low * 1.001])
+        c = [Chain(chain.h, chain.parts, sigma_t * ins.speed / v) for v in self.v]
+        self.kept, self.wide = np.array([x.kept for x in c]) / chain.kept, np.array([x.wide for x in c])
+
+    def __call__(self, v):
+        return np.interp(v, self.v, self.kept), np.interp(v, self.v, self.wide)
+
+
+def draw_speeds(ins, u):
+    """Speeds between the slowest and the fastest place in the stream, with the right mean. u are random numbers from 0 to 1."""
+    low, high = getattr(ins, "speed_range", (ins.speed, ins.speed))
+    if high <= low:
+        return np.full(len(u), float(ins.speed))
+    top = min(max((3 * ins.speed - low - high - low) / (high - low), 0.0), 1.0)             # where a triangle has its peak
+    return low + (high - low) * np.where(u < top, np.sqrt(u * top), 1 - np.sqrt((1 - u) * (1 - top)))
 
 
 class Channel:
@@ -115,6 +137,7 @@ class Channel:
         else:
             self.find = Chain(h * np.prod([box(n) for n in ins.find], axis=0), parts, self.sigma_t)
             self.measure = Chain(h * np.prod([box(n) for n in ins.measure], axis=0), parts, self.sigma_t)
+        self.find_at, self.measure_at = (Speeds(ins, self.sigma_t, x) for x in (self.find, self.measure))
         self.widths = math.sqrt(2 * math.log(min(self.find.ups, ins.sample_hz / 2) * C.FALSE_SECONDS))
         self.trigger = max(self.widths * self.find.noise, getattr(ins, "floor_a", 0) / self.find.kept)       # A, as a flash height
         # steady stray light uses up part of the range. Nothing left means that the detector is blind
@@ -187,7 +210,8 @@ class Run:
     def found(self, kind):
         """Share of particles counted at every size."""
         c = self.ch[self.t]
-        return ndtr((self.tables[kind][:, self.t] - c.trigger) / c.find.noise).mean(1)
+        keep = c.find_at(draw_speeds(self.op.ins, (np.arange(12) + 0.5) / 12))[0]
+        return ndtr((self.tables[kind][:, self.t][..., None] * keep - c.trigger) / c.find.noise).mean((1, 2))
 
     def smallest(self, kind):
         """Size where half are counted. Above it at least half must be counted at every size up to 1 um."""
@@ -221,8 +245,10 @@ class Run:
 
     def sizes(self, kind, d, n=1500):
         """Reported sizes of n equal particles that were counted."""
-        x, c = self.heights(kind, np.full(n, float(d))), self.ch[self.t]
-        x = x[x[:, self.t] + c.find.noise * self.rng.standard_normal(n) > c.trigger]
+        x, c, v = self.heights(kind, np.full(n, float(d))), self.ch[self.t], draw_speeds(self.op.ins, self.rng.random(n))
+        hit = x[:, self.t] * c.find_at(v)[0] + c.find.noise * self.rng.standard_normal(n) > c.trigger
+        x, v = x[hit], v[hit]
+        x = x * np.column_stack([q.measure_at(v)[0] for q in self.ch])
         return self.sizer(self.measured(x), self.noise, self.full) if len(x) > 30 else np.zeros(0)
 
     def error(self, kind, d):
@@ -251,8 +277,10 @@ class Run:
         """Particles through the light in the order they come, flash by flash, with overlaps. True and reported sizes."""
         ins, c = self.op.ins, self.ch[self.t]
         d = C.draw(groups, volume, self.rng, max(0.05, self.smallest(C.TABLE) / 3))
-        n, s = len(d), c.find.wide
-        clean = self.heights(kind, d)
+        n, s = len(d), c.find_at.wide.max()
+        clean, v = self.heights(kind, d), draw_speeds(ins, self.rng.random(n))
+        keep, wide = c.find_at(v)
+        seen, seen_wide = zip(*(q.measure_at(v) for q in self.ch))
         delay = np.array([ins.lasers[j].get("down_mm", 0) * 1e-3 / ins.speed for _, j in self.op.channels])
         rest = 24 * s + 2 * (delay.max() - delay.min())                         # long empty stretches are cut, nothing happens in them
         time = np.cumsum(np.minimum(self.rng.exponential(volume / ins.flow / n, n), rest))
@@ -262,7 +290,7 @@ class Run:
         k = np.arange(-int(5 * s / dt) - 1, int(5 * s / dt) + 2)
         i = np.rint((time + rest / 2) / dt).astype(int)[:, None] + k
         ok = (i >= 0) & (i < m)
-        y = np.bincount(i[ok], (clean[:, self.t, None] * np.exp(-0.5 * ((i * dt - time[:, None] - rest / 2) / s)**2))[ok], m)
+        y = np.bincount(i[ok], ((clean[:, self.t] * keep)[:, None] * np.exp(-0.5 * ((i * dt - time[:, None] - rest / 2) / wide[:, None])**2))[ok], m)
         e = np.fft.rfft(self.rng.standard_normal(m)) * np.interp(np.fft.rfftfreq(m, dt), F, np.sqrt(c.find.power))
         e = np.fft.irfft(e, m)
         y += e * c.find.noise / e.std()
@@ -279,7 +307,7 @@ class Run:
                 for z in range(-12, 12):
                     o = np.clip(near + z, 0, n - 1)
                     good = (near + z >= 0) & (near + z < n)
-                    h[:, q] += good * clean[o, p] * np.exp(-0.5 * ((where + delay[q] - time[o] - delay[p]) / self.ch[p].measure.wide)**2)
+                    h[:, q] += good * clean[o, p] * seen[p][o] * np.exp(-0.5 * ((where + delay[q] - time[o] - delay[p]) / seen_wide[p][o])**2)
         return d, self.sizer(self.measured(h), self.noise, self.full)
 
 

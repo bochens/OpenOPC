@@ -9,14 +9,15 @@ import numpy as np
 
 from common import Instrument
 
-ins = Instrument("OpenOPC Nano", claimed=(float(os.environ.get("LOW", 0.3)), 10))
+ins = Instrument("OpenOPC Nano", claimed=(float(os.environ.get("LOW", 0.35)), 10))
 put = ins.put
 CHIP_X = put("photodiode centre downstream along the laser", float(os.environ.get("CHIP_X", 2.2)), "drawn", "board layout", "mm")
 CHIP_Y = put("air to photodiode chip", float(os.environ.get("CHIP_Y", 3.2)), "drawn", "package front at 2.6 mm; 0.6 mm to the chip is assumed, the data sheet does not give it", "mm")
 WX = CHIP_X
 
-ins.speed = put("air speed", 1.1, "calculated", "fan curve at 2.9 V, set by the firmware from the pulse length", "m/s")
-ins.flow = put("sampled air", 0.31, "calculated", "hole area times speed", "cm3/s")
+ins.speed = put("air speed, mean", 1.21, "calculated", "airflow simulation", "m/s")
+ins.speed_range = put("air speed, slowest and fastest place", (0.76, 1.61), "calculated", "airflow simulation", "m/s")
+ins.flow = put("sampled air", 0.37, "calculated", "airflow simulation", "cm3/s")
 ins.stream_mm = put("air stream", 0.6, "data sheet", "3D printer nozzle", "mm")
 ins.lasers = [dict(name="red", nm=655,
                    power_w=put("laser power at the air", 0.0021, "calculated", "5 mW diode, slit and rod by wave and ray calculation, 0.92 each for lens, rod and dust (assumed)", "W"),
@@ -37,7 +38,7 @@ def sees(d, at):
     return ok.astype(float)
 
 
-ins.detectors = [dict(name="photodiode", sees=sees, stray_traced_w=put("stray light, traced", 67e-9, "calculated", "ray trace of the drawn parts, nano/analysis/stray_light.py", "W"),
+ins.detectors = [dict(name="photodiode", sees=sees, stray_traced_w=put("stray light, traced", 48e-9, "calculated", "ray trace of the drawn parts, nano/analysis/stray_light.py", "W"),
                       amps={"red": put("photodiode", 0.40, "data sheet", "BPW 34 S curve at 655 nm", "A/W")},
                       rf=put("feedback resistor", 4.02e6, "drawn", "schematic R12", "ohm"), cf=put("feedback capacitor", 0.5e-12, "drawn", "schematic C22", "F"),
                       cin=put("input capacitance", 48e-12, "data sheet", "photodiode 40 pF at 1 V, amplifier 8 pF", "F"),

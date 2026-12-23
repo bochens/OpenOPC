@@ -1,20 +1,21 @@
 """OpenOPC Light: pressure through the air path, from the drawn bores.
 
-    python air_light.py
+    python air_light.py [FILE.step]
 
 Bore sizes are read off the parts by cutting them, so a changed drawing changes the answer. Soft tubes are
-not drawn yet: their lengths come from the routes in the Try it tab and are marked. Laminar
+entered by hand, with rounded lengths. Laminar
 friction plus 1.5 velocity heads at every step in bore. Filters and pump: the makers' figures,
 taken as straight lines.
 """
 import math
+import sys
 
 import numpy as np
 
 from solid import manifolds
 
 MU, RHO = 1.81e-5, 1.2
-STEP = "../light/cad/openopc_light.step"
+STEP = sys.argv[1] if len(sys.argv) > 1 else "../light/cad/openopc_light.step"
 FILTER = 10.3e3 / 141.6e-6                # Pa s/m3, DIF-MN50: 0.3 SCFM at 1.5 psi
 FREE, STALL = 2.0e-3 / 60, 6000.0         # pump: m3/s with no load, Pa at no flow
 
@@ -42,7 +43,7 @@ def drop(q, d_mm, l_mm, k=1.5):
 
 if __name__ == "__main__":
     p, _ = manifolds(STEP)
-    noz, out, tube, man, coil = (p[n] for n in ("Inlet nozzle", "Outlet elbow", "Sample tube, 1/8 inch steel", "Air manifold", "Flow tube, 600 x 1.6 mm bore"))
+    noz, out, tube, man, coil = (p[n] for n in ("Inlet nozzle", "Outlet elbow", "Sample tube, 1/8 inch steel", "Air manifold", next(n for n in p if n.startswith("Flow tube") and "hose" not in n)))
     s, c = 1e-6, 2e-6                     # sample and clean air, m3/s
     b_tube, b_tip = bore(tube, "z", 45, (0, 0)), bore(noz, "z", 5, (0, 0))
     b_out = [bore(out, "z", -10, (0, 0)), bore(out, "z", -25, (0, 0)), bore(out, "x", -15, (0, -30))]

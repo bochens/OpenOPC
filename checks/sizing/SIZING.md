@@ -15,7 +15,7 @@ One file in `instruments/`. Copy one and change the numbers. Each number goes th
 where it comes from: **drawn, calculated, data sheet, assumed** or **measured**. The result lists every assumed number.
 
 - each laser: colour, power that reaches the air, half width and half thickness of its light sheet (1/e2)
-- the air: speed, sampled flow, size of the stream that carries particles
+- the air: mean speed, slowest and fastest place in the stream, sampled flow, size of the stream that carries particles
 - each detector: which directions it sees (a cone, a bare chip or a ray trace), sensitivity, amplifier, filter and largest signal
 - how the counting code finds and measures a flash
 - the claimed smallest and largest size
@@ -74,7 +74,8 @@ rule in Python. Where an instrument's firmware exists, its own code is also run 
 
 ## What this does not test
 
-- particles lost in the inlet and tubes, and an uneven air speed across the light sheet
+- particles lost in the inlet and tubes. A spread of air speeds is included, but not that the slow edge of a stream is also the dim
+  edge of the light, or that large particles lag behind fast air (Trio)
 - real laser spots, dirt, wrong focus and parts out of place
 - a real instrument's calibration. Sizes here assume that it was set perfectly with known particles
 - Trio's second size, from flight time between the sheets (`../trio_numbers.py`)
