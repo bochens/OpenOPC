@@ -1,0 +1,13 @@
+partdown 2
+part "Cable plug GHR-08V-S" {
+  material "ABS"
+  color "#e9e4d8"
+  bought
+  designation "JST GHR-08V-S with 8 wires"
+  // rough: only the part of the housing that stands out of the socket, and the first 14 mm of its wires. Width and height of the housing are the maker's.
+  sketch plan on yz(9.35) { housing = rect(4.05, 11.25, center: [1.7, 10.03]) }
+  housing = extrude(plan, 1.7)
+  sketch wires_plan on yz(11) { wires = repeat(circle(d: 0.9), at: [[1.7, 5.655], [1.7, 6.905], [1.7, 8.155], [1.7, 9.405], [1.7, 10.655], [1.7, 11.905], [1.7, 13.155], [1.7, 14.405]]) }
+  wires = extrude(wires_plan, 14)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

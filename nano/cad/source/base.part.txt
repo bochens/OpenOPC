@@ -96,7 +96,8 @@ part "Base" {
   sketch pilots_plan on xz(-0.6) { pilots = repeat(circle(d: 1.6), at: [[-28, 20], [-28, -6.2], [7.8, 20], [7.8, -6.2]]) }
   pilots = cut(pilots_plan, depth: 5)
   // Pockets for the M2 threaded inserts in the mounting face.
-  sketch mount_plan on xz(4.7) { mounts = repeat(circle(d: 3.2), at: [[-28, 20], [-28, -6.2], [7.8, 20], [7.8, -6.2]]) }
+  // why: 0.2 mm wider than the insert, for the glue. Resin doesn't melt, so a hot insert would crack it.
+  sketch mount_plan on xz(4.7) { mounts = repeat(circle(d: 3.4), at: [[-28, 20], [-28, -6.2], [7.8, 20], [7.8, -6.2]]) }
   mounts = cut(mount_plan, depth: 4.3)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
