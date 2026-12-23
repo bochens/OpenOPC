@@ -39,13 +39,17 @@ cmake -B build/board -DCMAKE_TOOLCHAIN_FILE=board/arm-gcc.cmake
 cmake --build build/board
 ```
 
-1. **Unplug the laser from J6.** The chip's built-in loader uses some of the
-   same pins as this board's laser enable and cover lines.
+1. **Unplug USB, then unplug the laser from J6**, then plug USB back in. Never
+   plug or unplug the laser while the board has power: it can kill the diode.
+   The chip's built-in loader uses some of the same pins as this board's laser
+   enable and cover lines.
 2. Hold BOOT, press and release RESET, release BOOT.
 3. `dfu-util -a 0 -s 0x08000000:leave -D build/board/openopc.bin`
-4. Press RESET. Plug the laser in only after `status` answers.
+4. Press RESET and check that `status` answers. Then unplug USB, plug in the
+   laser, and plug USB back in.
 
-Settings are kept in the last 2 KB of the program memory and survive this.
+Settings, and the memory of a stuck cover switch, are kept in the last 4 KB of
+the first 128 KB of program memory. They survive this.
 
 ## Commands
 
@@ -68,15 +72,22 @@ answer is one line of JSON. `help` prints the list.
 | `burst` | 8192 samples in a row, 8 ms |
 | `get`, `set NAME VALUE`, `save`, `defaults` | Settings. `save` keeps them after power-off |
 
-After every power-up, open and close the cover once before the first start. The
-program has to see both cover switches open, or it refuses to start.
+Each time the cover stops the laser, the program checks that both cover switches
+really opened. If one did not, it refuses to start, also after a reset or a
+power cut, until it has seen both open. A new board starts out this way: open
+and close the cover once before the first start. The program can't notice a
+cover that is opened while the power is off, and a power cut in the few
+milliseconds after the cover opens can still make it forget. The yearly hand
+test of the switches covers both cases.
 
 Settings can't be changed while the laser is on. Give plain numbers: `80mA` is
 refused.
 
 Before the laser may go above 71 mA you must say whether the optional
 photodiode at the beam trap is fitted: `set monitor 1` if it is, `set monitor 2`
-if not. If it is, store its signal at 71 mA and then in steps of 10 mA.
+if not. If it is, run `laser on 71`, then `laser monitor store`, and go up in
+steps of 10 mA with a store at each step, to the current you measure at. Then
+`laser off` and `save`.
 
 **After changing the laser diode or its holder**, run `laser limit 130`,
 `laser stray clear`, `laser monitor clear`, then `save`. The stored values
@@ -104,8 +115,7 @@ steady level and keeps the channel near its lower end.
 
 **Laser.** It is off after power-up and after every stop, and only a new
 command brings it back. Before each start the program checks that the enable
-line is really low. After power-up, and each time the cover was opened, it also
-insists on having seen both cover switches open. The current then rises in 5 mA steps, and the measured current has to
+line is really low, and that no cover switch is remembered as stuck. The current then rises in 5 mA steps, and the measured current has to
 follow. While on, it switches off if a cover opens, the current is wrong, the
 laser is below 0 or above 60 °C or its sensor is missing, the stray light jumps
 by 30%, the beam trap signal halves or doubles, or detector samples stop. A
@@ -134,7 +144,7 @@ signals (noise 0.23 nA, pulses of 5.2 nA at 0.3 µm). They are not measurements.
 - The laser stopped in every simulated fault: covers, a stuck switch, wrong
   current, heat, stray light, missing trap glass, lost samples. In 2 simulated
   hours of random commands and faults it never came on without a new command.
-- The program takes 74 KB of the 126 KB set aside for it and 86 of 96 KB of
+- The program takes 76 KB of the 124 KB set aside for it and 88 of 96 KB of
   main memory.
 
 ## What only the real board can show
@@ -152,11 +162,14 @@ Do these in order. Steps 1 to 6 need no laser.
    `interlock_test.bin`, which drives the lines the wrong way on purpose. First
    the control: with all three switches closed and JP1 on, there must be about
    1.5 V across the resistor. Without it, a dead board would pass this test.
+   A reading counts only while the blue light is on without blinking: the
+   program stops by itself after 10 minutes, and then everything reads 0 V.
    Then open the beam trap switch, cover switch 1 and cover switch 2, one at a
-   time with the other two closed. The current must be zero each time. After
-   that, load the normal program and check with `laser test 100 resistor` that
-   opening each switch stops the current, and that closing it does not bring it
-   back. Watch LASER_EN on a scope to see how fast the program follows.
+   time with the other two closed. The current must be zero each time. Repeat
+   the 1.5 V control at the end. After that, load the normal program and check
+   with `laser test 100 resistor` that opening each switch stops the current,
+   and that closing it does not bring it back. Watch LASER_EN on a scope to see
+   how fast the program follows.
 4. **Current.** Compare `laser_ma` with a meter at 25, 71 and 130 mA, and check
    that JP1 is recognised both ways.
 5. **Watchdog.** Use the debugger you will really work with, attached before the
@@ -170,9 +183,12 @@ Do these in order. Steps 1 to 6 need no laser.
 7. **Air.** Compare the flow sensor and the BME280 with known values, check that
    the pump settles, then calibrate `flow_r1` and `flow_r2` with a flow meter.
    A tube bore wrong by 0.1 mm changes the flow by about 27%.
-8. **Settings.** `save`, unplug, plug in, `get`.
-9. **USB speed.** `pulses raw` in room air: "pulses lost" should not appear.
-10. **With the laser**, only after a qualified laser safety person has agreed:
+8. **Memory.** `save`, unplug, plug in, `get`. With the resistor on J6, hold one
+   cover switch closed while the other opens. `laser test` must then refuse,
+   also after a RESET and after unplugging USB, until both have opened.
+9. **USB speed.** `pulses raw` in room air: the warnings "pulses lost" and "USB
+   too slow" should not appear, and `results_lost` must stay 0.
+10. **With the laser**, only after working through `SAFETY.md`:
     stray light and its flicker, the beam trap photodiode, the pulse width
     (about 18 µs expected), and then sizes with calibration spheres to set
     `size_scale`.

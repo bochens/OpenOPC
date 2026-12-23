@@ -63,14 +63,15 @@ typedef enum {
     LASER_STRAY_LIGHT,    /* sudden change, or far too much */
     LASER_DETECTOR,       /* detector samples stopped arriving */
     LASER_TRAP,           /* trap reflection below half or above twice normal */
-    LASER_NO_TRAP_BASE,   /* asked for more than allowed without a stored one */
+    LASER_NO_TRAP_CHOICE, /* above 71 mA, but not said if the photodiode is fitted */
+    LASER_NO_TRAP_BASE,   /* more than 10 mA above the highest stored trap signal */
     LASER_REASONS
 } laser_reason_t;
 
 /* The optional photodiode that watches the reflection from the beam trap
  * glass. Whether it is fitted is always a setting, never a guess. */
 typedef enum { MONITOR_UNDECIDED, MONITOR_FITTED, MONITOR_NOT_FITTED } monitor_t;
-#define MONITOR_POINTS 4
+#define MONITOR_POINTS 9           /* 71 to 150 mA in steps of 10 */
 #define LASER_NO_BASE_MAX_MA 71.0f /* highest current without a stored trap signal */
 #define MONITOR_REACH_MA 10.0f     /* how far past the highest stored point */
 #define MONITOR_MIN_V 0.01f        /* weaker signals are too small to store */
@@ -114,7 +115,8 @@ typedef struct {
     volatile laser_reason_t reason;
     volatile uint32_t stops;      /* how often it went off, or failed to start */
     volatile bool jumper_on;
-    volatile bool must_see_open;  /* a switch must be seen open first */
+    volatile bool must_see_open;  /* both cover switches must be seen open first */
+    volatile bool seen_open;      /* they were, since the last stop by the cover */
     volatile float current_ma, temp_c, stray_na, monitor_v; /* monitor: dark removed */
     volatile bool stray_drifted;  /* differs from the stored value */
     laser_mode_t mode;
@@ -125,7 +127,10 @@ typedef struct {
     float dark_na, fast_na, slow_na, monitor_dark_v;
 } laser_t;
 
-void laser_init(laser_t *l, const laser_cfg_t *cfg);
+/* must_see_open: as remembered from before the power-up. The caller clears
+ * must_see_open, with the laser off, once seen_open is true and that has been
+ * stored. */
+void laser_init(laser_t *l, const laser_cfg_t *cfg, bool must_see_open);
 
 /* Ask to start, or to change the current while on in the same mode. Returns
  * NULL if accepted, else why not. Accepted is not started: watch the state. */

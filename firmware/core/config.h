@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define CONFIG_MAGIC 0x4F504331u /* change it when the struct changes */
+#define CONFIG_MAGIC 0x4F504332u /* change it when the struct changes */
 
 typedef struct {
     uint32_t magic;
@@ -17,7 +17,7 @@ typedef struct {
     float stray_ref_na, stray_ref_ma;
     uint32_t monitor;        /* monitor_t in laser.h */
     uint32_t monitor_n;
-    float monitor_ma[4], monitor_v[4];
+    float monitor_ma[9], monitor_v[9];
     float size_scale;        /* measured / calculated pulse height */
     float gain_ratio;
     float threshold_sigma;

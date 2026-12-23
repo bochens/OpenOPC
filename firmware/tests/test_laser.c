@@ -42,6 +42,7 @@ static void command(const char *t)
 static void fresh(void)
 {
     memset(sim.flash, 0xFF, sizeof sim.flash);
+    memset(sim.cover_log, 0xFF, sizeof sim.cover_log);
     memset(&rule, 0, sizeof rule);
     rule.limit = 130;
     sim_reset(1);
@@ -168,6 +169,101 @@ static void stuck_switch(void)
     CHECK(sim.light_ms == 0, "lit without a trap");
 }
 
+/* Open the cover while the laser is on, with switch 2 stuck or not. */
+static void open_cover(bool stuck)
+{
+    on(100);
+    sim.sw1 = false;
+    if (!stuck)
+        sim.sw2 = false;
+}
+
+/* Power up again with the cover closed, and look if the laser starts. */
+static bool starts_after_reset(void)
+{
+    sim_reset(5);
+    sim.quiet_signal = true;
+    command("set monitor 2");
+    sim_run(200);
+    command("laser on 60");
+    sim_run(6000);
+    return lit();
+}
+
+static void remembered(void)
+{
+    /* nothing stored yet: wants to see the cover open */
+    fresh();
+    memset(sim.cover_log, 0xFF, sizeof sim.cover_log);
+    CHECK(!starts_after_reset(), "started with empty flash");
+    sim_lift_cover();
+    on(60);
+
+    /* stuck switch, power cut soon after the cover opened */
+    fresh();
+    open_cover(true);
+    sim_run(3);
+    CHECK(!starts_after_reset(), "a power cut made it forget the stuck switch");
+    CHECK(!starts_after_reset(), "the second power cut did");
+    command("defaults");
+    command("save");
+    CHECK(sim.stores == 1, "not saved");
+    CHECK(!starts_after_reset(), "defaults and save made it forget");
+
+    /* power fails while that is written */
+    fresh();
+    on(100);
+    sim.flash_trouble = 2;
+    sim.sw1 = false;
+    sim_run(2);
+    CHECK(!starts_after_reset(), "a half-written record counted as fine");
+
+    /* good switches: one change to store and one back, then no more */
+    fresh();
+    int before = sim.cover_stores;
+    open_cover(false);
+    sim_run(1000);
+    sim.sw1 = sim.sw2 = true;
+    sim_run(1000);
+    CHECK(sim.cover_stores == before + 2, "%d writes", sim.cover_stores - before);
+    CHECK(starts_after_reset() && sim.cover_stores == 0, "normal power-up");
+    command("laser off");
+    sim_run(500);
+    CHECK(sim.cover_stores == 0, "wrote without a change");
+
+    /* flash broken: must keep refusing, and not write all the time */
+    open_cover(true);
+    sim.flash_trouble = 1;
+    before = sim.cover_stores;
+    sim_clear();
+    sim_run(100);
+    CHECK(sim_saw("could not store"), "%s", sim_log);
+    sim.sw2 = false;
+    sim_run(4900);
+    CHECK(sim.cover_stores - before <= 6, "%d tries in 5 s", sim.cover_stores - before);
+    sim.sw1 = sim.sw2 = true;
+    sim.flash_trouble = 0;
+
+    /* clearing fails: not proven, so still refused */
+    fresh();
+    open_cover(true);
+    sim_run(100);
+    sim.flash_trouble = 1;
+    sim.sw2 = false;
+    sim_run(100);
+    sim.sw1 = sim.sw2 = true;
+    command("laser on 100");
+    expect_off("a switch is stuck", 60);
+
+    /* past the end of the page */
+    fresh();
+    for (int i = 0; i < 2 * COVER_RECORDS + 3; i++) {
+        board_store_cover_needed(i % 2);
+        CHECK(board_cover_needed() == i % 2, "record %d", i);
+    }
+    CHECK(!sim.lit_store, "wrote flash with the laser on");
+}
+
 static void current(void)
 {
     fresh();
@@ -259,8 +355,7 @@ static void limits(void)
     sim_reset(3);
     sim.quiet_signal = true;
     sim_run(100);
-    sim_lift_cover();
-    on(145);
+    on(145); /* and an ordinary power-up needs no opening of the cover */
 }
 
 static void jumper(void)
@@ -382,6 +477,31 @@ static void stray(void)
     CHECK(sim_saw("\"stray_drifted\":true"), "%s", sim_log);
 }
 
+/* Commissioning as the README says, up to the usual and the highest limit */
+static void trap_steps(void)
+{
+    static const int ma[] = {71, 80, 90, 100, 110, 120, 130, 140, 150};
+    fresh();
+    command("set monitor 1");
+    command("laser limit 150 85");
+    rule.limit = 150;
+    for (int i = 0; i < 9; i++) {
+        on((float)ma[i]);
+        sim_clear();
+        command("laser monitor store");
+        CHECK(sim_saw("\"ok\""), "%d mA: %s", ma[i], sim_log);
+    }
+    command("laser off");
+    sim_run(100);
+    command("save");
+    sim_reset(6); /* all points survive a power-up */
+    sim.quiet_signal = true;
+    sim_run(100);
+    on(150);
+    sim.trap_reflection = 0.4f;
+    expect_off("beam trap signal", 30);
+}
+
 static void trap_monitor(void)
 {
     fresh();
@@ -394,7 +514,7 @@ static void trap_monitor(void)
     command("set monitor 1");
     sim_clear();
     command("laser on 72");
-    CHECK(sim_saw("trap photodiode"), "%s", sim_log);
+    CHECK(sim_saw("laser monitor store"), "%s", sim_log);
     static const int ma[] = {71, 81, 91, 101};
     for (int i = 0; i < 4; i++) {
         on((float)ma[i]);
@@ -405,7 +525,7 @@ static void trap_monitor(void)
     }
     sim_clear();
     command("laser on 125");
-    CHECK(sim_saw("trap photodiode"), "%s", sim_log);
+    CHECK(sim_saw("laser monitor store"), "%s", sim_log);
     on(110);
     /* the checks can't be switched off, or the current raised, while it is on */
     static const char *const no[] = {"set monitor 2", "set monitor 0", "set laser_ma 60"};
@@ -502,6 +622,7 @@ static void random_events(uint64_t seed)
     }
     printf("random events: %.1f simulated hours, laser started %d times\n",
            sim.ms / 3.6e6, starts);
+    CHECK(!sim.lit_store, "wrote flash with the laser on");
     CHECK(starts > 30, "only %d starts: this test shows little", starts);
 }
 
@@ -513,10 +634,10 @@ static void random4(void) { random_events(4); }
 int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*f)(void); } part[] = {
-        {"starting", starting}, {"cover", cover}, {"stuck_switch", stuck_switch},
+        {"starting", starting}, {"cover", cover}, {"stuck_switch", stuck_switch}, {"remembered", remembered},
         {"current", current}, {"limits", limits}, {"jumper", jumper},
         {"temperature", temperature}, {"resistor", resistor}, {"stray", stray},
-        {"trap_monitor", trap_monitor}, {"random1", random1},
+        {"trap_monitor", trap_monitor}, {"trap_steps", trap_steps}, {"random1", random1},
         {"random2", random2}, {"random3", random3}, {"random4", random4},
     };
     int ran = 0;

@@ -38,10 +38,10 @@ else()
       add_test(NAME ${name}.${p} COMMAND ${name} ${p})
     endforeach()
   endfunction()
-  parts(test_detector sizes quiet crowded speeds spikes jumps raw)
-  parts(test_laser starting cover stuck_switch current limits jumper temperature
-        resistor stray trap_monitor random1 random2 random3 random4)
-  parts(test_instrument measuring faults lines)
+  parts(test_detector sizes quiet crowded speeds spikes jumps relearn raw)
+  parts(test_laser starting cover stuck_switch remembered current limits jumper temperature
+        resistor stray trap_monitor trap_steps random1 random2 random3 random4)
+  parts(test_instrument measuring faults lines slow_usb)
 
   add_executable(simulate tests/simulate.c)
   target_link_libraries(simulate core sim m)

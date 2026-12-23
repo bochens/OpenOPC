@@ -171,6 +171,39 @@ static void spikes(void)
 }
 
 /* A jump in stray light must not blind the detector for long. */
+/* Learning again halfway must not make the concentration read low. */
+static void relearn(void)
+{
+    static detector_t d;
+    signal_t s;
+    pulse_t p[64];
+    signal_init(&s, 700);
+    s.um = 0.5;
+    s.per_cm3 = 600;
+    s.base_code = signal_ideal_base(&s);
+    detector_init(&d, &cfg);
+    int found = 0;
+    uint64_t busy0 = 0, samples0 = 0;
+    for (int k = 0; k < 10000; k++) {
+        if (k == 1000) {
+            busy0 = d.busy;
+            samples0 = d.samples;
+            found = 0;
+        }
+        if (k > 1000 && k % 200 == 0) /* a third of the time */
+            detector_relearn(&d);
+        next_block(&s);
+        int n = detector_run(&d, hi, lo, N, p, 64);
+        for (int j = 0; j < n; j++)
+            found += p[j].flags == 0;
+    }
+    double t = (double)(d.samples - samples0) / 1e6, live = 1 - (double)(d.busy - busy0) / 1e6 / t;
+    printf("learning again 5 times a second: live %.3f, %.0f of 600 per cm3\n", live,
+           found / t / live);
+    CHECK(live < 0.72, "learning counted as live");
+    CHECK_NEAR(found / t / live / 600, 1, 0.05);
+}
+
 static void jumps(void)
 {
     static const double jump[] = {100, -100, 20, -20};
@@ -252,7 +285,7 @@ int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*f)(void); } part[] = {
         {"sizes", sizes}, {"quiet", quiet}, {"crowded", crowded}, {"speeds", speeds},
-        {"spikes", spikes}, {"jumps", jumps}, {"raw", raw},
+        {"spikes", spikes}, {"jumps", jumps}, {"relearn", relearn}, {"raw", raw},
     };
     int ran = 0;
     for (unsigned i = 0; i < sizeof part / sizeof part[0]; i++)

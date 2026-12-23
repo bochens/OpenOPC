@@ -9,6 +9,7 @@ int checks_failed;
 static void fresh(uint64_t seed, double per_cm3)
 {
     memset(sim.flash, 0xFF, sizeof sim.flash);
+    memset(sim.cover_log, 0xFF, sizeof sim.cover_log);
     sim_reset(seed);
     sim.signal.per_cm3 = per_cm3;
     sim_run(200);
@@ -115,10 +116,59 @@ static void lines(void)
           sim_saw("try: help") && !sim_saw("report too long"), "%s", sim_log);
 }
 
+/* 8 KB queue and a USB line that is too slow for all raw pulses */
+static void slow_usb(void)
+{
+    static const int rate[] = {800, 300}; /* bytes per ms */
+    for (int i = 0; i < 2; i++) {
+        fresh(8, 3000);
+        sim_command("set interval 1");
+        sim_command("pulses raw");
+        sim_command("start");
+        sim_run(22000);
+        sim.usb_rate = rate[i];
+        sim_run(1000);
+        int results = 0;
+        for (int k = 0; k < 80; k++) { /* sim_log holds about 1 s of this */
+            sim_clear();
+            sim_run(100);
+            for (char *p = sim_log; (p = strstr(p, "\"type\":\"result\"")); p++)
+                results++;
+        }
+        sim_run(1000);
+        printf("%d kB/s: %d results in 8 s, lost %.0f\n", rate[i], results,
+               sim_value("results_lost"));
+        CHECK(results >= 7 && sim_value("results_lost") == 0, "%d results", results);
+        CHECK(sim_saw("not every pulse was sent"), "missing pulse lines not mentioned");
+        sim_clear();
+        sim_command("burst");
+        for (int k = 0; k < 40 && !sim_saw("burst done"); k++) {
+            sim_run(100);
+        }
+        CHECK(sim_saw("B,8128,") && sim_saw("burst done"), "burst incomplete");
+        sim.sw1 = false;
+        sim_run(100);
+        CHECK(sim_saw("laser off") && sim_saw("measurement stopped"), "fault not told");
+    }
+
+    /* a computer that stops reading: the count of lost results is told later */
+    fresh(9, 50);
+    sim_command("set interval 1");
+    sim_command("start");
+    sim_run(22000);
+    sim.usb_rate = 1;
+    sim.usb_queue = 100000; /* full for longer than the 5 s */
+    sim_run(5000);
+    sim.usb_queue = 0;
+    sim.usb_rate = 1000;
+    sim_run(2000);
+    CHECK(sim_value("results_lost") >= 3, "lost %.0f", sim_value("results_lost"));
+}
+
 int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*f)(void); } part[] = {
-        {"measuring", measuring}, {"faults", faults}, {"lines", lines},
+        {"measuring", measuring}, {"faults", faults}, {"lines", lines}, {"slow_usb", slow_usb},
     };
     int ran = 0;
     for (unsigned i = 0; i < sizeof part / sizeof part[0]; i++)

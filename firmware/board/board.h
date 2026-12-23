@@ -16,6 +16,8 @@ void watchdog_feed(void);
  * were not asked for stay disabled. */
 void board_init(void);
 void delay_us(uint32_t us);
+/* For the NMI: true if it only came from checking a damaged flash page. */
+bool board_flash_error(void);
 
 void sampling_start(void);   /* 1 MS/s into dma_hi and dma_lo, forever */
 void ms_timer_start(void);   /* TIM7 interrupt every ms */

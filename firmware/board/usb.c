@@ -52,6 +52,11 @@ bool board_write(const char *text, int len)
     return true;
 }
 
+int board_write_room(void)
+{
+    return tud_cdc_connected() ? (int)tud_cdc_write_available() : -1;
+}
+
 /* ---- what the computer is told about this device ---- */
 
 /* 1209:0001 is the pid.codes number for private testing. Ask pid.codes for a

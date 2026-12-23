@@ -49,4 +49,4 @@ target_link_libraries(openopc core)
 target_compile_definitions(openopc PRIVATE CFG_TUSB_MCU=OPT_MCU_STM32G4)
 target_include_directories(openopc SYSTEM PRIVATE ${tinyusb_SOURCE_DIR}/src)
 
-program(interlock_test bench/interlock_test.c core/sensors.c)
+program(interlock_test bench/interlock_test.c core/sensors.c core/cover_log.c)

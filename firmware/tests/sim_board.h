@@ -2,6 +2,7 @@
  * board_api.h, so the real instrument code runs on it unchanged. */
 #ifndef SIM_BOARD_H
 #define SIM_BOARD_H
+#include "cover_log.h"
 #include "signal.h"
 #include <stdbool.h>
 #include <stdint.h>
@@ -21,6 +22,8 @@ typedef struct {
     bool samples_stop;
     bool quiet_signal;           /* constant detector level: runs faster */
     bool usb;                    /* somebody is listening */
+    int usb_rate;                /* bytes per ms through an 8 KB queue, 0 = no limit */
+    int flash_trouble;           /* 1: writes fail. 2: power fails during the write */
     signal_t signal;
     /* what the board does */
     bool enable, set_connected;
@@ -32,13 +35,17 @@ typedef struct {
     uint32_t ms;
     uint8_t flash[512];
     int stores;
+    uint32_t cover_log[COVER_RECORDS][2];
+    int cover_stores;
+    bool lit_store;              /* flash was written with the laser on */
+    int usb_queue;
     int light_ms;                /* time with more than 5 mA */
 } sim_t;
 extern sim_t sim;
 
-void sim_reset(uint64_t seed);   /* power up with everything in order */
+void sim_reset(uint64_t seed);   /* power up with everything in order, flash as it was */
 void sim_run(int ms);
-void sim_lift_cover(void);        /* open and close it, as is needed after power-up */
+void sim_lift_cover(void);        /* open and close it, as is needed with empty flash */
 void sim_command(const char *text);
 /* All text received since the last sim_clear. */
 extern char sim_log[1 << 20];

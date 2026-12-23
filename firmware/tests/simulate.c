@@ -41,6 +41,7 @@ int main(int argc, char **argv)
     fflush(stdout);
 
     memset(sim.flash, 0xFF, sizeof sim.flash);
+    memset(sim.cover_log, 0xFF, sizeof sim.cover_log);
     sim_reset(1);
     sim_lift_cover();
     sim_clear();

@@ -93,8 +93,9 @@ bool board_read_air(uint8_t raw[8])
 
 bool board_write(const char *t, int len)
 {
-    if (!sim.usb)
+    if (!sim.usb || (sim.usb_rate && sim.usb_queue + len > 8192))
         return false;
+    sim.usb_queue += sim.usb_rate ? len : 0;
     if (log_len + len >= (int)sizeof sim_log) {
         /* keep the newest half */
         memmove(sim_log, sim_log + log_len / 2, (size_t)(log_len - log_len / 2));
@@ -104,6 +105,31 @@ bool board_write(const char *t, int len)
     log_len += len;
     sim_log[log_len] = 0;
     return true;
+}
+
+int board_write_room(void)
+{
+    int room = sim.usb_rate ? 8192 - sim.usb_queue : 8192;
+    return !sim.usb ? -1 : room < 0 ? 0 : room;
+}
+
+bool board_cover_needed(void) { return cover_log_needed(sim.cover_log); }
+
+bool board_store_cover_needed(bool needed)
+{
+    int i = cover_log_next(sim.cover_log);
+    uint32_t w = needed ? COVER_NEEDED : COVER_FINE;
+    sim.lit_store |= sim.current_ma > 1 || sim.enable;
+    sim.cover_stores++;
+    if (sim.flash_trouble == 1)
+        return false;
+    if (i == COVER_RECORDS) {
+        memset(sim.cover_log, 0xFF, sizeof sim.cover_log);
+        i = 0;
+    }
+    sim.cover_log[i][0] = w;
+    sim.cover_log[i][1] = sim.flash_trouble == 2 ? 0xFFFFFFFF : w;
+    return sim.flash_trouble == 0;
 }
 
 const void *board_stored_config(void) { return sim.flash; }
@@ -139,7 +165,10 @@ void sim_reset(uint64_t seed)
 {
     uint8_t keep[sizeof sim.flash];
     memcpy(keep, sim.flash, sizeof keep);
+    uint32_t log[COVER_RECORDS][2];
+    memcpy(log, sim.cover_log, sizeof log);
     memset(&sim, 0, sizeof sim);
+    memcpy(sim.cover_log, log, sizeof log);
     memcpy(sim.flash, keep, sizeof keep);
     signal_init(&sim.signal, seed);
     sim.signal.light = 0;
@@ -158,6 +187,7 @@ static void step_ms(void)
     laser_in_t in = {0};
     laser_out_t out;
     sim.ms++;
+    sim.usb_queue = sim.usb_queue > sim.usb_rate ? sim.usb_queue - sim.usb_rate : 0;
 
     /* hardware: any open switch drops LASER_ARM and discharges C29 */
     bool arm = sim.enable && sim.trap && sim.sw1 && sim.sw2;

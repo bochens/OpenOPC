@@ -12,4 +12,8 @@ void HardFault_Handler(void) { crash(); }
 void MemManage_Handler(void) { crash(); }
 void BusFault_Handler(void) { crash(); }
 void UsageFault_Handler(void) { crash(); }
-void NMI_Handler(void) { crash(); }
+void NMI_Handler(void)
+{
+    if (!board_flash_error())
+        crash();
+}

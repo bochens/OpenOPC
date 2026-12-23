@@ -26,6 +26,14 @@ bool board_read_air(uint8_t raw[8]);
 /* Queue a whole text for USB. Returns false, and sends nothing, if there is
  * no room now or nobody is listening. */
 bool board_write(const char *text, int len);
+/* Room in the queue in bytes, or -1 if nobody is listening. */
+int board_write_room(void);
+
+/* Whether the cover must be seen open before the laser may start, kept apart
+ * from the settings (cover_log.h). Storing is only for when the laser is off:
+ * it can hold up the processor for some 25 ms. */
+bool board_cover_needed(void);
+bool board_store_cover_needed(bool needed);
 
 const void *board_stored_config(void);
 bool board_store_config(const void *data, uint32_t len);

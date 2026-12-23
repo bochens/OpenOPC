@@ -2,6 +2,7 @@
  * Names and bits follow ST's reference manual RM0440. "ES0430" is the chip's
  * list of known faults. */
 #include "board.h"
+#include "cover_log.h"
 #include "pins.h"
 #include "sensors.h"
 #include <math.h>
@@ -12,7 +13,10 @@ volatile uint32_t board_ticks;
 
 #define CPU_MHZ 170u
 #define VREF 3.3f
-#define CONFIG_PAGE 63u /* last 2 KB of the first 128 KB, kept free by the linker script */
+/* The last 4 KB of the first 128 KB, kept free by the linker script */
+#define COVER_PAGE 62u
+#define CONFIG_PAGE 63u
+#define COVER_ADDR (FLASH_BASE + COVER_PAGE * 2048u)
 #define CONFIG_ADDR (FLASH_BASE + CONFIG_PAGE * 2048u)
 
 /* ---- small helpers ---- */
@@ -438,37 +442,114 @@ bool board_read_air_cal(uint8_t a[26], uint8_t b[7])
 
 bool board_read_air(uint8_t raw[8]) { return bme_read(0xF7, raw, 8); }
 
-/* ---- settings in flash ---- */
+/* ---- flash: settings, and the state of the cover switches ---- */
 
-const void *board_stored_config(void) { return (const void *)CONFIG_ADDR; }
+/* Power that fails during a write can leave 8 bytes that don't pass the
+ * chip's error check. Reading them raises the NMI, which would otherwise count
+ * as a crash, again at every start. */
+static volatile bool flash_checking, flash_bad;
 
-bool board_store_config(const void *data, uint32_t len)
+bool board_flash_error(void)
 {
-    /* The page number below assumes two banks, as the chip is delivered. */
-    if (!(FLASH->OPTR & FLASH_OPTR_DBANK) || len > 2048)
+    if (!flash_checking || !(FLASH->ECCR & FLASH_ECCR_ECCD))
         return false;
-    const uint32_t busy = FLASH_SR_BSY;
+    FLASH->ECCR = FLASH_ECCR_ECCD; /* writing 1 clears it */
+    flash_bad = true;
+    return true;
+}
+
+static bool page_readable(uint32_t page)
+{
+    const volatile uint32_t *p = (const volatile uint32_t *)(FLASH_BASE + page * 2048u);
+    flash_bad = false;
+    flash_checking = true;
+    __DSB();
+    for (int i = 0; i < 512; i++)
+        (void)p[i];
+    __DSB();
+    __ISB();
+    flash_checking = false;
+    return !flash_bad;
+}
+
+static bool flash_open(void)
+{
+    /* The page numbers assume two banks, as the chip is delivered. */
+    if (!(FLASH->OPTR & FLASH_OPTR_DBANK))
+        return false;
     watchdog_feed();
     FLASH->KEYR = 0x45670123;
     FLASH->KEYR = 0xCDEF89AB;
     FLASH->ACR &= ~FLASH_ACR_DCEN;
     FLASH->SR = FLASH->SR; /* clear old errors */
-    FLASH->CR = FLASH_CR_PER | CONFIG_PAGE << FLASH_CR_PNB_Pos;
-    FLASH->CR |= FLASH_CR_STRT;
-    wait_for(&FLASH->SR, busy, 0, 100000);
-    FLASH->CR = FLASH_CR_PG;
-    for (uint32_t i = 0; i < len; i += 8) {
-        uint32_t w[2] = {0xFFFFFFFF, 0xFFFFFFFF};
-        memcpy(w, (const uint8_t *)data + i, len - i < 8 ? len - i : 8);
-        volatile uint32_t *to = (volatile uint32_t *)(CONFIG_ADDR + i);
-        to[0] = w[0];
-        __ISB();
-        to[1] = w[1];
-        wait_for(&FLASH->SR, busy, 0, 1000);
-    }
+    return true;
+}
+
+static void flash_close(void)
+{
     FLASH->CR = FLASH_CR_LOCK;
     FLASH->ACR |= FLASH_ACR_DCRST;
     FLASH->ACR &= ~FLASH_ACR_DCRST;
     FLASH->ACR |= FLASH_ACR_DCEN;
-    return memcmp(board_stored_config(), data, len) == 0;
+}
+
+static void flash_erase(uint32_t page)
+{
+    FLASH->CR = FLASH_CR_PER | page << FLASH_CR_PNB_Pos;
+    FLASH->CR |= FLASH_CR_STRT;
+    wait_for(&FLASH->SR, FLASH_SR_BSY, 0, 100000);
+    FLASH->CR = 0;
+}
+
+static void flash_write(uint32_t addr, uint32_t w0, uint32_t w1)
+{
+    volatile uint32_t *to = (volatile uint32_t *)addr;
+    FLASH->CR = FLASH_CR_PG;
+    to[0] = w0;
+    __ISB();
+    to[1] = w1;
+    wait_for(&FLASH->SR, FLASH_SR_BSY, 0, 1000);
+    FLASH->CR = 0;
+}
+
+const void *board_stored_config(void)
+{
+    static const uint8_t nothing[512];
+    return page_readable(CONFIG_PAGE) ? (const void *)CONFIG_ADDR : nothing;
+}
+
+bool board_store_config(const void *data, uint32_t len)
+{
+    if (len > 2048 || !flash_open())
+        return false;
+    flash_erase(CONFIG_PAGE);
+    for (uint32_t i = 0; i < len; i += 8) {
+        uint32_t w[2] = {0xFFFFFFFF, 0xFFFFFFFF};
+        memcpy(w, (const uint8_t *)data + i, len - i < 8 ? len - i : 8);
+        flash_write(CONFIG_ADDR + i, w[0], w[1]);
+    }
+    flash_close();
+    return page_readable(CONFIG_PAGE) && memcmp((const void *)CONFIG_ADDR, data, len) == 0;
+}
+
+#define COVER_LOG ((const uint32_t(*)[2])COVER_ADDR)
+
+bool board_cover_needed(void)
+{
+    return !page_readable(COVER_PAGE) || cover_log_needed(COVER_LOG);
+}
+
+bool board_store_cover_needed(bool needed)
+{
+    int i = page_readable(COVER_PAGE) ? cover_log_next(COVER_LOG) : COVER_RECORDS;
+    uint32_t w = needed ? COVER_NEEDED : COVER_FINE;
+    if (!flash_open())
+        return false;
+    if (i == COVER_RECORDS) {
+        flash_erase(COVER_PAGE);
+        i = 0;
+    }
+    flash_write(COVER_ADDR + 8u * (uint32_t)i, w, w);
+    flash_close();
+    return page_readable(COVER_PAGE) && COVER_LOG[i][0] == w && COVER_LOG[i][1] == w;
 }

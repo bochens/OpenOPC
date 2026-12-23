@@ -19,6 +19,10 @@
 #define BURST_LINE 64          /* samples per line of text */
 #define FAST_MS 100u           /* flow, pump, stray light */
 #define DEAD_MS 100u
+#define COVER_RETRY_MS 1000u
+/* Pulse and burst lines leave this much room in the USB queue, for one result
+ * and a few short messages. */
+#define KEEP_FREE 2048
 #define FLOW_WAIT_MS 40000u
 #define SETTLE_MIN_MS 3000u    /* the laser's own stray light check needs 2 s */
 #define SETTLE_MAX_MS 20000u
@@ -73,9 +77,15 @@ static struct {
     uint32_t start_lost;
     float flow_sum;
     uint32_t flow_n;
+    uint32_t start_lines_lost;
+    bool result_waiting;         /* in kept, until USB has room */
+    uint32_t results_lost;
+    bool cover_stored;           /* what flash says about must_see_open */
+    bool cover_failed;
+    uint32_t cover_ms;
 } s;
 
-static report_t rep;
+static report_t rep, kept;
 
 /* ---- settings ---- */
 
@@ -121,7 +131,8 @@ void instrument_init(void)
     detector_init(&s.det, &none);
     capture_init(&s.cap);
     laser_cfg_t l = laser_settings();
-    laser_init(&s.laser, &l);
+    s.cover_stored = board_cover_needed();
+    laser_init(&s.laser, &l, s.cover_stored);
     pump_init(&s.pump);
     offset_init(&s.offset);
     apply_config();
@@ -220,7 +231,13 @@ static float noise_na(void) { return detector_noise(&s.det) * LO_NA_PER_COUNT / 
 
 /* ---- measuring ---- */
 
-static bool laser_is_off(void) { return s.laser.state == LASER_OFF && !s.laser.start_request; }
+/* The request is read first: the timer may take it up in between, and then
+ * the state read afterwards is no longer OFF. */
+static bool laser_is_off(void)
+{
+    bool asked = s.laser.start_request;
+    return !asked && s.laser.state == LASER_OFF;
+}
 
 static void enter(measure_t m)
 {
@@ -250,6 +267,7 @@ static void begin_interval(void)
     s.start_busy = s.det.busy;
     s.start_lost = s.pulses_lost + s.det.lost;
     s.pulse_out = s.pulse_in;
+    s.start_lines_lost = s.raws_lost;
     board_unlock(key);
     counts_clear(&s.counts);
     s.flow_sum = 0;
@@ -269,7 +287,7 @@ static void list_pulse(const pulse_t *p, const raw_pulse_t *raw)
         n += base64(line + n, (const uint8_t *)raw->hi, 4 * CAPTURE_LEN);
     }
     line[n++] = '\n';
-    if (!board_write(line, n))
+    if (board_write_room() < n + KEEP_FREE || !board_write(line, n))
         s.raws_lost++;
 }
 
@@ -307,6 +325,8 @@ static void send_result(void)
         bins[i] = concentration(c->bin[i], volume, live);
         total += c->bin[i];
     }
+    if (s.result_waiting)
+        s.results_lost++; /* the one before never got through: replace it */
     report_begin(&rep, "result");
     report_num(&rep, "time_s", s.ms / 1000.0, 1);
     report_num(&rep, "seconds", seconds, 2);
@@ -335,6 +355,7 @@ static void send_result(void)
     report_num(&rep, "gain_ratio", c->ratio_n >= 20 ? c->hi_sum / c->lo_sum : NAN, 2);
     report_num(&rep, "pump_v", s.pump.volts, 2);
     report_num(&rep, "supply_v", s.v5, 2);
+    report_num(&rep, "results_lost", s.results_lost, 0);
     report_words(&rep, "warnings");
     if (!s.cfg.size_calibrated)
         report_word(&rep, "size not calibrated");
@@ -356,8 +377,18 @@ static void send_result(void)
         report_word(&rep, "supply voltage low");
     if (lost)
         report_word(&rep, "pulses lost");
+    if (s.pulse_mode != P_OFF && s.raws_lost != s.start_lines_lost)
+        report_word(&rep, "USB too slow: not every pulse was sent");
     report_words_end(&rep);
-    report_send(&rep);
+    s.result_waiting = !report_send(&rep) && board_write_room() >= 0;
+    if (s.result_waiting)
+        kept = rep;
+}
+
+static void poll_result(void)
+{
+    if (s.result_waiting && (board_write_room() < 0 || board_write(kept.text, kept.len + 2)))
+        s.result_waiting = false;
 }
 
 static void poll_measuring(void)
@@ -464,9 +495,12 @@ static void poll_sensors(uint32_t now)
 
 static void poll_events(void)
 {
+    /* Counting the stops also catches one that came and went between polls.
+     * Read once and before the state: a stop that comes later is then still
+     * new in the next round. */
+    uint32_t stops = s.laser.stops;
     laser_state_t now = s.laser.state;
-    /* Counting the stops also catches one that came and went between polls. */
-    bool stopped = s.laser.stops != s.shown_stops;
+    bool stopped = stops != s.shown_stops;
     if (now == LASER_OFF ? stopped : now == LASER_ON && s.shown_laser != LASER_ON) {
         report_begin(&rep, "event");
         report_text(&rep, "what", now == LASER_ON ? "laser on" : "laser off");
@@ -480,7 +514,7 @@ static void poll_events(void)
         report_send(&rep);
     }
     s.shown_laser = now;
-    s.shown_stops = s.laser.stops;
+    s.shown_stops = stops;
     if (s.pump.fault != s.shown_pump) {
         s.shown_pump = s.pump.fault;
         if (s.pump.fault != PUMP_OK) {
@@ -488,6 +522,27 @@ static void poll_events(void)
             event("pump off", pump_fault_text(s.pump.fault));
         }
     }
+}
+
+/* Keep must_see_open in flash. It is cleared only after that was stored. */
+static void poll_cover(uint32_t now)
+{
+    if (!laser_is_off() || (s.cover_failed && now - s.cover_ms < COVER_RETRY_MS))
+        return;
+    bool needed = s.laser.must_see_open && !s.laser.seen_open;
+    if (needed != s.cover_stored) {
+        bool failed = !board_store_cover_needed(needed);
+        if (failed) {
+            if (!s.cover_failed)
+                event("memory fault", "could not store the state of the cover switches");
+            s.cover_failed = true;
+            s.cover_ms = now;
+            return;
+        }
+        s.cover_failed = false;
+        s.cover_stored = needed;
+    }
+    s.laser.must_see_open = needed;
 }
 
 static void poll_burst(void)
@@ -499,7 +554,7 @@ static void poll_burst(void)
         int n = snprintf(line, 20, "B,%d,", s.burst_sent);
         n += base64(line + n, (const uint8_t *)s.burst[s.burst_sent], BURST_LINE * 4);
         line[n++] = '\n';
-        if (!board_write(line, n))
+        if (board_write_room() < n + KEEP_FREE || !board_write(line, n))
             return; /* no room now, go on in the next round */
         s.burst_sent += BURST_LINE;
     }
@@ -514,6 +569,8 @@ void instrument_poll(void)
         s.jp1_v = board_read_jp1_v();
         s.jp1_fresh = true;
     }
+    poll_cover(now);
+    poll_result();
     drain_pulses(s.pulse_in);
     while (s.raw_out != s.raw_in) {
         const raw_pulse_t *r = &s.raws[s.raw_out % RAW_RING];
@@ -741,6 +798,7 @@ void instrument_command(char *line)
         w[n++] = t;
     if (!n)
         return;
+    poll_events(); /* a stop just before this command must still be told */
     if (!strcmp(w[0], "help")) {
         board_write(help, sizeof help - 1);
     } else if (!strcmp(w[0], "status")) {

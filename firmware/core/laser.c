@@ -37,7 +37,7 @@ static const char *const reasons[] = {
     [LASER_TIME_UP] = "time limit reached",
     [LASER_COVER_OPEN] = "cover is open",
     [LASER_INTERLOCK] = "cover opened or beam trap missing",
-    [LASER_SWITCH_STUCK] = "open and close the cover once, which tests its switches. If this stays, a switch is stuck: replace it",
+    [LASER_SWITCH_STUCK] = "both cover switches must be seen open first: open and close the cover. If this stays, a switch is stuck: replace it",
     [LASER_LINE_STUCK] = "COVER_OK is high with the laser disabled: wiring fault",
     [LASER_CURRENT_AT_ZERO] = "current flows with the setting at zero",
     [LASER_CURRENT_HIGH] = "current above the limit",
@@ -51,7 +51,8 @@ static const char *const reasons[] = {
     [LASER_STRAY_LIGHT] = "stray light changed suddenly or is too high",
     [LASER_DETECTOR] = "no samples from the detector",
     [LASER_TRAP] = "beam trap signal is wrong: the trap glass may have moved",
-    [LASER_NO_TRAP_BASE] = "above 71 mA, first say if the trap photodiode is fitted, and store its signal if it is",
+    [LASER_NO_TRAP_CHOICE] = "above 71 mA, first say if the trap photodiode is fitted: set monitor 1 or 2",
+    [LASER_NO_TRAP_BASE] = "go up in steps of 10 mA from 71 mA, and at each step: laser monitor store",
 };
 _Static_assert(sizeof reasons / sizeof reasons[0] == LASER_REASONS, "reason text missing");
 
@@ -74,7 +75,7 @@ const char *laser_check_limit(float ma, float mw)
     return NULL;
 }
 
-void laser_init(laser_t *l, const laser_cfg_t *cfg)
+void laser_init(laser_t *l, const laser_cfg_t *cfg, bool must_see_open)
 {
     memset(l, 0, sizeof *l);
     l->cfg = *cfg;
@@ -82,8 +83,7 @@ void laser_init(laser_t *l, const laser_cfg_t *cfg)
         l->cfg.limit_ma = LASER_DEFAULT_LIMIT_MA;
     l->temp_c = NAN;
     l->scale = 1;
-    /* A switch found stuck before the reset would otherwise be forgotten. */
-    l->must_see_open = true;
+    l->must_see_open = must_see_open;
 }
 
 const char *laser_store_monitor(laser_cfg_t *c, float ma, float v)
@@ -135,7 +135,8 @@ const char *laser_start(laser_t *l, laser_mode_t mode, float ma)
     if (l->start_request || l->stop_request)
         return "busy, try again";
     if (mode == LASER_MODE_NORMAL && ma > monitor_limit(&l->cfg))
-        return laser_reason_text(LASER_NO_TRAP_BASE);
+        return laser_reason_text(l->cfg.monitor == MONITOR_UNDECIDED ? LASER_NO_TRAP_CHOICE
+                                                                     : LASER_NO_TRAP_BASE);
     if (l->state != LASER_OFF && (l->state != LASER_ON || mode != l->mode))
         return "laser is busy: switch it off first";
     l->request_ma = ma;
@@ -266,7 +267,7 @@ static void state_off(laser_t *l, const laser_in_t *in)
      * open. Seeing that proves that neither is stuck closed. */
     l->open_ms = in->cover_mid ? l->open_ms + 1 : 0;
     if (l->open_ms >= OPEN_MS)
-        l->must_see_open = false;
+        l->seen_open = true;
     if (!l->start_request)
         return;
     l->mode = l->request_mode;
@@ -308,6 +309,7 @@ static void state_arm(laser_t *l, const laser_in_t *in)
         return;
     if (interlock_open(l, in) || !in->cover_mid) {
         l->must_see_open = true;
+        l->seen_open = false;
         off(l, LASER_INTERLOCK);
     } else if (in->current_ma > ZERO_MAX_MA) {
         off(l, LASER_CURRENT_AT_ZERO);
@@ -423,6 +425,7 @@ void laser_tick(laser_t *l, const laser_in_t *in, laser_out_t *out)
             off(l, fault);
         } else if (l->state >= LASER_RAMP && interlock_open(l, in)) {
             l->must_see_open = true;
+            l->seen_open = false;
             off(l, LASER_INTERLOCK);
         } else if (l->state >= LASER_RAMP && stray_fault(l, in)) {
             off(l, LASER_STRAY_LIGHT);

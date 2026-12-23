@@ -1,10 +1,11 @@
 /* STM32G474CE (512 KB) or CC (256 KB). The CB part has its second bank
- * elsewhere, so the settings page would need another place. */
+ * elsewhere, so the last two pages would need another place. */
 ENTRY(Reset_Handler)
 MEMORY
 {
-  /* 128 KB less the last 2 KB page, which holds the settings (board.c) */
-  FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 126K
+  /* 128 KB less two pages of 2 KB, which hold the state of the cover
+   * switches and the settings (board.c) */
+  FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 124K
   RAM   (xrw) : ORIGIN = 0x20000000, LENGTH = 96K
 }
 _estack = ORIGIN(RAM) + LENGTH(RAM);

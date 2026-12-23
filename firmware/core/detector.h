@@ -58,7 +58,8 @@ typedef struct {
     uint32_t length, low_run;
     int32_t peak_hi, peak_lo, area_hi, area_lo;
     bool hi_was_full, lo_was_full;
-    /* totals since detector_init */
+    /* totals since detector_init. busy: samples in which no new pulse could
+     * be found, because of another one or because of learning. */
     uint64_t samples, busy;
     uint32_t lost;        /* pulses that did not fit in the caller's list */
 } detector_t;

@@ -155,6 +155,7 @@ int detector_run(detector_t *d, const uint16_t *hi, const uint16_t *lo, int n,
 
         if (d->n < LEARN_SAMPLES) {
             learn(d, lo, i, find);
+            d->busy++; /* no particle can be found meanwhile */
             if (d->n == LEARN_SAMPLES)
                 set_threshold(d);
             base = d->base_q;
