@@ -1,0 +1,10 @@
+partdown 2
+part "Spring cap" {
+  material "PETG"
+  color "#3b3d41"
+  made by print(walls: 4, infill: 100)
+  // Keeps the steel spring at least 3 mm from the laser's holder, which is live.
+  sketch plan on place(origin: [-64.6, -4.55, -7.881], z: [0, 0.5, 0.86603], x: [1, 0, 0]) { cap = circle(d: 4.6) }
+  cap = extrude(plan, 2.15)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

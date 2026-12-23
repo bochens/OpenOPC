@@ -54,3 +54,7 @@ ins.measure = put("height filter, samples added up", (4,), "drawn", "firmware/co
 ins.floor_a = put("lowest threshold", 0.05e-9, "assumed", "a setting; low enough that the noise decides", "A")
 ins.sample_hz = put("samples per second", 1e6, "drawn", "processor's converter", "1/s")
 ins.size_rule, ins.size_channel = "table", 0
+ins.classes = put("size classes", (0.35, 1.0, 2.5, 5.0, 10.0), "drawn", "wide on purpose: made for PM10, not for fine sizing", "um")
+ins.claims_pm = 10
+ins.gets_in = put("share that gets through the nozzle, in still air", ((5, 10, 20, 40), (0.92, 0.89, 0.67, 0.29)), "calculated", "airflow simulation")
+ins.faster = put("speed of large particles against small ones", ((1, 2.5, 5, 10), (1.0, 1.04, 1.17, 1.54)), "calculated", "airflow simulation")

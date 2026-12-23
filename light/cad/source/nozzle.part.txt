@@ -6,7 +6,7 @@ part "Inlet nozzle" {
   made by print(process: "SLA")
   or made by machine, material "6061-T6"
   param tip_z: length = 2.5 in 2.4..5 "Tip above the beam"
-  // Stops 4 mm below the collar, so a ground wire can be clamped to the bare steel tube.
+  // Stops 5 mm below the cover's opening, so a ground wire can be clamped to the bare steel tube.
   // Body: thin tip, plug that seals in the chamber, clean-air space, guide for the sample tube.
   sketch body_half on xz { half = polygon([[0, tip_z], [1.35, tip_z], [1.35, 11], [3, 13.5], [4.95, 13.5], [4.95, 20], [6.5, 20], [6.5, 35], [5.5, 36.5], [0, 36.5]]) }
   body = revolve(body_half, axis: y)
@@ -30,6 +30,9 @@ part "Inlet nozzle" {
   // The ring left between the two spaces centres the tube, and its holes even out the clean air.
   sketch tube_plan on xy(41) { hole = circle(d: 3.3) }
   tube_bore = cut(tube_plan, depth: 16)
+  // Groove in the top for the ground wire, so it lies below the cover's rib. The sealing silicone fills it and holds the wire.
+  sketch wire_plan on xy(36.6) { wire_groove = rect(6, 2, center: [-4.2, 0]) }
+  wire_groove = cut(wire_plan, depth: 1.8)
   sketch even_plan on xy(28) { holes = repeat(circle(d: 1), at: ring(center: [0, 0], d: 5.3, count: 8)) }
   even_holes = cut(even_plan, depth: 3.5)
   // Groove for an 8 x 1.5 O-ring in the chamber bore.

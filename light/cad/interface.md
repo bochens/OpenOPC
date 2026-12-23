@@ -63,7 +63,8 @@ Seen from the parts side (looking toward -Y), +X is on the left. So the USB edge
 | --- | --- | --- |
 | Flow sensor SDP810-125Pa | lying on the flow tube spool, X = 23 to 50, Y = 17 to 46, Z = 14 to 32, pins toward +X | 4-wire JST PH |
 | Pump, Thomas G 6/01-K-LCL | rear right, X = 4 to 54, Y = 25 to 46, Z = -37 to -16, terminals at the X = 54 end. Runs in reverse | 3-pin JST PH, pin 1 +, pin 2 unused, pin 3 ground, 230 long. A 3.3 ohm, 1 W resistor sits in the plus wire, about 75 from the plug |
-| Sample tube (inlet) | steel, 3.18 dia, on the Z axis, Z = 24 to 64 | one wire to circuit ground, so it cannot hold a charge. Ring terminal under the board screw at X = -33, Z = 15, about 70 long |
+| Sample tube (inlet) | steel, 3.18 dia, on the Z axis, Z = 24 to 41.4, under a printed funnel whose rim is at Z = 45.8, or inside the hose fitting | one wire to circuit ground, so it cannot hold a charge. Ring terminal under the board screw at X = -33, Z = 15, about 70 long |
+| Hose fitting, swaps with the funnel from outside | 1/4 inch steel tube, 6.35 dia, on the Z axis up to Z = 75.5. Two M3 x 8 screws at X = -11.8 and 11.8, Y = 0 | the tube is glued into plastic and is not grounded |
 | Rear cover switch | rear wall under the lid, about X = -86, Y = 42, Z = 27 to 35. D2F size with a hinge lever, pressed when the cover is fully down | 2-wire JST GH, plugs into COVER REAR (J10) |
 | Front cover switch | front post under the lid, about X = 43, Y = -19, Z = 27 to 35, above the trap switch. Same type, turned round to face the rear | 2-wire JST PH, plugs into COVER FRONT (J5) |
 | Laser diode | rear end of the laser module, X = -101 | shared 6-wire JST PH, about 80 long |

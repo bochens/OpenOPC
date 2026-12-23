@@ -1,26 +1,26 @@
-"""Do Trio's flashes get mixed up when particles come close together?
+"""Do Trio's scatter signals get mixed up when particles come close together?
 
-Particles of random size arrive at random moments. Each one makes a flash at the green, red
+Particles of random size arrive at random moments. Each one makes a scatter signal at the green, red
 and violet sheet if it is bright enough. The five angle sensors (added up here) see all three
-flashes; the wide sensor sees violet only. The sampled, noisy traces go through the pairing
+scatter signals; the wide sensor sees violet only. The sampled, noisy traces go through the pairing
 rules below, which know nothing about the true particles. Then the result is compared.
 
 PAIRING RULES (for the firmware)
- 1. Work back from violet. Every counted particle has a violet flash in the wide sensor.
- 2. Take the largest flash first, subtract its known shape, then look again. A flash next to a
+ 1. Work back from violet. Every counted particle has a violet scatter signal in the wide sensor.
+ 2. Take the largest scatter signal first, subtract its known shape, then look again. A scatter signal next to a
     much larger one must also exceed 2 % of that larger one.
- 3. For each violet flash, list the angle-sensor flashes that came one red-violet flight and one
+ 3. For each violet scatter signal, list the angle-sensor scatter signals that came one red-violet flight and one
     green-violet flight earlier (windows below).
  4. Accept a green-red-violet triple only if its two time gaps fit one particle size at an air speed
     within 1 % of the present one, and its three brightnesses fit that size roughly.
- 5. A green or red flash can belong to one particle only. If two particles want the same one, or if two triples
+ 5. A green or red scatter signal can belong to one particle only. If two particles want the same one, or if two triples
     fit equally well, both keep their optical size, and neither gets a flight-time size.
-    EVENT CLASSES, counted separately: small = violet only; full = a clean triple; unclear = more flashes than one particle
+    EVENT CLASSES, counted separately: small = violet only; full = a clean triple; unclear = more scatter signals than one particle
     can make, so timing is thrown away; damaged = bright violet, but no triple that fits.
- 5b. If a bright violet flash without a good triple lies within one green-violet flight of another bright one, both lose
-    their flight-time size, because their green and red flashes may be swapped.
+ 5b. If a bright violet scatter signal without a good triple lies within one green-violet flight of another bright one, both lose
+    their flight-time size, because their green and red scatter signals may be swapped.
  5c. Flight time gives a size only above 0.5 um. Below that, particles keep up with the air and only the optical size is used.
- 6. A violet flash alone is a small particle: optical size only. If violet is bright enough that green and red
+ 6. A violet scatter signal alone is a small particle: optical size only. If violet is bright enough that green and red
     should have been seen, mark it as damaged and leave it out of the density statistics.
 """
 import numpy as np, sys
@@ -30,7 +30,7 @@ from common import write
 SPEED, FLOW_SAMPLE, DT = 80., .46, 50e-9
 GOALS = (.15e-3, .35e-3, .55e-3); SIG = np.array([35e-6, 38e-6, 24e-6])/4/SPEED        # s, green red violet
 GRID = np.geomspace(.1, 10, 41)
-LOOK = .35                                    # flash brightness may differ from the expected one by this much (sd of the logarithm)
+LOOK = .35                                    # scatter brightness may differ from the expected one by this much (sd of the logarithm)
 
 
 O.W = T.W = (*sc.theta_weights(), *sc.angular_functions(130, np.cos(sc.THETA)))      # enough terms for 10 um in violet
@@ -136,7 +136,7 @@ CLASSES = ((.12, .18), (.18, .3), (.3, .5), (.5, 1.), (1., 9.))
 if __name__ == "__main__":
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 40000; out = []
     print("flight times us (green-red, red-violet) at 0.3 0.5 1 2 5 um:", [(round(1e6*np.interp(np.log(x), np.log(FINE), T12), 3), round(1e6*np.interp(np.log(x), np.log(FINE), T23), 3)) for x in (.3, .5, 1, 2, 5)])
-    global_goals = {"0.20 mm apart": (.15e-3, .35e-3, .55e-3), "0.05 mm apart, flashes touch": (.15e-3, .20e-3, .25e-3)}
+    global_goals = {"0.20 mm apart": (.15e-3, .35e-3, .55e-3), "0.05 mm apart, scatter signals touch": (.15e-3, .20e-3, .25e-3)}
     for layout, goals in global_goals.items():
         GOALS = goals; TT, ANG, WIDE = tables(); look_up(); print("\n#### sheets", layout)
         e = T.size_error(GOALS, SPEED, T.stamps(SPEED, "grv"), .003, wrong_gap=.2e-6/(GOALS[1] - GOALS[0])); print("flight-time size error % if each sheet is known to 0.2 um, at", T.SIZES, e.round(1))
@@ -150,7 +150,7 @@ if __name__ == "__main__":
     GOALS = global_goals["0.20 mm apart"]; TT, ANG, WIDE = tables(); look_up()
     write("pairing", ["layout", "per_cm3", "from_um", "to_um", "particles", "full_pct", "violet_only_pct", "unclear_pct", "damaged_pct", "lost_pct", "wrong_flight_size_pct", "typical_size_err_pct"], out)
     # chosen cases
-    print("\nA 1 um particle with a second one, second violet flash earlier or later by dt:"); rows = []
+    print("\nA 1 um particle with a second one, second violet scatter signal earlier or later by dt:"); rows = []
     rng = np.random.default_rng(5)
     for second in (.13, .25, .5, 1.):
         for dt in (-5., -2.5, -1., -.4, -.2, -.1, 0., .1, .2, .4, 1., 2.5, 5.):

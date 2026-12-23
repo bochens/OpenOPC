@@ -4,7 +4,7 @@ part "Laser monitor photodiode" {
   color "#8a4b4b"
   bought
   designation "BPW34"
-  sketch body_plan on xy(10.05) { body = rect(5.4, 4.3, center: [32, 0]) }
+  sketch body_plan on xy(7.45) { body = rect(5.4, 4.3, center: [17.1, 0]) }
   body = extrude(body_plan, 3.2)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

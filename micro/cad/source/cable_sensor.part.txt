@@ -1,0 +1,20 @@
+partdown 2
+part "Sensor cable" {
+  bought
+  mass 0.6 g
+  color "#3a3d42"
+  designation "5 wires AWG 28, JST GH plugs, about 30 mm"
+  // rough: five loose wires. They bend where they like, so only the room for them is checked.
+  wire_0 = tube(along: spline([[-2.50, 9.90, 15.40], [-2.50, 10.00, 17.40], [-3.45, 8.70, 20.70], [-8.60, 6.80, 20.40], [-10.05, 3.40, 19.00]]), d: 0.7)
+  wire_1 = tube(along: spline([[-1.25, 9.90, 15.40], [-1.25, 10.00, 17.40], [-2.83, 8.95, 20.35], [-8.60, 7.42, 20.20], [-10.05, 4.65, 19.00]]), d: 0.7)
+  wire_2 = tube(along: spline([[0.00, 9.90, 15.40], [0.00, 10.00, 17.40], [-2.20, 9.20, 20.00], [-8.60, 8.05, 20.00], [-10.05, 5.90, 19.00]]), d: 0.7)
+  wire_3 = tube(along: spline([[1.25, 9.90, 15.40], [1.25, 10.00, 17.40], [-1.58, 9.45, 19.65], [-8.60, 8.68, 19.80], [-10.05, 7.15, 19.00]]), d: 0.7)
+  wire_4 = tube(along: spline([[2.50, 9.90, 15.40], [2.50, 10.00, 17.40], [-0.95, 9.70, 19.30], [-8.60, 9.30, 19.60], [-10.05, 8.40, 19.00]]), d: 0.7)
+  sketch plug_0_plan on xy(13.42) { body = rect(7.60, 3.20, center: [0.00, 9.80]) }
+  plug_0 = extrude(plug_0_plan, 2.0)
+  color plug_0 "#ece7da"
+  sketch plug_1_plan on xy(17.4) { body = rect(1.88, 7.60, center: [-10.94, 5.90]) }
+  plug_1 = extrude(plug_1_plan, 3.3)
+  color plug_1 "#ece7da"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

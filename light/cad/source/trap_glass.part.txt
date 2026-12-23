@@ -1,12 +1,12 @@
 partdown 2
 part "Black glass" {
-  designation "Edmund Optics 36-272"
+  designation "Edmund Optics 16-657, Schott NG9"
   material "Black glass" (density: 0.0025 g/mm3)
   color "#5a5a66"
   bought
-  // Drawn at its middle thickness. The maker allows 0.5 mm either way.
+  // Drawn at its middle thickness. The maker allows 0.38 mm either way.
   frame tilt = place(origin: [0, 0, 0], z: [0.70711, 0, -0.70711], x: [0.70711, 0, 0.70711])
   sketch disc_plan on tilt { disc = circle(d: 12.5) }
-  glass = extrude(disc_plan, 2.85, both: true)
+  glass = extrude(disc_plan, 2.9, both: true)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

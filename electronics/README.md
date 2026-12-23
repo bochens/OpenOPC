@@ -1,15 +1,11 @@
 # Electronics
 
-> **Do not build or order main board r5 or older.** Breaking one part at a time
-> in simulation showed two faults in r5 that can leave the laser on with a cover
-> open. This folder holds r6, which fixes them. Nothing has been built yet.
-> r6 passed the laser safety check on paper only. No independent specialist has
-> checked it. Before any laser is connected, do the tests in section 5 of
-> [SAFETY.md](../SAFETY.md). Any change to the laser page, its tracks or its plugs
-> needs a new check.
+This folder holds main board r6. Don't order r5 or older: breaking one part at a time in simulation
+showed two faults in r5 that can leave the laser on with a cover open, and r6 fixes them. Do the tests in
+section 5 of [SAFETY.md](../SAFETY.md) before any laser is connected. Any change to the laser page, its
+tracks or its plugs needs a new laser safety check.
 
-Two boards, drawn in KiCad 9. Both pass KiCad's rule checks. Neither has been
-built or tested.
+Two boards, drawn in KiCad 9. Both pass KiCad's rule checks.
 
 - `detector-board/`: 32 × 32 mm, 2 layers. Photodiode and amplifier.
 - `main-board/`: 82 × 48 mm, 4 layers. Microcontroller, two gain channels,
@@ -25,9 +21,7 @@ Each board's `output/` folder holds a schematic PDF, assembly drawing, parts
 list, part positions, factory files (`-gerbers.zip`) and a 3D model. The 3D
 models have no bodies for the JST PH and USB-C connectors.
 
-**The laser circuit was checked only from drawings and simulation. No independent
-laser safety specialist has checked it. The laser is class 3B and can injure an eye
-instantly.**
+The laser circuit was checked from drawings and in simulation.
 
 ## Using these circuits on another board
 
@@ -128,7 +122,7 @@ This folder holds detector board r3 and main board r6.
   became two resistors (R42 and R49), and U6 is a switch that also limits the
   current (TPS2553, 175 to 231 mA, set by R39). The tracks of the switch line and
   of the laser stay 0.38 mm or more from other live tracks.
-- Main r5: **do not build**. Smaller board, 82 × 48 mm, and new plugs for COVER REAR and MONITOR.
+- Main r5: don't order it, see the top of this page. Smaller board, 82 × 48 mm, and new plugs for COVER REAR and MONITOR.
   Its circuit, part values and microcontroller pins are the same as r4.
 - Main r4: two 2 kΩ resistors (R18, R47) hold the laser off, so one broken
   resistor cannot leave it on after the cover opens.

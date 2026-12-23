@@ -141,12 +141,12 @@ def track(d, flow, start):
 
 if __name__ == "__main__":
     print("1. Share lost before the beam, percent (vertical tubes, grounded steel)")
-    print("   size um   needle: hub to 0.84 mm bore   steel tube: 3.2 mm soft tubing to 1.75 mm   tube on its own")
+    print("   size um   needle: hub to 0.84 mm bore   hose fitting: 4.93 mm tube, smooth cone, 1.75 mm tube   steel tube on its own")
     for s in SIZES:
         a = contraction(s, 4.0, 0.84, 27)
-        b = contraction(s, 3.2, TUBE_ID, 90)
-        da, db = diffusion(s, 0.84, 50), diffusion(s, TUBE_ID, 60)
-        print("   %7.1f   %11.1f to %4.1f   %27.1f to %4.1f   %22.2f" % (
+        b = contraction(s, 4.93, TUBE_ID, 12.8)
+        da, db = diffusion(s, 0.84, 50), diffusion(s, TUBE_ID, 17.4)
+        print("   %7.1f   %11.1f to %4.1f   %33.1f to %4.1f   %27.2f" % (
             s, 100 * (a[0] + da), 100 * (a[1] + da), 100 * (b[0] + db), 100 * (b[1] + db), 100 * db))
     print("\n2. Share lost by settling per 10 cm of level tubing, percent")
     for bore in (TUBE_ID, 3.2, 4.8):

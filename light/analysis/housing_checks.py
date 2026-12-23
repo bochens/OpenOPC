@@ -16,6 +16,7 @@ RHO, MU, GAMMA_P = 1.2, 1.81e-5, 1.4 * 101325
 # and air in a narrow tube has inertia.
 FILTER = 10.3e3 / 141.6e-6     # Pa s/m3, DIF-MN50: maker gives 0.3 SCFM at 1.5 psi, taken as proportional
 SAMPLE, CLEAN = 1e-6, 2e-6     # m3/s
+INLET_TUBE = 17.4, 1.75         # mm, length and bore of the steel tube under the funnel
 # Thomas G 6/01-K-LCL: a straight line from 2.0 L/min at no load to nothing at 60 mbar.
 PUMP_FREE, PUMP_STALL = 2.0e-3 / 60, 6000.0
 PUMP_LEAK = PUMP_STALL / PUMP_FREE   # Pa s/m3, air slipping back past the vanes
@@ -46,7 +47,7 @@ def ripple(freq, pump_ripple, room=3.0):
     pump, in the tubes, fittings and filter shells, cm3. Nodes: chamber, pump inlet, pump outlet, manifold.
     """
     s = 2j * np.pi * freq
-    inlet_r, inlet_l = tube(40, 2.16)
+    inlet_r, inlet_l = tube(*INLET_TUBE)
     jacket_r, jacket_l = tube(35, 2.6)          # hose and channels from the manifold to the nozzle
     flow_tube_r, flow_tube_l = tube(600, 1.68)
     y_in = 1 / (inlet_r + s * inlet_l)
@@ -72,7 +73,7 @@ def slot_leak(width, gap, length):
 
 def chamber_suction():
     """Pa below room pressure in the light chamber: inlet tube, nozzle tip and speed."""
-    r, _ = tube(40, 2.16)
+    r, _ = tube(*INLET_TUBE)
     tip, _ = tube(12, 1.7)
     speed = (SAMPLE + CLEAN) / (np.pi * 0.85e-3**2)
     return r * SAMPLE + tip * (SAMPLE + CLEAN) + 0.5 * RHO * speed**2

@@ -13,6 +13,18 @@ its place.
 > specialist has checked it. This list lowers the risk. It doesn't certify the
 > instrument or make it a class 1 product.
 
+This list was written for OpenOPC Light. The other three have their own steps:
+
+| Instrument | Laser | Where its steps are |
+| --- | --- | --- |
+| Nano | red diode, up to 10 mW. Treat an open module as class 3B | [tests before the laser is fitted](nano/README.md#tests-for-builders-before-the-laser-is-fitted) and [firmware checks](nano/firmware/README.md#what-only-the-real-board-can-show) |
+| Micro | red diode, up to 10 mW. Treat an open instrument as class 3B | [tests before the laser is plugged in](micro/README.md#tests-for-builders-before-the-laser-is-plugged-in) and [firmware checks](micro/firmware/README.md#what-only-the-real-board-can-show) |
+| Trio | three class 3B lasers: green, red and violet. The violet one, up to 200 mW, looks much dimmer than it is | [rules for the lasers](trio/cad/README.md#rules-for-the-lasers). Its boards and laser firmware are not finished, so it has no complete list yet |
+
+This project checked the housings of all three, and the boards of Nano and Micro, for laser safety on paper.
+No independent specialist has checked them. Some rules that keep these lasers safe are in the firmware,
+so do the firmware checks too.
+
 ## What you are dealing with
 
 The laser is a 658 nm, class 3B diode. It gives about 80 mW at 150 mA, and
@@ -24,7 +36,7 @@ The laser is a 658 nm, class 3B diode. It gives about 80 mW at 150 mA, and
 | Most light an eye can take for a long time | about 0.38 mW |
 | Distance at which the bare laser is still harmful | about 200 m |
 | Distance after the instrument's cylindrical lens | about 35 m |
-| Light up the air inlet from a white object in the beam | up to 0.5 mW, for about 0.1 s |
+| Light up the air inlet from a white object in the beam | up to 0.6 mW, for about 0.1 s |
 | Light up the air inlet from a shiny object in the beam | could be most of the beam |
 
 A blink is too slow to protect you, and a mirror-like reflection is as
@@ -91,7 +103,8 @@ don't count.
 ## 4. Housing, laser unplugged
 
 - [ ] All printed parts round the light are black. In a dark room, a bright torch
-      held against the inside of each one shows no glow.
+      held against the inside of each one shows no glow, also through the inlet funnel
+      and the hose fitting.
 - [ ] The beam trap has its black glass and aluminium strip. Both are glued, and
       nothing moves when I shake it.
 - [ ] The trap is glued into the block and I can't pull it out.
@@ -268,6 +281,9 @@ rough check and doesn't replace this measurement.
 - [ ] I never tape or hold down a cover switch with the laser connected.
 - [ ] I never look down the air inlet or put anything into it while USB is
       plugged in.
+- [ ] I unplug USB before I swap the inlet funnel and the hose fitting. I plug in
+      again only when one of them is fully seated. If a screw falls in, I leave
+      USB unplugged, open the cover and take it out.
 - [ ] I unplug the laser cable (J6), with the power off, before I use the BOOT
       button.
 - [ ] I keep it where children and visitors can't open it.

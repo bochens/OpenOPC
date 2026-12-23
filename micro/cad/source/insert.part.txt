@@ -1,0 +1,11 @@
+partdown 2
+part "Threaded insert" {
+  material "360 brass"
+  color "#cfae5b"
+  bought
+  designation "M3 heat-set insert, 4.6 x 5.7"
+  // Melted into the cover's bosses. The origin is its open end, flush with the boss.
+  sketch plan on xy { ring = circle(d: 4) - circle(d: 2.5) }
+  ring = extrude(plan, 5.7)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

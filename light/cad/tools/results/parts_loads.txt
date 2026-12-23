@@ -54,4 +54,13 @@
   Tab for the laser cable tie, 20 N pull                             9.86 MPa   limit at most 12.5, PETG           ok
   Air bottle wall, 1.9 mm, at the pump's limit of 25 mbar            0.22 MPa   limit at most 20, resin            ok
 
-springs: passed, seals: passed, hoses: passed, walls: passed
+5. Snap lip of the inlet funnel
+  Push it in, tight print                                           46.14 N     limit at most 50, a thumb          ok
+  Pull that takes it out, tight print                              122.77 N     limit at least 10                  ok
+  Push it in, as drawn                                              27.69 N     limit at most 50, a thumb          ok
+  Pull that takes it out, as drawn                                  73.66 N     limit at least 10                  ok
+  Push it in, loose print                                            9.23 N     limit at most 50, a thumb          ok
+  Pull that takes it out, loose print                               24.55 N     limit at least 10                  ok
+  Stretch of the lip, tight print                                    6.02 %     limit at most 15, TPU              ok
+
+springs: passed, seals: passed, hoses: passed, walls: passed, snap: passed

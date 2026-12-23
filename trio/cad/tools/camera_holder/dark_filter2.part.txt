@@ -1,0 +1,11 @@
+partdown 2
+part "Dark filter" {
+  material "N-BK7 glass" (density: 0.00251 g/mm3)
+  color "#15161a"
+  bought
+  designation "Edmund 36-272, absorbing, OD 4, 12.5 x 2.85 mm"
+  frame at = place(origin: [-16.86, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  sketch disc_plan on at { d = circle(d: 12.5) }
+  disc = extrude(disc_plan, 2.84)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

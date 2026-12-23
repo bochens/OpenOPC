@@ -1,0 +1,77 @@
+* OpenOPC Micro detector board: one scatter signal through all three signals
+* Run: ngspice -b detector.cir . The amplifiers are simple models: OPA365 50 MHz and 25 V/us, TLV9062 10 MHz and 6.5 V/us,
+* both with outputs from 0.02 to 3.28 V. Nothing here is measured. IPK is the peak current of the photodiode.
+.param IPK=1u T0=300u
+.subckt amp p n o gbw=50meg sr=25
+.param cc=1n
+B1 0 x I={sr*1e6*cc}*tanh(V(p,n)*{6.2832*gbw/(sr*1e6)})
+Cx x 0 {cc}
+Rx x 0 {1e5/(6.2832*gbw*cc)}
+* the output stops 0.02 V from each supply rail
+Dh x hi dk
+Dl lo x dk
+Vh hi 0 3.28
+Vl lo 0 0.02
+Eo o 0 x 0 1
+* input protection diodes to the supply rails
+D1 n vr dp
+D2 0 n dp
+Vr vr 0 3.3
+.model dp d(is=1e-15)
+.model dk d(is=1e-9 n=0.05)
+.ends
+Vmid vmid 0 1.65
+Vlow vlow 0 0.3
+Vhigh vhigh 0 3.0
+V5 v5 0 4.8
+R6 v5 a1 1k
+C4 a1 0 10u
+R7 a1 a2 1k
+C5 a2 0 10u
+R8 a2 cath 1k
+C6 cath 0 1n
+Cpd cath an 25p
+.model bav d(is=3e-15 n=1.05 rs=1 cjo=1.5p)
+* 10 us scatter signal (1/e2 full width): sigma 2.5 us
+Bp cath an I=IPK*exp(-((time-T0)/2.5u)^2/2)
+X1 vmid an tia amp
+R1 an tia 1meg
+C1 an tia 1p
+D2a an dm bav
+D2b dm tia bav
+C2 tia g1 10u
+R3 g1 g2 1k
+X2 vlow g2 high amp gbw=10meg sr=6.5
+R4 g2 high 16k
+C3 g2 high 10p
+C7 cath tin 1u
+R9 tin vhigh 100k
+X3 tin f1 large amp gbw=10meg sr=6.5
+R10 f1 large 39k
+C8 f1 large 10p
+R12 f1 f2 1k
+C9 f2 0 10u
+.options reltol=1e-4 abstol=1e-13 method=gear itl1=500
+.ic v(a1)=4.8 v(a2)=4.8 v(cath)=4.8 v(tin)=3 v(f2)=3 v(g1)=0.3
+.control
+echo "peak uA   HIGH rise V   LOW fall V   LARGE fall V   HIGH shift 0.1 ms later mV"
+foreach ip 0.5n 1n 6n 25n 0.1u 0.17u 0.3u 0.6u 0.9u 1.5u 3u 5u 30u
+  alterparam IPK=$ip
+  reset
+  tran 0.1u 500u 0 0.1u
+  meas tran h0 find v(high) at=280u
+  meas tran l0 find v(tia) at=280u
+  meas tran t0 find v(large) at=280u
+  meas tran h1 max v(high) from=285u to=330u
+  meas tran l1 min v(tia) from=285u to=330u
+  meas tran t1 min v(large) from=285u to=330u
+  meas tran h2 find v(high) at=400u
+  let hr=h1-h0
+  let lf=l0-l1
+  let tf=t0-t1
+  let sh=(h2-h0)*1000
+  echo "RESULT $ip  $&hr  $&lf  $&tf  $&sh"
+end
+quit
+.endc
+.end

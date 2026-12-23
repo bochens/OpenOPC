@@ -5,7 +5,7 @@
   1  Aerodynamic size from two and from three crossings. A particle's equation of motion is solved
      in air that speeds up through a cone; then thousands of flights get errors in air speed, sheet
      spacing, sheet tilt and timing, and the size is worked back from the times alone.
-  2  Violet flash of a 0.08 to 0.15 um particle: Mie scattering (miepython) into the lens, then
+  2  Violet scatter signal of a 0.08 to 0.15 um particle: Mie scattering (miepython) into the lens, then
      single photons, avalanche gain, amplifier noise and a matched filter, sampled in time.
   3  How often two particles share the time window of one.
 Nothing is taken from the design's own scripts except the drawn sizes and the settings below.
@@ -105,7 +105,7 @@ def into_lens(d_um, m=1.45, n=400):
 
 
 def violet(d_um, stray, gain=10, ohm=40e3, eff=0.45, en=2.5e-9, cap=8e-12, flicker=-133, through=0.8, n=3000):
-    """(flash over noise, share found at 5 times the noise) by adding up sampled electrons."""
+    """(scatter over noise, share found at 5 times the noise) by adding up sampled electrons."""
     dt, sig = 25e-9, THICK / 4 / SPEED
     t = np.arange(-24, 25) * dt
     shape = np.exp(-t ** 2 / 2 / sig ** 2)
@@ -145,7 +145,7 @@ if __name__ == "__main__":
     for air, gap, tilt in ((0.003, 0, 0), (0.01, 0, 0), (0.003, 0.2, 0), (0.01, 0.2, 0), (0.01, 0.6, 0), (0.01, 0.2, 0.1), (0.01, 0.2, 0.25), (0.01, 0.2, 0.5), (0.01, 0.2, 1.0)):
         two, three = ([size_error(d, air, gap, tilt, s) for d in STAMP] for s in (2, 3))
         print(f"   {100 * air:.1f} %               {gap:.1f} um           {tilt:.2f} deg       " + " ".join(f"{v:4.1f}" for v in two) + "  |  " + " ".join(f"{v:4.1f}" for v in three))
-    print("\n2. Violet flash over noise (share found at 5 times the noise)")
+    print("\n2. Violet scatter over noise (share found at 5 times the noise)")
     for name, kw in (("as designed: gain 10, 40 kohm", {}), ("gain 30", dict(gain=30)), ("noisier laser, -120 dB/Hz", dict(flicker=-120)), ("efficiency 30%", dict(eff=0.3))):
         for stray in (10e-9, 100e-9):
             print(f"   {name:30s} stray {1e9 * stray:3.0f} nW: " + ", ".join(f"{d} um {a:.1f} ({100 * b:.0f}%)" for d in (0.08, 0.1, 0.12, 0.15) for a, b in [violet(d, stray, **kw)]))

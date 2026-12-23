@@ -1,0 +1,9 @@
+size um   mean nA, drawn parts   dimmest place   brightest   simple shapes   drawn/simple
+    0.3          0.670              0.504        0.800        0.679         0.99
+    0.5          1.347              1.036        1.598        1.389         0.97
+      1          7.052              5.371        8.423        7.196         0.98
+      3         36.056             27.259       43.629       36.874         0.98
+     10        296.498            217.947      352.636      302.053         0.98
+     40       3455.161           2561.898     4086.311     3539.685         0.98
+rays from 30 places in the air stream: 100.0% of what the mirror sends to the photodiode's case lands on the chip
+spot: half of it within 0.44 mm of the middle, 90% within 0.76 mm; the chip reaches 1.325 mm

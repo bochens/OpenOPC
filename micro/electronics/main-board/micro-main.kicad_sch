@@ -1,0 +1,688 @@
+(kicad_sch 
+	(version 20250114) 
+	(generator "eeschema") 
+	(generator_version "9.0") 
+	(uuid "a834506b-b6d3-5595-8f56-f4610be52e3c") 
+	(paper "A4") 
+	(title_block 
+		(title "OpenOPC Micro main board") 
+		(date "2026-12-23") 
+		(rev "1") 
+		(company "OpenOPC")
+	) 
+	(lib_symbols 
+		(symbol "Mechanical:MountingHole" 
+			(pin_names 
+				(offset 1.016)
+			) 
+			(exclude_from_sim no) 
+			(in_bom no) 
+			(on_board yes) 
+			(property "Reference" "H" 
+				(at 0 5.08 0) 
+				(effects 
+					(font 
+						(size 1.27 1.27)
+					)
+				)
+			) 
+			(property "Value" "MountingHole" 
+				(at 0 3.175 0) 
+				(effects 
+					(font 
+						(size 1.27 1.27)
+					)
+				)
+			) 
+			(property "Footprint" "" 
+				(at 0 0 0) 
+				(effects 
+					(font 
+						(size 1.27 1.27)
+					) 
+					(hide yes)
+				)
+			) 
+			(property "Datasheet" "~" 
+				(at 0 0 0) 
+				(effects 
+					(font 
+						(size 1.27 1.27)
+					) 
+					(hide yes)
+				)
+			) 
+			(property "Description" "Mounting Hole without connection" 
+				(at 0 0 0) 
+				(effects 
+					(font 
+						(size 1.27 1.27)
+					) 
+					(hide yes)
+				)
+			) 
+			(property "ki_keywords" "mounting hole" 
+				(at 0 0 0) 
+				(effects 
+					(font 
+						(size 1.27 1.27)
+					) 
+					(hide yes)
+				)
+			) 
+			(property "ki_fp_filters" "MountingHole*" 
+				(at 0 0 0) 
+				(effects 
+					(font 
+						(size 1.27 1.27)
+					) 
+					(hide yes)
+				)
+			) 
+			(symbol "MountingHole_0_1" 
+				(circle 
+					(center 0 0) 
+					(radius 1.27) 
+					(stroke 
+						(width 1.27) 
+						(type default)
+					) 
+					(fill 
+						(type none)
+					)
+				)
+			) 
+			(embedded_fonts no)
+		)
+	) 
+	(text "OpenOPC Micro main board" 
+		(exclude_from_sim no) 
+		(at 25 16 0) 
+		(effects 
+			(font 
+				(size 3 3) 
+				(bold yes)
+			) 
+			(justify left top)
+		) 
+		(uuid "4773955d-5bd7-506a-a149-ae90e586045a")
+	) 
+	(text "Reads three light signals from the detector board, drives the laser and fan, and talks to a computer or to other equipment. Each box is one page.\nThe laser page is copied from the OpenOPC Light main board. Changed for a weaker laser: R30, the new R61, and the three switches sit on this board." 
+		(exclude_from_sim no) 
+		(at 25 24 0) 
+		(effects 
+			(font 
+				(size 1.5 1.5)
+			) 
+			(justify left top)
+		) 
+		(uuid "b5478514-12ae-5d91-be40-55bfc017b5b8")
+	) 
+	(symbol 
+		(lib_id "Mechanical:MountingHole") 
+		(at 195.58 140 0) 
+		(unit 1) 
+		(exclude_from_sim no) 
+		(in_bom no) 
+		(on_board yes) 
+		(dnp no) 
+		(uuid "96a83320-6c8f-582d-aa0e-06bccc047b32") 
+		(property "Reference" "H1" 
+			(at 194.08 135 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(justify left)
+			)
+		) 
+		(property "Value" "M2.5" 
+			(at 198.58 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(justify left)
+			)
+		) 
+		(property "Footprint" "MountingHole:MountingHole_2.7mm_M2.5" 
+			(at 195.58 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(hide yes)
+			)
+		) 
+		(property "Datasheet" "~" 
+			(at 195.58 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(hide yes)
+			)
+		) 
+		(property "Description" "Mounting Hole without connection" 
+			(at 195.58 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(hide yes)
+			)
+		) 
+		(instances 
+			(project "micro-main" 
+				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c" 
+					(reference "H1") 
+					(unit 1)
+				)
+			)
+		)
+	) 
+	(symbol 
+		(lib_id "Mechanical:MountingHole") 
+		(at 210.82 140 0) 
+		(unit 1) 
+		(exclude_from_sim no) 
+		(in_bom no) 
+		(on_board yes) 
+		(dnp no) 
+		(uuid "0073c21d-7d30-5a56-b2f5-7261b31fd9b6") 
+		(property "Reference" "H2" 
+			(at 209.32 135 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(justify left)
+			)
+		) 
+		(property "Value" "M2.5" 
+			(at 213.82 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(justify left)
+			)
+		) 
+		(property "Footprint" "MountingHole:MountingHole_2.7mm_M2.5" 
+			(at 210.82 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(hide yes)
+			)
+		) 
+		(property "Datasheet" "~" 
+			(at 210.82 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(hide yes)
+			)
+		) 
+		(property "Description" "Mounting Hole without connection" 
+			(at 210.82 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(hide yes)
+			)
+		) 
+		(instances 
+			(project "micro-main" 
+				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c" 
+					(reference "H2") 
+					(unit 1)
+				)
+			)
+		)
+	) 
+	(symbol 
+		(lib_id "Mechanical:MountingHole") 
+		(at 226.06 140 0) 
+		(unit 1) 
+		(exclude_from_sim no) 
+		(in_bom no) 
+		(on_board yes) 
+		(dnp no) 
+		(uuid "d7a8d117-0e53-5577-8470-193fc4f95d41") 
+		(property "Reference" "H3" 
+			(at 224.56 135 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(justify left)
+			)
+		) 
+		(property "Value" "M2.5" 
+			(at 229.06 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(justify left)
+			)
+		) 
+		(property "Footprint" "MountingHole:MountingHole_2.7mm_M2.5" 
+			(at 226.06 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(hide yes)
+			)
+		) 
+		(property "Datasheet" "~" 
+			(at 226.06 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(hide yes)
+			)
+		) 
+		(property "Description" "Mounting Hole without connection" 
+			(at 226.06 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(hide yes)
+			)
+		) 
+		(instances 
+			(project "micro-main" 
+				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c" 
+					(reference "H3") 
+					(unit 1)
+				)
+			)
+		)
+	) 
+	(symbol 
+		(lib_id "Mechanical:MountingHole") 
+		(at 241.3 140 0) 
+		(unit 1) 
+		(exclude_from_sim no) 
+		(in_bom no) 
+		(on_board yes) 
+		(dnp no) 
+		(uuid "3ce85eef-b2c4-5182-b650-ee6a09e71af4") 
+		(property "Reference" "H4" 
+			(at 239.8 135 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(justify left)
+			)
+		) 
+		(property "Value" "M2.5" 
+			(at 244.3 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(justify left)
+			)
+		) 
+		(property "Footprint" "MountingHole:MountingHole_2.7mm_M2.5" 
+			(at 241.3 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(hide yes)
+			)
+		) 
+		(property "Datasheet" "~" 
+			(at 241.3 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(hide yes)
+			)
+		) 
+		(property "Description" "Mounting Hole without connection" 
+			(at 241.3 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(hide yes)
+			)
+		) 
+		(instances 
+			(project "micro-main" 
+				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c" 
+					(reference "H4") 
+					(unit 1)
+				)
+			)
+		)
+	) 
+	(symbol 
+		(lib_id "Mechanical:MountingHole") 
+		(at 256.54 140 0) 
+		(unit 1) 
+		(exclude_from_sim no) 
+		(in_bom no) 
+		(on_board yes) 
+		(dnp no) 
+		(uuid "352167a3-cf78-5ea7-8952-a5ca29e63ebe") 
+		(property "Reference" "H5" 
+			(at 255.04 135 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(justify left)
+			)
+		) 
+		(property "Value" "M2.5" 
+			(at 259.54 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(justify left)
+			)
+		) 
+		(property "Footprint" "MountingHole:MountingHole_2.7mm_M2.5" 
+			(at 256.54 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(hide yes)
+			)
+		) 
+		(property "Datasheet" "~" 
+			(at 256.54 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(hide yes)
+			)
+		) 
+		(property "Description" "Mounting Hole without connection" 
+			(at 256.54 140 0) 
+			(effects 
+				(font 
+					(size 1.27 1.27)
+				) 
+				(hide yes)
+			)
+		) 
+		(instances 
+			(project "micro-main" 
+				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c" 
+					(reference "H5") 
+					(unit 1)
+				)
+			)
+		)
+	) 
+	(sheet 
+		(at 25 40) 
+		(size 70 28) 
+		(exclude_from_sim no) 
+		(in_bom yes) 
+		(on_board yes) 
+		(dnp no) 
+		(stroke 
+			(width 0.1524) 
+			(type solid)
+		) 
+		(fill 
+			(color 0 0 0 0.0000)
+		) 
+		(uuid "21f3d313-440f-54a1-8371-c8ba59975b01") 
+		(property "Sheetname" "Power and USB" 
+			(at 25 39.3 0) 
+			(effects 
+				(font 
+					(size 1.6 1.6)
+				) 
+				(justify left bottom)
+			)
+		) 
+		(property "Sheetfile" "power.kicad_sch" 
+			(at 25 68.6 0) 
+			(effects 
+				(font 
+					(size 1 1)
+				) 
+				(justify left top)
+			)
+		) 
+		(instances 
+			(project "micro-main" 
+				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c" 
+					(page "2")
+				)
+			)
+		)
+	) 
+	(sheet 
+		(at 115 40) 
+		(size 70 28) 
+		(exclude_from_sim no) 
+		(in_bom yes) 
+		(on_board yes) 
+		(dnp no) 
+		(stroke 
+			(width 0.1524) 
+			(type solid)
+		) 
+		(fill 
+			(color 0 0 0 0.0000)
+		) 
+		(uuid "52dff6c1-91d2-56da-a298-540841f16505") 
+		(property "Sheetname" "Microcontroller" 
+			(at 115 39.3 0) 
+			(effects 
+				(font 
+					(size 1.6 1.6)
+				) 
+				(justify left bottom)
+			)
+		) 
+		(property "Sheetfile" "mcu.kicad_sch" 
+			(at 115 68.6 0) 
+			(effects 
+				(font 
+					(size 1 1)
+				) 
+				(justify left top)
+			)
+		) 
+		(instances 
+			(project "micro-main" 
+				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c" 
+					(page "3")
+				)
+			)
+		)
+	) 
+	(sheet 
+		(at 205 40) 
+		(size 70 28) 
+		(exclude_from_sim no) 
+		(in_bom yes) 
+		(on_board yes) 
+		(dnp no) 
+		(stroke 
+			(width 0.1524) 
+			(type solid)
+		) 
+		(fill 
+			(color 0 0 0 0.0000)
+		) 
+		(uuid "96165d9b-22e5-57e8-ab3f-81fc8784831c") 
+		(property "Sheetname" "Detector signals" 
+			(at 205 39.3 0) 
+			(effects 
+				(font 
+					(size 1.6 1.6)
+				) 
+				(justify left bottom)
+			)
+		) 
+		(property "Sheetfile" "signal.kicad_sch" 
+			(at 205 68.6 0) 
+			(effects 
+				(font 
+					(size 1 1)
+				) 
+				(justify left top)
+			)
+		) 
+		(instances 
+			(project "micro-main" 
+				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c" 
+					(page "4")
+				)
+			)
+		)
+	) 
+	(sheet 
+		(at 25 95) 
+		(size 70 28) 
+		(exclude_from_sim no) 
+		(in_bom yes) 
+		(on_board yes) 
+		(dnp no) 
+		(stroke 
+			(width 0.1524) 
+			(type solid)
+		) 
+		(fill 
+			(color 0 0 0 0.0000)
+		) 
+		(uuid "34873649-8b24-5975-abe3-2a9c01c1f60d") 
+		(property "Sheetname" "Laser driver" 
+			(at 25 94.3 0) 
+			(effects 
+				(font 
+					(size 1.6 1.6)
+				) 
+				(justify left bottom)
+			)
+		) 
+		(property "Sheetfile" "laser.kicad_sch" 
+			(at 25 123.6 0) 
+			(effects 
+				(font 
+					(size 1 1)
+				) 
+				(justify left top)
+			)
+		) 
+		(instances 
+			(project "micro-main" 
+				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c" 
+					(page "5")
+				)
+			)
+		)
+	) 
+	(sheet 
+		(at 115 95) 
+		(size 70 28) 
+		(exclude_from_sim no) 
+		(in_bom yes) 
+		(on_board yes) 
+		(dnp no) 
+		(stroke 
+			(width 0.1524) 
+			(type solid)
+		) 
+		(fill 
+			(color 0 0 0 0.0000)
+		) 
+		(uuid "343fb1c1-0578-5973-a3ea-0957c3796f62") 
+		(property "Sheetname" "Fan" 
+			(at 115 94.3 0) 
+			(effects 
+				(font 
+					(size 1.6 1.6)
+				) 
+				(justify left bottom)
+			)
+		) 
+		(property "Sheetfile" "fan.kicad_sch" 
+			(at 115 123.6 0) 
+			(effects 
+				(font 
+					(size 1 1)
+				) 
+				(justify left top)
+			)
+		) 
+		(instances 
+			(project "micro-main" 
+				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c" 
+					(page "6")
+				)
+			)
+		)
+	) 
+	(sheet 
+		(at 205 95) 
+		(size 70 28) 
+		(exclude_from_sim no) 
+		(in_bom yes) 
+		(on_board yes) 
+		(dnp no) 
+		(stroke 
+			(width 0.1524) 
+			(type solid)
+		) 
+		(fill 
+			(color 0 0 0 0.0000)
+		) 
+		(uuid "f49fe477-7f82-5c4c-9e2b-c961be5dcc1b") 
+		(property "Sheetname" "Memory card and air sensor" 
+			(at 205 94.3 0) 
+			(effects 
+				(font 
+					(size 1.6 1.6)
+				) 
+				(justify left bottom)
+			)
+		) 
+		(property "Sheetfile" "card.kicad_sch" 
+			(at 205 123.6 0) 
+			(effects 
+				(font 
+					(size 1 1)
+				) 
+				(justify left top)
+			)
+		) 
+		(instances 
+			(project "micro-main" 
+				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c" 
+					(page "7")
+				)
+			)
+		)
+	) 
+	(sheet_instances 
+		(path "/" 
+			(page "1")
+		)
+	) 
+	(embedded_fonts no)
+)

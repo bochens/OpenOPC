@@ -1,0 +1,14 @@
+partdown 2
+part "Curved mirror, 25 mm" {
+  material "N-BK7" (density: 0.00251 g/mm3)
+  color "#c9d6e2"
+  bought
+  designation "Edmund Optics 43-464"
+  // Both faces have a 20 mm radius, 3 mm apart. The origin is the middle of the hollow face, which looks along +Y.
+  let sag = 20 - sqrt(400 - 12.5 * 12.5)
+  sketch half on xy {
+    glass = path([0, 0], arc([12.5, sag], center: [0, 20], way: ccw), line([12.5, sag - 3]), arc([0, -3], center: [0, 17], way: cw))
+  }
+  glass = revolve(half, axis: y)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

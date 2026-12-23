@@ -1,0 +1,13 @@
+Pull on a hose at the air inlet, calculated with finite elements. Nothing was built or pulled.
+Target: at least 2 times the load in a typical print, and no part moves more than 1 mm. Brief loads only.
+
+Cover, PETG, 4 walls, 20% infill, printed top down, held by its four screws. The load acts through the fitting's two inserts.
+  50 N straight up                              3.16 times the load   moves 0.70 mm   ok
+  30 N level along the box, at the hose's end   2.85 times the load   moves 0.27 mm   ok
+  30 N level across the box, at the hose's end  2.37 times the load   moves 0.37 mm   ok
+  With the worst print quality assumed, 30 N level could already crack the cover at a screw hole or a rib.
+
+Hose fitting, black resin, held by its two screws.
+  30 N level across, at the hose's end          3.11 times the load   moves 0.30 mm   ok
+
+Left out: heat, sudden or repeated loads, and how firmly the inserts hold in the plastic.

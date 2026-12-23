@@ -2,8 +2,9 @@ partdown 2
 part "Spring" {
   bought
   color "#c4c8cc"
-  // rough: any stainless spring about 3.4 outside, 5 long and 2 N/mm fits. No maker's part has been chosen.
-  // Drawn squeezed to 2.6 mm, round the screw, between the mirror cell and the block.
-  wire = tube(along: helix(d: 3, pitch: 0.7, turns: 3), d: 0.4)
-  frame o = place(origin: [0, 0, -0.2], z: [0, 0, 1], x: [1, 0, 0])
+  designation "Lee Spring LC 020B 01 S, stainless, 4.57 mm outside, 0.51 mm wire, 6.35 mm long, 3.07 N/mm"
+  // Drawn squeezed to 3.9 mm between the block and the laser, where it pushes with 7.5 N. It is solid at 2.72 mm.
+  // The origin is its lower end, it stands along +Z.
+  wire = tube(along: helix(d: 4.06, pitch: 0.79, turns: 4.29), d: 0.51)
+  frame o = place(origin: [0, 0, -0.255], z: [0, 0, 1], x: [1, 0, 0])
 }

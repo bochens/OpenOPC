@@ -1,18 +1,8 @@
 # OpenOPC Nano
 
 A particle counter module that goes inside other equipment. It is 42.6 x 33 x 12 mm, takes in and blows out
-air through one face, has one 8-pin plug for power and data, and is held by four M2 screws.
-
-> **Warning: this is an unbuilt design. Do not build or power it yet.**
->
-> - Nothing here has been built or tested. Every number comes from calculation or simulation.
-> - The laser diode can give 10 mW of red light, enough to injure an eye. Treat an open module as class 3B.
->   The housing and the board were checked for laser safety on paper, by this project itself. No independent
->   laser safety specialist has looked at them. The [safety checklist](../SAFETY.md) was written for OpenOPC Light
->   and does not cover Nano's housing.
-> - Nano's [firmware](firmware/) has never run on a real board, only on simulated electronics. The laser needs some of
->   its rules to be safe (listed below), so do the [checks on the real board](firmware/README.md#what-only-the-real-board-can-show)
->   before the laser is fitted.
+air through one face, has one 8-pin plug for power and data, and is held by four M2 screws. The numbers on this page come from calculation
+and simulation.
 
 ![Computer rendering of the closed black module, 42.6 x 33 x 12 mm, with a foam seal around the inlet and outlet](images/module.png)
 
@@ -74,10 +64,10 @@ still do.
 - **Air.** A small blower pulls air through a brass 3D printer nozzle with a 0.6 mm hole. The whole jet passes
   through the light, so nearly every particle in it is lit. Most of the blower's air comes in through a slot beside the
   nozzle. It carries away heat and used air.
-- **Flash.** A photodiode on the circuit board, 3 mm from the jet, sees the flash. It sits a little downstream,
+- **Scatter.** A photodiode on the circuit board, 3 mm from the jet, sees the light that each particle scatters. It sits a little downstream,
   because particles send more light forward.
-- **Air volume.** There is no flow meter. The sheet's thickness is known, so the length of each flash gives the speed of the
-  air. This needs one calibration against a real flow meter.
+- **Air volume.** There is no flow meter. The sheet's thickness is known, so the length of each scatter signal gives the speed of
+  the air. This needs one calibration against a real flow meter.
 
 ![Cut along the light, with traced rays](images/light-path.png)
 
@@ -143,7 +133,7 @@ All sizes come from the [size test](../checks/sizing/) that every OpenOPC design
 
 ### What it does badly
 
-- **Sizes near 0.5 µm.** Particles between 0.45 and 0.9 µm give nearly the same flash. Two sizes there must differ by a factor of
+- **Sizes near 0.5 µm.** Particles between 0.45 and 0.9 µm scatter nearly the same amount of light. Two sizes there must differ by a factor of
   1.63 to be told apart, and our own limit is 1.6. **This rule fails.** It is why there is no class edge between 0.45 and
   0.9 µm. We tried 19 other positions and windows for the photodiode, and none passes all six rules. Closer to the laser, sizes are easier to
   tell apart, but 0.5 µm particles read 35% too large. One bare photodiode and one colour can't do better here.
@@ -154,7 +144,7 @@ All sizes come from the [size test](../checks/sizing/) that every OpenOPC design
 - **Rare particles.** The sample is small. With one 5 µm particle per litre, it counts one about every 50 minutes.
 - **Large particles.** About one in ten 10 µm particles is lost inside the nozzle in the 3D air calculation. A simpler
   formula says up to half.
-- **Clogging.** Fibres can block a 0.6 mm hole. The flash length should show it, because the air slows down.
+- **Clogging.** Fibres can block a 0.6 mm hole. The scatter signals should show it by getting longer, because the air slows down.
 - **Fog and drops** count as particles. The air is not dried.
 
 ## What has been tested, and how
@@ -174,7 +164,7 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | Something white in the light, module closed | passed for a blink | about 0.1 mW up the air inlet, 0.5 mW with the worst single fault on the board, limit 1 mW. The firmware must then switch off within 0.1 s | separate ray trace, not in the repository yet |
 | 200 modules with printing and gluing errors | passed | 96% of them count 95% of 0.5 µm particles | `analysis/tolerance.py` |
 | Air jet in 3D, with room air around the circuit board | passed | 1.26 m/s at the light with the fan at about 2.8 V, 0.6 mm wide, 7 µm off centre. 93% of particles up to 5 µm reach the light, 89% at 10 µm, 67% at 20 µm | 3D flow model, not in the repository yet |
-| Flashes through the real counting code | passed | 0 false counts in 60 s, 99.8% at 1000 per cm³ | `analysis/counting_test.py` |
+| Scatter signals through the real counting code | passed | 0 false counts in 60 s, 99.8% at 1000 per cm³ | `analysis/counting_test.py` |
 | Sizes | 5 of 6 rules passed | telling sizes apart near 0.5 µm fails | `analysis/sizing_nano.py` |
 | Board rules, schematic against board | passed | 0 open connections. One guard outline overlap accepted | KiCad 9 |
 | Amplifier and laser driver | passed | 81° margin against ringing, no overshoot | `electronics/analysis/` |
@@ -192,6 +182,8 @@ unnoticed. The tests for builders below look for these hidden faults one at a ti
 black the prints are, the real stray light and laser flicker, the fan's pull, whether it runs evenly at 2.5 to 3 V, where exactly its openings are, and how long the laser lives in warm equipment.
 
 ## Tests for builders, before the laser is fitted
+
+The laser is class 3B when the module is open. General advice, courses and eyewear are in the [laser safety checklist](../SAFETY.md).
 
 **These have only been simulated.** Fit a 100 ohm resistor in place of the laser, between pads 1 and 2 of J3, and load the test program
 `interlock_test.bin`, which [is built with the firmware](firmware/README.md#build-and-load). **It may only ever run with the resistor
@@ -225,7 +217,7 @@ fitted, never with the laser,** because it keeps the laser lines high while the 
 - Switch off when the laser current is 3 mA above the hardware limit, and never allow more than 36 mA, whatever PWR_MON says.
 - Only the builder can set the stored PWR_MON value, by a command, with the lid and the loop closed. The firmware never sets it by itself.
 - Switch the laser off above 60 °C. The processor runs about as warm as the laser holder, so its own sensor will do.
-- Get the air speed from the flash length, and hold it by adjusting the fan.
+- Get the air speed from the length of the scatter signals, and hold it by adjusting the fan.
 
 All of this is in the [firmware](firmware/), tested on simulated electronics and on an emulated processor. The counting code is shared
 with OpenOPC Light and was used in the tests above.

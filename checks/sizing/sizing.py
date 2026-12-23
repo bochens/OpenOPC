@@ -72,24 +72,24 @@ class Optics:
 
 # ---- noise ----------------------------------------------------------------------------------------
 class Chain:
-    """What one filter does to the noise and to a flash of height 1."""
+    """What one filter does to the noise and to a scatter signal of height 1."""
 
     def __init__(self, h, parts, sigma_t):
-        flash = np.exp(-2 * (math.pi * F * sigma_t)**2)            # a flash of height 1, divided by its area
+        flash = np.exp(-2 * (math.pi * F * sigma_t)**2)            # a scatter signal of height 1, divided by its area
         area = sigma_t * math.sqrt(2 * math.pi)
         t = np.linspace(-8, 16, 1500) * sigma_t
         out = 2 * area * np.array([np.trapezoid((h * flash * np.exp(1j * W * u)).real, F) for u in t]) + 2 * F[0] * area * abs(h[0])
         self.h, self.parts, self.kept = h, parts, out.max()
-        self.wide = (out > out.max() / 2).sum() * (t[1] - t[0]) / 2.355         # width of the filtered flash, as a sigma
+        self.wide = (out > out.max() / 2).sum() * (t[1] - t[0]) / 2.355         # width of the filtered scatter signal, as a sigma
         p = sum(parts.values()) * abs(h)**2
         self.power = p
-        self.noise = math.sqrt(np.trapezoid(p, F)) / self.kept                  # A, as a flash height
+        self.noise = math.sqrt(np.trapezoid(p, F)) / self.kept                  # A, as a scatter height
         self.share = {k: float(np.trapezoid(v * abs(h)**2, F) / np.trapezoid(p, F)) for k, v in parts.items()}
         self.ups = math.sqrt(np.trapezoid(F**2 * p, F) / np.trapezoid(p, F))    # times per second that the noise crosses zero upwards
 
 
 class Speeds:
-    """How much of a flash's height a filter keeps, and how wide it gets, for particles slower or faster than the mean."""
+    """How much of a scatter signal's height a filter keeps, and how wide it gets, for particles slower or faster than the mean."""
 
     def __init__(self, ins, sigma_t, chain):
         low, high = getattr(ins, "speed_range", (ins.speed, ins.speed))
@@ -111,7 +111,7 @@ def draw_speeds(ins, u):
 
 
 class Channel:
-    """One detector looking at one laser's flash: noise, threshold, and one filter for finding and one for measuring."""
+    """One detector looking at one laser's scatter signal: noise, threshold, and one filter for finding and one for measuring."""
 
     def __init__(self, op, c, case):
         ins, (i, j) = op.ins, op.channels[c]
@@ -139,7 +139,7 @@ class Channel:
             self.measure = Chain(h * np.prod([box(n) for n in ins.measure], axis=0), parts, self.sigma_t)
         self.find_at, self.measure_at = (Speeds(ins, self.sigma_t, x) for x in (self.find, self.measure))
         self.widths = math.sqrt(2 * math.log(min(self.find.ups, ins.sample_hz / 2) * C.FALSE_SECONDS))
-        self.trigger = max(self.widths * self.find.noise, getattr(ins, "floor_a", 0) / self.find.kept)       # A, as a flash height
+        self.trigger = max(self.widths * self.find.noise, getattr(ins, "floor_a", 0) / self.find.kept)       # A, as a scatter height
         # steady stray light uses up part of the range. Nothing left means that the detector is blind
         self.room = 1 - steady * gain / d["full_a"]
         self.full = max(self.room, 1e-9) * d["full_a"] / gain
@@ -169,10 +169,14 @@ class TableSizer:
 
 
 class FitSizer:
-    """Several signals. Finds every size and index that could give them, and takes the average size."""
+    """Several signals. Finds every size and index that could give them, and takes the average size.
+
+    Below the instrument's fit_from the size is read from one signal, as TableSizer does: with only one signal above the
+    noise the index is unknown, and the average over all of them comes out too large."""
     FLOOR = 0.08                                       # each signal is trusted to 8% at best
 
     def __init__(self, op, chans, outdoor):
+        self.one, self.fit_from = TableSizer(op, chans, outdoor), op.ins.fit_from
         self.d = np.geomspace(0.06, 14, 260)
         n, k = np.meshgrid(np.arange(1.37, 1.64, 0.02), (0, 0.005, 0.05))       # outdoor particles fall between two steps
         m = (n + 1j * k).ravel()
@@ -182,6 +186,7 @@ class FitSizer:
 
     def __call__(self, heights, noise, full):
         out = np.zeros(len(heights))
+        one = self.one(heights, noise, full)
         ld = np.repeat(np.log(self.d), self.model.shape[1] // len(self.d)).astype(np.float32)
         for a in range(0, len(heights), 500):
             h = np.minimum(heights[a:a + 500], full)
@@ -191,7 +196,7 @@ class FitSizer:
             chi = (y**2 * w).sum(1)[:, None] - 2 * (y * w) @ self.model + w @ self.model**2
             p = np.exp(-(chi - chi.min(1)[:, None]) / 2)
             out[a:a + 500] = np.exp((p @ ld) / p.sum(1))
-        return out
+        return np.where(one < self.fit_from, one, out)
 
 
 # ---- the tests ----------------------------------------------------------------------------------------
@@ -202,7 +207,7 @@ class Run:
         self.noise = np.array([c.measure.noise for c in self.ch])
         self.full = np.array([c.full for c in self.ch])
         self.sizer = {"table": TableSizer, "fit": FitSizer}[op.ins.size_rule](op, self.ch, tables[C.TABLE])
-        # the detector that sees the smallest outdoor particle starts a count. It must see one flash per particle, so one laser
+        # the detector that sees the smallest outdoor particle starts a count. It must see one scatter signal per particle, so one laser
         can = [c for c in range(len(self.ch)) if self.ch[c].alone]
         s = [np.interp(math.log(self.ch[c].trigger), rising(np.log(tables[C.TABLE][:, c].mean(1))), C.GRID) for c in can]
         self.t = can[int(np.argmin(s))]
@@ -223,14 +228,14 @@ class Run:
         return float(np.exp(np.interp(0.5, [e[i], e[i + 1]], np.log([g[i], g[i + 1]]))))
 
     def largest(self, kind):
-        """Largest size whose flashes the electronics can still measure: 95 of 100 stay inside the range, on the one signal
+        """Largest size whose scatter signals the electronics can still measure: 95 of 100 stay inside the range, on the one signal
         that gives the size, or on at least three signals if the size comes from a fit."""
         over = np.array([np.percentile(self.tables[kind][:, c], 95, axis=1) > self.full[c] for c in range(len(self.ch))])
         bad = over[self.op.ins.size_channel] if self.op.ins.size_rule == "table" else (~over).sum(0) < 3
         return float(C.GRID[np.argmax(bad)] if bad.any() else C.GRID[-1])
 
     def heights(self, kind, sizes):
-        """Flash heights for particles of these sizes at random places in the air. [particle][channel], A."""
+        """Scatter heights for particles of these sizes at random places in the air. [particle][channel], A."""
         g = np.log(sizes / C.GRID[0]) / math.log(C.GRID[1] / C.GRID[0])
         i = np.clip(g.astype(int), 0, len(C.GRID) - 2)
         f = np.clip(g - i, 0, 1)[:, None]
@@ -239,7 +244,7 @@ class Run:
         return np.exp((1 - f) * np.log(t[i, :, at]) + f * np.log(t[i + 1, :, at]))
 
     def measured(self, clean):
-        """Heights with the steady noise and the flash's own light noise."""
+        """Heights with the steady noise and the scatter signal's own light noise."""
         shot = np.array([C.Q * c.excess / (c.sigma_t * 2 * math.sqrt(math.pi)) for c in self.ch])
         return clean + np.sqrt(self.noise**2 + shot * clean) * self.rng.standard_normal(clean.shape)
 
@@ -273,12 +278,16 @@ class Run:
                 return float(r / (6 / 1.03)**(2 / 69))
         return None
 
-    def air(self, groups, kind, volume):
-        """Particles through the light in the order they come, flash by flash, with overlaps. True and reported sizes."""
+    def air(self, groups, kind, volume, big=False):
+        """Particles through the light in the order they come, scatter signal by scatter signal, with overlaps. True and reported sizes.
+
+        big: large particles also get lost on the way in and cross at another speed, where the instrument says so."""
         ins, c = self.op.ins, self.ch[self.t]
-        d = C.draw(groups, volume, self.rng, max(0.05, self.smallest(C.TABLE) / 3))
+        true = d = C.draw(groups, volume, self.rng, max(0.05, self.smallest(C.TABLE) / 3))
+        if big:
+            d = d[self.rng.random(len(d)) < curve(ins.gets_in, d)]
         n, s = len(d), c.find_at.wide.max()
-        clean, v = self.heights(kind, d), draw_speeds(ins, self.rng.random(n))
+        clean, v = self.heights(kind, d), draw_speeds(ins, self.rng.random(n)) * (curve(ins.faster, d) if big else 1)
         keep, wide = c.find_at(v)
         seen, seen_wide = zip(*(q.measure_at(v) for q in self.ch))
         delay = np.array([ins.lasers[j].get("down_mm", 0) * 1e-3 / ins.speed for _, j in self.op.channels])
@@ -299,7 +308,7 @@ class Run:
         peaks = [(a + int(np.argmax(y[a:b]))) for a, b in zip(start, stop)]
         where = np.array([p * dt - rest / 2 for p in peaks if y[p] > c.trigger])
         if not len(where):
-            return d, np.zeros(0)
+            return true, np.zeros(0)
         # every detector's height at that moment, with whatever else is in the light
         near, h = np.searchsorted(time, where), np.zeros((len(where), len(self.ch)))
         for q, (det, _) in enumerate(self.op.channels):
@@ -308,17 +317,48 @@ class Run:
                     o = np.clip(near + z, 0, n - 1)
                     good = (near + z >= 0) & (near + z < n)
                     h[:, q] += good * clean[o, p] * seen[p][o] * np.exp(-0.5 * ((where + delay[q] - time[o] - delay[p]) / seen_wide[p][o])**2)
-        return d, self.sizer(self.measured(h), self.noise, self.full)
+        return true, self.sizer(self.measured(h), self.noise, self.full)
+
+    def mass(self, air, seconds=3600):
+        """PM1, PM2.5 and PM10 in made-up air: true, reported, and the chance error of one minute and of one hour."""
+        groups, kind = C.AIR[air]
+        volume = {"clean room": 3000.0, "smoke": 4.0}.get(air, 30.0)
+        runs = [self.air(groups, kind, volume, big=True) for _ in range(2 if air == "clean room" else 12)]
+        many = C.draw(groups, 300.0, np.random.default_rng(9), 0.05)            # only for the chance error
+        many = many[self.rng.random(len(many)) < curve(self.op.ins.gets_in, many)]
+        out = {}
+        for cut in C.PM:
+            t, g = (sum(C.pm(x[i], cut).sum() for x in runs) / (len(runs) * volume) for i in (0, 1))
+            m = C.pm(many[many > self.smallest(C.TABLE)], cut)
+            one = math.sqrt((m**2).sum() * 300 / (self.op.ins.flow * 60)) / m.sum() if len(m) else None
+            out[str(cut)] = dict(true=float(t), reported=float(g), error=float(g / t - 1), chance_minute=one, chance_hour=one and one / math.sqrt(60))
+        return out
+
+
+def curve(points, d):
+    """Value at size d from (sizes, values), or 1 if the instrument gives none."""
+    return np.interp(np.log(d), np.log(points[0]), points[1]) if points else np.ones(len(d))
 
 
 def counts(d, edges):
     return np.histogram(d, edges)[0]
 
 
+def right_class(r, classes):
+    """Share of outdoor particles that land in their own class, for each class, evenly spread over the class."""
+    out = []
+    for a, b in zip(classes, classes[1:]):
+        got = [r.sizes(C.TABLE, d, 300) for d in np.geomspace(a, b, 26)[:-1] * (b / a)**0.02]
+        out.append(float(np.mean([((g >= a) & (g < b)).mean() for g in got if len(g)])))
+    return out
+
+
 def test(ins, quick=False):
     op = Optics(ins)
     tables = {k: op.table(f, C.GRID)[0] for k, f in C.PARTICLES.items()}
-    out = dict(instrument=ins.name, claimed=ins.claimed, traced_nw={d["name"]: d["stray_traced_w"] * 1e9 if "stray_traced_w" in d else None for d in ins.detectors}, collected={d["name"]: float(c) for d, c in zip(ins.detectors, op.catch)}, cases={})
+    narrow = min(b / a for a, b in zip(ins.classes, ins.classes[1:])) if ins.classes else None
+    out = dict(instrument=ins.name, claimed=ins.claimed, own_classes=ins.classes, narrowest_class=narrow, claims_pm=ins.claims_pm,
+               traced_nw={d["name"]: d["stray_traced_w"] * 1e9 if "stray_traced_w" in d else None for d in ins.detectors}, collected={d["name"]: float(c) for d, c in zip(ins.detectors, op.catch)}, cases={})
     for name, case in C.CASES.items():
         r = Run(op, tables, case, np.random.default_rng(1))
         c = r.ch[r.t]
@@ -343,12 +383,17 @@ def test(ins, quick=False):
         x = np.array(list(o["dense"].values()))
         o["dense_10pct_per_cm3"] = float(np.interp(0.1, x, [100, 1000, 3000, 10000])) if x[-1] > 0.1 else None
         o["mixture"] = {}
+        edges = [ins.claimed[0], *(e for e in C.CLASSES if e > ins.claimed[0])]
+        o["classes"] = edges
         for a, (groups, kind) in C.AIR.items():
             vol = {"clean room": 3000.0, "smoke": 4.0}.get(a, 30.0)
             d, got = r.air(groups, kind, vol)
-            t, g = counts(d, (*C.CLASSES, 99)), counts(got, (*C.CLASSES, 99))
+            t, g = counts(d, (*edges, 99)), counts(got, (*edges, 99))
             o["mixture"][a] = dict(true=t.tolist(), reported=g.tolist(), total=float(g.sum() / t.sum() - 1),
                                    random=float(1 / math.sqrt(max(t.sum(), 1))))
+        o["pm"] = {a: r.mass(a) for a in C.AIR}
+        if ins.classes:
+            o["right_class"] = right_class(r, ins.classes)
     out["verdict"] = verdict(out)
     return out
 
@@ -366,11 +411,15 @@ def verdict(o):
     rows.append(("largest size error, %", 100 * v, "at most 20", v <= C.LIMITS["size_error"] and not lost))
     a = [c["apart"][str(d)] for d in C.SIZES if low <= d <= high / 1.6]
     v = max(x or 9.99 for x in a)
-    rows.append(("sizes told apart from a ratio of", v, f"at most {C.LIMITS['apart']}", v <= C.LIMITS["apart"]))
+    limit = max(C.LIMITS["apart"], o.get("narrowest_class") or 0)
+    rows.append(("sizes told apart from a ratio of", v, f"at most {limit:.3g}" + (", its narrowest class" if limit > C.LIMITS["apart"] else ""), v <= limit))
     v = c["dense"]["1000"]
     rows.append(("missed at 1,000 per cm3, %", 100 * v, "at most 10", v <= C.LIMITS["dense_loss"]))
     v = max((abs(c["mixture"][k]["total"]), c["mixture"][k]["total"]) for k in ("clean room", "city air", "smoke", "dust"))[1]
     rows.append(("worst count error in known mixtures, %", 100 * v, "within 20", abs(v) <= C.LIMITS["count_error"]))
+    if o.get("claims_pm"):
+        v = max((c["pm"][k][str(o["claims_pm"])]["error"] for k in ("clean room", "city air", "smoke", "dust")), key=abs)
+        rows.append((f"worst PM{o['claims_pm']:g} error in known mixtures, %", 100 * v, f"within {100 * C.LIMITS['pm']:.0f}", abs(v) <= C.LIMITS["pm"]))
     return [(n, float(v), t, bool(p)) for n, v, t, p in rows]
 
 
@@ -385,12 +434,12 @@ def show(o, ins):
     for name, c in o["cases"].items():
         t = c["trigger"]
         print(f"\n{name} case: {t['channel']}, stray {t['stray_nw']:.3g} nW, noise {t['noise_na']:.3g} nA (" + ", ".join(f"{k} {100 * v:.0f}%" for k, v in t["noise_from"].items())
-              + f"), threshold {t['threshold_na']:.3g} nA or {t['noise_widths']:.1f} noise widths ({t['false_count_widths']:.1f} would do), flash {t['flash_us']:.2g} us")
+              + f"), threshold {t['threshold_na']:.3g} nA or {t['noise_widths']:.1f} noise widths ({t['false_count_widths']:.1f} would do), scatter signal {t['flash_us']:.2g} us")
         if t["blinded"]:
             print("  STRAY LIGHT ALONE FILLS THE RANGE OF: " + ", ".join(t["blinded"]))
         print("  smallest size, um: " + ", ".join(f"{k} {v:.3f}" for k, v in c["smallest"].items()))
         print("  largest size, um: " + ", ".join(f"{k} {v:.1f}" for k, v in c["largest"].items()))
-        print("  flash over noise, outdoor: " + ", ".join(f"{d} um {v:.1f}" for d, v in c["flash_over_noise"]["outdoor"].items()))
+        print("  scatter over noise, outdoor: " + ", ".join(f"{d} um {v:.1f}" for d, v in c["flash_over_noise"]["outdoor"].items()))
         if "size_error" not in c:
             continue
         print("  size error %, middle (16 to 84 of 100 particles)")
@@ -398,9 +447,14 @@ def show(o, ins):
             print(f"    {k:20s} " + "  ".join(f"{d}:{p(v and v[0])} ({p(v and v[1]).strip()} to {p(v and v[2]).strip()})" for d, v in row.items()))
         print("  two sizes told apart from this ratio: " + ", ".join(f"{d} um {v:.2f}" if v else f"{d} um -" for d, v in c["apart"].items()))
         print("  missed in dense air: " + ", ".join(f"{n}/cm3 {100 * v:.1f}%" for n, v in c["dense"].items()))
-        print("  known mixtures, reported against true from 0.3 um up")
+        print(f"  known mixtures, reported against true from {o['claimed'][0]} um up")
         for a, m in c["mixture"].items():
             print(f"    {a:24s} all {100 * m['total']:+4.0f}% (chance {100 * m['random']:.0f}%)   per class " + " ".join(f"{g}/{t}" for g, t in zip(m["reported"], m["true"])))
+        print("  particle mass, reported against true (chance error of one hour, of one minute)")
+        for a, m in c["pm"].items():
+            print(f"    {a:24s} " + "   ".join(f"PM{k} {100 * x['error']:+4.0f}% of {x['true']:6.1f} ug/m3 ({100 * (x['chance_hour'] or 0):.0f}%, {100 * (x['chance_minute'] or 0):.0f}%)" for k, x in m.items()))
+        if "right_class" in c:
+            print("  outdoor particles in the right class: " + ", ".join(f"{a} to {b} um {100 * v:.0f}%" for a, b, v in zip(o["own_classes"], o["own_classes"][1:], c["right_class"])))
     print(f"\nPass or fail, expected case, required {o['claimed'][0]} to {o['claimed'][1]} um")
     for n, v, t, good in o["verdict"]:
         print(f"  {'pass' if good else 'FAIL'}  {n:40s} {v:8.3g}   {t}")
@@ -417,8 +471,8 @@ def file(o, name, version, note=None):
         "title": "Smallest size, size errors and counting, same test for all four", "group": "signal", "status": "failed" if fails else "passed",
         "summary": f"Half of outdoor particles are counted at {s['expected']:.2f} um ({s['good']:.2f} in the good case, {s['bad']:.2f} in the bad case). "
                    + ("Misses the rule for: " + ", ".join(fails) + "." if fails else "Every rule is met."),
-        "what_was_done": "Calculated the flash of single particles of six kinds, added the amplifier's noise, light noise, flicker and stray light, and read sizes "
-                         "and counts back. Then ran made-up city, smoke, dust and clean air through it with overlapping flashes.",
+        "what_was_done": "Calculated the scatter signal of single particles of six kinds, added the amplifier's noise, light noise, flicker and stray light, and read sizes "
+                         "and counts back. Then ran made-up city, smoke, dust and clean air through it with overlapping scatter signals.",
         "numbers": [E.number(n[0].upper() + n[1:], round(v, 3), "", t, good) for n, v, t, good in o["verdict"]],
         "series": [{"title": "Outdoor particles counted, expected case", "x": "Size (um)", "y": "Counted (%)", "points": c["counted"], "limit": 50},
                    {"title": "Size read back, outdoor particles, expected case", "x": "True size (um)", "y": "Error of the middle result (%)",

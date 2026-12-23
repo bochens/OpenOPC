@@ -1,0 +1,11 @@
+partdown 2
+part "Fan outlet seal" {
+  bought
+  mass 0.1 g
+  color "#22262b"
+  designation "Black closed-cell EPDM sponge, 2 mm thick"
+  // Drawn squeezed between the fan's outlet and the cover, so the used air cannot go round again inside the box.
+  sketch plan on yz(-72.6) { ring = rect(8.8, 22.4, center: [-19.8, 4], corner: 1) - rect(7.6, 21, center: [-20, 4]) }
+  ring = extrude(plan, 1.2)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

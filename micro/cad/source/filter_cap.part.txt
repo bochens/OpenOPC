@@ -1,14 +1,16 @@
 partdown 2
 part "Filter cap" {
-  material "PETG"
+  material "Black resin" (density: 0.00118 g/mm3)
   color "#3b3d41"
-  made by print(walls: 4, infill: 100)
-  // Pushes on and pinches the filter. The slots are staggered with the well behind them, so there is no straight way out for light.
-  sketch cup_plan on xz { cup = circle(d: 35.4, center: [8, 3]) }
-  cup = extrude(cup_plan, 5.5)
-  sketch hollow_plan on xz(3.5) { hollow = circle(d: 32.2, center: [8, 3]) }
-  hollow = cut(hollow_plan, depth: 4)
-  sketch slots_plan on xz(6) { slots = repeat(slot(from: [0, -7], to: [0, 7], width: 2), at: [[10.4, 3], [13.8, 3], [17.2, 3], [20.6, 3]]) }
-  slots = cut(slots_plan, depth: 6)
+  made by print(process: "SLA")
+  // Glued over the filter. Its slots do not line up with the well below, so there is no straight way out for light.
+  sketch cap_plan on xy(8.6) { cap = rect(14.4, 15, center: [-20.4, 0], corner: 1.5) }
+  cap = extrude(cap_plan, 4.6)
+  sketch hollow_plan on xy(10.2) { hollow = rect(12.8, 13.4, center: [-20.4, 0], corner: 0.8) }
+  hollow = cut(hollow_plan, depth: 3)
+  sketch room_plan on xy(11.8) { room = rect(9.4, 10, center: [-20.4, 0], corner: 1) }
+  room = cut(room_plan, depth: 2)
+  sketch slots_plan on xy(14) { slots = repeat(rect(7, 1.4), at: [[-20.4, -4.1], [-20.4, 4.1]]) }
+  slots = cut(slots_plan, depth: 3)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

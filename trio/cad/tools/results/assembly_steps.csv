@@ -1,0 +1,105 @@
+module,step,tool,blocked by,result
+laser arm,four mirrors into their slots,,,passed
+laser arm,"width lens, spacer, sheet lens, seal",,,passed
+laser arm,"black plug, violet side",,,passed
+laser arm,"black plug, green side",,,passed
+laser arm,violet laser with its rubber ring and putty,,,passed
+laser arm,red laser with its rubber ring and putty,,,passed
+laser arm,green laser with its rubber ring and putty,,,passed
+laser arm,set screws behind the springs: aim_back_green,straight driver,,passed
+laser arm,set screws behind the springs: aim_back_red,straight driver,,passed
+laser arm,set screws behind the springs: aim_back_violet,straight driver,,passed
+laser arm,aiming screws: aim_screw_green1,straight driver,,passed
+laser arm,aiming screws: aim_screw_green2,straight driver,,passed
+laser arm,aiming screws: aim_screw_red1,straight driver,,passed
+laser arm,aiming screws: aim_screw_red2,straight driver,,passed
+laser arm,aiming screws: aim_screw_violet1,straight driver,,passed
+laser arm,aiming screws: aim_screw_violet2,straight driver,,passed
+top tray,air flow sensor,,,passed
+top tray,plug of the flow sensor,,,passed
+top tray,screws of the flow sensor: fs_screw1,straight driver,,passed
+top tray,screws of the flow sensor: fs_screw2,straight driver,,passed
+top tray,cover switch a,,,passed
+top tray,screws of switch a: switch_a_screw1,"ball-end key, leaning 10 degrees",,passed
+top tray,screws of switch a: switch_a_screw2,straight driver,,passed
+top tray,cover switch b,,,passed
+top tray,screws of switch b: switch_b_screw1,straight driver,,passed
+top tray,screws of switch b: switch_b_screw2,straight driver,,passed
+optics block,beam trap tube with its mirror,,,passed
+optics block,white patch and frame of the brightness monitor,,,passed
+optics block,brightness monitor,,,passed
+optics block,screws of the monitor: monitor_screw1,straight driver,,passed
+optics block,screws of the monitor: monitor_screw2,straight driver,,passed
+optics block,outlet funnel,,,passed
+optics block,"lens stack, ring",,,passed
+optics block,"light sensor, ring",,,passed
+optics block,screws of light sensor ring: sensor_screw_ring1,straight driver,,passed
+optics block,screws of light sensor ring: sensor_screw_ring2,straight driver,,passed
+optics block,"lens stack, 45",,,passed
+optics block,"light sensor, 45",,,passed
+optics block,screws of light sensor 45: sensor_screw_451,straight driver,,passed
+optics block,screws of light sensor 45: sensor_screw_452,straight driver,,passed
+optics block,"lens stack, 90",,,passed
+optics block,"light sensor, 90",,,passed
+optics block,screws of light sensor 90: sensor_screw_901,straight driver,,passed
+optics block,screws of light sensor 90: sensor_screw_902,straight driver,,passed
+optics block,"lens stack, 135",,,passed
+optics block,"light sensor, 135",,,passed
+optics block,screws of light sensor 135: sensor_screw_1351,straight driver,,passed
+optics block,screws of light sensor 135: sensor_screw_1352,straight driver,,passed
+optics block,"lens stack, tilt",,,passed
+optics block,"light sensor, tilt",,,passed
+optics block,screws of light sensor tilt: sensor_screw_tilt1,straight driver,,passed
+optics block,screws of light sensor tilt: sensor_screw_tilt2,straight driver,,passed
+optics block,violet lens tube with its filter,,,passed
+optics block,cap of the violet lens tube,,,passed
+optics block,screws of the cap: cap_screw1,straight driver,,passed
+optics block,screws of the cap: cap_screw2,straight driver,,passed
+optics block,screws of the cap: cap_screw3,straight driver,,passed
+optics block,screws of the cap: cap_screw4,straight driver,,passed
+optics block,violet light sensor on its washers,,,passed
+optics block,screws of the violet sensor: sensor_screw_wide1,straight driver,,passed
+optics block,screws of the violet sensor: sensor_screw_wide2,straight driver,,passed
+optics block,nozzle with its O-ring,,,passed
+optics block,screws of the nozzle: nozzle_screw1,straight driver,,passed
+optics block,screws of the nozzle: nozzle_screw2,straight driver,,passed
+optics block,screws of the nozzle: nozzle_screw3,straight driver,,passed
+optics block,screws of the nozzle: nozzle_screw4,straight driver,,passed
+optics block,needle holder with needle and inlet tube,,,passed
+optics block,laser arm onto the optics block,,,passed
+optics block,screws between arm and block: arm_screw1,"ball-end key, leaning 10 degrees",,passed
+optics block,screws between arm and block: arm_screw2,"ball-end key, leaning 10 degrees",,passed
+optics block,screws between arm and block: arm_screw3,"ball-end key, leaning 10 degrees",,passed
+optics block,screws between arm and block: arm_screw4,"ball-end key, leaning 10 degrees",,passed
+optics block,top tray onto the laser arm,,,passed
+optics block,screws of the top tray: tray_screw1,straight driver,,passed
+optics block,screws of the top tray: tray_screw2,straight driver,,passed
+optics block,screws of the top tray: tray_screw3,straight driver,,passed
+optics block,screws of the top tray: tray_screw4,straight driver,,passed
+optics block,clean-air filter into its clips,,,passed
+board plate,"main board, with its USB plug",,,passed
+board plate,screws of the board: board_screw1,straight driver,,passed
+board plate,screws of the board: board_screw2,straight driver,,passed
+board plate,screws of the board: board_screw3,straight driver,,passed
+board plate,screws of the board: board_screw4,straight driver,,passed
+base,pump between its soft pads,,,passed
+base,"clamp over the pump, with the sample filter in it",,,passed
+base,screws of the clamp: clamp_screw1,straight driver,,passed
+base,screws of the clamp: clamp_screw2,straight driver,,passed
+base,cover gasket,,,passed
+base,optical core down onto its three posts,,,passed
+base,"screws of the core, from below: block_screw1",straight driver,,passed
+base,"screws of the core, from below: block_screw2",straight driver,,passed
+base,"screws of the core, from below: block_screw3",straight driver,,passed
+base,board plate in from the side,,,passed
+base,"screws of the board plate, from below: frame_screw1",straight driver,,passed
+base,"screws of the board plate, from below: frame_screw2",straight driver,,passed
+base,"screws of the board plate, from below: frame_screw3",straight driver,,passed
+base,"screws of the board plate, from below: frame_screw4",straight driver,,passed
+base,"screws of the board plate, from below: frame_screw5",straight driver,,passed
+base,cover straight down,,,passed
+base,"screws of the cover, from below: cover_screw1",straight driver,,passed
+base,"screws of the cover, from below: cover_screw2",straight driver,,passed
+base,"screws of the cover, from below: cover_screw3",straight driver,,passed
+base,"screws of the cover, from below: cover_screw4",straight driver,,passed
+base,"rain hat, pushed onto the tube",,,passed
