@@ -1,0 +1,57 @@
+
+1. Springs
+  spring plunger least pressed  0.44 mm of 1.5 mm, 7.9 N
+  spring plunger at rest        0.75 mm of 1.5 mm, 10.2 N
+  spring plunger most pressed   1.06 mm of 1.5 mm, 12.6 N
+  travel left before the plunger is fully in                         0.44 mm    limit at least 0.2                 ok
+  travel left before it stops pushing                                0.44 mm    limit at least 0.2                 ok
+  knock that would lift the laser off its aiming screws             25.22 g     limit at least 10                  ok
+  A 10 cm drop is taken as 100 g elsewhere, so the laser can jump off the screws and back. Check the aim after a drop.
+  corner O-rings loosest   stack 6.0 pressed to 5.5 mm,  8%, 5 N on each screw
+  corner O-rings at rest   stack 6.0 pressed to 4.5 mm, 25%, 29 N on each screw
+  corner O-rings tightest  stack 6.0 pressed to 3.5 mm, 42%, 103 N on each screw
+  corner O-rings, least squeeze                                      8.33 %     limit more than 0                  ok
+  corner O-rings, most squeeze                                      41.67 %     limit at most 45                   ok
+  knock that would lift the mirror holder, at rest                 474.74 g     limit at least 100                 ok
+
+2. Seals
+  Detector board: 15 x 1.5 ring in a face groove 1.1 deep and 2.0 wide
+     squeeze, groove printed too deep                               20.00 %     limit at least 15                  ok
+     squeeze, groove printed too shallow                            33.33 %     limit at most 40                   ok
+     groove filled, groove too shallow                              88.36 %     limit at most 90                   ok
+  Lens tube: 15 x 2.0 ring, stretched 1%
+     squeeze on the loose side, centred                             24.50 %     limit at least 5                   ok
+     squeeze on the loose side, plug pushed to one side             14.43 %     limit at least 5                   ok
+     squeeze on the loose side, and printed 0.1 mm off               9.40 %     limit at least 5                   ok
+     squeeze on the tight side                                      34.56 %     limit at most 40                   ok
+     groove filled                                                  67.39 %     limit at most 90                   ok
+  Nozzle and outlet: 8 x 1.5 ring, stretched 0%
+     squeeze on the loose side, centred                             26.67 %     limit at least 5                   ok
+     squeeze on the loose side, plug pushed to one side             16.67 %     limit at least 5                   ok
+     squeeze on the loose side, and printed 0.1 mm off              10.00 %     limit at least 5                   ok
+     squeeze on the tight side                                      36.67 %     limit at most 40                   ok
+     groove filled                                                  80.32 %     limit at most 90                   ok
+  Mirror sponge rings, 6.4 mm, least pressed                        14.06 %     limit 10 to 50                     ok
+  Mirror sponge rings, 6.4 mm, at rest                              29.69 %     limit 10 to 50                     ok
+  Mirror sponge rings, 6.4 mm, most pressed                         45.31 %     limit 10 to 50                     ok
+  Focus slot pad, 3.0 mm pressed to 2.0                             33.33 %     limit 10 to 50                     ok
+
+3. Hose bends
+  Outlet and clean air hoses, 5 x 8 silicone, tightest bend         12.70 mm    limit at least 12.7                ok
+  Short hose at the flow tube, 3 x 5 silicone                       10.00 mm    limit at least 9.5                 ok
+  Flow tube coil, 1/8 inch polyurethane                             16.50 mm    limit at least 6.35                ok
+  The same coil in PTFE tube would need 17.5 mm, so PTFE was dropped.
+  5 mm hose on the 6.35 mm filter stub, stretch                     27.00 %     limit 15 to 50                     ok
+  5 mm hose on the 6.4 mm outlet barb, stretch                      28.00 %     limit 15 to 50                     ok
+  3 mm hose on the 4.2 mm barbs, stretch                            40.00 %     limit 15 to 50                     ok
+  3 mm hose on the 4.0 mm pump ports, stretch                       33.33 %     limit 15 to 50                     ok
+
+4. Thin parts under load
+  Filter barb, 6.2 mm outside, 10 N sideways 20 mm out               8.92 MPa   limit at most 20, resin            ok
+  Small barb, 4.2 mm outside, 5 N sideways 8 mm out                  6.45 MPa   limit at most 20, resin            ok
+  Switch post, 10 N sideways at the top                              9.37 MPa   limit at most 12.5, PETG           ok
+  Switch post, 20 N pull on its upper cable tie                     11.86 MPa   limit at most 12.5, PETG           ok
+  Tab for the laser cable tie, 20 N pull                             9.86 MPa   limit at most 12.5, PETG           ok
+  Air bottle wall, 1.9 mm, at the pump's limit of 25 mbar            0.22 MPa   limit at most 20, resin            ok
+
+springs: passed, seals: passed, hoses: passed, walls: passed
