@@ -1,0 +1,110 @@
+Hidden fault plus one more: 87882 runs, 0 with no answer. Pairs over 5 mA with a switch open: 109
+  Q1 short2-3 + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
+  Q1 short2-3 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 34, front switch open 34, rear switch open 34, trap switch open 34, front switch open 34, rear switch open 34
+  Q2 open2 + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
+  Q2 open2 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 34, front switch open 34, rear switch open 34, trap switch open 34, front switch open 34, rear switch open 34
+  U6 stuck6=hi + Q2 open1: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
+  bridge /Laser driver/+5V_LAS + BOOT0 + Q2 open1: trap switch open 34, front switch open 34, rear switch open 34, trap switch open 34, front switch open 34, rear switch open 34
+  Q2 open3 + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
+  Q2 open3 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 34, front switch open 34, rear switch open 34, trap switch open 34, front switch open 34, rear switch open 34
+  Q2 short2-1 + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
+  Q2 short2-1 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 34, front switch open 34, rear switch open 34, trap switch open 34, front switch open 34, rear switch open 34
+  bridge +3V3 + COVER_OK + R19 short1-2: trap switch open 150, front switch open 150, rear switch open 150
+  bridge COVER_OK + LASER_EN + R19 short1-2: trap switch open 150, front switch open 150, rear switch open 150
+  bridge COVER_OK + PUMP_EN + R19 short1-2: trap switch open 150, front switch open 150, rear switch open 150
+  bridge COVER_OK + TRIG_OUT + R19 short1-2: trap switch open 150, front switch open 150, rear switch open 150
+  pin COVER_OK 3.3 + R19 short1-2: trap switch open 150, front switch open 150, rear switch open 150
+  R23 open + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
+  R23 open + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 34, front switch open 34, rear switch open 34, trap switch open 34, front switch open 34, rear switch open 34
+  R24 open + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
+  R24 open + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 34, front switch open 34, rear switch open 34, trap switch open 34, front switch open 34, rear switch open 34
+  R41 short2-1 + bridge +3V3 + COVER_MID: trap switch open 150, front switch open 150
+  bridge BOOT0 + COVER_MID + R41 short2-1: trap switch open 150, front switch open 150
+  R41 short2-1 + bridge COVER_MID + I2C_SCL: trap switch open 150, front switch open 150
+  R41 short2-1 + bridge COVER_MID + I2C_SDA: trap switch open 150, front switch open 150
+  R41 short2-1 + bridge COVER_MID + Net-(D2-A): trap switch open 150, front switch open 150
+  R41 short2-1 + bridge COVER_MID + PUMP_SET: trap switch open 150, front switch open 150
+  R41 short2-1 + pin COVER_MID 3.3: trap switch open 150, front switch open 150
+  R42 short1-2 + R49 short2-1: trap switch open 150, front switch open 150, trap switch open 150, front switch open 150
+  R42 short1-2 + bridge +3V3 + Net-(R42-Pad2): trap switch open 150, front switch open 150, trap switch open 150, front switch open 150
+  R42 short1-2 + bridge /Pump and air sensors/PUMP_V + Net-(R42-Pad2): trap switch open 150, front switch open 150, trap switch open 150, front switch open 150
+  R42 short1-2 + bridge Net-(R42-Pad2) + USB_DN: trap switch open 150, front switch open 150, trap switch open 150, front switch open 150
+  U6 stuck6=hi + Q1 short1-3: trap switch open 119, front switch open 119, rear switch open 119
+  Q2 short1-3 + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119
+  Q3 short3-1 + U6 stuck6=hi: trap switch open 113, front switch open 113, rear switch open 113
+  Q3 short3-2 + U6 stuck6=hi: trap switch open 118, front switch open 118, rear switch open 118
+  U6 stuck6=hi + Q4 open1: trap switch open 119, front switch open 119, rear switch open 119
+  U6 stuck6=hi + Q4 short3-2: trap switch open 121, front switch open 121, rear switch open 121
+  U6 stuck6=hi + Q4 short3-1: trap switch open 81, front switch open 81, rear switch open 81
+  R21 short1-2 + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119
+  U6 stuck6=hi + R26 short2-1: trap switch open 99, front switch open 99, rear switch open 99
+  R27 open + U6 stuck6=hi: trap switch open 148, front switch open 148, rear switch open 148
+  R30 short1-2 + U6 stuck6=hi: trap switch open 126, front switch open 126, rear switch open 126
+  U7 open8 + U6 stuck6=hi: trap switch open 120, front switch open 120, rear switch open 120
+  U7 open5 + U6 stuck6=hi: trap switch open 120, front switch open 120, rear switch open 120
+  U7 open2 + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119
+  U6 stuck6=hi + U7 short4-5: trap switch open 99, front switch open 99, rear switch open 99
+  U7 short5-6 + U6 stuck6=hi: trap switch open 120, front switch open 120, rear switch open 120
+  U6 stuck6=hi + U7 stuck1=hi: trap switch open 118, front switch open 118, rear switch open 118
+  U6 stuck6=hi + U7 stuck7=lo: trap switch open 120, front switch open 120, rear switch open 120
+  U6 stuck6=hi + U8 short3-4: trap switch open 126, front switch open 126, rear switch open 126
+  U8 short5-4 + U6 stuck6=hi: trap switch open 126, front switch open 126, rear switch open 126
+  bridge +3V3 + Net-(Q4-G) + U6 stuck6=hi: trap switch open 32, front switch open 32, rear switch open 32
+  U6 stuck6=hi + bridge +3V3 + Net-(U7A-+): trap switch open 119, front switch open 119, rear switch open 119
+  U6 stuck6=hi + bridge /Laser driver/+5V_LAS + Net-(C30-Pad1): trap switch open 97, front switch open 97, rear switch open 97
+  U6 stuck6=hi + bridge /Laser driver/+5V_LAS + Net-(Q3-G): trap switch open 108, front switch open 108, rear switch open 108
+  bridge /Laser driver/+5V_LAS + Net-(U7A-+) + U6 stuck6=hi: trap switch open 98, front switch open 98, rear switch open 98
+  U6 stuck6=hi + bridge /Laser driver/+5V_LAS + Net-(U7B--): trap switch open 120, front switch open 120, rear switch open 120
+  bridge BOOT0 + Net-(Q4-G) + U6 stuck6=hi: trap switch open 25, front switch open 25, rear switch open 25
+  bridge COVER_OK + Net-(Q3-D) + U6 stuck6=hi: trap switch open 7, front switch open 7, rear switch open 7
+  bridge GND + Net-(C32-Pad2) + U6 stuck6=hi: trap switch open 120, front switch open 120, rear switch open 120
+  bridge GND + Net-(Q1-D) + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
+  U6 stuck6=hi + bridge GND + Net-(Q3-D): trap switch open 99, front switch open 99, rear switch open 99
+  bridge GND + Net-(Q3-S) + U6 stuck6=hi: trap switch open 99, front switch open 99, rear switch open 99
+  bridge GND + Net-(Q4-G) + U6 stuck6=hi: trap switch open 120, front switch open 120, rear switch open 120
+  bridge Net-(JP1-B) + Net-(Q1-D) + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119
+  U6 stuck6=hi + bridge Net-(Q1-D) + Net-(Q2-D): trap switch open 119, front switch open 119, rear switch open 119
+  U6 stuck6=hi + bridge Net-(Q3-D) + Net-(Q3-G): trap switch open 113, front switch open 113, rear switch open 113
+  bridge Net-(Q3-D) + Net-(U7A-+) + U6 stuck6=hi: trap switch open 109, front switch open 109, rear switch open 109
+  bridge Net-(Q3-G) + Net-(U7A-+) + U6 stuck6=hi: trap switch open 34, front switch open 34, rear switch open 34
+  U6 stuck6=hi + bridge Net-(Q4-G) + Net-(R32-Pad1): trap switch open 95, front switch open 95, rear switch open 95
+  U6 stuck6=hi + bridge Net-(Q4-G) + Net-(U7A-+): trap switch open 119, front switch open 119, rear switch open 119
+  bridge Net-(Q4-G) + TRIG_OUT + U6 stuck6=hi: trap switch open 25, front switch open 25, rear switch open 25
+  bridge Net-(Q4-G) + USB_DN + U6 stuck6=hi: trap switch open 25, front switch open 25, rear switch open 25
+  Q1 short1-3 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 34, front switch open 34, rear switch open 34
+  Q2 short1-3 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 34, front switch open 34, rear switch open 34
+  Q3 short3-1 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 27, front switch open 27, rear switch open 27
+  Q3 short3-2 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 31, front switch open 31, rear switch open 31
+  Q4 open1 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 33, front switch open 33, rear switch open 33
+  Q4 short3-2 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 34, front switch open 34, rear switch open 34
+  bridge /Laser driver/+5V_LAS + BOOT0 + Q4 short3-1: trap switch open 11, front switch open 11, rear switch open 11
+  R21 short1-2 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 33, front switch open 33, rear switch open 33
+  bridge /Laser driver/+5V_LAS + BOOT0 + R26 short2-1: trap switch open 16, front switch open 16, rear switch open 16
+  R27 open + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 34, front switch open 34, rear switch open 34
+  R30 short1-2 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 35, front switch open 35, rear switch open 35
+  U7 open8 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 34, front switch open 34, rear switch open 34
+  U7 open5 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 34, front switch open 34, rear switch open 34
+  U7 open2 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 33, front switch open 33, rear switch open 33
+  U7 short4-5 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 15, front switch open 15, rear switch open 15
+  U7 short5-6 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 34, front switch open 34, rear switch open 34
+  bridge /Laser driver/+5V_LAS + BOOT0 + U7 stuck1=hi: trap switch open 31, front switch open 31, rear switch open 31
+  bridge /Laser driver/+5V_LAS + BOOT0 + U7 stuck7=lo: trap switch open 34, front switch open 34, rear switch open 34
+  bridge /Laser driver/+5V_LAS + BOOT0 + U8 short3-4: trap switch open 35, front switch open 35, rear switch open 35
+  U8 short5-4 + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 35, front switch open 35, rear switch open 35
+  bridge /Laser driver/+5V_LAS + BOOT0 + bridge +3V3 + Net-(U7A-+): trap switch open 33, front switch open 33, rear switch open 33
+  bridge /Laser driver/+5V_LAS + Net-(C30-Pad1) + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 14, front switch open 14, rear switch open 14
+  bridge /Laser driver/+5V_LAS + Net-(Q3-G) + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 23, front switch open 23, rear switch open 23
+  bridge /Laser driver/+5V_LAS + Net-(U7A-+) + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 15, front switch open 15, rear switch open 15
+  bridge /Laser driver/+5V_LAS + BOOT0 + bridge /Laser driver/+5V_LAS + Net-(U7B--): trap switch open 34, front switch open 34, rear switch open 34
+  bridge COVER_OK + Net-(Q3-D) + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 5, front switch open 5, rear switch open 5
+  bridge GND + Net-(C32-Pad2) + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 34, front switch open 34, rear switch open 34
+  bridge GND + Net-(Q1-D) + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 34, front switch open 34, rear switch open 34, trap switch open 34, front switch open 34, rear switch open 34
+  bridge GND + Net-(Q3-D) + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 15, front switch open 15, rear switch open 15
+  bridge GND + Net-(Q3-S) + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 16, front switch open 16, rear switch open 16
+  bridge GND + Net-(Q4-G) + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 34, front switch open 34, rear switch open 34
+  bridge Net-(JP1-B) + Net-(Q1-D) + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 34, front switch open 34, rear switch open 34
+  bridge /Laser driver/+5V_LAS + BOOT0 + bridge Net-(Q1-D) + Net-(Q2-D): trap switch open 34, front switch open 34, rear switch open 34
+  bridge /Laser driver/+5V_LAS + BOOT0 + bridge Net-(Q3-D) + Net-(Q3-G): trap switch open 27, front switch open 27, rear switch open 27
+  bridge Net-(Q3-D) + Net-(U7A-+) + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 24, front switch open 24, rear switch open 24
+  bridge /Laser driver/+5V_LAS + BOOT0 + bridge Net-(Q4-G) + Net-(R32-Pad1): trap switch open 34, front switch open 34, rear switch open 34
+  bridge Net-(Q4-G) + Net-(U7A-+) + bridge /Laser driver/+5V_LAS + BOOT0: trap switch open 33, front switch open 33, rear switch open 33
