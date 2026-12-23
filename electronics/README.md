@@ -4,7 +4,7 @@ Two boards, drawn in KiCad 9. Both pass KiCad's rule checks. Neither has been
 built or tested.
 
 - `detector-board/`: 32 × 32 mm, 2 layers. Photodiode and amplifier.
-- `main-board/`: 90 × 60 mm, 4 layers. Microcontroller, two gain channels,
+- `main-board/`: 82 × 48 mm, 4 layers. Microcontroller, two gain channels,
   laser driver, pump supply, flow and air sensors, USB-C.
 - `analysis/`: amplifier noise and speed (`frontend.py`, needs numpy) and the
   laser simulations (`laser_driver.cir`, `laser_interlock.cir` and
@@ -38,21 +38,31 @@ instantly.**
   the total to about 0.75 A, and a starting or stalled pump to about 1.1 A.
 - The laser is a class 3B part. Test the driver with a resistor in its place
   first, and check that opening each of the three switches stops the current.
-- With the power off, measure from LASER_ARM to ground. It should be 1 kΩ. If
-  it is 2 kΩ, R18 or R47 is missing or badly soldered. Do not use the board.
+- With the power off, measure from the end of R47 nearest the LASER plug to
+  ground. That end is LASER_ARM. It should read 1 kΩ. Near 0 Ω means a wrong
+  spot or a short. If it is 2 kΩ, R18 or R47 is missing or badly soldered. Do not use the board.
 - The MONITOR socket (J12) is for an optional second BPW34 that watches the
-  laser. Cathode to pin 1, anode to pin 2.
-- Label the cables for COVER 2, TRAP and MONITOR: all three plugs are the
-  same. A monitor photodiode wired backwards and plugged into TRAP would act
-  like a closed switch. Unplug the trap switch once, with everything else
-  connected, and check that the laser stays off.
+  laser. Cathode to pin 1, anode to pin 3. Pin 2 is empty.
+- TRAP and COVER FRONT use 2-pin JST PH plugs (2 mm). COVER REAR (2-pin) and
+  MONITOR (3-pin) use JST GH plugs (1.25 mm), so neither fits a wrong switch
+  socket. Do not change the plugs. Swapping TRAP and COVER FRONT is harmless.
+- Unplug each of the three switches in turn, with everything else connected, and
+  check that the laser stays off.
+- Ground the steel inlet tube with a ring terminal under the board screw next to
+  the DETECTOR plug. All four screw pads are ground.
+- Trim the solder joints of the DEBUG and EXPANSION headers and JP1 flush on the
+  back. Untrimmed pins clear the housing frame by only about 0.6 mm.
+- The DEBUG, EXPANSION and I2C sockets are for the bench. Plugs there may be too
+  tall for the closed box.
 
 ## Revisions
 
-This folder holds detector board r3 and main board r4.
+This folder holds detector board r3 and main board r5.
 
 - Detector r3: the output rests at 1.0 V and 1 µA of light current adds 0.5 V,
   up to 4.5 µA. Calculated noise is 0.23 nA.
+- Main r5: smaller board, 82 × 48 mm, and new plugs for COVER REAR and MONITOR.
+  Its circuit, part values and microcontroller pins are the same as r4.
 - Main r4: two 2 kΩ resistors (R18, R47) hold the laser off, so one broken
   resistor cannot leave it on after the cover opens.
 

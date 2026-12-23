@@ -7,7 +7,7 @@
 	(title_block
 		(title "Laser driver")
 		(date "2026-12-23")
-		(rev "4")
+		(rev "5")
 		(company "OpenOPC")
 	)
 	(lib_symbols
@@ -5366,7 +5366,7 @@
 		)
 		(uuid "5d50d25f-8aba-59d3-8345-b9bba4a98092")
 	)
-	(text "The enable signal runs through the beam trap switch and both cover switches. If any\nopens, U6 cuts the supply AND Q2 zeroes the setting, whatever the firmware does.\nR40 or R44: fit 0 ohm to drop cover switch 2 or the trap switch.\nR42: with LASER_EN low and the cover open, COVER_MID is high only if\nboth cover switches really opened.\nR19 and R41 are 100k so that a pin driven high by mistake cannot turn the laser on.\nR18 and R47 are a pair, so that the line still goes low if one breaks."
+	(text "The enable signal runs through the beam trap switch and both cover switches. If any\nopens, U6 cuts the supply AND Q2 zeroes the setting, whatever the firmware does.\nR40 or R44: fit 0 ohm to drop the rear cover switch or the trap switch.\nJ10 is a different plug from J11 and J5, so its cable cannot be swapped with theirs.\nR42: with LASER_EN low and the cover open, COVER_MID is high only if\nboth cover switches really opened.\nR19 and R41 are 100k so that a pin driven high by mistake cannot turn the laser on.\nR18 and R47 are a pair, so that the line still goes low if one breaks."
 		(exclude_from_sim no)
 		(at 15 76 0)
 		(effects
@@ -5786,7 +5786,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "COVER SWITCH"
+		(property "Value" "COVER FRONT"
 			(at 53.26 28.07 90)
 			(effects
 				(font
@@ -6009,7 +6009,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "COVER SWITCH 2"
+		(property "Value" "COVER REAR"
 			(at 81.2 28.07 90)
 			(effects
 				(font
@@ -6018,7 +6018,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_PH_B2B-PH-SM4-TB_1x02-1MP_P2.00mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical"
 			(at 76.2 26.67 90)
 			(effects
 				(font
@@ -6045,7 +6045,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "B2B-PH-SM4-TB"
+		(property "MPN" "BM02B-GHS-TBT"
 			(at 76.2 26.67 90)
 			(effects
 				(font
