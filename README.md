@@ -8,7 +8,8 @@ the concentration.
 ![The four OpenOPC instruments side by side at the same scale, next to a soda can. From left to right: Nano, Micro, Light and Trio](images/lineup.png)
 
 The four designs at the same scale, from Nano to Trio. These are computer renderings. None of them has been built yet,
-and the shapes and sizes may still change. The picture shows earlier housings of Trio and Nano.
+and the shapes and sizes may still change. Micro is drawn with its new, smaller housing. The files in its folder still
+hold the earlier, larger one.
 
 - **OpenOPC Light** is the first instrument and the most complete design. It uses a small
   pump and a built-in flow meter. This page is about Light.
