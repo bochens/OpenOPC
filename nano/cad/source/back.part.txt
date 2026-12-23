@@ -3,18 +3,26 @@ part "Lid" {
   material "Black resin" (density: 0.00118 g/mm3)
   color "#3d4045"
   made by print(process: "SLA")
-  or made by print(process: "SLS"), material "PA12"
   sketch plate_plan on xz(-7.6) { outline = rect(39.9, 30.3, center: [-10.1, 6.9], corner: 0.7) }
   plate = extrude(plate_plan, 1)
   // Spacers press the circuit board onto the posts of the base.
   sketch spacers_plan on xz(-6.7) { spacers = repeat(circle(d: 4.2), at: [[-28, 20], [-28, -6.2], [7.8, 20], [7.8, -6.2]]) }
   spacers = extrude(spacers_plan, 1.85)
+  // Thicker over the processor, where the parts are low.
+  sketch middle_plan on xz(-6.7) { middle = rect(13, 14.8, center: [-9.8, 9.8], corner: 1.5) }
+  middle = extrude(middle_plan, 0.65)
   // Pillars in free spots of the circuit board, so a thumb can't bend the lid onto its parts.
-  sketch pillars_plan on xz(-6.7) { pillar_a = circle(d: 2.2, center: [-14.4, 16.5])
-    pillar_b = circle(d: 2, center: [-4.7, 5.1])
-    pillar_c = circle(d: 1.8, center: [-20.7, 2.9])
-    pillar_d = circle(d: 2.2, center: [8.4, 7.5])
-    pillar_e = circle(d: 1.9, center: [-25.4, 6.3]) }
+  sketch pillars_plan on xz(-6.7) { pillar_a = circle(d: 3.6, center: [-14.4, 16.6])
+    pillar_b = circle(d: 3.4, center: [-4.8, 5.3])
+    pillar_c = circle(d: 2.9, center: [-20.6, 3])
+    pillar_d = circle(d: 4, center: [7, 7.6])
+    pillar_e = circle(d: 2.6, center: [-25.7, 5.1])
+    pillar_f = circle(d: 3.6, center: [0, -5.5])
+    pillar_g = circle(d: 3.2, center: [-9.1, -6])
+    pillar_h = circle(d: 3, center: [0.8, 18.3])
+    pillar_i = circle(d: 2, center: [-17.4, 13.1])
+    pillar_j = circle(d: 2.1, center: [-9.8, 1.8])
+    pillar_k = circle(d: 2, center: [-13.2, 6.4]) }
   pillars = extrude(pillars_plan, 1.75)
   pillar_feet = fillet(edges(pillars, plate), 0.45)
   spacer_feet = fillet(edges(spacers, plate), 0.6)

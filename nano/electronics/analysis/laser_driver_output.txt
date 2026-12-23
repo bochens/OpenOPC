@@ -13,3 +13,8 @@ i_steady            =  3.021500e-02 from=  1.900000e-01 to=  2.000000e-01
 i_max_first         =  2.614995e-02 at=  5.989750e-02
 i_while_open        =  -2.786290e-07 at=  6.989750e-02
 i_max_reclose       =  3.030016e-02 at=  2.000000e-01
+R35 with R36 in parallel: 1000 ohm
+i_steady            =  3.272284e-02 from=  1.900000e-01 to=  2.000000e-01
+i_max_first         =  2.832039e-02 at=  5.989750e-02
+i_while_open        =  -2.786240e-07 at=  6.989750e-02
+i_max_reclose       =  3.281507e-02 at=  2.000000e-01

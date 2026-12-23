@@ -61,7 +61,7 @@ D1 ld 0 LD
 C2 ld 0 100n
 .tran 5u 200m 0 5u
 .control
-foreach r 1500 1268 1083
+foreach r 1500 1268 1083 1000
   alterparam rset=$r
   reset
   run

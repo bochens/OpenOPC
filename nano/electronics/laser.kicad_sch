@@ -4091,7 +4091,7 @@
 		)
 		(uuid "0471af20-9ab1-546b-838b-3bed74b27f08")
 	)
-	(text "Hardware limit = 33.3 V x (1/R35 + 1/R36).\nR36 empty: 22 mA. Measure the diode first,\nthen fit R36 so that the limit gives at most 6 mW:\n8.2k adds 4 mA, 3.9k adds 8.5 mA."
+	(text "Hardware limit = 33.3 V x (1/R35 + 1/R36).\nR36 empty: 22 mA. Measure the diode first, then fit R36 so that\nthe limit is 6 mA above the current for 5 mW at 25 C, and 33 mA\nat most: 4.3k adds 7.7 mA, 3.0k adds 11 mA. Warm lasers need it."
 		(exclude_from_sim no)
 		(at 80 170 0)
 		(effects

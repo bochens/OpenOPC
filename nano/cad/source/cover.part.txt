@@ -4,19 +4,19 @@ part "Light path cover" {
   color "#565d66"
   // why: closes all the slots of the light path. Its teeth form the upper edges of the slit and the light stop.
   made by print(process: "SLA")
-  or made by print(process: "SLS"), material "PA12"
   sketch plate_plan on xz(-3.6) { a = rect(31.4, 7.8, center: [-11.3, 0])
     b = rect(5.6, 6.8, center: [7.1, -0.5])
     c = rect(9, 11, center: [0, 8.9]) }
-  plate = extrude(plate_plan, 1.4)
-  sketch slit_plan on xz(-2.2) { slit = rect(0.6, 0.7, center: [-16, 0]) }
-  slit_tooth = extrude(slit_plan, 1.1)
-  sketch tunnel_plan on xz(-2.2) { tunnel = rect(8.4, 1.7, center: [-11.1, 0]) }
-  tunnel_tooth = extrude(tunnel_plan, 0.9)
-  sketch rod_plan on xz(-2.2) { rod = rect(2.7, 4, center: [-5, 0]) }
-  rod_tooth = extrude(rod_plan, 0.6)
-  sketch stop_plan on xz(-2.2) { stop = rect(0.6, 0.6, center: [-2.85, 0]) }
-  stop_tooth = extrude(stop_plan, 1.8)
+  // A 0.1 mm film of black silicone under this plate closes the seam.
+  plate = extrude(plate_plan, 1.3)
+  sketch slit_plan on xz(-2.3) { slit = rect(0.6, 0.7, center: [-16, 0]) }
+  slit_tooth = extrude(slit_plan, 1.2)
+  sketch tunnel_plan on xz(-2.3) { tunnel = rect(8.4, 1.7, center: [-11.1, 0]) }
+  tunnel_tooth = extrude(tunnel_plan, 1)
+  sketch rod_plan on xz(-2.3) { rod = rect(2.7, 4, center: [-5, 0]) }
+  rod_tooth = extrude(rod_plan, 0.7)
+  sketch stop_plan on xz(-2.3) { stop = rect(0.6, 0.6, center: [-2.85, 0]) }
+  stop_tooth = extrude(stop_plan, 1.9)
   sketch laser_plan on yz(-16.7) { laser = circle(d: 6.1) }
   laser_seat = cut(laser_plan, depth: 12)
   sketch nozzle_plan on xz(-2) { nozzle = rect(7.1, 11.25, center: [0, 9.13]) }
