@@ -1,39 +1,69 @@
 partdown 2
 part "Air manifold" {
   material "Black resin" (density: 0.00118 g/mm3)
-  color "#e8743b"
+  color "#1b1c1f"
   // why: resin printing is airtight. A filament print can leak through its layers and spoil the flow reading.
   made by print(process: "SLA")
   or made by machine, material "6061-T6"
-  // Three separate channels in one print, so no loose tees are needed.
-  // Rear, suction: from the first filter to the pump. Front, pressure: from the pump to the second filter.
-  // Middle and left, clean: from the second filter to the flow tube, the pressure sensor and the clean-air jacket.
+  // The pump and the right ends of both filters join it in a straight line, so only two long hoses are left.
+  // Suction: lower filter to the pump. Pressure: pump to the hose for the upper filter's left end.
+  // Clean: upper filter to the nozzle's jacket, the flow tube and the pressure sensor.
   sketch body_plan on xy { outline = rect(19, 22.9, center: [-12.5, 35.45], corner: 2) }
   body = extrude(body_plan, 17)
-  // Wide barbs match the filters' 1/4 inch stubs, narrow ones the 1/8 inch tube.
-  sketch wide_plan on xy(16) { wide = repeat(circle(d: 6.2), at: [[-7.5, 42.75], [-7.5, 28.25], [-17, 35.5]]) }
-  wide_barbs = extrude(wide_plan, 9)
-  sketch up_plan on xy(16) { narrow = repeat(circle(d: 4.8), at: [[-7.5, 35.5], [-17, 42.75]]) }
-  up_barbs = extrude(up_plan, 9)
+  sketch column_plan on xy(16) { column = rect(14, 15.5, center: [-4, 33.25], corner: 2) }
+  column = extrude(column_plan, 56)
+  // Air bottle of about 14 cm3 in the suction line, between the lower filter and the pump. It smooths the pump's pulses.
+  // It fills the free room round the column, but stays clear of the keys for the mirror screws, which pass on its left at heights 22.5 and 53.5.
+  // Its back is open, so liquid resin can be washed out. A flat lid is glued on afterwards.
+  sketch tank_plan on xy(16.5) { tank = rect(15.5, 22, center: [-4.75, 35]) }
+  tank = extrude(tank_plan, 29)
+  sketch riser_plan on xy(45) { riser = rect(15.5, 7.2, center: [-4.75, 42.4]) }
+  riser = extrude(riser_plan, 25)
+  sketch left_plan on xy(26.5) { left_part = rect(10, 22, center: [-14, 35]) }
+  left_part = extrude(left_plan, 23)
+  sketch right_part_plan on xy(23.5) { right_part = rect(9.5, 22, center: [7.25, 35]) }
+  right_part = extrude(right_part_plan, 18.5)
+  // Long barbs for the filters. Push a 15 mm piece of hose all the way on, put the filter in place, then slide the hose back over its stub.
+  sketch filter_plan on yz(-34) { filter_barbs = repeat(circle(d: 6.2), at: [[31, 38.5], [31, 65.5]]) }
+  filter_barbs = extrude(filter_plan, 25)
+  sketch pressure_plan on yz(-31) { pressure_barb = circle(d: 6.2, center: [42.75, 12]) }
+  pressure_barb = extrude(pressure_plan, 10)
   // These two line up with the pump's ports and join them through short pieces of soft tube.
-  sketch pump_plan on yz(-4) { pump_barbs = repeat(circle(d: 4.8), at: [[28.25, 12], [42.75, 12]]) }
+  sketch pump_plan on yz(-4) { pump_barbs = repeat(circle(d: 4.2), at: [[28.25, 12], [42.75, 12]]) }
   pump_barbs = extrude(pump_plan, 7)
-  // Clean air for the jacket leaves to the left, after the trim screw.
-  sketch jacket_plan on yz(-29) { jacket = circle(d: 4.8, center: [28.25, 12]) }
-  jacket_barb = extrude(jacket_plan, 8)
-  suction = cut(along: [[4, 42.75, 12], [-7.5, 42.75, 12]], d: 2.8)
-  pressure = cut(along: [[4, 28.25, 12], [-7.5, 28.25, 12]], d: 2.8)
-  clean = cut(along: [[-7.5, 35.5, 12], [-17, 35.5, 12]], d: 2.8)
-  clean_link = cut(along: [[-17, 42.75, 12], [-17, 28.25, 12]], d: 2.8)
-  jacket_link = cut(along: [[-17, 28.25, 12], [-30, 28.25, 12]], d: 2.8)
-  sketch bores_plan on xy(26) {
-    wide = repeat(circle(d: 3.6), at: [[-7.5, 42.75], [-7.5, 28.25], [-17, 35.5]])
-    narrow = circle(d: 2.8, center: [-7.5, 35.5])
-    sensor = circle(d: 2, center: [-17, 42.75])
-  }
-  bores = cut(bores_plan, depth: 14)
+  // To the flow tube below, and the pressure sensor above. The upper one points straight at the sensor's high port.
+  sketch right_plan on yz(2) { right_barbs = repeat(circle(d: 4.2), at: [[37.7, 47.2], [37.7, 65.6]]) }
+  right_barbs = extrude(right_plan, 8)
+  // To the nozzle's jacket.
+  sketch jacket_plan on xz(-26.5) { jacket_barb = circle(d: 4.2, center: [0, 67]) }
+  jacket_barb = extrude(jacket_plan, 6.5)
+  // The inside of the bottle, with walls of about 2 mm.
+  sketch room_main_plan on xz(-26) { main = rect(11.5, 25, center: [-4.75, 31]) }
+  room_main = cut(room_main_plan, depth: 18)
+  sketch room_back_plan on xz(-43.9) { back = rect(11.5, 24, center: [-4.75, 31.5]) }
+  room_back = cut(room_back_plan, depth: 2.2)
+  sketch room_riser_plan on xz(-40.8) { up = rect(11.5, 25, center: [-4.75, 55.5]) }
+  room_riser = cut(room_riser_plan, depth: 5.3)
+  sketch room_left_plan on xz(-26) { left = rect(7, 19, center: [-13.5, 38]) }
+  room_left = cut(room_left_plan, depth: 20.1)
+  sketch room_right_plan on xz(-26) { right = rect(9.5, 14.5, center: [5.25, 32.75]) }
+  room_right = cut(room_right_plan, depth: 20.1)
+  sketch room_low_plan on xz(-26) { low = rect(15, 6.5, center: [-12.5, 11.95]) + rect(5.5, 5.5, center: [-7.75, 16.5]) }
+  room_low = cut(room_low_plan, depth: 13.5)
+  // Suction: from the lower filter into the bottle, and from the bottom of the bottle to the pump.
+  suction_a = cut(along: [[4, 28.25, 12], [-6.2, 28.25, 12]], d: 2.6)
+  suction_d = cut(along: [[-16, 31, 38.5], [-35, 31, 38.5]], d: 2.8)
+  // Pressure, straight through from the pump.
+  pressure = cut(along: [[4, 42.75, 12], [-32, 42.75, 12]], d: 2.6)
+  // Clean air, from the upper filter to the flow tube, the sensor and the jacket.
+  clean_a = cut(along: [[-35, 31, 65.5], [1.2, 31, 65.5]], d: 2.8)
+  clean_b = cut(along: [[-1.5, 29.8, 65.5], [-1.5, 38.9, 65.5]], d: 2.6)
+  clean_c = cut(along: [[-1.5, 37.7, 66.7], [-1.5, 37.7, 46]], d: 2.6)
+  clean_d = cut(along: [[-2.6, 37.7, 47.2], [11, 37.7, 47.2]], d: 2.6)
+  sensor_link = cut(along: [[-1.5, 37.7, 65.6], [11, 37.7, 65.6]], d: 2)
+  jacket = cut(along: [[0, 31.5, 67], [0, 19, 67]], d: 2.6)
   // An M3 screw from above sets how much clean air goes back round the jet.
-  trim = hole(body.top.near([-17, 28.25, 17]), at: [-17, 28.25], d: 2.6, depth: 9)
+  trim = hole(column.top.near([0, 28, 72]), at: [0, 28], d: 2.6, depth: 6.5)
   // One M3 screw from below holds the manifold in the base.
   mount = hole(body.bottom, at: [[-12.25, -32]], d: 2.5, depth: 6.5)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

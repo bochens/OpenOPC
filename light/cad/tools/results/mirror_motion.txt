@@ -1,0 +1,13 @@
+rest                         -0.00  +0.00  -0.00    -0.00       25 to 25 %     0.65    0.38    84%  Optics block
+left pair 1 turn in          +0.37  -0.25  +0.00     0.00       25 to 33 %     0.47    0.31    57%  Optics block
+top pair 1 turn in           +0.00  -0.25  -0.37     0.00       25 to 33 %     0.42    0.31    70%  Optics block
+both pairs 1 turn in         +0.37  -0.49  -0.37     0.00       25 to 42 %     0.18    0.27    35%  Optics block
+all four 1 turn in           +0.00  -0.50  +0.00    -0.00       33 to 33 %     0.40    0.38    80%  Optics block
+screw 2 alone 1 turn in      +0.18  -0.25  -0.18     0.25       25 to 33 %     0.45    0.33    77%  Optics block
+left pair 1 turn out         -0.37  +0.25  +0.00     0.00       17 to 25 %     0.52    0.31    56%  Optics block
+top pair 1 turn out          +0.00  +0.25  +0.37     0.00       17 to 25 %     0.52    0.31    77%  Optics block
+both pairs 1 turn out        -0.37  +0.51  +0.37    -0.00        8 to 25 %     0.42    0.27    41%  Flow tube
+all four 1 turn out          +0.00  +0.50  +0.00    -0.00       17 to 17 %     0.70    0.38    80%  Optics block
+screw 2 alone 1 turn out     -0.00  +0.00  -0.00     0.50       25 to 25 %     0.65    0.38    84%  Optics block
+left in, top out             +0.37  +0.01  +0.37     0.00       17 to 33 %     0.45    0.27    55%  Optics block
+left out, top in             -0.37  +0.01  -0.37     0.00       17 to 33 %     0.45    0.27    54%  Optics block

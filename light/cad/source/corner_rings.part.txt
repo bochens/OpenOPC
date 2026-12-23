@@ -1,0 +1,11 @@
+partdown 2
+part "Corner O-rings" {
+  bought
+  mass 0.1 g
+  color "#161616"
+  designation "Three O-rings, 3 x 2, rubber of 50 to 70 Shore A"
+  // Three stacked O-rings round a mirror cell screw. Drawn squeezed from 6 to 4.5 together, so they push the cell out against the screw head.
+  sketch half on xz { rings = rect(2.1, 1.52, center: [2.65, 0.75], corner: 0.7) + rect(2.1, 1.52, center: [2.65, 2.25], corner: 0.7) + rect(2.1, 1.52, center: [2.65, 3.75], corner: 0.7) }
+  rings = revolve(half, axis: y)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

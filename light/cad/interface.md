@@ -15,11 +15,12 @@ The origin is the point where the air jet crosses the laser sheet.
 | Item | Value |
 | --- | --- |
 | Mirror vertex | Y = +14.3 (Edmund 43-464, 25 dia, 20 radius) |
+| Mirror cell | four M3 screws on a 31 x 31 square, on O-ring stacks. X, Z = +/-20.2, Y = 6 to 21.8 |
 | Photodiode sensitive surface | X = 0, Y = -17, Z = 0, facing +Y |
 | Laser module | 12 dia x 30, on the X axis, X = -96 to -61 with its pins |
 | Cylindrical lens, flat face | X = -49.2 (50 focal length), leaning 1.5 degrees about Z |
 | Focus slot, over the laser's lens | X = -59.4 to -57, Y = -6 to 6, in the top of the optics block. A post in the cover closes it |
-| Laser monitor photodiode | X = 32, Y = 0, Z = 10 to 13, on top of the optics block |
+| Laser monitor photodiode | X = 32, Y = 0, Z = 10 to 14.2, on top of the optics block, under a printed cap |
 | Laser polarisation | along Z, so the diode's slow axis is along Z |
 
 The photodiode is at 17 rather than 15. Ray tracing gives the same signal, but at 17 it loses much less
@@ -60,13 +61,13 @@ Seen from the parts side (looking toward -Y), +X is on the left. So the USB edge
 
 | Item | Where | Cable |
 | --- | --- | --- |
-| Flow sensor SDP810-125Pa | lying on the flow tube spool, X = 22 to 51, Y = 17 to 46, Z = 14 to 32, pins toward +X | 4-wire JST PH |
-| Pump, Thomas G 6/01-K-LCL | rear right, X = 9 to 54, Y = 25 to 46, Z = -37 to -16, terminals at the X = 54 end. Runs in reverse | 3-pin JST PH, pin 1 +, pin 2 unused, pin 3 ground |
-| Sample tube (inlet) | steel, 3.18 dia, on the Z axis, Z = 24 to 64 | one wire to circuit ground, so it cannot hold a charge. Ring terminal under the board screw at X = -33, Z = 15, about 130 long |
+| Flow sensor SDP810-125Pa | lying on the flow tube spool, X = 23 to 50, Y = 17 to 46, Z = 14 to 32, pins toward +X | 4-wire JST PH |
+| Pump, Thomas G 6/01-K-LCL | rear right, X = 4 to 54, Y = 25 to 46, Z = -37 to -16, terminals at the X = 54 end. Runs in reverse | 3-pin JST PH, pin 1 +, pin 2 unused, pin 3 ground, 230 long. A 3.3 ohm, 1 W resistor sits in the plus wire, about 75 from the plug |
+| Sample tube (inlet) | steel, 3.18 dia, on the Z axis, Z = 24 to 64 | one wire to circuit ground, so it cannot hold a charge. Ring terminal under the board screw at X = -33, Z = 15, about 70 long |
 | Rear cover switch | rear wall under the lid, about X = -86, Y = 42, Z = 27 to 35. D2F size with a hinge lever, pressed when the cover is fully down | 2-wire JST GH, plugs into COVER REAR (J10) |
 | Front cover switch | front post under the lid, about X = 43, Y = -19, Z = 27 to 35, above the trap switch. Same type, turned round to face the rear | 2-wire JST PH, plugs into COVER FRONT (J5) |
-| Laser diode | rear end of the laser module, X = -101 | shared 6-wire JST PH, about 150 long |
-| Laser temperature sensor | on the laser module, X = -95 | in the same 6-wire cable |
+| Laser diode | rear end of the laser module, X = -101 | shared 6-wire JST PH, about 80 long |
+| Laser temperature sensor | glued to the inside of the cooling plate, X = -106, Y = -9, Z = -4 | in the same 6-wire cable |
 
 The laser module sits in a printed plastic sleeve, so it is electrically insulated from everything else.
 The diode's case is its cathode and the driver keeps it at ground, so a metal sleeve would also be allowed.

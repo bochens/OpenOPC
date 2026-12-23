@@ -1,17 +1,17 @@
 partdown 2
 part "Lens tube" {
   material "PETG"
-  color "#5b6c80"
+  color "#232528"
   // why: print in black. Orange or pale plastic lets red laser light through.
   made by print(walls: 5, infill: 60)
   or made by print(process: "SLA"), material "Black resin" (density: 0.00118 g/mm3)
   // Holds the lens and the light baffles in one piece, so the slits always line up with the light sheet.
   // The origin is the lens's flat face. Set it with the depth gauge, with the laser off: its back face goes 41.0 mm inside the block.
-  sketch body_plan on yz(-5.8) { body = circle(d: 18) }
+  sketch body_plan on yz(-5.8) { body = circle(d: 17.8) }
   body = extrude(body_plan, 31.3)
   // The seat leans 1.5 degrees sideways, so the lens can't send light straight back into the laser, which would make it flicker.
   frame lean = place(origin: [0, 0, 0], z: [0.99966, 0.02618, 0], x: [-0.02618, 0.99966, 0])
-  sketch pocket_plan on lean { pocket = circle(d: 12.7) }
+  sketch pocket_plan on lean { pocket = circle(d: 12.95) }
   pocket = cut(pocket_plan, depth: 6.2)
   // Two rooms trap light scattered by the lens. Their sloped roofs print without supports.
   sketch rooms_half on xy {

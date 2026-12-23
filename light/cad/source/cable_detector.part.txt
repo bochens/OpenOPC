@@ -1,0 +1,10 @@
+partdown 2
+part "Detector cable" {
+  mass 2.0 g
+  color "#7a7f88"
+  bought
+  designation "JST PH plugs PHR-5 at both ends, five wires, 28 AWG, cut 110 mm long"
+  // From DETECTOR, J4, to the detector board. Drawn as one round bundle on a path that keeps clear of everything. The origin is the instrument's origin.
+  wires = tube(along: [[-44.25, -22.5, 20.2], [-44.25, -22.5, 22.7], [-40.09, -25.05, 24.48], [15.24, -28.09, 10.16], [24.56, -24.0, 0.0], [17.3, -24.0, 0.0]], d: 2.8, bend: 3)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

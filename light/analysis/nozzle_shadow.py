@@ -28,19 +28,19 @@ def blocked(start, end, nozzles, steps=160):
 
 
 def share(vertex=14.3, detector=17.0, half=1.325, side=0.0, nozzles=NOZZLES, even=False,
-          n=60_000, throat=()):
+          n=60_000, throat=(), up=0.0):
     """Percent of the clear mirror's light that reaches the photodiode.
 
     throat lists (distance from jet, radius) of round openings on the way to the photodiode.
-    side moves the mirror sideways along the laser axis, with the jet and photodiode fixed.
+    side moves the mirror along the laser axis and up along the jet, with the jet and photodiode fixed.
     """
     rng = np.random.default_rng(1)
     dirs = rng.normal(size=(n, 3))
     dirs /= np.linalg.norm(dirs, axis=1)[:, None]
     radius, angle = JET_RADIUS * np.sqrt(rng.random(n)), 2 * np.pi * rng.random(n)
     src = np.column_stack([radius * np.cos(angle), np.zeros(n), radius * np.sin(angle)])
-    shift = np.array([side, 0, 0])
-    centre = np.array([side, 0, FOCUS_R - vertex])
+    shift = np.array([side, up, 0])
+    centre = np.array([side, up, FOCUS_R - vertex])
     oc = src - centre
     b = np.sum(oc * dirs, 1)
     t = -b + np.sqrt(b**2 - np.sum(oc**2, 1) + FOCUS_R**2)

@@ -37,8 +37,8 @@ The box is about 18 x 9 x 9 cm, shown next to an ordinary 355 ml soda can. Air g
 
 ![Inside the instrument, seen from behind, with the main parts labelled](light/images/inside.png)
 
-With the cover off, seen from behind. Three screws with springs aim the curved mirror. The laser is focused by
-turning a small wheel inside the optics block. The soft air tubes and the wires are not drawn.
+With the cover off, seen from behind. Every hose and cable is drawn at its real length. Four screws aim the curved
+mirror, and two more aim the laser. The laser is focused by turning a small wheel inside the optics block.
 
 ![Cut through the optics block, seen from above, showing the light path](light/images/light-path.png)
 
@@ -57,7 +57,7 @@ which ends inside the box, and leaves through slots in the floor. The box has no
 
 | | Target |
 | --- | --- |
-| Size range | 0.3 to 10 µm |
+| Size range | 0.3 to 10 µm, and smaller if possible. By calculation, half of ordinary outdoor particles are still counted at 0.18 µm |
 | Sample flow | 1 cm³/s, measured to within 5% |
 | Concentration | up to about 600 particles/cm³ |
 | Parts cost, without the assembled board | about $571 for the first one |
