@@ -1,0 +1,9 @@
+partdown 2
+part "Spring" {
+  bought
+  color "#c4c8cc"
+  // rough: any stainless spring about 3.4 outside, 5 long and 2 N/mm fits. No maker's part has been chosen.
+  // Drawn squeezed to 2.6 mm, round the screw, between the mirror cell and the block.
+  wire = tube(along: helix(d: 3, pitch: 0.7, turns: 3), d: 0.4)
+  frame o = place(origin: [0, 0, -0.2], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -66,8 +66,8 @@
    air at 4 m/s: true 104, from time in light 106, assuming 4 m/s 100 /cm3 (0.0% of fits failed)
    air at 6 m/s: true 104, from time in light 106, assuming 4 m/s 150 /cm3 (0.0% of fits failed)
 
-10. Pressure, inlet slot 40 mm tall
-   0.8 mm slot: friction 54 Pa + getting up to speed 14 Pa = 69 Pa. Blower gives 140 Pa at zero flow
+10. Pressure, inlet slot 44 mm tall
+   0.8 mm slot: friction 60 Pa + getting up to speed 14 Pa = 74 Pa. Blower gives 140 Pa at zero flow
    still air, largest size drawn in properly (Agarwal and Liu): 33 um at density 1, 20 um at density 2.6
    share drawn in with a level wind across the slot (Hangal and Willeke, density 1; rough for a slot)
       2 m/s: 2.5 um 99%  5 um 93%  10 um 51%  20 um 0%
