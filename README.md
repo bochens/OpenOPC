@@ -5,17 +5,17 @@ Air is drawn through a thin sheet of laser light. Each particle makes a flash,
 the flash height gives its size, and the count divided by the air volume gives
 the concentration.
 
-![The four OpenOPC instruments side by side at the same scale, next to a soda can. From left to right: Nano, Micro, Light and Duo](images/lineup.png)
+![The four OpenOPC instruments side by side at the same scale, next to a soda can. From left to right: Nano, Micro, Light and Trio](images/lineup.png)
 
-The four designs at the same scale, from Nano to Duo. These are computer renderings. None of them has been built yet,
-and the shapes and sizes may still change.
+The four designs at the same scale, from Nano to Trio. These are computer renderings. None of them has been built yet,
+and the shapes and sizes may still change. Trio is being redesigned, so the picture shows an earlier housing.
 
 - **OpenOPC Light** is the first instrument and the most complete design. It uses a small
   pump and a built-in flow meter. This page is about Light.
 - **[OpenOPC Micro](micro/README.md)** is a concept with a fan instead of a pump and a
   wider size range.
-- **OpenOPC Duo** is an early design with two lasers of different colours. It sizes particles by
-  their flashes and by how fast they move from one laser to the other. Its files are not here yet.
+- **OpenOPC Trio** is an early design with three lasers in a row. It is meant to size particles by their
+  flashes and by how long they take to pass from laser to laser. Its files are not here yet.
 
 > **Warning: this is an unbuilt design. Do not build or power it yet.**
 >
