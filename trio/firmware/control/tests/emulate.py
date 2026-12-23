@@ -289,7 +289,10 @@ def main():
     n.cover(True, 700)
     n.out.clear()
     n.say("start")
-    check(n.until('"counting"', 60000), "counts again after the cover was open")
+    again = n.until('"counting"', 60000)
+    check(again, "counts again after the cover was open")
+    if not again:
+        print("      ", bytes(n.out).decode(errors="replace").strip()[-1200:])
     n.run(500)
     n.packets.clear()
     n.input = 10.2
