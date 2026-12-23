@@ -9,16 +9,21 @@ part "Lens tube" {
   // The origin is the lens's flat face. Set it with the depth gauge, with the laser off: its back face goes 41.0 mm inside the block.
   sketch body_plan on yz(-5.8) { body = circle(d: 18) }
   body = extrude(body_plan, 31.3)
-  sketch pocket_plan on yz { pocket = circle(d: 12.7) }
-  pocket = cut(pocket_plan, depth: 5.8)
+  // The seat leans 1.5 degrees sideways, so the lens can't send light straight back into the laser, which would make it flicker.
+  frame lean = place(origin: [0, 0, 0], z: [0.99966, 0.02618, 0], x: [-0.02618, 0.99966, 0])
+  sketch pocket_plan on lean { pocket = circle(d: 12.7) }
+  pocket = cut(pocket_plan, depth: 6.2)
   // Two rooms trap light scattered by the lens. Their sloped roofs print without supports.
   sketch rooms_half on xy {
     room_a = polygon([[2.4, 0], [2.4, 1.5], [7.9, 7], [10.4, 7], [10.4, 0]])
     room_b = polygon([[12, 0], [12, 1.5], [17.5, 7], [22, 7], [22, 0]])
   }
   rooms = cut(rooms_half, axis: x)
-  sketch slit_plan on yz(25.8) { slit = rect(4.5, 2.6) }
-  slits = cut(slit_plan, depth: 27)
+  // Three slits in a row. The last one is lower, because the sheet is already thin there. It stops more of the light scattered by the lens.
+  sketch slit_plan on yz(17) { slit = rect(4.5, 2.6) }
+  slits = cut(slit_plan, depth: 18.2)
+  sketch last_slit_plan on yz(25.8) { last_slit = rect(4.6, 1.8) }
+  last_slit = cut(last_slit_plan, depth: 6)
   // Groove for a 15 x 1.5 O-ring. Without it, room air could leak past the tube and be counted as sample.
   sketch seal_half on xy { groove = polygon([[13.1, 7.85], [14.9, 7.85], [15.6, 9.5], [12.4, 9.5]]) }
   seal = cut(seal_half, axis: x)

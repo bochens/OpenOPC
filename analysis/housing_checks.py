@@ -100,7 +100,7 @@ def laser_rise(watts, k=0.15, h=8.0):
 
 
 
-def strip_path(width=7e-3, thick=1e-3, along=0.024, plate=23e-4, k=200, h=8.0):
+def strip_path(width=7e-3, thick=2e-3, along=0.024, plate=61e-4, k=140, h=8.0):
     """K/W from the laser holder to the box air through the bent aluminium strip."""
     paste = 0.2e-3 / 0.8 / (3e-3 * 0.022)            # thermal epoxy, 0.2 mm thick over a 3 mm wide line
     return paste + along / (k * width * thick) + 1 / (h * plate)
@@ -143,10 +143,17 @@ if __name__ == "__main__":
     print("\n5. Print tolerances: share of mirror light on the photodiode, 200 random layouts")
     rng = np.random.default_rng(2)
     base = share(n=20000)
-    for name, side, vert in (("printed as is, 0.25 mm spread", 0.25, 0.25), ("after centring the cell, 0.1 mm", 0.1, 0.25)):
+    for name, side, vert in (("printed as is, 0.25 mm spread", 0.25, 0.25), ("after setting the cell with its screws, 0.1 mm", 0.1, 0.1)):
         got = [share(vertex=14.3 + rng.normal(0, vert * 0.6), side=rng.normal(0, side), detector=17 + rng.normal(0, 0.2), n=4000)
                for _ in range(200)]
-        print("   %-34s perfect %.0f%%, typical %.0f%%, worst 1 in 20 %.0f%%" % (name, base, np.median(got), np.percentile(got, 5)))
+        print("   %-47s perfect %.0f%%, typical %.0f%%, worst 1 in 20 %.0f%%" % (name, base, np.median(got), np.percentile(got, 5)))
+
+    # The mirror is part of a ball, so only the place of the ball's centre matters. The cell tilts about its fixed corner.
+    pitch, span, arm = 0.5, 31.0, 14.3                                    # screw pitch, screw spacing, pivot to the ball's centre, mm
+    print("   one turn of the left-right or up-down screw moves the ball's centre %.2f mm; the gap allows about +-%.2f mm"
+          % (pitch / span * arm, 0.5 / span * arm))
+    print("   ball's centre off to one side:  " + ", ".join("%.1f mm %.0f%%" % (x, share(side=x)) for x in (0, 0.1, 0.2, 0.3, 0.5)))
+    print("   mirror too near or too far:     " + ", ".join("%+.2f mm %.0f%%" % (x, share(vertex=14.3 + x)) for x in (-0.5, -0.25, 0, 0.25, 0.5)))
 
     print("\n6. Throat in front of the photodiode")
     throat = [(7.5, 5.4), (9.0, 4.8), (12.0, 3.8), (12.6, 3.8)]            # distance from jet, radius, mm

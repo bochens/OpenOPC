@@ -65,21 +65,21 @@ part "Optics block" {
   // Chamber hollow: wide at the mirror, then a narrow throat that just clears the light cone. The throat hides the lit edges of the
   // beam holes from the photodiode, which would add stray light.
   sketch hollow_half on xy {
-    half = polygon([[0, mirror_face + 1], [13.5, mirror_face + 1], [13.5, -5], [10.3, -7.3], [5.4, -7.5], [4.8, -9], [3.8, -12], [3.8, -12.6], [6, -13.2], [6, -board_face - 1], [0, -board_face - 1]])
+    half = polygon([[0, mirror_face + 1], [13.7, mirror_face + 1], [13.7, 6.1], [13.5, 5.9], [13.5, -5], [10.3, -7.3], [5.4, -7.5], [4.8, -9], [3.8, -12], [3.8, -12.6], [6, -13.2], [6, -board_face - 1], [0, -board_face - 1]])
   }
   hollow = cut(hollow_half, axis: y)
   // Vertical bores for the air nozzle and the outlet.
   sketch air_plan on xy(21) { air = circle(d: 10.1) }
   air_bores = cut(air_plan, depth: 42)
 
-  // O-ring grooves seal the mirror and the detector board, because a leak spoils the flow reading.
-  sketch mirror_groove_plan on xz(1.1 - mirror_face) { groove = circle(d: 33.6) - circle(d: 29.6) }
-  mirror_groove = cut(mirror_groove_plan, depth: 1.1)
+  // The mirror cell floats 0.8 mm off the block, and a ring of soft black sponge seals the gap. Grooves for O-rings seal the mirror and the detector board, because a leak spoils the flow reading.
+  sketch mirror_groove_plan on xz(1.6 - mirror_face) { groove = circle(d: 37) - circle(d: 29) }
+  mirror_groove = cut(mirror_groove_plan, depth: 1.6)
   sketch board_groove_plan on xz(board_face) { groove = circle(d: 18.4) - circle(d: 14.4) }
   board_groove = cut(board_groove_plan, depth: 1.1)
 
   // Holes for M3 heat-set inserts that hold the mirror cell.
-  cell_holes = hole(chamber.near([18, mirror_face, 0]), at: grid(center: [0, 0], count: [2, 2], step: [31, 31]), d: 4, depth: 5.5)
+  cell_holes = hole(chamber.near([18, mirror_face, 0]), at: grid(center: [0, 0], count: [2, 2], step: [31, 31]), d: 4, depth: 8)
   // Holes for M2.5 inserts that hold the detector board.
   board_holes = hole(chamber.near([18, -board_face, 0]), at: grid(center: [0, 0], count: [2, 2], step: [24, 24]), d: 3.6, depth: 5.5)
   top_holes = hole(chamber.near([16, 5, 20]), at: [[-14.5, -5], [14.5, -5]], d: 4, depth: 5.5)
@@ -88,13 +88,19 @@ part "Optics block" {
   frame clamp_top = place(origin: [0, 0, 13], z: [0, 0, 1], x: [1, 0, 0])
   clamp_holes = hole(clamp_top, at: [[-68, 0], [-43.5, 0], [38, 0]], d: 2.5, depth: 5)
   // Seat for a small photodiode that watches the laser. It sees the weak glint from the trap glass through a 3 mm hole.
-  // Off by default. Only turn on the lines marked off, here, in the trap and in the assembly, if the photodiode will be fitted. Never leave the hole open.
-  //off sketch monitor_plan on xy(13) { seat = rect(5.9, 4.8, center: [32, 0]) }
-  //off monitor_seat = cut(monitor_plan, depth: 3)
-  //off sketch monitor_lead_plan on xy(13) { lead = rect(3, 14, center: [32, -7]) }
-  //off monitor_lead = cut(monitor_lead_plan, depth: 1.5)
-  //off sketch monitor_hole_plan on xy(13) { peep = circle(d: 3, center: [32, 0]) }
-  //off monitor_hole = cut(monitor_hole_plan, depth: 6)
+  // Never run the laser with this hole open: the photodiode must be glued in and its back covered with black silicone.
+  sketch monitor_plan on xy(13) { seat = rect(5.9, 4.8, center: [32, 0]) }
+  monitor_seat = cut(monitor_plan, depth: 3)
+  sketch monitor_lead_plan on xy(13) { lead = rect(3, 14, center: [32, -7]) }
+  monitor_lead = cut(monitor_lead_plan, depth: 1.5)
+  sketch monitor_hole_plan on xy(13) { peep = circle(d: 3, center: [32, 0]) }
+  monitor_hole = cut(monitor_hole_plan, depth: 6)
+  // Slot over the laser's lens. With the power unplugged, a 1.5 mm hex key goes through it into the focus wheel and turns the lens.
+  // The marks beside it are 8 degrees apart. The pad on the post inside the cover closes it.
+  sketch focus_slot_plan on xy(13) { focus_slot = slot(from: [-58.2, -5], to: [-58.2, 5], width: 2.4) }
+  focus_slot = cut(focus_slot_plan, depth: 8)
+  sketch focus_marks_plan on xy(13) { marks = repeat(rect(2, 0.5), at: [[-55.4, -3.66], [-55.4, -1.83], [-55.4, 0], [-55.4, 1.83], [-55.4, 3.66]]) }
+  focus_marks = cut(focus_marks_plan, depth: 0.5)
   // Two slanted M3 x 10 set screws at the back of the sleeve steer the light sideways onto the air jet. A sixteenth of a turn moves it about 0.1 mm.
   frame steer_front = place(origin: [-86, -12.12, 12.12], z: [0, -0.70711, 0.70711], x: [1, 0, 0])
   frame steer_back = place(origin: [-86, 12.12, 12.12], z: [0, 0.70711, 0.70711], x: [1, 0, 0])

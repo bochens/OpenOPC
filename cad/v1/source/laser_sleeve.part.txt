@@ -22,7 +22,7 @@ part "Laser sleeve" {
   sketch slit_plan on xy { slit = rect(60, 1.2, center: [-20, 0]) }
   slit = cut(slit_plan, depth: 14)
   // Flat channel for the cooling strip, under the laser.
-  sketch channel_plan on yz(-6) { channel = rect(7.3, 3, center: [0, -5.7]) }
+  sketch channel_plan on yz(-6) { channel = rect(7.3, 5.2, center: [0, -6.8]) }
   channel = cut(channel_plan, depth: 33)
   // Two short M3 x 3 set screws, one on each side, grip the laser by themselves. So it keeps its place when the sleeve is pulled out.
   frame grip_near = place(origin: [-8, 9, 0], z: [0, 1, 0], x: [1, 0, 0])

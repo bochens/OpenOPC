@@ -1,0 +1,9 @@
+partdown 2
+part "Spring" {
+  bought
+  color "#c4c8cc"
+  designation "Lee Spring LC 022B 03 S, 4.57 outside, 9.53 long, 2.93 N/mm"
+  // Drawn squeezed to 6 mm, where it pushes with about 10 N. It sits round the screw, between the mirror cell and the block.
+  wire = tube(along: helix(d: 4.01, pitch: 1.08, turns: 5), d: 0.56)
+  frame o = place(origin: [0, 0, -0.28], z: [0, 0, 1], x: [1, 0, 0])
+}
