@@ -4,5 +4,5 @@ Low-power practice laser,"Quarton VLM-650-03-LPT, under 1 mW, class II",https://
 Laser power meter,Borrow one: 0.01 to 200 mW at 658 nm,https://www.sanwa-america.com/products/lp10-laser-power-meter,1,,To measure each diode,Borrow,"The linked Sanwa LP10 costs $273.90 and stops at 40 mW, too low for this laser."
 Reference flow meter,Borrow one: 0.5 to 3 cm3/s,,1,,To calibrate the flow tube,Borrow,
 Calibration spheres,"0.3, 0.5, 1 and 2 um plastic spheres",,1,,To set the size scale,Borrow or buy,Not priced.
-"Drill bit or wire, 0.6 mm",Any,,1,,To clear two small holes in the pulse damper,Have or buy,Not priced.
+Water gauge (U-tube),"Clear tube with water in it, and a ruler",,1,,"To check that the pump works against less than 25 mbar, its limit for continuous running",Make,"25 mbar is 25 cm of water. Compare the pump's suction and outlet sides at full flow. Keep the water well below the tube ends, so none reaches the pump."
 "JST PH crimp tool, soldering iron, hex keys",Any,,1,,"Cables, inserts and screws",Have or buy,Not priced.
