@@ -14,6 +14,11 @@ venv/bin/pip install numpy scipy matplotlib pillow "cadquery-ocp<8" trimesh mani
 The circuit checks also need `ngspice` and a C compiler. Export a netlist with
 `kicad-cli sch export netlist --format kicadsexpr -o board.net board.kicad_sch`.
 
+## Figures
+
+`python figures/figures.py size`, `air` and `strength` draw the figures on the README pages. The airflow figures use the solved air of the 3D flow
+model, saved in `figures/data/`.
+
 ## Mechanical, for any instrument
 
 ```sh

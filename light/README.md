@@ -50,6 +50,16 @@ from outside. See [Connecting a hose](cad/README.md#connecting-a-hose).
 In these two pictures the insides are drawn light grey, so that the light and the air are easy to follow. The real parts are black. The
 laser beam is drawn thicker than it is.
 
+![Left, a cut through the air jet coloured by speed. Right, the speed across the jet at the laser](images/airflow.png)
+
+**Air speed.** A 3D airflow simulation of the drawn nozzle. The particles (grey band) stay in the middle 0.76 mm of the jet, and the filtered
+air flows around them. They cross the laser at 2.1 m/s on average, all between 1.8 and 2.4 m/s.
+
+![Left, a cut through the funnel in a 2 m/s wind, coloured by air speed. Right, the share of particles that get in against their size](images/inlet-in-wind.png)
+
+**Wind.** The same simulation with the funnel in a wind along a flat top. In a 2 m/s breeze, 78% of 3 µm particles get in. In 0.5 m/s it is 96%.
+Sizes are for particles as dense as water.
+
 ![Inside the instrument, seen from behind, with the main parts labelled](images/inside.png)
 
 **Inside.** The cover is off, and you look from behind. Every hose and cable is drawn at its real length. Four screws aim the curved mirror, and

@@ -165,6 +165,10 @@ The firmware also gives PM2.5 and PM1, and each value as an average over one hou
 
 Everything below was tested on drawings, circuit files and code. Limits and scripts are named so that you can repeat it.
 
+![Left, a cut through the air jet coloured by speed. Right, the speed across the jet at the laser](images/airflow.png)
+
+The air in the 3D flow model, along the laser. The nozzle narrows the air to a jet, and the particles (grey band) cross the laser in its fast middle.
+
 | Test | Result | Main number | Script |
 | --- | --- | --- | --- |
 | Parts cut into each other | passed | no two parts overlap | [`checks/mechanical.py`](../checks/) |

@@ -123,14 +123,52 @@ It is designed to keep the signals of every particle, for machine learning.
 [Trio's page](trio/README.md) · [3D model](trio/cad/openopc_trio.step) · [building steps](trio/cad/README.md) ·
 [counting code](trio/firmware/README.md) · [parts list](trio/parts.csv)
 
+## How the designs were checked
+
+Every figure here is calculated or simulated from the drawings and circuits. Each instrument's page has more.
+
+### How much light each particle scatters
+
+![Four charts of scatter signal against particle size, for Nano, Micro, Light and Trio](images/response.png)
+
+A larger particle scatters more light, and this curve, the response function, turns the signal back into a size. The ripples are real physics: light
+waves going through and around a round particle add up or cancel. The grey lines are the edges of the size classes. They are placed so that ripples
+and flat stretches cause few mix-ups. The shaded band shows how the signal changes with where a particle crosses the light. For Trio, one
+detector is shown for each of its three lasers.
+
+All four go through the [same size test](checks/sizing/SIZING.md), with the same particles, the same air, the same rules and the noise of their own
+electronics. The [results](checks/sizing/results/README.md) stand side by side. The light scattering code agrees with a published example and with a
+separate program.
+
+### Which particles are counted
+
+![Two charts. Left, share of particles counted against size for all four. Right, share carried from still air to the laser for Nano, Micro and Light](images/counting.png)
+
+On the left, the smallest particles fade into the electronic noise. On the right, the largest ones are too heavy to follow the air into the inlet.
+Between the two ends lies the range in which an instrument counts well.
+
+### How the air flows
+
+![Cuts through Nano, Micro and Light, coloured by air speed, with the paths of the sampled air](images/airflow.png)
+
+A 3D airflow simulation (CFD) in the drawn parts shows whether the sampled air really crosses the laser. The colour is the air's speed, the
+black lines are paths of the sampled air, and grey is outside the air. In all three, the stream stays narrow and centred where it meets the
+laser. The simulation method agrees within 3% with three cases that have known answers: a pipe, a free jet and particles hitting a plate.
+
+### How strong the housing is
+
+![Light and Micro coloured by the stress from a thumb pressing on the top](images/strength.png)
+
+A thumb pushes on the top with 50 N, about the weight of 5 kg. The stress stays below 10 MPa in both, and the limit is 12.5 MPa, half the
+strength of the printed plastic. The bending is drawn 7 times larger for Light and 13 times larger for Micro. In truth the top bends by less than 1 mm.
+
+### Parts, light and circuits
+
+The other scripts in [`checks/`](checks/README.md) read the 3D models, the circuits and the firmware's own code. They look for parts that collide,
+screws that no key can reach and walls that are too weak. They follow the scattered light through the drawn parts, work out the heat, and break one
+electronic part at a time to see whether the laser still stays off with the cover open.
+
 ## What the four share
-
-**One size test.** Every size range and accuracy on this page comes from the [same test](checks/sizing/SIZING.md), with the same particles, the same
-air and the same rules. The [results](checks/sizing/results/README.md) stand side by side.
-
-**Tests of the drawings and circuits.** The scripts in [`checks/`](checks/README.md) read the 3D models, the circuits and the firmware's own code. They
-look for parts that collide, screws that no key can reach and walls that are too weak. They follow the scattered light through the drawn parts, work out
-the heat, and break one electronic part at a time to see whether the laser still stays off with the cover open.
 
 **Firmware.** Nano, Micro and Light use the same code to find and size particles, and each adds its own laser control, air flow and
 commands. You can [try Light's program on a computer](firmware/README.md#try-it-without-a-board), without a board.
