@@ -132,8 +132,7 @@ don't count.
       cables and from every wire that carries 5 V, 3.3 V or pump power. If a bare
       spot touched one of those, the switches couldn't turn the laser off. The
       switch cables stay away from those wires too.
-- [ ] The resistors in the pump wires sit at least 10 mm from the switch, laser
-      and monitor cables. They get hot, and heat can melt a cable's insulation.
+- [ ] The pump wires run at least 10 mm from the switch, laser and monitor cables.
 - [ ] The laser monitor photodiode is glued over its hole. I filled its printed cap
       with black silicone and pressed it on, so silicone fills the lead channel
       and shows all the way round the cap. The light that comes up this hole is a
