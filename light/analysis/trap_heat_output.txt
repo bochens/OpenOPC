@@ -1,0 +1,10 @@
+Light that gets through the glass, of a 120 mW beam
+  usual, 2.90 mm: 0.0066%, 0.008 mW
+  thinnest the maker allows, 2.52 mm: 0.0230%, 0.028 mW
+Warmest point, K above the air in the box
+  glued glass, 120 mW: glass 47, metal strip 5, plastic 16
+  loose glass, 120 mW: glass 51, metal strip 5, plastic 15
+  glass missing, 120 mW: metal strip 16, plastic 15
+Warmest plastic in a 25 C room. PETG starts to soften near 70 C
+  usual: 48 C. It would reach 70 C in a room of 47 C
+  pump at full load and the worst board fault together: 61 C. It would reach 70 C in a room of 34 C

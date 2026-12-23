@@ -2,10 +2,10 @@ partdown 2
 part "Sample tube, 1/8 inch steel" {
   material "304 stainless"
   color "#b9c0c7"
-  // Straight, grounded steel, 3.18 mm outside and 1.75 mm (0.069 inch) bore, as sold in hardware shops. Cut square and deburr.
+  // Straight, grounded steel, 3.18 mm outside and 1.75 mm (0.069 inch) bore, as sold in hardware shops. Cut square and deburr. It ends under the inlet funnel. With the inlet collar, for a hose, it is 40 long instead.
   made by saw
   param end_z: length = 24 in 23..26 "Lower end above the beam"
-  param length: length = 40 in 30..80 "Length"
+  param length: length = 17.4 in 17..80 "Length"
   sketch ring_plan on xy(end_z) { ring = circle(d: 3.18) - circle(d: 1.75) }
   tube_body = extrude(ring_plan, length)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

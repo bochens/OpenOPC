@@ -29,7 +29,7 @@ ok   Upper filter
 ok   Coiled flow tube                           
 ok   Flow sensor                                
 ok   Cover, with its plate                      
-ok   Inlet collar                               
+ok   Inlet funnel                               
 ok   Cover screws                               key has 60 mm or more
      finished, cover off: Aiming screw       at [-86, -10, 10]  key has 60 mm or more
      finished, cover off: Aiming screw       at [-86, 10, 10]   key has 60 mm or more

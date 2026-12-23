@@ -1,3 +1,7 @@
 White object in the beam, light out of the top of the inlet
-  straight up only: 0.02 mW, or 0.03 mW with the worst board fault
-  with bounces off smooth walls: 0.33 mW, or 0.44 mW with the worst board fault
+  short steel tube and funnel
+    straight up only: 0.05 mW, or 0.07 mW with the worst board fault
+    with bounces off smooth walls: 0.44 mW, or 0.58 mW with the worst board fault
+  40 mm steel tube, for a hose
+    straight up only: 0.02 mW, or 0.03 mW with the worst board fault
+    with bounces off smooth walls: 0.33 mW, or 0.44 mW with the worst board fault

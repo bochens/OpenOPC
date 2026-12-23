@@ -44,7 +44,7 @@ UP, DOWN = 2**-.5, -(2**-.5)
 STEPS = [
     ("cover screws, left", [screw(10), screw(11)], [(-X, 30)], -X, ["Base"]),
     ("cover screws, right", [screw(12), screw(13)], [(X, 30)], X, ["Base"]),
-    ("collar", ["Inlet collar"], [(Z, 40)], None, []),
+    ("inlet funnel", ["Inlet funnel"], [(Z, 40)], None, []),
     ("cover, with its plate and pad", ["Cover", "Metal plate on the cover", "Focus slot pad"], [(Z, 110)], None, []),
     ("clean air screw", [screw(32)], [(Z, 30)], Z, ["Air manifold"]),
     ("flow sensor", ["Pressure sensor SDP810"], [(Z, 60)], None, []),
@@ -85,7 +85,7 @@ KEEP_AFTER = "optics block and what is on it"        # after this step, go on wi
 PRINTED = {
     "Optics block": ("FDM", (-1, 0, 0)), "Base": ("FDM", (0, 0, 1)), "Cover": ("FDM", (0, 0, -1)),
     "Mirror cell": ("FDM", (0, -1, 0)), "Lens tube": ("FDM", (-1, 0, 0)), "Laser sleeve": ("FDM", (1, 0, 0)),
-    "Beam trap": ("FDM", (-1, 0, 0)), "Inlet collar": ("TPU", (0, 0, -1)), "Focus wheel": ("SLA", (1, 0, 0)),
+    "Beam trap": ("FDM", (-1, 0, 0)), "Inlet funnel": ("TPU", (0, 0, -1)), "Focus wheel": ("SLA", (1, 0, 0)),
     "Inlet nozzle": ("SLA", (0, 0, 1)), "Outlet elbow": ("SLA", (0, 0, -1)), "Air manifold": ("SLA", (0, 0, 1)), "Air bottle lid": ("SLA", (0, 1, 0)),
 }
 

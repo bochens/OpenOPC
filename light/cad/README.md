@@ -55,7 +55,7 @@ plastic lets red laser light through.
 | Laser sleeve | FDM, PETG | either end | none |
 | Beam trap | FDM, PETG | cap | none |
 | Laser monitor cap | FDM, PETG, solid | flat top | none |
-| Inlet collar | FDM, TPU | top | none |
+| Inlet funnel | FDM, black TPU, 0.1 mm layers, solid | top | none |
 | Focus wheel | SLA, black resin | flat | none |
 | Inlet nozzle | SLA, black resin | tilted, supports off the tip and O-ring groove | from the slicer |
 | Outlet elbow | SLA, black resin | same | from the slicer |
@@ -84,7 +84,7 @@ There are 14 printed parts, plus printed tools. Hardware:
 | M3 x 3 set screw | 2 | in the sides of the laser sleeve, to grip the laser |
 | O-ring | 4 | 15 x 1.5 detector board, 15 x 2 lens tube, two 8 x 1.5 nozzle and outlet |
 | Heat-set insert | 20 | block 12 M3 and 4 M2.5, base 4 M3 |
-| Black glass, 12.5 mm round x 2.85 mm (Edmund 36-272) | 1 | beam trap, in a slot 3.85 mm wide |
+| Black glass, 12.5 mm round x 2.9 mm, Schott NG9 (Edmund 16-657) | 1 | beam trap, in a slot 3.85 mm wide |
 | Aluminium strip, 13 x 6.8 x 1 mm | 1 | beam trap, behind the glass |
 | Aluminium plate, 30 x 30 x 1 mm | 1 | inside the cover's right wall |
 | Aluminium sheet, 80 x 58 x 2 mm | 1 | cooling plate for the laser, cut and bent once |
@@ -144,7 +144,7 @@ Do steps 1 to 6 with no laser connected.
    0.4 mm off the block. Turn both slanted screws until they touch the sleeve. Then turn in both spring plungers until each bolt is pushed in by about half, 0.75 mm.
 5. Mirror: the mirror may be 24.5 to 25.5 mm across and its pocket is 25.7 mm, so centre it by eye. Then glue it into its cell with three dots of silicone at its edge. Lay the two sponge rings in the block's groove. Put three
    small O-rings on each of the four 16 mm screws, in the pockets at the corners of the cell, and screw the cell to the block. Turn all four screws until the gap to the block is the same at every corner, about 1.3 mm (use a feeler gauge). While adjusting later, keep every corner between 0.8 and 1.8 mm.
-   Fit the detector board, nozzle and outlet with their O-rings. The outlet's barb points to the laser end. Slide the 40 mm steel tube into the nozzle until 27.5 mm shows above it, and seal it with epoxy all the way round. Air that leaks in there goes straight into the sample.
+   Fit the detector board, nozzle and outlet with their O-rings. The outlet's barb points to the laser end. Slide the 17.4 mm steel tube into the nozzle until 4.9 mm shows above it (use a caliper), and seal it with epoxy all the way round. Air that leaks in there goes straight into the sample.
    Clamp the ground wire to the bare steel just above the nozzle.
 6. Base: fit the trap switch and the front cover switch to the front post, and the other cover switch to the rear post, with their cables soldered on. Lower the block straight down and screw it on from below. Then fit
    the main board. Clamp the ring of the inlet's ground wire under the board screw nearest DETECTOR. The front cover switch plugs into COVER FRONT (J5) and the rear one into COVER REAR (J10), never the other
@@ -166,7 +166,8 @@ Do steps 1 to 6 with no laser connected.
 12. Drop the coiled flow tube over its spool and join it with the 15 mm hose. Tie the flow sensor on top, lying on its side with its ports to the left. Fit the last two hoses, then plug in the cables and
     do the leak test again.
 13. Check all three switches once more, as in step 7, because work on the pump and tubes can knock a switch or trap a cable.
-14. Lower the cover over the steel tube and push the collar on.
+14. In a dark room, hold a bright torch against the rim of the printed funnel. If light shines through the plastic, print it again, solid or in a darker plastic. Then lower the
+    cover and push the funnel into the hole on top until it snaps under the cover's wall and lies flat. It slides over the end of the steel tube.
 15. Fit jumper JP1 for full laser power only after section 6 of the [safety checklist](../../SAFETY.md) has passed with every part in place, and
     the cooling plate is glued in. Unplug USB first, lift the cover, and use long tweezers from above. Then close the cover and go on with section 7.
 
@@ -222,7 +223,8 @@ Press the cable into the two clips on the floor.
 
 ### Leak test
 
-The flow meter also counts any air that leaks in, so test it before trusting a count. Plug the steel inlet tube and run the pump. The flow
+The flow meter also counts any air that leaks in, so test it before trusting a count. Do it with the cover off, so that the
+switches keep the laser off, and send no laser command. Stick a piece of tape over the end of the steel tube and run the pump. The flow
 should read close to zero. Below 0.02 cm3/s is good. If not, wipe soapy water round the seals one at a time and watch the reading.
 
 ### Focusing the laser
@@ -283,31 +285,48 @@ The adapter holds a 7 x 21 mm class 2 laser in the 12 mm sleeve. Print it in bla
 the blank plugs replace the nozzle and outlet, so a small camera can look at the light sheet with the light path closed.
 Its pocket is a guess for the Arducam B0066-02, so measure the camera's width and the depth of its chip, and change `head_size` and `chip_depth` before printing. Close the cable slot with black putty.
 The cap fits with the instrument's cover closed, and the cable can leave through the inlet opening. Never hold the cover switches down to use it. The
-direct beam can destroy a camera, so a second 12.5 mm trap glass (Edmund 36-272) is glued in the round seat in front of it.
+direct beam can destroy a camera, so a second 12.5 mm trap glass (Edmund 16-657) is glued in the round seat in front of it.
+It passes 0.02 to 0.06% of this red light, more than the 0.01% on its label, which is for green. So start with the shortest exposure.
 
 Before any step with the laser on, work through the [laser safety checklist](../../SAFETY.md).
 
 ## Keeping particles
 
-The sample comes down a straight steel tube with a 1.75 mm bore. Clean air then squeezes it to about 0.8 mm inside a
-smooth cone, so particles should never reach a narrow wall. `light/analysis/particle_loss.py` has the estimate.
+The air goes in through a small funnel, almost level with the top of the box, and then down a short steel tube with a
+1.75 mm bore. Clean air squeezes it to about 0.8 mm inside a smooth cone, so particles should never reach a narrow wall.
 
-| Size (um) | Lost with the earlier 0.84 mm needle | Lost now |
+Why a funnel: air is drawn in at only 0.42 m/s. Wind carries large particles straight past a tube that sticks up, because
+they are too heavy to turn into it. Along the surface of the box the air is slower, so they can follow the turn.
+Share of each size that gets in, by calculation:
+
+| Size (um) | Still air | Wind 0.5 m/s | 1 m/s | 2 m/s | 2 m/s, upright tube |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 97% | 96% | 91% | 79% | 47% |
+| 3 | 97% | 96% | 92% | 78% | 23% |
+| 5 | 97% | 95% | 93% | 75% | 4% |
+| 10 | 98% | 95% | 91% | 63% | 0% |
+
+These numbers assume that the wind blows smoothly along a flat top. The front edge of the box can make the air swirl over the inlet,
+and that hasn't been calculated yet, so the real share in wind may be lower.
+
+- Rain falls straight into the funnel, so use the instrument under a roof or in a sheltered place.
+- Set the clean air to 1.5 to 2 cm3/s with the manifold screw.
+- Use 1/8 inch stainless tube with a 0.069 inch (1.75 mm) bore, as sold in hardware shops. Cut it square, deburr it, and wire it to circuit ground.
+  Don't use a wider bore with the funnel, because it lets more laser light out.
+- Keep the inlet facing up. In a level 3.2 mm tube, 10 cm loses about 9% at 3 um, 23% at 5 um and 74% at 10 um.
+
+**To connect a hose,** print the inlet collar (`collar.part.txt`) instead of the funnel and cut the steel tube 40 mm long, so that it sticks out by 19 mm.
+Never use the funnel and the 40 mm tube together.
+Push a soft hose of 3.2 mm bore over it, best of carbon-filled conductive silicone. Avoid PTFE and PVC, which hold charge.
+Conductive silicone gives off siloxane vapour that can coat particles, so keep it short. `light/analysis/particle_loss.py` estimates the loss where the hose narrows to the tube:
+
+| Size (um) | Lost with the earlier 0.84 mm needle | Lost with a hose on the steel tube |
 | --- | --- | --- |
 | 0.3 | 0.2% | 0.2% |
 | 1 | 0.3% | 0.1% |
 | 3 | 1 to 3% | under 1% |
 | 5 | 5 to 10% | 1 to 2% |
 | 10 | 21 to 38% | 5 to 10% |
-
-"Lost now" includes a soft tube of 3.2 mm bore pushed over the inlet. Without it, the loss is about 0.2% at every size here. The table assumes still air and a centred tube.
-
-- Set the clean air to 1.5 to 2 cm3/s with the manifold screw.
-- Use 1/8 inch stainless tube with a 0.069 inch (1.75 mm) bore, as sold in hardware shops, or 0.085 inch (2.16 mm). Both fit the nozzle. Cut it square, deburr it, and wire it to circuit ground.
-- For a longer inlet use the same steel tube, or carbon-filled conductive silicone. Avoid PTFE and PVC, which hold charge.
-  Conductive silicone gives off siloxane vapour that can coat particles, so keep it short.
-- Use it in still air for now. In wind above 0.5 m/s it undercounts particles larger than 3 um, because air enters the tube at only 0.42 m/s and large particles can't turn into it.
-- Keep the inlet vertical. In a level 3.2 mm tube, 10 cm loses about 9% at 3 um, 23% at 5 um and 74% at 10 um.
 
 ## Checked so far
 
@@ -321,7 +340,7 @@ Everything here was checked in the 3D model or by calculation. Nothing was built
 | Laser safety, on paper | Passed for this housing. By calculation less than 1 uW comes out anywhere except up the air inlet | [safety checklist](../../SAFETY.md) |
 | Laser tilted 1 degree in 8 directions | Passed. Nearest part 0.16 mm away | `tools/laser_aim_motion.py` |
 | Can the screws make up for printing errors? | 94.5% of 2000 calculated builds stay within the tested travel. The others need the mirror centred again | `light/analysis/alignment_budget.py` |
-| Put together in the order above, 33 steps | Passed. Every part has a clear path, and a straight key reaches every screw at its step | `tools/assembly_test.py` |
+| Put together in the order above, 33 steps | Passed. Every part has a clear path. Only the funnel's soft lip has to bend, by 0.3 mm. A straight key reaches every screw at its step | `tools/assembly_test.py` |
 | Sizes off by up to 0.2 mm for printed and 0.1 mm for bought parts | 20 of 920 close pairs could touch. Most rest on each other anyway. The sleeve, lens tube, laser and trap glass could get tight, so try them early and sand if needed | `tools/tolerance_test.py` |
 | Openings in the air path wider than 0.2 mm | Passed. None in the light chamber, manifold, filters, pump or hoses | 3D air calculation, not in this folder yet |
 | Pressure the pump must make | Passed. 5.1 mbar at 17% of its speed. The filters can get 5.6 times as tight before the pump reaches its limit of 25 mbar | same |
@@ -332,8 +351,9 @@ Everything here was checked in the 3D model or by calculation. Nothing was built
 | Cover lifted 110 mm in steps | Passed. It touches nothing. Its switches open after about 0.5 mm, while it still overlaps the base by 6.5 mm | |
 | Plugs pulled with the cover off | Passed, with at least 3.7 mm of room. Cut the laser cable's tie before pulling its plug | |
 | O-rings squeezed when parts sit to one side and holes are printed 0.1 mm too large | Passed after a change. The first rings of the lens tube, nozzle and outlet would have left a gap, so they are thicker or larger now | `tools/parts_loads.py` |
-| Springs, hose bends, barbs, posts and tabs | Passed. A 10 cm drop can still make the laser jump off its aiming screws and back, so check its aim after a drop | same |
-| Air drawn in from wind | **Fails outdoors.** In a 0.5 m/s draught the bare tube takes in about 75% of 5 um and 40% of 10 um particles, and in a 2 m/s breeze only 22% of 3 um | 3D air calculation, not in this folder yet |
+| Springs, hose bends, barbs, posts, tabs and the funnel's snap lip | Passed. The funnel goes in with about 28 N, a firm thumb. A 10 cm drop can still make the laser jump off its aiming screws and back, so check its aim after a drop | same |
+| Air drawn in from wind | Passed on a flat top with the funnel: at 2 m/s it takes in 79%, 78%, 75% and 63% of 1, 3, 5 and 10 um particles. The upright tube failed with 47%, 23%, 4% and 0% | 3D air calculation, not in this folder yet |
+| Black glass in the beam trap | Passed. At most 0.03 mW of a 120 mW beam gets through. The plastic round the glass reaches about 48 C in a 25 C room, and 61 C with the pump at full load and the worst board fault. PETG starts to soften near 70 C, so with both of those at once the warmest room is about 34 C | `light/analysis/trap_heat.py` |
 | Light from the mirror that reaches the photodiode | 84% when aligned. The nozzles block the rest | `light/analysis/nozzle_shadow.py` |
 
 Needs real parts: how the screws feel, whether the settings stay after shaking and warming, how well the seals hold, pump pulses, stray light, and the laser's real pointing error.

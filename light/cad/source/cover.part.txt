@@ -47,7 +47,7 @@ part "Cover" {
   }
   name_text = cut(name_plan, depth: 0.6)
   sketch flow_plan on xy(top_z) { label = text("AIR IN", height: 3.6, font: bold, at: [0, -19.5], align: center)
-    line_b = text("PUT NOTHING IN THIS TUBE", height: 3.6, font: bold, at: [0, -26], align: center) }
+    line_b = text("PUT NOTHING IN THIS HOLE", height: 3.6, font: bold, at: [0, -26], align: center) }
   flow_text = cut(flow_plan, depth: 0.6)
   color warning_text "#f0b92e"
   color name_text "#f3efe6"

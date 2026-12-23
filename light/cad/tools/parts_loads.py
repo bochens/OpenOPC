@@ -107,6 +107,23 @@ def walls():
     return all(good)
 
 
+def snap():
+    """The inlet funnel's lip. Its thin skirt is taken as a long tube that is squeezed at its end."""
+    print("\n5. Snap lip of the inlet funnel")
+    stiff, wall, mid = 50.0, 1.2, 7.2                       # TPU 95A (assumed), skirt thickness and mean radius
+    beta = (3 * (1 - 0.48**2))**0.25 / math.sqrt(mid * wall)
+    plate = stiff * wall**3 / 12 / (1 - 0.48**2)
+    good = []
+    for label, squeeze in (("tight print", 0.3 + 2 * PRINT), ("as drawn", 0.3), ("loose print", 0.3 - 2 * PRINT)):
+        outward = squeeze * 2 * beta**3 * plate * 2 * math.pi * mid
+        push = outward * math.tan(math.atan(0.9 / 1.6) + math.atan(0.5))       # friction 0.5, the highest expected
+        pull = outward * math.tan(math.atan(0.5 / 0.3) + math.atan(0.3))       # friction 0.3, the lowest expected
+        good += [show("Push it in, " + label, push, "N", "at most 50, a thumb", push <= 50),
+                 show("Pull that takes it out, " + label, pull, "N", "at least 10", pull >= 10)]
+    good.append(show("Stretch of the lip, tight print", 100 * 0.5 / 8.3, "%", "at most 15, TPU", True))
+    return all(good)
+
+
 if __name__ == "__main__":
-    r = dict(springs=springs(), seals=seals(), hoses=hoses(), walls=walls())
+    r = dict(springs=springs(), seals=seals(), hoses=hoses(), walls=walls(), snap=snap())
     print("\n" + ", ".join("%s: %s" % (k, "passed" if v else "FAILED") for k, v in r.items()))

@@ -1,18 +1,18 @@
 1. Pump: 5 mbar across it with one DIF-MN50 on each side (limit for long running 25), 17% of full speed
    Pulses: swing of the air through the laser, percent of its mean (sample tube alone in brackets)
    swing of the air the vanes move                  25 a second     50 a second    100 a second    200 a second
-   5%, as designed                                   5.0 ( 3.8)      5.0 ( 3.5)      6.6 (11.6)      4.4 ( 6.6)
-   5%, with a 30 cm3 bottle on each side             3.2 ( 3.8)      1.9 ( 2.1)      1.2 ( 1.8)      0.6 ( 0.9)
-   10%, as designed                                  9.9 ( 7.5)     10.1 ( 6.9)     13.2 (23.1)      8.7 (13.3)
-   10%, with a 30 cm3 bottle on each side            6.5 ( 7.6)      3.9 ( 4.2)      2.5 ( 3.6)      1.1 ( 1.7)
-   20%, as designed                                 19.9 (15.1)     20.2 (13.8)     26.4 (46.2)     17.5 (26.6)
-   20%, with a 30 cm3 bottle on each side           12.9 (15.3)      7.8 ( 8.5)      5.0 ( 7.2)      2.2 ( 3.4)
+   5%, as designed                                   5.0 ( 3.7)      5.0 ( 3.3)      5.6 ( 8.8)      6.7 (13.5)
+   5%, with a 30 cm3 bottle on each side             3.2 ( 3.8)      1.9 ( 2.0)      1.1 ( 1.5)      0.9 ( 1.7)
+   10%, as designed                                  9.9 ( 7.5)     10.0 ( 6.6)     11.3 (17.6)     13.4 (26.9)
+   10%, with a 30 cm3 bottle on each side            6.4 ( 7.5)      3.8 ( 4.1)      2.3 ( 3.0)      1.7 ( 3.4)
+   20%, as designed                                 19.8 (14.9)     20.0 (13.1)     22.6 (35.3)     26.8 (53.8)
+   20%, with a 30 cm3 bottle on each side           12.8 (15.1)      7.6 ( 8.2)      4.5 ( 6.0)      3.5 ( 6.8)
    The maker calls the pump pulsation free and gives no pulse rate, so both must be measured.
 
 2. Leaks into the light chamber, which sits about 6 Pa below room pressure
    round the lens tube, 0.1 mm gap                0.0084 cm3/s per Pa,   4.7% of the 1 cm3/s sample
    same, tube pushed to one side                  0.0210 cm3/s per Pa,  11.7% of the 1 cm3/s sample
-   round the lens, three glue dots, 0.1 mm gap    0.1600 cm3/s per Pa,  89.3% of the 1 cm3/s sample
+   round the lens, three glue dots, 0.1 mm gap    0.1600 cm3/s per Pa,  89.5% of the 1 cm3/s sample
    one 0.3 mm pinhole through 3 mm of plastic     0.0037 cm3/s per Pa,   2.0% of the 1 cm3/s sample
 
 3. Heat

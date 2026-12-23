@@ -20,7 +20,8 @@ import mirror_motion as model
 
 SKIN = 0.1              # contact this deep is ignored, because touching parts share a surface
 # The model draws no threads, so a screw and its tapped hole overlap by the thread. That much is ignored.
-THREAD = {"Socket head screw": 0.32, "Set screw": 0.32, "Spring plunger, M4 x 15": 0.36}
+# The soft lip of the inlet funnel is 0.3 mm larger than its hole and snaps through it. Its force is in parts_loads.py.
+THREAD = {"Socket head screw": 0.32, "Set screw": 0.32, "Spring plunger, M4 x 15": 0.36, "Inlet funnel": 0.32}
 STEP = 0.5
 # Radius of the tool that turns each kind of screw, over its corners, and its reach when it is held by the long arm.
 KEYS = {"Socket head screw": None, "Set screw": 0.87, "Spring plunger, M4 x 15": 2.0}
@@ -155,7 +156,7 @@ def steps(m):
     yield "Coiled flow tube", m.find("Flow tube"), [[0, 0, 60]], "both"
     yield "Flow sensor", m.find("Pressure sensor SDP810"), [[0, 0, 50]], "both"
     yield "Cover, with its plate", m.find("Cover") + m.find("Metal plate on the cover"), [[0, 0, 110]], "both"
-    yield "Inlet collar", m.find("Inlet collar"), [[0, 0, 40]], "both"
+    yield "Inlet funnel", m.find("Inlet funnel"), [[0, 0, 40]], "both"
     yield "Cover screws", screws(lambda c: abs(c[2] + 34.5) < 1 and (c[0] < -105 or c[0] > 55)), "cover", "both"
 
 
@@ -223,8 +224,8 @@ def main(path, out=None):
             block = block + [p for p in parts if p not in block]
         elif where == "base" or label.startswith("Optics block") is False:
             base = base + [p for p in parts if p not in base]
-    # What can still be reached at the end, with only the cover and the collar off?
-    late = ("Cover", "Metal plate on the cover", "Inlet collar")
+    # What can still be reached at the end, with only the cover and the funnel off?
+    late = ("Cover", "Metal plate on the cover", "Inlet funnel")
     inside, open_box = [p for p in m.parts if p["name"] not in late + SOFT], []
     names = {"Aiming screw": lambda c: c[0] < -80 and c[2] > 5 and abs(c[1]) > 5, "Laser clamp screw": lambda c: c[2] > 5 and -70 < c[0] < -60}
     wanted = [(n, p) for n, test in names.items() for p in m.find("Set screw", test)]

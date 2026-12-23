@@ -36,7 +36,7 @@ Nothing has been built yet.
 
 <img src="light/images/closed.png" width="560" alt="The closed instrument, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall on its feet, next to a soda can">
 
-The box is about 18 x 9 x 9 cm, shown next to an ordinary 355 ml soda can. Air goes in through the steel tube on top.
+The box is about 18 x 9 x 9 cm, shown next to an ordinary 355 ml soda can. Air goes in through the small funnel on top.
 
 ![Inside the instrument, seen from behind, with the main parts labelled](light/images/inside.png)
 
@@ -63,7 +63,7 @@ which ends inside the box, and leaves through slots in the floor. The box has no
 | Size range | 0.3 to 10 µm, and smaller if possible. By calculation, half of ordinary outdoor particles are still counted at 0.18 µm |
 | Sample flow | 1 cm³/s, measured to within 5% |
 | Concentration | up to about 600 particles/cm³ |
-| Parts cost, without the assembled board | about $517 for the first one |
+| Parts cost, without the assembled board | about $508 for the first one |
 
 ## What is here
 

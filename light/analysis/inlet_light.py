@@ -2,7 +2,7 @@
 
 Calculated, not measured. Random rays leave a small white surface that lies in the beam and
 faces straight up, which is the worst direction. They are followed up the nozzle and
-the steel tube. Walls are treated as perfectly smooth, so each bounce follows the Fresnel
+the steel tube and the funnel. Walls are treated as perfectly smooth, so each bounce follows the Fresnel
 law. Real walls are rougher and let less light through. Needs numpy.
 """
 import numpy as np
@@ -10,8 +10,12 @@ import numpy as np
 POWER = 120.0   # mW, pessimistic for an ML101J25 (100 mW absolute maximum)
 FAULT = 160.0   # mW, estimate for the worst single fault on main board r6
 # Inlet from bottom to top: (start, end, radius at start, radius at end, wall), in mm above the beam.
-INLET = [(2.5, 12, 0.85, 0.85, "resin"), (12, 24, 0.85, 3.4, "resin"), (24, 64, 0.875, 0.875, "steel")]
-INDEX = {"resin": 1.55, "steel": 2.9 + 4.0j}   # refractive index near 658 nm, rough values
+NOZZLE = [(2.5, 12, 0.85, 0.85, "plastic"), (12, 24, 0.85, 3.4, "plastic")]
+INLETS = {
+    "short steel tube and funnel": NOZZLE + [(24, 41.6, 0.875, 0.875, "steel"), (41.6, 45.8, 0.875, 3.9, "plastic")],
+    "40 mm steel tube, for a hose": NOZZLE + [(24, 64, 0.875, 0.875, "steel")],
+}
+INDEX = {"plastic": 1.55, "steel": 2.9 + 4.0j}   # refractive index near 658 nm, rough values
 
 
 def reflected(cosine, index):
@@ -22,7 +26,7 @@ def reflected(cosine, index):
     return (abs(s)**2 + abs(p)**2) / 2
 
 
-def escaping(inlet, black=False, n=4_000_000, seed=2):
+def escaping(inlet, black=False, n=3_000_000, seed=2):
     """Share of the scattered light that leaves the top. With black=True, walls reflect nothing."""
     rng = np.random.default_rng(seed)
     u, turn = rng.random(n), 2 * np.pi * rng.random(n)
@@ -73,6 +77,8 @@ def escaping(inlet, black=False, n=4_000_000, seed=2):
 
 if __name__ == "__main__":
     print("White object in the beam, light out of the top of the inlet")
-    for name, black in (("straight up only", True), ("with bounces off smooth walls", False)):
-        share = escaping(INLET, black)
-        print(f"  {name}: {POWER * share:.2f} mW, or {FAULT * share:.2f} mW with the worst board fault")
+    for inlet, pieces in INLETS.items():
+        print(f"  {inlet}")
+        for name, black in (("straight up only", True), ("with bounces off smooth walls", False)):
+            share = escaping(pieces, black)
+            print(f"    {name}: {POWER * share:.2f} mW, or {FAULT * share:.2f} mW with the worst board fault")
