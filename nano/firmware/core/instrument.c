@@ -48,6 +48,7 @@ static struct {
     detector_t det;
     capture_t cap;
     volatile bool relearn;
+    volatile bool was_open; /* the lid, since the last start */
     volatile uint32_t blocks;
     pulse_t pulses[PULSE_RING];
     volatile uint32_t pulse_in, pulse_out, pulses_lost;
@@ -188,6 +189,8 @@ void instrument_ms(laser_in_t *in, laser_out_t *out)
     in->detector_na = detector_lo_level(&s.det) * LO_NA_PER_COUNT;
     in->temp_c = s.temp_c;
     laser_tick(&s.laser, in, out);
+    if (s.laser.state == LASER_OFF && s.laser.lid_open)
+        s.was_open = true;
 }
 
 void instrument_cover_interrupt(void) { laser_cover_interrupt(&s.laser); }
@@ -435,6 +438,10 @@ static void poll_measuring(void)
     uint32_t t = board_ms() - s.state_ms;
     if (s.measuring == M_IDLE)
         return;
+    if (s.measuring == M_FAN && s.was_open) { /* closing it must not bring light */
+        abort_measuring("the lid is open, or was opened");
+        return;
+    }
     if (s.measuring >= M_LASER && laser_is_off()) {
         abort_measuring(laser_reason_text(s.laser.reason));
         return;
@@ -718,6 +725,7 @@ static const char *run(char **w, int n, int port)
         if (!(s.cfg.laser.ref_ma > 0))
             return "no light stored yet: see laser setup";
         s.fault = false;
+        s.was_open = false;
         fan_restart();
         fan_run(true);
         enter(M_FAN);

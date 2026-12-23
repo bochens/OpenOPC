@@ -671,10 +671,31 @@ static void memory(void)
     CHECK(sim_saw("no light stored"), "%s", sim_log);
 }
 
+/* Closing the cover must never bring light: a start that waits for its air
+ * ends when the cover is opened. */
+static void opened_early(void)
+{
+    fresh(5, 30, 1.2);
+    sim_clear();
+    sim_command("start");
+    sim_run(1000);
+    sim_lift_cover();
+    for (int i = 0; i < 30000; i++) {
+        sim_run(1);
+        CHECK(!sim.arm, "the laser was switched on after %d ms", i);
+        if (sim.arm)
+            break;
+    }
+    CHECK(sim_saw("opened"), "%.500s", sim_log);
+    sim_command("start"); /* a new start works */
+    sim_run(25000);
+    CHECK(sim_saw("\"counting\""), "%.500s", sim_log);
+}
+
 int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*f)(void); } part[] = {
-        {"measuring", measuring}, {"room_air", room_air}, {"air", air}, {"warm_sizes", warm_sizes},
+        {"measuring", measuring}, {"opened_early", opened_early}, {"room_air", room_air}, {"air", air}, {"warm_sizes", warm_sizes},
         {"climate", climate}, {"card", card}, {"card_trouble", card_trouble},
         {"busy_stop", busy_stop}, {"clock", clock_time}, {"autostart", autostart},
         {"two_ports", two_ports}, {"lines", lines}, {"memory", memory},

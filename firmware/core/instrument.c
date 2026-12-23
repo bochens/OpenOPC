@@ -28,6 +28,7 @@
 /* Pulse and burst lines leave this much room in the USB queue, for one result
  * and a few short messages. */
 #define KEEP_FREE 2048
+#define COVER_OPEN_MS 20u
 #define FLOW_WAIT_MS 40000u
 #define SETTLE_MIN_MS 3000u    /* the laser's own stray light check needs 2 s */
 #define SETTLE_MAX_MS 20000u
@@ -56,6 +57,7 @@ static struct {
     detector_t det;
     capture_t cap;
     volatile bool relearn;
+    volatile bool was_open; /* the cover, since the last start */
     volatile uint32_t blocks;
     pulse_t pulses[PULSE_RING];
     volatile uint32_t pulse_in, pulse_out, pulses_lost;
@@ -219,6 +221,8 @@ void instrument_ms(laser_in_t *in, laser_out_t *out)
     in->jp1_fresh = s.jp1_fresh;
     in->jp1_v = s.jp1_v;
     laser_tick(&s.laser, in, out);
+    if (s.laser.state == LASER_OFF && s.laser.open_ms >= COVER_OPEN_MS)
+        s.was_open = true;
     if (!out->want_jp1)
         s.jp1_fresh = false;
     s.want_jp1 = out->want_jp1;
@@ -537,6 +541,10 @@ static void poll_measuring(void)
         abort_measuring(pump_fault_text(s.pump.fault));
         return;
     }
+    if (s.measuring == M_PUMP && s.was_open) { /* closing it must not bring light */
+        abort_measuring("the cover is open, or was opened");
+        return;
+    }
     if (s.measuring >= M_LASER && laser_is_off()) {
         abort_measuring(laser_reason_text(s.laser.reason));
         return;
@@ -718,6 +726,7 @@ static const char *start_measuring(float zero_s)
     if (!laser_is_off())
         return "laser is on: switch it off first";
     s.fault = false;
+    s.was_open = false;
     s.zero_s = zero_s;
     s.shown_pump = s.pump.fault = PUMP_OK;
     pump_start(&s.pump, s.cfg.flow_target, s.cfg.pump_start_v, s.cfg.pump_normal_v);

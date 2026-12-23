@@ -103,7 +103,8 @@ The pump works harder to keep the sample flow at 1 cm³ a second through a filte
 Each time the cover stops the laser, the program checks that both cover switches
 really opened. If one did not, it refuses to start, also after a reset or a
 power cut, until it has seen both open. A new board starts out this way: open
-and close the cover once before the first start. The program can't notice a
+and close the cover once before the first start. Opening the cover while the
+pump starts up ends that start, so closing it never brings the laser on. The program can't notice a
 cover that is opened while the power is off, and a power cut in the few
 milliseconds after the cover opens can still make it forget. The yearly hand
 test of the switches covers both cases.

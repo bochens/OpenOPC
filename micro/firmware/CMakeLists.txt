@@ -50,6 +50,6 @@ else()
   endfunction()
   parts(test_laser starting switches stuck_switch new_board lines loop current jumper limits diodes warmth
         misled stray temperature focus_and_test random1 random2 random3 random4)
-  parts(test_instrument measuring room_air air warm_sizes climate card card_trouble busy_stop clock autostart two_ports
+  parts(test_instrument measuring opened_early room_air air warm_sizes climate card card_trouble busy_stop clock autostart two_ports
         lines memory)
 endif()

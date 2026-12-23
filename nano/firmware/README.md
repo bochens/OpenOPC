@@ -64,7 +64,9 @@ Settings can't be changed while the laser is on. Give plain numbers: `20mA` is r
 
 After the lid was opened, the program checks that both lid switches really opened. If one did not, it refuses to start, also
 after a power cut, until one opening shows both. A new board starts out this way: open and close the lid once before the first
-start. Opening the host's loop needs nothing afterwards but a new `start`.
+start. Opening the host's loop needs nothing afterwards but a new `start`. The program sees the loop only once the laser has been
+switched on. A loop that opens and closes again during the 3 s fan run after `start` does not cancel that start, so a device should
+send `stop` when its door opens.
 
 ## Set up a new module
 
@@ -117,7 +119,7 @@ and 0.25 mA for each degree.
 The laser goes off, and stays off, when
 
 - the lid or the loop opens. The switches do this without the program, and the program makes sure that closing them does not
-  bring the light back;
+  bring the light back. A lid opened while the fan starts up ends that start;
 - the current is above its limit, or is not what was asked for;
 - the light is 1.3 times the stored value, jumps by 25%, or falls below half;
 - there is no signal from the laser's photodiode 3 mA above the stored threshold;
