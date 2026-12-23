@@ -85,7 +85,7 @@ KEEP_AFTER = "optics block and what is on it"        # after this step, go on wi
 
 # printed parts: how they are made, and which way is up on the printer
 PRINTED = {
-    "Pump deck": ("FDM", (0, 0, 1)),
+    "Pump deck": ("FDM", (0, 0, -1)), "Pump spacer": ("FDM", (0, -1, 0)),
     "Optics block": ("FDM", (-1, 0, 0)), "Base": ("FDM", (0, 0, 1)), "Cover": ("FDM", (0, 0, -1)),
     "Mirror cell": ("FDM", (0, -1, 0)), "Lens tube": ("FDM", (-1, 0, 0)), "Laser sleeve": ("FDM", (1, 0, 0)),
     "Beam trap": ("FDM", (-1, 0, 0)), "Inlet funnel": ("TPU", (0, 0, -1)), "Focus wheel": ("SLA", (1, 0, 0)),
@@ -116,14 +116,20 @@ LOADS = [
     dict(name="Thumb, 50 N on the back", part="Cover", grid=1.0, held=RIM, push=[(((-60, 50, 0), (-45, 53.1, 15)), (0, -50, 0))], limit=2.0, look=(1, -1, -0.6)),
     dict(name="Base dropped flat, carrying block and pumps", part="Base", grid=1.0, held=FEET + MID, g=(0, 0, -100), limit=1.5, look=(1, 1, -0.6),
          push=[(((-89, -22, -38.1), (-79, 22, -37.9)), (0, 0, -115)), (((36, -22, -38.1), (46, 22, -37.9)), (0, 0, -115)), (((14, 27, -38.1), (51, 45, -35.9)), (0, 0, -80))]),
-    # the pumps hang in soft foam, so in a drop they run into their stops
-    *[dict(name=f"Dropped on the {side}: both pumps against the wall", part="Base", grid=0.5, crop=PUMP_CORNER, glued=["Pump deck"], held=PUMP_FLOOR + behind, limit=1.0, look=(1, -1, 0.6),
-           push=[(((x, y0, z - 3), (x + 4, y1, z + 3)), (0, f, 0)) for x in xs for z in (-20, 3)])
-      for side, xs, y0, y1, f, behind in (("front", (27,), 22.4, 23.1, -PUMPS / 2, []), ("back", (12, 27), 48.1, 48.8, PUMPS / 4, [((10, 49.4, -35), (45, 50, 17))]))],      # the cover stands 0.2 mm behind the back wall
-    dict(name="Dropped on the left end: both pumps against their post", part="Base", grid=0.5, crop=PUMP_CORNER, held=PUMP_FLOOR, push=[(((9.2, 32.5, -28), (9.8, 38.5, -23.5)), (-PUMPS, 0, 0))], limit=1.0, look=(1, -1, 0.6)),
-    dict(name="Dropped on the right end: both pumps against their post", part="Base", grid=0.5, crop=PUMP_CORNER, held=PUMP_FLOOR, push=[(((52.2, 32.5, -28), (52.8, 38.5, -23.5)), (PUMPS, 0, 0))], limit=1.0, look=(1, -1, 0.6)),
-    dict(name="Dropped upside down: both pumps against the deck", part="Pump deck", grid=0.5, held=[((x - 3, y - 3, 16), (x + 3, y + 3, 17.8)) for x, y in ((27.5, 20), (50, 23.7), (50, 47))],
-         push=[(((14, 27, 16), (20, 44, 17.8)), (0, 0, PUMPS / 2)), (((37, 32, 16), (47, 39, 17.8)), (0, 0, PUMPS / 2))], limit=1.0, look=(1, -1, 0.6)),
+    # The pumps hang in soft foam. In a drop, the two ears of the spacer between them run into the guides and walls of the base.
+    # The deck is screwed on and joins the walls at the top.
+    *[dict(name=f"Dropped on the {side} end: the pumps' spacer against its guides", part="Base", grid=0.5, crop=PUMP_CORNER, glued=["Pump deck"], held=PUMP_FLOOR, limit=1.0, look=(1, -1, 0.6),
+           push=[(((x, y0, -14.4), (x + 0.6, y1, -3.4)), (f, 0, 0)) for y0, y1 in ((23.5, 24.7), (46.3, 47.5))])
+      for side, x, f in (("left", 30.9, -PUMPS / 2), ("right", 38, PUMPS / 2))],
+    dict(name="Dropped on the front: the pumps' spacer against the wall", part="Base", grid=0.5, crop=PUMP_CORNER, glued=["Pump deck"], held=PUMP_FLOOR, limit=1.0, look=(1, -1, 0.6),
+         push=[(((32.5, 22.2, -14.4), (36.5, 22.9, -3.4)), (0, -PUMPS, 0))]),
+    dict(name="Dropped on the back: the pumps' spacer against the wall, with the cover behind it", part="Base", grid=0.5, crop=PUMP_CORNER, glued=["Pump deck"],
+         held=PUMP_FLOOR + [((10, 49.2, -35), (45, 50, 14))], limit=1.0, look=(1, -1, 0.6), push=[(((32.5, 48.2, -14.4), (36.5, 48.8, -3.4)), (0, PUMPS, 0))]),
+    dict(name="Dropped upside down: both pumps against the deck", part="Pump deck", grid=0.5, held=[((x - 2.7, y - 2.7, 18), (x + 2.7, y + 2.7, 19)) for x, y in ((27.5, 20), (50, 23.7), (50, 47))],
+         push=[(((14, 27, 17), (20, 44, 18)), (0, 0, PUMPS / 2)), (((37, 32, 17), (47, 39, 18)), (0, 0, PUMPS / 2))], limit=1.0, look=(1, -1, -0.6)),
+    *[dict(name=f"Pump spacer, dropped on the {side} end", part="Pump spacer", grid=0.5, held=[((32.4, 23, -15), (36.6, 24.7, -3)), ((32.4, 46.3, -15), (36.6, 48, -3))], limit=1.0, look=(1, -1, 0.6),
+           push=[(((x, y0, z0), (x + 0.6, y1, z1)), (f, 0, 0)) for z0, z1 in ((-15, -10.5), (-7.3, -3))])
+      for side, x, y0, y1, f in (("left", 10.3, 31, 40, -PUMPS / 2), ("right", 30.6, 25, 46, PUMPS / 2))],
 ]
 LOAD_NOTES = ["The optics block with its parts weighs 230 g and the two pumps 65 g"]
 
