@@ -77,6 +77,19 @@ static void faults(void)
     sim_run(6000);
     CHECK(sim_saw("flow sensor not answering") && !sim.enable, "%s", sim_log);
 
+    fresh(5, 50); /* a stuck pump pulls down a weak supply */
+    sim.pump_gain = 0;
+    sim.pump_ma = 1000;
+    sim_command("start");
+    sim_run(700);
+    CHECK(sim_saw("supply too weak") && sim_saw("measurement stopped") && !sim.pump_on,
+          "%s", sim_log);
+    fresh(5, 50); /* stuck, but the supply holds */
+    sim.pump_gain = 0;
+    sim_command("start");
+    sim_run(3500);
+    CHECK(sim_saw("no flow") && !sim.pump_on, "%s", sim_log);
+
     fresh(6, 50);
     sim_command("set monitor 0"); /* as delivered: the choice is not made yet */
     sim_command("start");
