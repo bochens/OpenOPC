@@ -1,6 +1,6 @@
 # OpenOPC v1 interface: housing and electronics
 
-All sizes in mm. Values marked (guess) are not from a datasheet.
+All sizes in mm.
 
 ## Axes
 
