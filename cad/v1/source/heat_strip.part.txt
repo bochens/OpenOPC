@@ -8,7 +8,7 @@ part "Laser cooling strip" {
   // Round off the edges and cover them, and the wire hole, with tape or heat-shrink. Glue it in only after the lens is locked.
   sketch tongue_plan on xy(-7.05) { tongue = polygon([[-42, -3.5], [-8, -3.5], [-8, 3.5], [-42, 3.5]]) }
   tongue = extrude(tongue_plan, 1)
-  sketch plate_plan on yz(-43) { plate = rect(30, 46, center: [0, 15.95], corner: 2) - circle(d: 9) }
+  sketch plate_plan on yz(-43) { plate = rect(26, 46, center: [2, 15.95], corner: 2) - circle(d: 9) }
   plate = extrude(plate_plan, 1)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

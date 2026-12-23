@@ -15,11 +15,15 @@ part "Outlet elbow" {
     middle = circle(d: 15.6)
   }
   flange = extrude(flange_plan, 3.5)
-  port = tube(along: [[0, 0, -29], [0, 19, -29]], d: 4.6)
-  sketch barb_half on xy(-29) { ring = polygon([[0, 14.5], [2.8, 14.5], [2.1, 18.6], [0, 18.6]]) }
-  barb = revolve(barb_half, axis: y)
-  // Air turns inside toward the first filter.
-  channel = cut(along: [[0, 0, -20], [0, 0, -29], [0, 20, -29]], d: 3, bend: 3)
+  // Two barbs, because two filters share the air. They point under the laser, away from the mirror.
+  sketch port_plan on yz(-19) { ports = repeat(circle(d: 4.6), at: [[-4.4, -30], [4.4, -30]]) }
+  ports = extrude(port_plan, 21.4)
+  sketch ridge_plan on yz(-16.5) { ridges = repeat(circle(d: 5.4), at: [[-4.4, -30], [4.4, -30]]) }
+  ridges = extrude(ridge_plan, 2)
+  channel = cut(along: [[0, 0, -20], [0, 0, -30]], d: 3)
+  fork = cut(along: [[0, -4.4, -30], [0, 4.4, -30]], d: 2.8)
+  branch_a = cut(along: [[0, -4.4, -30], [-20, -4.4, -30]], d: 2.8)
+  branch_b = cut(along: [[0, 4.4, -30], [-20, 4.4, -30]], d: 2.8)
   // Bore is wider than the jet, so it catches all of it.
   sketch tip_plan on xy(-tip_z + 1) { hole = circle(d: 2.4) }
   tip_bore = cut(tip_plan, depth: 22 - tip_z)

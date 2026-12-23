@@ -20,11 +20,12 @@ These are drawings from the 3D model of version 1. Nothing has been built yet.
 
 <img src="docs/images/closed.png" width="560" alt="The closed instrument: a grey box with a thin steel inlet tube on top">
 
-The box is about 18 x 12 x 9 cm. Air goes in through the steel tube on top.
+The box is about 18 x 9.5 x 9 cm. Air goes in through the steel tube on top.
 
 ![Inside the instrument, seen from behind, with the main parts labelled](docs/images/inside.png)
 
 With the cover off, seen from behind. The soft air tubes and the wires are not drawn.
+The main board shown is a stand-in for a smaller one that is still being laid out.
 
 ![Cut through the optics block, seen from above, showing the light path](docs/images/light-path.png)
 
@@ -35,8 +36,9 @@ scattered light onto the photodiode.
 <img src="docs/images/air-path.png" width="700" alt="Cut through the optics block, seen from the side, showing the air path">
 
 The air path, cut upright through the jet. The laser sheet is drawn thicker than it is.
-After the first filter, the air goes through the pump and a second filter. Part of it
-returns as the clean air around the sample, and the rest goes through the flow meter.
+After the first pair of filters, the air goes through a rotary vane pump and a second pair.
+Part of it returns as the clean air around the sample. The rest goes through the flow tube,
+which ends inside the box, and leaves through slots in the floor. The box has no exhaust pipe.
 
 ## Version 1 targets
 

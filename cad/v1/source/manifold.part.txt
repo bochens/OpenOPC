@@ -5,38 +5,33 @@ part "Air manifold" {
   // why: resin printing is airtight. A filament print can leak through its layers and spoil the flow reading.
   made by print(process: "SLA")
   or made by machine, material "6061-T6"
-  // Splits filtered pump air: part goes back round the jet, the rest goes to the flow tube.
-  sketch body_plan on xy { outline = rect(34, 13, center: [-14, 45], corner: 2) + rect(25.5, 20, center: [-17.25, 33.5], corner: 2) }
-  body = extrude(body_plan, 14)
-  // Filtered pump air comes in on the left barb, the middle one feeds the clean-air jacket, the right one goes to the pressure sensor.
-  sketch up_plan on body.top {
-    from_filter = circle(d: 4.8, center: [-26, 45])
-    to_jacket = circle(d: 4.8, center: [-14, 45])
-    to_sensor = circle(d: 4.8, center: [-3, 45])
+  // Three separate channels in one print, so no loose tees are needed.
+  // Rear row, suction: two filters in, one pump port out. Front row, pressure: one pump port in, two filters out.
+  // Middle row and left column, clean: two filters in, then the flow tube, the pressure sensor and the clean-air jacket.
+  sketch body_plan on xy { outline = rect(28.5, 22.9, center: [-17.25, 35.45], corner: 2) + rect(10, 20, center: [-26.5, 27], corner: 2) }
+  body = extrude(body_plan, 17)
+  sketch up_plan on xy(16) {
+    suction = repeat(circle(d: 4.8), at: [[-17, 42.75], [-7.5, 42.75]])
+    pressure = repeat(circle(d: 4.8), at: [[-17, 28.25], [-7.5, 28.25]])
+    clean = repeat(circle(d: 4.8), at: [[-26.5, 42.75], [-26.5, 35.5], [-17, 35.5], [-7.5, 35.5], [-26.5, 21]])
   }
   up_barbs = extrude(up_plan, 9)
-  sketch out_plan on body.right { barb = circle(d: 4.8, center: [45, 7]) }
-  tube_barb = extrude(out_plan, 7)
-  // One gallery joins all four.
-  gallery = hole(tube_barb.end, at: [45, 7], d: 2.8, depth: 37.4)
-  in_bore = hole(up_barbs.end.near([-26, 45, 23]), at: [-26, 45], d: 2.8, depth: 16)
-  jacket_bore = hole(up_barbs.end.near([-14, 45, 23]), at: [-14, 45], d: 2.8, depth: 16)
-  sensor_bore = hole(up_barbs.end.near([-3, 45, 23]), at: [-3, 45], d: 2, depth: 16)
-  // An M3 screw here sets how much air goes back round the jet.
-  trim = hole(body.back, at: [14, 11], d: 2.6, depth: 7)
-  // Bypass, a separate pair of channels in the same print. The pump moves about ten times too much, so most of its air loops back.
-  // Front pair of barbs: from the first filter, and on to the pump's inlet. Back pair: from the pump's outlet, and on to the second filter.
-  sketch bypass_plan on body.top { barbs = repeat(circle(d: 4.8), at: grid(center: [-20, 32.25], count: [2, 2], step: [12, 9.5])) }
-  bypass_barbs = extrude(bypass_plan, 9)
-  suction = cut(along: [[-26, 27.5, 24], [-26, 27.5, 7], [-8.5, 27.5, 7]], d: 2.8, bend: 3)
-  suction_up = cut(along: [[-14, 27.5, 24], [-14, 27.5, 7]], d: 2.8)
-  pressure = cut(along: [[-26, 37, 24], [-26, 37, 7], [-8.5, 37, 7]], d: 2.8, bend: 3)
-  pressure_up = cut(along: [[-14, 37, 24], [-14, 37, 7]], d: 2.8)
-  link = cut(along: [[-8.5, 26.1, 7], [-8.5, 38.4, 7]], d: 2.8)
-  // An M3 screw from above sets how much air loops back.
-  bypass_trim = hole(body.top.near([-8.5, 32.25, 14]), at: [-8.5, 32.25], d: 2.6, depth: 9)
+  // These two line up with the pump's ports and join them through short pieces of soft tube.
+  sketch pump_plan on yz(-4) { pump_barbs = repeat(circle(d: 4.8), at: [[28.25, 12], [42.75, 12]]) }
+  pump_barbs = extrude(pump_plan, 7)
+  suction = cut(along: [[4, 42.75, 12], [-17, 42.75, 12]], d: 2.8)
+  pressure = cut(along: [[4, 28.25, 12], [-17, 28.25, 12]], d: 2.8)
+  clean = cut(along: [[-7.5, 35.5, 12], [-26.5, 35.5, 12]], d: 2.8)
+  clean_link = cut(along: [[-26.5, 42.75, 12], [-26.5, 21, 12]], d: 2.8)
+  sketch bores_plan on xy(26) {
+    bores = repeat(circle(d: 2.8), at: [[-17, 42.75], [-7.5, 42.75], [-17, 28.25], [-7.5, 28.25], [-26.5, 35.5], [-17, 35.5], [-7.5, 35.5], [-26.5, 21]])
+    sensor = circle(d: 2, center: [-26.5, 42.75])
+  }
+  bores = cut(bores_plan, depth: 14)
+  // An M3 screw from above sets how much clean air goes back round the jet.
+  trim = hole(body.top.near([-26.5, 28.25, 17]), at: [-26.5, 28.25], d: 2.6, depth: 9)
   // One cable tie passes through this groove and holds the manifold in the base.
-  sketch tie_plan on xz(-23) { groove = rect(5, 2.2, center: [-20, 1.1]) }
-  tie_groove = cut(tie_plan, depth: 30)
+  sketch tie_plan on xz(-22) { groove = rect(4.4, 2.2, center: [-12.25, 1.1]) }
+  tie_groove = cut(tie_plan, depth: 27)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

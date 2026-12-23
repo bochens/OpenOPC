@@ -43,26 +43,26 @@ light when the mirror is a few tenths of a millimetre off.
 
 | Item | Value |
 | --- | --- |
-| Outline | 90 x 60 x 1.6 |
-| Plane | vertical, along the front wall, parts facing +Y (inward) |
-| Parts face | Y = -45. Centre X = 12, Z = 0. So X = -33 to 57, Z = -30 to 30 |
-| Mounting holes | 4 x M3 (3.2 dia) on 82 x 52, at X = -29 and 53, Z = +/-26 |
-| Part height | 12 at most |
-| Back side | 5 clear in a 68 x 46 window centred on X = 12, Z = 0. Open above the window too. Only 2 clear outside it, where the frame runs |
-| USB-C | on the X = 57 short edge, centred at Z = 0, mouth level with the board edge or up to 1 past it |
-| Other cables | from the top long edge (Z = 30, 12 clear to the cover) or upright on the parts face. The bottom edge has only 8 clear |
+| Outline | 82 x 48 x 1.6 (not routed yet) |
+| Plane | vertical, beside the laser, parts facing +Y (inward) |
+| Parts face | Y = -25.4. Centre X = -70, Z = -5. So X = -111 to -29, Z = -29 to 19 |
+| Mounting holes | 4 x M3 (3.2 dia) on 74 x 40, at X = -107 and -33, Z = -25 and 15 |
+| Part height | 9 at most. Within 10 of the X = -111 edge 6 at most above Z = -8, because the laser's cooling strip is near |
+| Back side | 4 clear in a 62 wide window centred on X = -70, from Z = -25 up. Only 1.8 clear outside it, where the frame runs |
+| USB-C | on the X = -111 short edge, centred at Z = -5, mouth level with the board edge or up to 1 past it |
+| Other cables | from the top long edge (Z = 19, 23 clear to the cover) or upright on the parts face. The bottom edge has only 9 clear |
 
-Seen from the parts side (looking toward -Y), +X is on the left. So the USB edge is the left short edge when Z is up.
+Seen from the parts side (looking toward -Y), +X is on the left. So the USB edge is the right short edge when Z is up.
 
 ## Off-board parts
 
 | Item | Where | Cable |
 | --- | --- | --- |
-| Flow sensor SDP810-125Pa | on the flow meter bracket, about X = 33, Y = 40, Z = -10 to 14 | 4-wire JST PH |
-| Pump, 370 size | rear left, about X = -75, Y = 40, Z = -23 | 3-pin JST PH, pin 1 +, pin 2 unused, pin 3 ground |
+| Flow sensor SDP810-125Pa | lying on the flow tube spool, X = 22 to 50, Y = 20 to 49, Z = 14 to 32, pins toward +X | 4-wire JST PH |
+| Pump, Thomas G 6/01-K-LCL | rear right, X = 9 to 54, Y = 25 to 46, Z = -37 to -16, terminals at the X = 54 end. Runs in reverse | 3-pin JST PH, pin 1 +, pin 2 unused, pin 3 ground |
 | Sample tube (inlet) | steel, 3.18 dia, on the Z axis, Z = 24 to 64 | one wire to circuit ground on J3 pins 11 and 12, so it cannot hold a charge. 2-pin 2.54 mm housing across the pair, about 130 long |
-| Cover switch 1 | rear wall under the lid, about X = -15, Y = 56, Z = 27 to 35. D2F size with a hinge lever, pressed when the cover is fully down | 2-wire JST PH |
-| Cover switch 2 | front wall under the lid, about X = -70, Y = -44, Z = 27 to 35. Same type, turned round to face the rear | 2-wire JST PH, its own upright surface-mount connector near the X = -33 short edge, upper corner, about 9 tall with the plug in |
+| Cover switch 1 | rear wall under the lid, about X = -15, Y = 48, Z = 27 to 35. D2F size with a hinge lever, pressed when the cover is fully down | 2-wire JST PH, plugs into J10 |
+| Cover switch 2 | front post under the lid, about X = 43, Y = -19, Z = 27 to 35, above the trap switch. Same type, turned round to face the rear | 2-wire JST PH, plugs into J5 |
 | Laser diode | rear end of the laser module, X = -101 | shared 6-wire JST PH, about 150 long |
 | Laser temperature sensor | on the laser module, X = -95 | in the same 6-wire cable |
 
@@ -77,11 +77,11 @@ board connector are separate from switch 1, and the board has a 0 ohm position t
 
 The cover and every part near the light path must be black, opaque plastic. Orange or pale plastic lets red light out.
 
-Inside: X = -112 to 58.5, Y = -51.6 to 64, Z = -38 to 42. Walls 3. Outside 176.5 x 121.6 x 86, plus feet and the inlet on top.
+Inside: X = -112 to 58.5, Y = -32 to 56, Z = -38 to 42. Walls 3. Outside 176.5 x 94 x 86, plus feet and the inlet on top.
 
-## Main board connectors, as routed
+## Main board connectors, as routed on r4
 
-Centres in instrument X, Z.
+These are for the old 90 x 60 board and its old place. The list for the new board comes when it is routed.
 
 | Connector | X | Z | Cable leaves |
 | --- | --- | --- | --- |

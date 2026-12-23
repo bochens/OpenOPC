@@ -1,20 +1,21 @@
 partdown 2
-part "Diaphragm pump, 370 size" {
-  mass 60 g
+part "Rotary vane pump" {
+  mass 30 g
   color "#c4c8cc"
   bought
-  designation "ZR370-02PM"
-  // rough: the side port's place and length are guessed
-  // The origin is on the axis at the front face, body toward -X. The shorter ZR320-02PM has the same head.
-  sketch motor_half on xy { half = polygon([[-58.2, 0], [-58.2, 4], [-56.2, 4], [-56.2, 12], [-27, 12], [-27, 0]]) }
-  motor = revolve(motor_half, axis: x)
-  sketch head_plan on yz(-27.3) { head = circle(d: 27) }
-  head = extrude(head_plan, 27.3)
-  // Air comes out at the front and goes in at the side.
-  sketch out_plan on yz(-1) { out_port = circle(d: 4.1) - circle(d: 2.4) }
-  out_port = extrude(out_plan, 7.1)
-  sketch in_plan on xy(13) { in_port = circle(d: 4.5, center: [-23, 0]) - circle(d: 2.4, center: [-23, 0]) }
-  ports = extrude(in_plan, 6.5)
+  designation "Thomas G 6/01-K-LCL, 50027"
+  // From the maker's drawing: 46 long with its ports, head 19.5 x 20 x 20.5, motor 17 across, ports 4.0 across, 6 long and 14.5 apart.
+  // rough: the motor's height, the terminals' place and the foot's outline are guessed.
+  // The origin is between the two ports, on the front face. Body toward -X, foot down. Run it with the shaft level.
+  sketch head_plan on yz(-19.5) { head = rect(20, 20.5, center: [0, -0.25], corner: 2) }
+  head = extrude(head_plan, 19.5)
+  sketch motor_plan on yz(-40) { motor = circle(d: 17) }
+  motor = extrude(motor_plan, 21)
+  // Seen from the front, air goes in at the right port and comes out at the left one.
+  sketch port_plan on yz(-1) { ports = repeat(circle(d: 4) - circle(d: 2.4), at: [[-7.25, 0], [7.25, 0]]) }
+  ports = extrude(port_plan, 7)
+  sketch terminal_plan on yz(-44) { terminals = repeat(rect(2, 0.5), at: [[-4, 0], [4, 0]]) }
+  terminals = extrude(terminal_plan, 4.5)
   color head "#5d6470"
   color ports "#5d6470"
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

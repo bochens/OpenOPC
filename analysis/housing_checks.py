@@ -14,8 +14,11 @@ RHO, MU, GAMMA_P = 1.2, 1.81e-5, 1.4 * 101325
 # --- Pump pulses ------------------------------------------------------------------------------
 # Air behaves like an electrical circuit here: filters and valves resist flow, volumes store air,
 # and air in a narrow tube has inertia.
-FILTER = 1.4e3 / 3e-6          # Pa s/m3, 25 mm filter: 1.4 kPa at 3 cm3/s
+FILTER = 1.4e3 / 3e-6 / 2      # Pa s/m3, two 25 mm filters side by side: each 1.4 kPa at 3 cm3/s
 SAMPLE, CLEAN = 1e-6, 2e-6     # m3/s
+# Thomas G 6/01-K-LCL: a straight line from 2.0 L/min at no load to nothing at 60 mbar.
+PUMP_FREE, PUMP_STALL = 2.0e-3 / 60, 6000.0
+PUMP_LEAK = PUMP_STALL / PUMP_FREE   # Pa s/m3, air slipping back past the vanes
 
 
 def store(cm3):
@@ -28,42 +31,36 @@ def tube(length, bore):
     return 128 * MU * length / (np.pi * bore**4), RHO * length / (np.pi / 4 * bore**2)
 
 
-def small_hole(bore, length):
-    """Pressure swing per flow swing of a small hole carrying the mean flow, Pa s/m3, sizes in mm."""
+def pump_point():
+    """Pressure across the pump in Pa, air its vanes move in m3/s, and share of full speed."""
     q = SAMPLE + CLEAN
-    speed = q / (np.pi / 4 * (bore * 1e-3)**2)
-    return tube(length, bore)[0] + 2 * 1.5 * 0.5 * RHO * speed**2 / q
+    pressure = 2 * FILTER * q + tube(600, 1.6)[0] * SAMPLE + chamber_suction()
+    moved = q + pressure / PUMP_LEAK
+    return pressure, moved, moved / PUMP_FREE
 
 
-def ripple(freq, pump_ripple, damper=0.0, hole=None, pump_flow=40e-6):
+def ripple(freq, pump_ripple, room=3.0):
     """Ripple of the air through the laser and of the sample alone, as shares of their means.
 
-    pump_ripple is the pump's flow swing in m3/s. damper is the volume of each damper room, cm3: one sits
-    between the first filter and the pump's loop, one between the loop and the second filter. hole is
-    the bore in mm of a 3 mm long small hole between each room and the loop.
-    Nodes: chamber, inlet room, loop inlet, loop outlet, outlet room, manifold. Room air is zero.
+    pump_ripple is the swing of the air the vanes move, m3/s. room is the air held on each side of the
+    pump, in the tubes, fittings and filter shells, cm3. Nodes: chamber, pump inlet, pump outlet, manifold.
     """
     s = 2j * np.pi * freq
     inlet_r, inlet_l = tube(40, 2.16)
     jacket_r, jacket_l = tube(80, 3.0)
     flow_tube_r, flow_tube_l = tube(600, 1.6)
-    snub = 1 / small_hole(hole, 3) if hole else 1e-5
-    links = [(0, 1, 1 / FILTER), (1, 2, snub), (3, 4, snub), (4, 5, 1 / FILTER),
-             (2, 3, (pump_flow - SAMPLE - CLEAN) / 2.9e3),
-             (5, 0, 1 / (jacket_r + 60 / CLEAN + s * jacket_l))]          # clean-air screw drops about 60 Pa
     y_in = 1 / (inlet_r + s * inlet_l)
-    to_room = [y_in + s * store(12), s * store(1 + damper), s * store(3), s * store(3), s * store(1 + damper),
-               1 / (flow_tube_r + s * flow_tube_l) + s * store(3)]
-    a = np.diag(np.array(to_room, complex))
+    y_jacket = 1 / (jacket_r + 60 / CLEAN + s * jacket_l)                 # clean-air screw drops about 60 Pa
+    links = [(0, 1, 1 / FILTER), (1, 2, 1 / PUMP_LEAK), (2, 3, 1 / FILTER), (3, 0, y_jacket)]
+    a = np.diag(np.array([y_in + s * store(12), s * store(room), s * store(room),
+                          1 / (flow_tube_r + s * flow_tube_l) + s * store(3)], complex))
     for m, n, y in links:
         a[m, m] += y
         a[n, n] += y
         a[m, n] -= y
         a[n, m] -= y
-    b = np.zeros(6, complex)
-    b[2], b[3] = -pump_ripple, pump_ripple
-    p = np.linalg.solve(a, b)
-    jet = -p[0] * y_in + (p[5] - p[0]) * links[5][2]
+    p = np.linalg.solve(a, np.array([0, -pump_ripple, pump_ripple, 0], complex))
+    jet = -p[0] * y_in + (p[3] - p[0]) * y_jacket
     return abs(jet) / (SAMPLE + CLEAN), abs(p[0] * y_in) / SAMPLE
 
 
@@ -84,7 +81,7 @@ def chamber_suction():
 # --- Heat -------------------------------------------------------------------------------------
 def box_rise(watts, h_in=7.0, h_out=9.0):
     """Air temperature rise inside the closed cover, K. h counts convection and radiation, W/m2K."""
-    w, d, tall, wall, k = 0.1765, 0.1216, 0.083, 0.003, 0.2
+    w, d, tall, wall, k = 0.1765, 0.094, 0.083, 0.003, 0.2
     area = 2 * w * d + 2 * (w + d) * tall
     return watts * (1 / h_in + wall / k + 1 / h_out) / area
 
@@ -103,24 +100,23 @@ def laser_rise(watts, k=0.15, h=8.0):
 
 
 
-def strip_path(width=7e-3, thick=1e-3, along=0.024, plate=27e-4, k=200, h=8.0):
+def strip_path(width=7e-3, thick=1e-3, along=0.024, plate=23e-4, k=200, h=8.0):
     """K/W from the laser holder to the box air through the bent aluminium strip."""
     paste = 0.2e-3 / 0.8 / (3e-3 * 0.022)            # thermal epoxy, 0.2 mm thick over a 3 mm wide line
     return paste + along / (k * width * thick) + 1 / (h * plate)
 
 
 if __name__ == "__main__":
-    print("1. Pump pulses: swing of the air through the laser, percent of its mean (sample tube alone in brackets)")
-    layouts = [("no damper", 0, None), ("30 cm3 rooms", 30, None), ("with 0.6 mm holes", 30, 0.6)]
-    print("   %-26s" % "pump" + "".join("%22s" % x[0] for x in layouts))
-    # Swing sizes come from adding up one, two or three half-wave pump strokes that average 40 cm3/s.
-    for name, f, q in [("one chamber, 40 Hz", 40, 60e-6), ("one chamber, 80 Hz", 80, 60e-6),
-                       ("two chambers, 80 Hz", 80, 27e-6), ("two chambers, 160 Hz", 160, 27e-6),
-                       ("three chambers, 120 Hz", 120, 6e-6), ("three chambers, 240 Hz", 240, 6e-6)]:
-        row = "   %-26s" % name
-        for _, v, hole in layouts:
-            row += "%13.1f (%5.1f)" % tuple(100 * x for x in ripple(f, q, v, hole))
-        print(row)
+    pressure, moved, speed = pump_point()
+    print("1. Pump: %.0f mbar across it with two filters on each side (limit for long running 25), %.0f%% of full speed" % (pressure / 100, 100 * speed))
+    print("   Pulses: swing of the air through the laser, percent of its mean (sample tube alone in brackets)")
+    rates = (25, 50, 100, 200)
+    print("   %-44s" % "swing of the air the vanes move" + "".join("%16s" % ("%d a second" % f) for f in rates))
+    for swing in (0.05, 0.1, 0.2):
+        for room in (3, 25):
+            row = "   %-44s" % ("%.0f%%, %s" % (100 * swing, "as designed" if room == 3 else "with a 25 cm3 bottle on each side"))
+            print(row + "".join("%9.1f (%4.1f)" % tuple(100 * x for x in ripple(f, swing * moved, room)) for f in rates))
+    print("   The maker calls the pump pulsation free and gives no pulse rate, so both must be measured.")
 
     dp = chamber_suction()
     print("\n2. Leaks into the light chamber, which sits about %.0f Pa below room pressure" % dp)

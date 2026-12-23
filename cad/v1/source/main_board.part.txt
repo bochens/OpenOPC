@@ -3,195 +3,23 @@ part "Main board" {
   material "FR4" (density: 0.00185 g/mm3)
   color "#2f8f6b"
   bought
-  // Parts sit where the routed board has them. Connector heights include their plugs where the cable leaves upward.
+  // rough: stand-in for a smaller board that is not laid out yet. Only the outline, screw holes and tallest parts are shown.
   // The origin is the centre of the parts face, which looks along +Y.
-  sketch board_plan on xz { outline = rect(90, 60, corner: 3) }
+  sketch board_plan on xz { outline = rect(82, 48, corner: 3) }
   board = extrude(board_plan, 1.6)
-  screw_holes = hole(board.start, at: grid(center: [0, 0], count: [2, 2], step: [82, 52]), d: 3.2)
+  screw_holes = hole(board.start, at: grid(center: [0, 0], count: [2, 2], step: [74, 40]), d: 3.2)
   frame heads = axis(screw_holes, at: board.start)
-  sketch chip_1_plan on xz {
-    u9 = rect(2, 2, center: [-10.00, 14.50])
-  }
-  chip_1 = extrude(chip_1_plan, 0.8, down: true)
-  sketch chip_2_plan on xz {
-    u10 = rect(2.5, 2.5, center: [-33.00, -22.00])
-  }
-  chip_2 = extrude(chip_2_plan, 0.93, down: true)
-  sketch chip_3_plan on xz {
-    q1 = rect(2.9, 2.9, center: [-19.50, -7.60])
-    q2 = rect(2.9, 2.9, center: [-23.10, -9.10])
-    q3 = rect(2.9, 2.9, center: [-16.10, 0.10])
-    q4 = rect(2.9, 2.9, center: [-31.00, 12.50])
-    u1 = rect(2.9, 2.9, center: [32.40, 0.00])
-    u2 = rect(2.9, 2.9, center: [34.00, -11.50])
-    u3 = rect(2.9, 2.9, center: [15.00, 12.50])
-    u6 = rect(2.9, 2.9, center: [-36.00, 4.50])
-    u8 = rect(2.9, 2.9, center: [-37.50, -3.50])
-  }
-  chip_3 = extrude(chip_3_plan, 1.45, down: true)
-  sketch chip_4_plan on xz {
-    f1 = rect(3.2, 1.6, center: [31.80, 3.20])
-    u4 = rect(9, 9, center: [10.00, -3.50])
-  }
-  chip_4 = extrude(chip_4_plan, 1.6, down: true)
-  sketch chip_5_plan on xz {
-    u5 = rect(4.9, 3.9, center: [-2.50, 10.00])
-    u7 = rect(4.9, 3.9, center: [-25.50, -1.00])
-  }
-  chip_5 = extrude(chip_5_plan, 1.75, down: true)
-  sketch chip_6_plan on xz {
-    sw1 = rect(4.2, 3.2, center: [32.00, -26.60])
-    sw2 = rect(4.2, 3.2, center: [24.50, -26.60])
-  }
-  chip_6 = extrude(chip_6_plan, 2.5, down: true)
-  sketch chip_7_plan on xz {
-    j1 = rect(7.4, 9, center: [41.30, 0.00])
-  }
-  chip_7 = extrude(chip_7_plan, 3.2, down: true)
-  sketch chip_8_plan on xz {
-    j9 = rect(6, 4.3, center: [-22.50, -21.50])
-  }
-  chip_8 = extrude(chip_8_plan, 4.3, down: true)
-  sketch hdr_9_plan on xz {
-    j2 = rect(2.54, 15.24, center: [-1.00, -19.50])
-    j3 = rect(5.08, 15.24, center: [17.50, -19.50])
-  }
-  hdr_9 = extrude(hdr_9_plan, 8.5, down: true)
-  // Jumper with its cap on. Reach it with the cover off.
-  sketch jumper_plan on xz { jp1 = rect(2.54, 5.08, center: [-30.00, -10.27]) }
-  jumper = extrude(jumper_plan, 9, down: true)
-  color jumper "#d9584a"
-  sketch other_10_plan on xz {
-    d5 = rect(2.5, 2, center: [-24.60, 17.70])
-    d6 = rect(2, 2.5, center: [-16.00, 16.00])
-  }
-  other_10 = extrude(other_10_plan, 1.5, down: true)
-  sketch ph_11_plan on xz {
-    j4 = rect(13.9, 7.6, center: [15.00, 24.80])
-    j5 = rect(7.9, 7.6, center: [2.40, 24.80])
-    j6 = rect(15.9, 7.6, center: [-22.70, 24.80])
-    j7 = rect(9.9, 7.6, center: [-8.20, 24.80])
-    j8 = rect(11.9, 7.6, center: [29.60, 24.80])
-  }
-  ph_11 = extrude(ph_11_plan, 6, down: true)
-  sketch ph_12_plan on xz {
-    j10 = rect(5, 7.9, center: [-39.60, 17.50])
-    j11 = rect(5, 7.9, center: [25.20, 13.00])
-    j12 = rect(5, 7.9, center: [25.20, -3.00])
-  }
-  ph_12 = extrude(ph_12_plan, 9, down: true)
-  sketch small_13_plan on xz {
-    c1 = rect(2, 1.25, center: [27.60, 3.30])
-    c2 = rect(0.8, 1.6, center: [30.40, 6.00])
-    c3 = rect(1.6, 0.8, center: [35.80, -8.80])
-    c4 = rect(1.25, 2, center: [32.90, -7.90])
-    c5 = rect(0.8, 1.6, center: [18.00, 14.40])
-    c6 = rect(0.8, 1.6, center: [13.20, 15.90])
-    c7 = rect(1.25, 2, center: [15.10, 16.10])
-    c8 = rect(0.8, 1.6, center: [6.10, 3.40])
-    c9 = rect(1.6, 0.8, center: [15.00, 2.60])
-    c10 = rect(0.8, 1.6, center: [16.10, -7.00])
-    c11 = rect(0.8, 1.6, center: [7.20, -10.40])
-    c12 = rect(1.25, 2, center: [14.50, 5.30])
-    c13 = rect(0.8, 1.6, center: [12.60, 3.40])
-    c14 = rect(0.8, 1.6, center: [16.10, -1.70])
-    c15 = rect(1.6, 0.8, center: [10.20, 2.60])
-    c16 = rect(1.6, 0.8, center: [16.90, 0.70])
-    c17 = rect(1.6, 0.8, center: [3.10, -4.50])
-    c18 = rect(2, 1.25, center: [10.10, 18.50])
-    c19 = rect(0.8, 1.6, center: [3.90, -0.40])
-    c20 = rect(0.8, 1.6, center: [-4.90, 14.40])
-    c21 = rect(0.8, 1.6, center: [-1.00, 14.40])
-    c22 = rect(1.6, 0.8, center: [3.10, -2.80])
-    c23 = rect(1.6, 0.8, center: [-5.30, 6.30])
-    c24 = rect(0.8, 1.6, center: [-33.00, 2.50])
-    c25 = rect(0.8, 1.6, center: [-35.20, 7.90])
-    c26 = rect(0.8, 1.6, center: [-37.10, 1.10])
-    c27 = rect(1.25, 2, center: [-39.30, 6.80])
-    c28 = rect(0.8, 1.6, center: [-37.20, 7.90])
-    c29 = rect(2, 1.25, center: [-19.90, -2.70])
-    c30 = rect(1.6, 0.8, center: [-22.90, 2.70])
-    c31 = rect(1.6, 0.8, center: [-28.00, -4.70])
-    c32 = rect(0.8, 1.6, center: [-30.40, -3.50])
-    c33 = rect(0.8, 1.6, center: [7.80, 3.40])
-    c34 = rect(0.8, 1.6, center: [-29.10, 18.00])
-    c35 = rect(1.6, 0.8, center: [10.20, 4.30])
-    c36 = rect(1.6, 0.8, center: [-27.20, 2.70])
-    c37 = rect(1.25, 2, center: [-13.00, 13.70])
-    c38 = rect(0.8, 1.6, center: [-9.40, 8.30])
-    c39 = rect(1.25, 2, center: [-7.50, 12.20])
-    c40 = rect(0.8, 1.6, center: [31.60, 18.00])
-    c41 = rect(0.8, 1.6, center: [-30.60, -22.20])
-    d1 = rect(0.8, 1.6, center: [37.70, -19.00])
-    d2 = rect(0.8, 1.6, center: [26.60, -13.10])
-    d3 = rect(0.8, 1.6, center: [31.00, -21.90])
-    d4 = rect(1.6, 0.8, center: [-39.40, -14.60])
-    fb1 = rect(0.8, 1.6, center: [18.00, 11.20])
-    fb2 = rect(0.8, 1.6, center: [11.10, 15.80])
-    fb3 = rect(0.8, 1.6, center: [-12.60, 17.10])
-    r1 = rect(1.6, 0.8, center: [34.30, -2.70])
-    r2 = rect(0.8, 1.6, center: [35.10, 3.40])
-    r3 = rect(0.8, 1.6, center: [36.00, -19.00])
-    r4 = rect(1.6, 0.8, center: [3.40, 2.60])
-    r5 = rect(0.8, 1.6, center: [2.20, 0.10])
-    r6 = rect(1.6, 0.8, center: [21.00, -23.00])
-    r7 = rect(1.6, 0.8, center: [25.50, -10.60])
-    r8 = rect(1.6, 0.8, center: [28.50, -21.10])
-    r9 = rect(0.8, 1.6, center: [23.00, -13.00])
-    r10 = rect(0.8, 1.6, center: [21.00, -13.00])
-    r11 = rect(0.8, 1.6, center: [9.30, 15.30])
-    r13 = rect(1.6, 0.8, center: [1.40, 13.70])
-    r14 = rect(0.8, 1.6, center: [3.90, 11.00])
-    r15 = rect(0.8, 1.6, center: [2.20, 10.20])
-    r16 = rect(1.6, 0.8, center: [-2.10, 6.20])
-    r18 = rect(0.8, 1.6, center: [-35.00, 1.10])
-    r19 = rect(0.8, 1.6, center: [-20.50, 3.20])
-    r20 = rect(0.8, 1.6, center: [-38.70, -12.10])
-    r21 = rect(1.6, 0.8, center: [-11.60, -0.30])
-    r22 = rect(1.6, 0.8, center: [-20.60, -4.70])
-    r23 = rect(0.8, 1.6, center: [-23.00, -5.50])
-    r24 = rect(1.6, 0.8, center: [-19.70, -10.50])
-    r25 = rect(0.8, 1.6, center: [-20.80, 0.00])
-    r26 = rect(0.8, 1.6, center: [-18.80, 0.20])
-    r27 = rect(0.8, 1.6, center: [-25.60, -5.40])
-    r28 = rect(1.6, 0.8, center: [-30.90, -1.10])
-    r29 = rect(0.8, 1.6, center: [-28.10, 12.40])
-    r30 = rect(2, 1.25, center: [-31.40, 9.60])
-    r31 = rect(0.8, 1.6, center: [-30.20, 1.30])
-    r32 = rect(0.8, 1.6, center: [-0.80, -0.80])
-    r33 = rect(0.8, 1.6, center: [9.20, 6.70])
-    r34 = rect(0.8, 1.6, center: [-11.10, 11.50])
-    r35 = rect(1.6, 0.8, center: [-10.20, 16.70])
-    r36 = rect(0.8, 1.6, center: [-7.70, 15.60])
-    r37 = rect(0.8, 1.6, center: [-9.40, 11.50])
-    r38 = rect(0.8, 1.6, center: [-7.60, 3.00])
-    r39 = rect(1.6, 0.8, center: [-39.80, 4.10])
-    r41 = rect(0.8, 1.6, center: [4.70, 18.00])
-    r42 = rect(1.6, 0.8, center: [1.80, 16.80])
-    r43 = rect(0.8, 1.6, center: [-27.00, -10.00])
-    r17 = rect(0.8, 1.6, center: [20.10, 5.40])
-    c42 = rect(1.25, 2, center: [-27.80, 9.10])
-    c43 = rect(1.25, 2, center: [-27.80, 5.60])
-    c44 = rect(1.6, 0.8, center: [-5.60, 18.00])
-    c45 = rect(0.8, 1.6, center: [20.20, -7.80])
-    r45 = rect(2, 1.25, center: [-23.60, 7.60])
-    r46 = rect(1.6, 0.8, center: [-26.20, -12.50])
-    r47 = rect(0.8, 1.6, center: [-42.20, 8.50])
-    r48 = rect(0.8, 1.6, center: [20.20, -4.20])
-  }
-  small_13 = extrude(small_13_plan, 0.9, down: true)
-  color chip_1 "#5a5f66"
-  color chip_2 "#5a5f66"
-  color chip_3 "#5a5f66"
-  color chip_4 "#5a5f66"
-  color chip_5 "#5a5f66"
-  color chip_6 "#5a5f66"
-  color chip_7 "#5a5f66"
-  color chip_8 "#5a5f66"
-  color hdr_9 "#5a5f66"
-  color other_10 "#5a5f66"
-  color ph_11 "#ece7da"
-  color ph_12 "#ece7da"
-  color small_13 "#b9a98a"
+  sketch usb_plan on xz { usb = rect(7.4, 9, center: [-37.3, 0]) }
+  usb = extrude(usb_plan, 3.2, down: true)
+  sketch plugs_plan on xz { plugs = repeat(rect(12, 7.6), at: row(from: [-26, 18.8], to: [26, 18.8], count: 5)) }
+  plugs = extrude(plugs_plan, 6, down: true)
+  sketch tall_plan on xz { tall = repeat(rect(5, 7.9), at: [[0, -4], [10, -4], [20, -4]]) }
+  tall = extrude(tall_plan, 9, down: true)
+  sketch chip_plan on xz { chips = rect(9, 9, center: [-14, 0]) }
+  chips = extrude(chip_plan, 1.6, down: true)
+  color usb "#5a5f66"
+  color chips "#5a5f66"
+  color plugs "#ece7da"
+  color tall "#ece7da"
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
