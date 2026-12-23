@@ -29,6 +29,13 @@ expected case: photodiode, stray 58.3 nW, noise 0.0537 nA (light 17%, flicker 0%
     city air, sulfate-like   all   +3% (chance 1%)   per class 9086/8997 3102/2938 384/255 16/16 10/13 6/5 0/0
     smoke                    all  -10% (chance 1%)   per class 7713/8812 3745/3944 502/494 2/2 0/0 0/0 0/0
     dust                     all   +3% (chance 2%)   per class 1862/1824 608/567 152/127 306/292 145/161 40/46 2/7
+  particle mass, reported against true (chance error of one hour, of one minute)
+    clean room               PM1   -6% of    0.0 ug/m3 (2%, 18%)   PM2.5   -5% of    0.0 ug/m3 (3%, 22%)   PM10   -5% of    0.0 ug/m3 (3%, 22%)
+    city air                 PM1  -17% of   11.5 ug/m3 (0%, 1%)   PM2.5  -16% of   13.8 ug/m3 (0%, 2%)   PM10   -5% of   46.3 ug/m3 (2%, 18%)
+    city air, moist          PM1  -32% of   11.6 ug/m3 (0%, 1%)   PM2.5  -29% of   14.1 ug/m3 (0%, 2%)   PM10  -14% of   46.4 ug/m3 (2%, 18%)
+    city air, sulfate-like   PM1   -8% of   11.6 ug/m3 (0%, 1%)   PM2.5   -7% of   14.0 ug/m3 (0%, 2%)   PM10   +1% of   47.7 ug/m3 (2%, 18%)
+    smoke                    PM1  -14% of  101.8 ug/m3 (0%, 0%)   PM2.5  -13% of  108.5 ug/m3 (0%, 0%)   PM10  -13% of  108.5 ug/m3 (0%, 0%)
+    dust                     PM1   -5% of    2.9 ug/m3 (0%, 2%)   PM2.5   -1% of   29.2 ug/m3 (0%, 4%)   PM10  -18% of  565.0 ug/m3 (1%, 6%)
 
 bad case: photodiode, stray 583 nW, noise 0.12 nA (light 34%, flicker 49%, amplifier 17%, converter 0%), threshold 0.678 nA or 5.7 noise widths (5.7 would do), flash 17 us
   smallest size, um: calibration spheres 0.198, outdoor 0.208, sulfate-like 0.204, moist 0.217, mineral dust 0.204, soot-like 0.160
@@ -50,6 +57,13 @@ bad case: photodiode, stray 583 nW, noise 0.12 nA (light 34%, flicker 49%, ampli
     city air, sulfate-like   all   -7% (chance 1%)   per class 7873/9079 3258/3046 369/245 20/20 10/10 1/1 0/0
     smoke                    all  -16% (chance 1%)   per class 6838/8723 3688/3868 492/490 5/5 0/0 0/0 0/0
     dust                     all   -5% (chance 2%)   per class 1593/1778 635/602 159/142 281/268 152/155 46/63 1/4
+  particle mass, reported against true (chance error of one hour, of one minute)
+    clean room               PM1   -9% of    0.0 ug/m3 (2%, 19%)   PM2.5   -8% of    0.0 ug/m3 (3%, 23%)   PM10   -8% of    0.0 ug/m3 (3%, 23%)
+    city air                 PM1  -26% of   11.5 ug/m3 (0%, 1%)   PM2.5  -23% of   13.8 ug/m3 (0%, 3%)   PM10  -10% of   39.5 ug/m3 (2%, 18%)
+    city air, moist          PM1  -39% of   11.6 ug/m3 (0%, 1%)   PM2.5  -36% of   13.7 ug/m3 (0%, 3%)   PM10  -15% of   47.5 ug/m3 (2%, 18%)
+    city air, sulfate-like   PM1  -16% of   11.5 ug/m3 (0%, 1%)   PM2.5  -14% of   13.8 ug/m3 (0%, 3%)   PM10   -2% of   45.4 ug/m3 (2%, 18%)
+    smoke                    PM1  -18% of  101.6 ug/m3 (0%, 0%)   PM2.5  -17% of  108.1 ug/m3 (0%, 0%)   PM10  -17% of  108.2 ug/m3 (0%, 0%)
+    dust                     PM1  -12% of    2.9 ug/m3 (0%, 2%)   PM2.5   -1% of   28.9 ug/m3 (0%, 4%)   PM10  -19% of  538.7 ug/m3 (1%, 6%)
 
 Pass or fail, expected case, required 0.2 to 10 um
   pass  smallest size, um                           0.181   at most 0.2

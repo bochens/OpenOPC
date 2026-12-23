@@ -68,9 +68,16 @@ Steady stray light also uses up part of each amplifier's range. The result says 
 | Smallest size | half of the particles are counted, and at least half at every larger size. The threshold allows one false count in 5 minutes, about 6 times the noise | outdoor particles, expected case: at or below the required size |
 | Largest size | 95 of 100 flashes stay within what the electronics can measure, on the signal used for size (Trio: on three signals) | outdoor particles: at or above the required size |
 | Size error | 1,500 equal particles at random places in the air stream, with noise | outdoor particles: the middle result is within 20% at every tested size in the range |
-| Sizes told apart | smallest ratio between two sphere sizes that can be sorted 90% right | 1.6 or less, so that neighbouring size classes stay separate |
+| Sizes told apart | smallest ratio between two sphere sizes that can be sorted 90% right | 1.6 or less, so that neighbouring size classes stay separate. An instrument with wider classes of its own (`classes`) only has to tell those apart |
 | Dense air | flashes in random order, with overlaps, at 100 to 10,000 particles per cm3 | at most 10% missed at 1,000 per cm3 |
 | Known mixtures | made-up clean, city, smoky and dusty air, from flash to size classes | the count from the smallest required size up is within 20% |
+| Particle mass | PM1, PM2.5 and PM10 in the same air, added up particle by particle | reported for all four. Only an instrument made for PM10 (`claims_pm`) must pass: PM10 within 50% |
+
+**How mass is counted.** Every particle weighs 1.65 g/cm3. PM10 counts half of the mass at 10 um of air-equivalent size, which is a real
+size of 7.8 um at that density, and the edge is soft. Nothing is added for particles that are too small to see, and no factor is fitted.
+So all four read low, and most of all in smoke. Losses of large particles on the way in, and their higher speed, are included where the
+instrument gives them (`gets_in`, `faster`). The result also says how much chance alone changes it in one minute and in one hour,
+because PM10 comes from few large particles. The 50% limit is the uncertainty that EU rules allow for an indicative PM measurement.
 
 **How a size is read.** One signal: from its average height for outdoor particles. Several signals: every size and index that could give
 them is weighed, and the average size is taken. An instrument can set `fit_from`: below that size only one signal is used, because the
@@ -82,7 +89,7 @@ rule in Python. Where an instrument's firmware exists, its own code is also run 
 
 ## What this does not test
 
-- particles lost in the inlet and tubes. A spread of air speeds is included, but not that the slow edge of a stream is also the dim
+- particles lost in the inlet and tubes, except in the mass test and only where the instrument gives numbers. A spread of air speeds is included, but not that the slow edge of a stream is also the dim
   edge of the light, or that large particles lag behind fast air (Trio)
 - real laser spots, dirt, wrong focus and parts out of place
 - a real instrument's calibration. Sizes here assume that it was set perfectly with known particles
