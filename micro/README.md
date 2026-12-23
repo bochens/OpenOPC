@@ -99,8 +99,8 @@ This holds from 0.75 to 1.3 times the design air speed. We claim nothing for fas
 
 ## What has been tested, and how
 
-Everything below was tested on drawings, circuit files and code. STEP file `10a31255a895`, main board `029a3492` (the first digits of
-each file's SHA-256).
+Everything below was tested on drawings, circuit files and code. The versions are STEP file `10a31255a895` and main board
+`029a3492` (the first digits of each file's SHA-256). The laser safety check on paper was done on these two as well. Change either, and it has to be done again.
 
 | Test | Result | Main number | Script |
 | --- | --- | --- | --- |
@@ -141,6 +141,7 @@ These steps were tried only in the 3D model. Read them all before you start.
 torch behind each part in a dark room. No light may come through.
 
 **Fan cable.** A fuse (0.125 A) and a resistor (18 ohm, 3 W, fusible) go into the fan's plus wire, first the plug, then the fuse, then the resistor.
+Both lie in the pocket under the main board, beside the fan.
 
 - Leave no sharp solder ends. Put two layers of heat shrink over the fuse, the resistor and both ends, at least 5 mm past each joint.
 - Give the cable its own tie right behind the fan plug. Don't share the laser cable's tie or sleeve.
@@ -170,22 +171,25 @@ The mirror and the photodiode have no adjusters, so these limits matter: mirror 
 
 ### Tests for builders, before the laser is plugged in
 
-**These have only been simulated.** Fit a 100 ohm resistor in place of the laser, between pins 1 and 3 of J6, and load `interlock_test.bin`, which
+**These have only been simulated.** Fit a 47 ohm, 1/4 W resistor in place of the laser, between pins 1 and 3 of J6, and load `interlock_test.bin`, which
 is built with the [firmware](firmware/README.md). **It may only ever run with the resistor, never with the laser,** because it keeps the laser lines switched on.
 
 1. Cover open, 10 kohm from TP4 to ground: TP4 must read below 0.5 V, and the red light D4 must stay dark.
-2. Cover open, 5 V fed into TP4 through 10 ohm: the voltage across the 100 ohm resistor must stay below 0.2 V. Take the wire off afterwards.
-3. Cover closed, current flowing: open each cover switch by itself, then the trap switch. The current must stop each time.
+2. Cover open, 5 V fed into TP4 through 10 ohm: the voltage across the 47 ohm resistor must stay below 0.1 V. Take the wire off afterwards.
+3. Cover closed, current flowing: open each cover switch by itself, then the trap switch. The current must stop each time. Repeat this whenever the trap has been out,
+   because the program can't notice a trap switch that is stuck.
 4. Power off, meter across each part: R19 and R41 above 20 kohm, R42 and R49 above 10 kohm.
 5. Meter on each switch: pins 1 and 2 must connect when it is pressed.
 6. Lift the cover slowly and measure right above each cover switch. Each must open before the cover has risen **1.7 mm** there.
-7. The trap switch must be closed with the trap in place, and must open when the trap's arm is bent away by 1.7 mm. If a switch doesn't close, a thin shim under its pad is allowed.
+7. The trap switch must be closed with the trap in place, and must open when the trap's arm is bent away by 1.7 mm. Repeat this too whenever the trap has been out. If a switch doesn't close, a thin shim under its pad is allowed.
 8. Find out with a diode tester which laser pin is joined to its case. If the cathode is, that is the better case. If the anode is, the metal holder carries the supply voltage: insulate all of it, keep every
    metal part 3 mm away, insulate the temperature sensor too, and check with a meter that the holder touches nothing.
 
 Then follow the firmware's own [list for the real board](firmware/README.md#what-only-the-real-board-can-show).
 
 ### Focus and aim
+
+**Put on laser glasses with OD 2 or more from 650 to 665 nm before the power goes on. Keep them on until step 4 has shown less than 0.2 mW everywhere.**
 
 Only with the cover closed, except to turn something, and **with all power unplugged while you turn it**. Never look into the funnel.
 
