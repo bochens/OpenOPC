@@ -1,0 +1,12 @@
+partdown 2
+part "Silicone behind the nozzle" {
+  material "Silicone" (density: 0.0011 g/mm3)
+  color "#17181a"
+  // Black silicone on the back face and round the last millimetre of the thread, put on before the nozzle goes in.
+  // Otherwise air slips past the nozzle's hole. Keep the hole free.
+  sketch thread_plan on xy(14) { thread = rect(6.2, 5.25, center: [0, -0.425]) - circle(d: 6) }
+  thread_ring = extrude(thread_plan, 0.65)
+  sketch end_plan on xy(14.5) { end = circle(d: 6) - circle(d: 3) }
+  end_ring = extrude(end_plan, 0.15)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

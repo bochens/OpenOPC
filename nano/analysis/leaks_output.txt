@@ -1,0 +1,7 @@
+Air that starts where the jet crosses the light, with the nozzle and the passage to the fan plugged
+case                                               fills, mm3  gets to the board   gets outside
+as drawn                                                  627                 no             no
+without: Photodiode foam                                 6745                YES            YES
+without: Silicone behind the nozzle                      6741                YES            YES
+without: Silicone around the glass rod                   6746                YES            YES
+without: Silicone under the light path cover             6747                YES            YES

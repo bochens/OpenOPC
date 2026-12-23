@@ -1,0 +1,14 @@
+partdown 2
+part "Photodiode foam" {
+  material "Foam" (density: 0.0002 g/mm3)
+  color "#17181a"
+  // A frame of 0.8 mm closed-cell foam, 6 x 6.5 mm with a 4.2 x 4.7 mm hole, squeezed to 0.54 mm by the circuit board.
+  // It keeps air that comes in round the plug out of the light path. Stick it on the step around the photodiode's window.
+  sketch plan on xz(-3.89) { ring = rect(6, 6.5, center: [2.2, -0.475]) - rect(4.2, 4.7, center: [2.2, -0.475]) }
+  ring = extrude(plan, 0.54)
+  sketch under_plan on xz(-3.35) { under = rect(2.4, 6.5, center: [2.2, -0.475]) - rect(4.2, 4.7, center: [2.2, -0.475]) }
+  under_legs = extrude(under_plan, 0.25)
+  sketch legs_plan on xz(-3.55) { legs = rect(1.5, 7, center: [2.2, -0.475]) }
+  legs = cut(legs_plan, depth: 0.25)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
