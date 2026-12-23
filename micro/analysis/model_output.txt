@@ -1,0 +1,76 @@
+1. Laser: 54 mW at the jet, sheet half-widths 1.04 mm x 18.4 um, peak 1.81e-06 W/um2
+   brightness at the slot's long edge 74%, at its ends 54%
+   pulse 9 us (1/e2) at 4 m/s
+
+2. Where the lens looks from. Largest drop: how far the signal falls back as size grows (1.00 is best)
+   Other columns: same size but index 1.45, signal compared with PSL
+   45 deg: 0.3 um 9.1 nA, 1 um 270 nA, 40 um 175 uA, largest drop 1.26 / 1.10 / 1.17, 1.45 at 0.5, 1, 2, 5, 20 um: 0.67 1.44 0.80 1.03 1.03
+   50 deg: 0.3 um 8.5 nA, 1 um 192 nA, 40 um 146 uA, largest drop 1.10 / 1.01 / 1.04, 1.45 at 0.5, 1, 2, 5, 20 um: 0.69 1.35 0.95 0.98 0.98
+   55 deg: 0.3 um 7.9 nA, 1 um 143 nA, 40 um 120 uA, largest drop 1.03 / 1.00 / 1.01, 1.45 at 0.5, 1, 2, 5, 20 um: 0.71 1.16 0.94 0.93 0.93
+   60 deg: 0.3 um 7.3 nA, 1 um 115 nA, 40 um 98 uA, largest drop 1.05 / 1.00 / 1.02, 1.45 at 0.5, 1, 2, 5, 20 um: 0.72 0.94 0.89 0.90 0.88
+   70 deg: 0.3 um 6.2 nA, 1 um 89 nA, 40 um 62 uA, largest drop 1.13 / 1.11 / 1.04, 1.45 at 0.5, 1, 2, 5, 20 um: 0.76 0.71 1.07 0.86 0.80
+   80 deg: 0.3 um 5.1 nA, 1 um 65 nA, 40 um 39 uA, largest drop 1.19 / 1.22 / 1.08, 1.45 at 0.5, 1, 2, 5, 20 um: 0.78 0.78 0.92 0.82 0.75
+   90 deg: 0.3 um 4.1 nA, 1 um 42 nA, 40 um 24 uA, largest drop 1.35 / 1.41 / 1.14, 1.45 at 0.5, 1, 2, 5, 20 um: 0.74 0.85 0.93 0.82 0.73
+
+3. Signal at the brightest point, nA (PSL / index 1.45 / dust 1.52+0.003i)
+     0.3 um        7.9       4.5       6.0
+     0.4 um       32.1      19.4      25.6
+     0.5 um       58.9      41.6      49.8
+     1.0 um      142.5     165.1     152.6
+     2.5 um      647.2     513.7     567.9
+     5.0 um     2098.7    1961.7    1704.4
+    10.0 um     7954.8    7385.4    5058.6
+    20.0 um    30578.8   28419.0   13272.5
+    40.0 um   119929.0  111367.3   28577.8
+
+4. Noise of the summed three middle elements, nA (75 pF each, about 5 V bias), and 5-sigma size at average brightness
+   0.5 uW stray light           0.50 nA   PSL 0.26 um, index 1.45 0.29 um
+   2 uW                         0.54 nA   PSL 0.26 um, index 1.45 0.29 um
+   5 uW                         0.62 nA   PSL 0.27 um, index 1.45 0.29 um
+   2 uW and 0.2% laser flicker  1.69 nA   PSL 0.32 um, index 1.45 0.36 um
+   shared pin, 33 kohm, 1200 pF: 4.4 nA, full scale 3 V = 91 uA
+
+5. Small-particle zone: the middle element must be the brightest. Area should not change with size
+   image x1  size um:                0.3   0.35    0.5      1      2      5
+      three elements, area mm2:     1.06   1.11   1.26   1.18   1.23   1.24
+      plain slit instead, mm2:      1.04   1.46   1.98   2.26   2.40   2.86
+      signal spread (half 16-84%):   17%    17%    17%    17%    17%    17%
+   image x2  size um:                0.3   0.35    0.5      1      2      5
+      three elements, area mm2:     0.55   0.57   0.66   0.64   0.64   0.67
+      plain slit instead, mm2:      0.57   0.88   1.31   1.58   1.69   2.15
+      signal spread (half 16-84%):   16%    14%    15%    16%    16%    16%
+
+6. Particles above about 1 um: total light from the whole slot, read on the shared pin
+   image x1   1.0 um: middle signal 90 nA, spread by height 26%, by pulse area 18%, so about 25% in size
+   image x1   2.5 um: middle signal 413 nA, spread by height 25%, by pulse area 18%, so about 9% in size
+   image x1  10.0 um: middle signal 5063 nA, spread by height 24%, by pulse area 17%, so about 9% in size
+   image x1  30.0 um: middle signal 42968 nA, spread by height 25%, by pulse area 18%, so about 9% in size
+   image x2  10.0 um: middle signal 4005 nA, spread by height 47%, by pulse area 29%, so about 15% in size
+
+7. Reported size with a PSL calibration, percent error
+   index 1.45         0.3 um -10  0.5 um -12  1 um +17  2 um -1  5 um -4  10 um -4  20 um -4  30 um -4
+   dust 1.52+0.003i   0.3 um -5  0.5 um -5  1 um +13  2 um -8  5 um -10  10 um -21  20 um -35  30 um -45
+
+8. Air through the light
+   whole slot 16.0 cm3/s (0.96 L/min); small-particle zone 1.18 mm2, 4.7 cm3/s (0.28 L/min)
+     100 particles/cm3 above 0.3 um: 1.9% of pulses touched by another
+     300 particles/cm3 above 0.3 um: 5.7% of pulses touched by another
+     600 particles/cm3 above 0.3 um: 11.0% of pulses touched by another
+    1000 particles/cm3 above 0.3 um: 17.7% of pulses touched by another
+    2000 particles/cm3 above 0.3 um: 32.3% of pulses touched by another
+   10 um and up at 0.01 /cm3: 6.7 counted a minute, so +/-12% in 10 minutes
+   at 0.001 /cm3: 0.7 counted a minute, so +/-39% in 10 minutes
+
+9. Concentration from time in the light: C = sum of crossing times / (run time x lit volume)
+   air at 2 m/s: true 104, from time in light 106, assuming 4 m/s 50 /cm3 (0.0% of fits failed)
+   air at 4 m/s: true 104, from time in light 106, assuming 4 m/s 100 /cm3 (0.0% of fits failed)
+   air at 6 m/s: true 104, from time in light 106, assuming 4 m/s 150 /cm3 (0.0% of fits failed)
+
+10. Pressure, inlet slot 40 mm tall
+   0.8 mm slot: friction 54 Pa + getting up to speed 14 Pa = 69 Pa. Blower gives 140 Pa at zero flow
+   still air, largest size drawn in properly (Agarwal and Liu): 33 um at density 1, 20 um at density 2.6
+   share drawn in with a level wind across the slot (Hangal and Willeke, density 1; rough for a slot)
+      2 m/s: 2.5 um 99%  5 um 93%  10 um 51%  20 um 0%
+      4 m/s: 2.5 um 89%  5 um 58%  10 um 0%  20 um 0%
+      8 m/s: 2.5 um 53%  5 um 0%  10 um 0%  20 um 0%
+   stopping distance at 4 m/s: 10 um 1.2 mm, 40 um 20 mm

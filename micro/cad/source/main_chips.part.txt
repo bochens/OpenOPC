@@ -1,0 +1,8 @@
+partdown 2
+part "Main board chips" {
+  color "#3a3d42"
+  bought
+  // Shapes and places from the routed board's own file.
+  body = import("board_main_chips.step")
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

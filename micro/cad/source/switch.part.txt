@@ -1,0 +1,19 @@
+partdown 2
+part "Cover switch" {
+  mass 1 g
+  color "#5d6470"
+  bought
+  designation "Omron D2F-L"
+  // Its lever trips 6.8 mm above the hole centres, give or take 1.5 mm from one switch to the next, so its height is set by hand.
+  // Drawn pressed by the cover, 0.5 mm past an average trip point.
+  sketch body_plan on xz { body = rect(12.8, 6.5, center: [0, 3.25]) - circle(d: 2, center: [-3.25, 1.5]) - circle(d: 2, center: [3.25, 1.5]) }
+  body = extrude(body_plan, 5.8)
+  sketch plunger_plan on xy(6) { plunger = rect(1.6, 3, center: [-1.5, -2.9]) }
+  plunger = extrude(plunger_plan, 1.55)
+  sketch lever_plan on xy(7.5) { lever = rect(12, 3.4, center: [0.4, -2.9]) }
+  lever = extrude(lever_plan, 0.3)
+  sketch hinge_plan on xy(6) { hinge = rect(0.8, 3.4, center: [6, -2.9]) }
+  hinge = extrude(hinge_plan, 1.8)
+  color plunger "#d9584a"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

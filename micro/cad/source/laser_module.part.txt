@@ -1,0 +1,14 @@
+partdown 2
+part "Laser module, 658 nm" {
+  material "360 brass"
+  color "#cfae5b"
+  bought
+  // rough: 12 x 30 holder with a lens on an M9 x 0.5 thread. The lens can stand out of the front by a few mm.
+  param length: length = 30 in 25..60 "Length"
+  // The origin is the front face, light leaves toward +X.
+  sketch body_half on xy { half = polygon([[0, 0.8], [-1.5, 3], [-1.5, 4.4], [0, 4.4], [0, 5.5], [-0.5, 6], [-length, 6], [-length, 0], [-6, 0], [-6, 0.8]]) }
+  body = revolve(body_half, axis: x)
+  sketch pins_plan on yz(-length) { pins = repeat(circle(d: 0.9), at: ring(center: [0, 0], d: 3, count: 3)) }
+  pins = extrude(pins_plan, 5, down: true)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

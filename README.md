@@ -61,6 +61,8 @@ which ends inside the box, and leaves through slots in the floor. The box has no
 - `firmware/`: program for the main board, tested only on simulated signals, see
   its [README](firmware/README.md)
 - `bom/`: parts list with prices from December 2026
+- `micro/`: OpenOPC Micro, a second instrument with a fan instead of a pump and a wider size
+  range. A calculated concept with a 3D model, see its [README](micro/README.md)
 
 ### Run the model
 

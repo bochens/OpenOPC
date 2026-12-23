@@ -1,0 +1,14 @@
+partdown 2
+part "Set screw" {
+  material "304 stainless"
+  color "#aeb4ba"
+  bought
+  designation "ISO 4026 M3"
+  param length: length = 5 in 3..12 "Length"
+  // The origin is at the outer end, the screw points down.
+  sketch shank_plan on xy { shank = circle(d: 2.94) }
+  shank = extrude(shank_plan, length, down: true)
+  sketch key_plan on xy { key = ngon(6, across: 1.5) }
+  key = cut(key_plan, depth: 1.5)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

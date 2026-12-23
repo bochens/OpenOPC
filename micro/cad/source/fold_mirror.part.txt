@@ -1,0 +1,10 @@
+partdown 2
+part "Fold mirror" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#d3dbe2"
+  bought
+  // Front-coated, 12.5 across. The origin is the middle of its shiny face, which looks along -Z.
+  sketch plan on xy { disc = circle(d: 12.5) }
+  disc = extrude(plan, 3)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,8 @@
+partdown 2
+part "Main board cable plugs" {
+  color "#d8d2c2"
+  bought
+  // Drawn from the maker's drawing, because the routed board's file has no shape for it.
+  body = import("board_main_plugs.step")
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
