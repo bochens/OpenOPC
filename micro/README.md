@@ -19,15 +19,14 @@ about 0.3 µm up to coarse dust, in a box a little over half the volume of OpenO
 
 | | |
 | --- | --- |
-| Size | 99 x 114 x 68 mm. 138 mm long with the ears, 85 mm tall with the inlet, 110 mm with the wind head |
+| Size | 99 x 114 x 68 mm. 138 mm long with the ears, 81 mm tall with the inlet |
 | Mounting | flat base, four slotted ears for M4 screws, hole centres 73 x 126 mm, reached from above |
 | Air in | 14 mm round stem on top. It passes through a 16 mm hole in a panel up to 5 mm thick, and a soft collar seals against the panel from below. Mount it with the inlet pointing up |
-| Wind head | for outdoor use, slides onto the stem, sits on the panel, and is held by one M3 set screw. Keep it on indoors too, because it also covers the slot |
 | Air out | stub at the front for soft hose with a 10 mm bore. Lead it out of the enclosure, or the same air may be drawn in again |
 | Power and data | locking 6-way JST GH socket at the front: 5 V, ground, serial out, serial in, trigger out, ground |
 | USB-C | on the right side, for setting up and updates |
 
-The fan has little pressure to spare, about 65 Pa beyond what the slot needs at best. Use short, wide hose
+The fan has little pressure to spare, about 70 Pa beyond what the slot needs at best. Use short, wide hose
 on the outlet, and don't connect the inlet to a pressurised line.
 
 The host socket is wired to the EXPANSION header of the main board. Power fed in there
@@ -100,9 +99,8 @@ Whatever holds the camera must close the lens bore as tightly as the detector bo
 - If the mirror is missing, the beam meets a metal disc behind it. If the whole cell
   is missing, it meets a metal plate inside the cover. Another metal plate sits behind the beam trap.
 - The cover overlaps the base by 6 mm, and by 4.3 mm at the host socket and air outlet.
-- The slot in the inlet is narrow and deep, so from the crossing point it only looks at the
-  underside of the wind head's cap. **Without the wind head it looks straight up and out.**
-  Then put nothing in the slot, and never look down it while the counter has power.
+- The slot in the inlet is narrow and deep, but from the crossing point it looks straight up and
+  out. Put nothing in it, and never look down it while the counter has power.
 
 ## Calculated performance
 
@@ -114,7 +112,7 @@ Whatever holds the camera must close the lens bore as tightly as the detector bo
 | Air through the light | 0.96 L/min for large particles, 0.28 L/min for small ones |
 | Smoke, 1000 particles/cm³ above 0.3 µm | 5 to 7% of particles missed, within about 2% after correction |
 | Smoke, 4000 particles/cm³ | about 20% missed, within about 8% after correction |
-| 10 µm particles in a 2, 4 and 8 m/s wind, with the wind head | about 94%, 71% and 23% drawn in |
+| 10 µm particles in wind | about half drawn in at 2 m/s, almost none at 4 m/s |
 | Parts for the first one, without boards | about $395 |
 
 The parts list is [parts.csv](parts.csv), with prices from December 2026. The photodiode
@@ -122,10 +120,8 @@ row's price is a guess, because no shop price was found.
 
 ## Known weak points
 
-- **Wind.** The bare slot draws in about half of the 10 µm particles in a 2 m/s wind and almost none at
-  4 m/s. The wind head slows the air around the slot to about a quarter. Its numbers come from
-  textbook formulas for screens and rods, so they are rough. Particles of 20 µm are still
-  lost in wind.
+- **Wind.** The slot draws in about half of the 10 µm particles in a 2 m/s wind and almost none at
+  4 m/s. In still air this is not a problem. Outdoors, large particles will be undercounted.
 - **Thick smoke.** Flashes overlap. The program has to split them and correct for the rest,
   as `analysis/overlap.py` does. That runs on a computer so far, not on the instrument. Overlap also
   makes some particles look too large: about 6% of them at 1000 particles/cm³ and over
