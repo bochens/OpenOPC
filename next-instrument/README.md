@@ -20,6 +20,9 @@ python shapes.py               # odd-shaped particles, needed by experiments.py
 python experiments.py          # all tests, about 30 minutes on 4 cores
 python sensors.py              # photodiodes against photomultipliers
 python signal_levels.py
+python flight_time.py         # aerodynamic sizing with fast air
+python fast_air.py            # what fast air costs in signal
+python roundness.py           # how sensitive the left-right shape check is
 ```
 
 Tables are written to `analysis/results/`. Sizes are in µm and errors in percent.
