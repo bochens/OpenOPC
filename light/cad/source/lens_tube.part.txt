@@ -24,12 +24,14 @@ part "Lens tube" {
   slits = cut(slit_plan, depth: 18.2)
   sketch last_slit_plan on yz(25.8) { last_slit = rect(4.6, 1.8) }
   last_slit = cut(last_slit_plan, depth: 6)
-  // Groove for a 15 x 1.5 O-ring. Without it, room air could leak past the tube and be counted as sample.
-  sketch seal_half on xy { groove = polygon([[13.1, 7.85], [14.9, 7.85], [15.6, 9.5], [12.4, 9.5]]) }
+  // Groove for a 15 x 2 O-ring. Without it, room air could leak past the tube and be counted as sample.
+  // The thick ring still seals when the clamp screw pushes the tube to one side of its bore.
+  sketch seal_half on xy { groove = polygon([[12.7, 7.6], [15.3, 7.6], [15.9, 9.5], [12.1, 9.5]]) }
   seal = cut(seal_half, axis: x)
   // The depth gauge's tongue fits this notch, to set the turn of the tube.
   sketch notch_plan on yz(-3.6) { notch = rect(2.4, 4, center: [0, -8]) }
   notch = cut(notch_plan, depth: 3)
   frame print_bed = place(origin: [25.5, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame ring_seat = place(origin: [14, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

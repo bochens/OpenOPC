@@ -82,6 +82,7 @@ part "Optics block" {
   mirror_groove = cut(mirror_groove_plan, depth: 2.2)
   sketch board_groove_plan on xz(board_face) { groove = circle(d: 18.4) - circle(d: 14.4) }
   board_groove = cut(board_groove_plan, depth: 1.1)
+  frame board_ring_seat = place(origin: [0, 0.55 - board_face, 0], z: [0, -1, 0], x: [1, 0, 0])
 
   // Holes for M3 heat-set inserts that hold the mirror cell.
   cell_holes = hole(chamber.near([18, mirror_face, 0]), at: grid(center: [0, 0], count: [2, 2], step: [31, 31]), d: 4, depth: 8)

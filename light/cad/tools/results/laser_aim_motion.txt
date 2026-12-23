@@ -3,6 +3,7 @@ side +1.0 up +0.0 degrees: light +1.19 side +0.00 up | screws +0.22 -0.22, plung
 side +0.7 up +0.7 degrees: light +0.84 side +0.62 up | screws -0.00 -0.31, plungers have 0.44 left | Laser sleeve to Optics block 0.16; Laser cooling strip to Optics block 0.28; Focus wheel to Optics block 0.30
 side +0.0 up +1.0 degrees: light +0.00 side +0.87 up | screws -0.22 -0.22, plungers have 0.53 left | Laser sleeve to Optics block 0.16; Laser cooling strip to Optics block 0.28; Focus wheel to Optics block 0.35
 side -0.7 up +0.7 degrees: light -0.84 side +0.62 up | screws -0.31 -0.00, plungers have 0.44 left | Laser sleeve to Optics block 0.16; Laser cooling strip to Optics block 0.28; Focus wheel to Optics block 0.30
+Moving: Focus wheel, Laser cooling strip, Laser module, 658 nm, Laser sleeve, Laser temperature sensor, Set screw, Set screw
 side -1.0 up +0.0 degrees: light -1.19 side +0.00 up | screws -0.22 +0.22, plungers have 0.53 left | Laser sleeve to Optics block 0.16; Focus wheel to Optics block 0.30; Laser cooling strip to Optics block 0.31
 side -0.7 up -0.7 degrees: light -0.84 side -0.62 up | screws +0.00 +0.31, plungers have 0.44 left | Laser sleeve to Optics block 0.16; Focus wheel to Optics block 0.30; Laser cooling strip to Optics block 0.37
 side -0.0 up -1.0 degrees: light -0.00 side -0.87 up | screws +0.22 +0.22, plungers have 0.53 left | Laser sleeve to Optics block 0.16; Focus wheel to Optics block 0.30; Laser cooling strip to Optics block 0.44

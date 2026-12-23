@@ -415,6 +415,24 @@ def prints(plan, parts, bad, out, path):
         cannot_tell=["Whether bridges sag on a real printer"]), files
 
 
+def by_place(parts, where):
+    """Rename parts that the plan knows by their place (centre of the bounding box). The rest of that kind get the numbers left over."""
+    def centre(p):
+        b = np.array(p.bounding_box())
+        return (b[:3] + b[3:]) / 2
+    kinds = {n.split(" #")[0] for n in where}
+    loose = {n: centre(p) for n, p in parts.items() if n.split(" #")[0] in kinds}
+    new = {}
+    for name, at in where.items():
+        near = min(loose, key=lambda n: np.linalg.norm(loose[n] - at), default=None)
+        if near and np.linalg.norm(loose[near] - at) < 1:
+            new[near] = name
+            loose.pop(near)
+    for i, n in enumerate(loose):
+        new[n] = f"{n.split(' #')[0]} #{900 + i}"               # not in the plan, so the assembly test will say so
+    return {new.get(n, n): p for n, p in parts.items()}, new
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("plan")
@@ -427,6 +445,8 @@ if __name__ == "__main__":
     plan = importlib.import_module(f"plans.{o.plan}")
     path = pathlib.Path(o.step) if o.step else ROOT / plan.STEP_FILE
     parts, bad = manifolds(path)
+    parts, new = by_place(parts, getattr(plan, "WHERE", {}))
+    bad = [(new.get(b[0], b[0]), *b[1:]) for b in bad]
     lost = [n for n in plan.SKIP if n not in parts]
     if lost:
         print(f"note: the plan leaves out parts that are not in the drawing: {', '.join(lost)}")

@@ -29,6 +29,9 @@ python tools/openopc.py --port NAME send set monitor 2
 python tools/openopc.py --port NAME log data --pulses raw
 ```
 
+`set monitor 2` switches off the check of the laser monitor photodiode, which saves you the
+setup steps here. **Use it only with `simulate`, never on a board with a laser fitted.**
+
 ## Build and load
 
 Install `arm-none-eabi-gcc` with newlib. The first build downloads three
@@ -83,12 +86,13 @@ test of the switches covers both cases.
 Settings can't be changed while the laser is on. Give plain numbers: `80mA` is
 refused.
 
-Before the laser may go above 71 mA you must say whether the photodiode at the
-beam trap is fitted: `set monitor 1` if it is, `set monitor 2` if not. If it is,
-store its signal on the way up, together with section 7 of `SAFETY.md`:
+The housing always has the laser monitor photodiode, at the beam trap. Before the
+laser may go above 71 mA you must confirm that it is fitted, with `set monitor 1`.
+**Never send `set monitor 2` with a laser fitted**: it switches the monitor's check
+off. Then store its signal on the way up, together with section 7 of `SAFETY.md`:
 
-1. With the laser off, `set hold_light 0` and `save`, so that nothing trims the
-   current.
+1. With the laser off, `set monitor 1`, `set hold_light 0` and `save`, so that
+   nothing trims the current.
 2. `laser on 71`. Search for leaking light. Only when that has passed, send
    `laser monitor store`.
 3. Do the same in steps of 10 mA, up to 130 mA. Let the laser warm up for
@@ -143,9 +147,8 @@ remain.
 **Concentration.** Counts are divided by the measured air volume and by the
 share of time in which the detector was free to see a new particle.
 
-**Steady light.** With the photodiode fitted, the current is trimmed slowly, by
-0.2 mA per second at most, so that its reading stays at the stored value. This
-makes up for the laser getting weaker as it warms or ages. It doesn't need to
+**Steady light.** The current is trimmed slowly, by 0.2 mA per second at most, so
+that the reading of the monitor photodiode stays at the stored value. This makes up for the laser getting weaker as it warms or ages. It doesn't need to
 know the true power. The reading also falls when dust settles on the trap glass,
 and more current would then be wrong. So the trim adds at most 10 mA, and never
 passes the current limit or the highest current at which you stored a reading.

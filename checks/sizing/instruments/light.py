@@ -5,7 +5,8 @@ ins = Instrument("OpenOPC Light", claimed=(0.3, 10))
 put = ins.put
 ins.flow = put("sampled air", 1.0, "drawn", "set by the flow meter", "cm3/s")
 ins.stream_mm = put("air stream", 0.8, "drawn", "inlet nozzle", "mm")
-ins.speed = put("air speed", 2.0, "calculated", "flow over the area of the stream", "m/s")
+ins.speed = put("air speed, mean", 2.12, "calculated", "airflow simulation", "m/s")
+ins.speed_range = put("air speed, slowest and fastest place", (1.86, 2.35), "calculated", "airflow simulation", "m/s")
 ins.lasers = [dict(name="red", nm=658,
                    power_w=put("laser power at the air", 0.054, "calculated", "62 mW at 130 mA, lenses 0.97 and 0.92, slits 0.98 (slits assumed)", "W"),
                    across_mm=put("light sheet, half across", 1.04, "calculated", "4.02 mm collimator, diode's typical spread", "mm"),
