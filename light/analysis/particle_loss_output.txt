@@ -1,14 +1,14 @@
 1. Share lost before the beam, percent (vertical tubes, grounded steel)
-   size um   needle: hub to 0.84 mm bore   steel tube: 3.2 mm soft tubing to 2.16 mm   tube on its own
+   size um   needle: hub to 0.84 mm bore   steel tube: 3.2 mm soft tubing to 1.75 mm   tube on its own
        0.3           0.2 to  0.2                           0.2 to  0.2                     0.21
        0.5           0.1 to  0.2                           0.1 to  0.1                     0.13
        1.0           0.2 to  0.3                           0.1 to  0.1                     0.08
-       3.0           1.4 to  3.2                           0.1 to  0.2                     0.03
-       5.0           4.5 to 10.1                           0.3 to  0.7                     0.02
-      10.0          20.6 to 38.0                           1.6 to  3.7                     0.02
+       3.0           1.4 to  3.2                           0.3 to  0.6                     0.03
+       5.0           4.5 to 10.1                           0.9 to  2.1                     0.02
+      10.0          20.6 to 38.0                           4.7 to 10.3                     0.02
 
 2. Share lost by settling per 10 cm of level tubing, percent
-   2.16 mm bore: 0.3 um 0.1  0.5 um 0.2  1 um 0.8  3 um 6.0  5 um 15.7  10 um 54.2
+   1.75 mm bore: 0.3 um 0.1  0.5 um 0.2  1 um 0.6  3 um 4.9  5 um 12.8  10 um 45.4
    3.20 mm bore: 0.3 um 0.1  0.5 um 0.3  1 um 1.1  3 um 8.7  5 um 22.7  10 um 74.0
    4.80 mm bore: 0.3 um 0.2  0.5 um 0.5  1 um 1.7  3 um 12.9  5 um 32.9  10 um 95.4
 
@@ -20,11 +20,11 @@
       outermost particle, width mm: 0.3 um 0.74  0.5 um 0.74  1 um 0.74  3 um 0.73  5 um 0.72  10 um 0.66
       nearest any gets to the wall: 0.41 mm
    clean air 2.5 cm3/s: sample 0.69 mm wide, 2.50 to 2.90 m/s
-      outermost particle, width mm: 0.3 um 0.68  0.5 um 0.68  1 um 0.68  3 um 0.67  5 um 0.66  10 um 0.59
+      outermost particle, width mm: 0.3 um 0.68  0.5 um 0.68  1 um 0.68  3 um 0.67  5 um 0.66  10 um 0.60
       nearest any gets to the wall: 0.44 mm
    clean air 3.0 cm3/s: sample 0.64 mm wide, 2.91 to 3.28 m/s
-      outermost particle, width mm: 0.3 um 0.63  0.5 um 0.63  1 um 0.63  3 um 0.63  5 um 0.61  10 um 0.54
-      nearest any gets to the wall: 0.47 mm
+      outermost particle, width mm: 0.3 um 0.64  0.5 um 0.64  1 um 0.64  3 um 0.63  5 um 0.61  10 um 0.55
+      nearest any gets to the wall: 0.46 mm
    clean air 4.0 cm3/s: sample 0.58 mm wide, 3.69 to 4.00 m/s
       outermost particle, width mm: 0.3 um 0.57  0.5 um 0.57  1 um 0.57  3 um 0.56  5 um 0.54  10 um 0.47
       nearest any gets to the wall: 0.50 mm
