@@ -4,7 +4,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-typedef struct { char text[1800]; int len; bool full; } report_t;
+#ifndef REPORT_MAX
+#define REPORT_MAX 1800
+#endif
+typedef struct { char text[REPORT_MAX]; int len; bool full; } report_t;
 
 void report_begin(report_t *r, const char *type);
 void report_num(report_t *r, const char *name, double v, int decimals);

@@ -94,6 +94,10 @@ static void faults(void)
     sim_run(5000);
     CHECK(sim_saw("no flow"), "%s", sim_log);
     CHECK(!sim.enable && !sim.pump_on, "laser or pump still on without flow");
+    CHECK(sim.leds & 2, "fault light went off by itself");
+    sim_command("stop");
+    sim_run(100);
+    CHECK(!(sim.leds & 2), "fault light still on after stop");
 
     fresh(4, 50);
     sim_command("start");
