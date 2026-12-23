@@ -18,7 +18,7 @@ independent size.
 
 | | |
 | --- | --- |
-| Size | 184 x 104 mm, 101 mm tall without the inlet |
+| Size | 184 x 104 mm, 101 mm tall without the inlet and the feet, 108 mm with the feet |
 | Weight | about 1.9 kg, calculated |
 | Air | 0.41 cm³ a second through the lasers, inside 1.7 cm³ a second of filtered air |
 | Power | 12 V, waterproof socket. USB-C for data |
