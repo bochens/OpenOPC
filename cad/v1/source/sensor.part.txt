@@ -1,16 +1,27 @@
 partdown 2
 part "Pressure sensor SDP810" {
   mass 6 g
-  color "#7d8794"
   bought
-  // rough: outline guessed, check against the datasheet drawing before printing the stand
-  sketch body_plan on xy { body = rect(29, 18, corner: 1.5) }
-  body = extrude(body_plan, 9.5)
-  sketch ports_plan on body.top { a = circle(d: 5, center: [-6, 0]) - circle(d: 2.5, center: [-6, 0])
-    b = circle(d: 5, center: [6, 0]) - circle(d: 2.5, center: [6, 0]) }
-  ports = extrude(ports_plan, 14)
-  sketch pins_plan on body.bottom { pins = repeat(rect(0.6, 0.6), at: row(from: [-3.81, 0], to: [3.81, 0], count: 4)) }
-  pins = extrude(pins_plan, 4)
-  color pins "#cfae5b"
+  color "#3a3d42"
+  designation "Sensirion SDP810-125Pa"
+  // Sizes from the maker's data sheet: 29 x 18, body 10.25 deep, ports 13.5 long, 12.6 apart and 4.5 off the middle.
+  // The origin is in the middle of the pin side. The ports point along +Z and are off-centre toward +Y.
+  sketch body_plan on xy { body = rect(24, 18, corner: 0.5) + rect(29, 5, corner: 2.4) + rect(29, 9, center: [0, 4.4], corner: 0.5) }
+  body = extrude(body_plan, 10.25)
+  sketch well_plan on xy(7) { well = rect(16.8, 10.6, corner: 1) }
+  well = cut(well_plan, depth: 8)
+  sketch screws_plan on xy(11) { screws = circle(d: 2.9, center: [-12, 0]) + circle(d: 2.9, center: [12, 0]) }
+  screws = cut(screws_plan, depth: 12)
+  frame left = place(origin: [-6.3, 4.5, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame right = place(origin: [6.3, 4.5, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch left_half on left { half = polygon([[1, 9], [2, 9], [2, 12.85], [4, 12.85], [4, 13.6], [2, 13.6], [2, 17], [2.6, 17], [1.75, 21.2], [1.75, 23.75], [1, 23.75]]) }
+  left_port = revolve(left_half, axis: y)
+  sketch right_half on right { half = polygon([[1, 9], [2, 9], [2, 12.85], [4, 12.85], [4, 13.6], [2, 13.6], [2, 17], [2.6, 17], [1.75, 21.2], [1.75, 23.75], [1, 23.75]]) }
+  right_port = revolve(right_half, axis: y)
+  sketch pins_plan on xy(-2.7) { pins = repeat(rect(0.5, 0.5), at: row(from: [-3, -2.75], to: [3, -2.75], count: 4)) }
+  pins = extrude(pins_plan, 10)
+  // Clips that hold a circuit board, not used here.
+  sketch clips_plan on xy(-3.3) { clips = repeat(rect(0.9, 1.8), at: grid(center: [0, 0], count: [2, 2], step: [22.4, 11])) }
+  clips = extrude(clips_plan, 5)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

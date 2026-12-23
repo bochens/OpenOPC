@@ -27,10 +27,10 @@ The nozzle tips are part of the printed nozzle and outlet, so changing that gap 
 
 ## Sizes that are still guesses
 
-The pump, filters, laser holder, lens, trap glass and cover switches are drawn from sizes in the sellers' listings or datasheets, not from
+The circuit boards are the real, routed ones. Their JST PH sockets, their USB-C socket and the flow sensor are drawn from the makers'
+drawings, which had no 3D shape we could include. The pump, filters, laser holder, lens, trap glass and cover switches are drawn from sizes in the sellers' listings or datasheets, not from
 parts in hand. These sizes were not listed anywhere we could read, so measure them before printing the parts that hold them:
 
-- SDP810 flow sensor: width and port spacing
 - Pump: where its terminals sit, and the outline of its foot
 - Laser holder: how far its lens stands out of the front
 
@@ -105,7 +105,6 @@ Do steps 1 to 6 with no laser connected.
    ear until it just clicks, then 0.5 mm further.
 8. Do all the light work now: focusing, centring and the final fit of the mirror cell (see Centring the light). Both swap the mirror cell for the camera cap, and the
    manifold and pump cover the cell's lower screws later. After that, only the detector board and the slanted screws can still be adjusted.
-   If you fit jumper JP1 for full laser power, do it once the cooling strip is glued in, unplugged and from above with long tweezers.
 9. Pump: solder its wires and the 100 nF capacitor on first, and line its seat with 0.5 mm foam. Feed the wires through the tunnel under the flow tube's spool, then slide the pump in from the left,
    motor first and foot down. Lift it 3 mm to pass over the manifold's seat, then set it down and tie it.
 10. Manifold: push 12 mm pieces of soft tube onto the pump's two ports, press the manifold's side barbs into them, and fix the manifold with one screw from below.
@@ -114,6 +113,8 @@ Do steps 1 to 6 with no laser connected.
     then do the leak test again.
 13. Check all three switches once more, as in step 7, because work on the pump and tubes can knock a switch or trap a cable.
 14. Lower the cover over the steel tube and push the collar on.
+15. Fit jumper JP1 for full laser power only after section 6 of the [safety checklist](../../SAFETY.md) has passed with every part in place, and
+    the cooling strip is glued in. Unplug USB first, lift the cover, and use long tweezers from above. Then close the cover and go on with section 7.
 
 ### Cooling strip
 
@@ -208,7 +209,7 @@ Parts don't overlap at the drawn position or at the extreme adjustments tried. T
 thinnest wall is 0.9 mm, and the resin tips are 0.5 mm. In a ray trace, 85% of the light from
 the mirror reaches the photodiode for a 0.3 um particle and 90% for 0.5 um. The nozzles block the rest. Heat, air leaks,
 pump pulses and particle loss are only calculated, not measured. Strength has not been checked.
-Still guessed: the pressure sensor's width and port spacing, the pump's terminals and foot, and how far the laser's lens stands out (there is room for about 5 mm).
+Still guessed: the pump's terminals and foot, and how far the laser's lens stands out (there is room for about 5 mm).
 
 ## Main board
 

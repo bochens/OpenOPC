@@ -1,70 +1,17 @@
 partdown 2
 part "Main board" {
   material "FR4" (density: 0.00185 g/mm3)
-  color "#2f8f6b"
+  color "#2f6b4f"
   bought
-  // Main board revision 5. Parts sit where the routed board has them. Plug sizes include the cable's half and are rough.
+  // Main board revision 5, without its parts. They sit on it as separate pieces, placed by the routed board's own file.
   // The origin is the centre of the parts face, which looks along +Y.
   sketch board_plan on xz { outline = rect(82, 48, corner: 2) }
   board = extrude(board_plan, 1.6)
   screw_holes = hole(board.start, at: grid(center: [0, 0], count: [2, 2], step: [74, 40]), d: 3.2)
+  sketch pin_holes_plan on xz(1.6) {
+    pins = repeat(circle(d: 1), at: row(from: [7.35, -21.4], to: [20.05, -21.4], count: 6)) + repeat(circle(d: 1), at: grid(center: [-6.2, -20], count: [6, 2], step: [2.54, 2.54])) + repeat(circle(d: 1), at: row(from: [-30.5, -15.27], to: [-30.5, -12.73], count: 2))
+  }
+  pin_holes = cut(pin_holes_plan, depth: 2)
   frame heads = axis(screw_holes, at: board.start)
-  sketch chip_1_plan on xz { parts = rect(1.2, 2.0, center: [-26.30, -14.90]) + rect(1.2, 2.0, center: [-17.40, -3.40]) }
-  chip_1 = extrude(chip_1_plan, 0.5, down: true)
-  color chip_1 "#4a4f57"
-  sketch chip_2_plan on xz { parts = rect(3.2, 1.6, center: [-32.70, 6.80]) }
-  chip_2 = extrude(chip_2_plan, 0.6, down: true)
-  color chip_2 "#4a4f57"
-  sketch chip_3_plan on xz { parts = rect(2.5, 2.5, center: [36.38, -11.54]) }
-  chip_3 = extrude(chip_3_plan, 0.8, down: true)
-  color chip_3 "#4a4f57"
-  sketch chip_4_plan on xz { parts = rect(2.0, 2.0, center: [-4.60, 7.10]) }
-  chip_4 = extrude(chip_4_plan, 0.9, down: true)
-  color chip_4 "#4a4f57"
-  sketch chip_5_plan on xz { parts = rect(2.5, 3.0, center: [-24.60, 0.60]) + rect(3.0, 2.5, center: [-28.70, -4.40]) + rect(2.5, 3.0, center: [-18.20, 0.50]) + rect(3.0, 2.5, center: [-20.70, -4.50]) }
-  chip_5 = extrude(chip_5_plan, 1.2, down: true)
-  color chip_5 "#4a4f57"
-  sketch chip_6_plan on xz { parts = rect(1.2, 2.0, center: [-27.09, -11.00]) + rect(1.2, 2.0, center: [-9.70, 6.50]) + rect(2.0, 1.2, center: [30.40, -10.90]) + rect(1.2, 2.0, center: [-24.59, -11.00]) + rect(2.0, 1.2, center: [24.60, 12.40]) + rect(1.2, 2.0, center: [22.00, -11.30]) + rect(1.2, 2.0, center: [14.50, -9.40]) + rect(2.0, 1.2, center: [-37.20, 7.00]) + rect(1.2, 2.0, center: [-14.00, -6.90]) + rect(1.2, 2.0, center: [-4.00, 3.40]) + rect(1.2, 2.0, center: [-19.50, -16.90]) }
-  chip_6 = extrude(chip_6_plan, 1.3, down: true)
-  color chip_6 "#4a4f57"
-  sketch chip_7_plan on xz { parts = rect(9.0, 9.0, center: [8.00, -4.00]) + rect(2.9, 2.8, center: [-6.20, -3.20]) + rect(2.9, 2.8, center: [20.70, -15.60]) + rect(2.9, 2.8, center: [26.50, -11.90]) + rect(2.8, 2.9, center: [-21.00, -10.90]) + rect(2.8, 2.9, center: [-29.60, -0.20]) }
-  chip_7 = extrude(chip_7_plan, 1.6, down: true)
-  color chip_7 "#4a4f57"
-  sketch chip_8_plan on xz { parts = rect(6.0, 4.9, center: [-12.10, -11.80]) + rect(6.0, 4.9, center: [18.90, 1.50]) }
-  chip_8 = extrude(chip_8_plan, 1.8, down: true)
-  color chip_8 "#4a4f57"
-  sketch chip_9_plan on xz { parts = rect(2.7, 5.0, center: [-27.20, 9.90]) + rect(5.0, 2.7, center: [-7.30, 11.60]) }
-  chip_9 = extrude(chip_9_plan, 2.3, down: true)
-  color chip_9 "#4a4f57"
-  sketch chip_10_plan on xz { parts = rect(4.6, 3.2, center: [-20.85, -21.30]) + rect(4.6, 3.2, center: [-30.25, -21.30]) }
-  chip_10 = extrude(chip_10_plan, 2.5, down: true)
-  color chip_10 "#4a4f57"
-  sketch chip_11_plan on xz { parts = rect(5.0, 7.0, center: [36.80, -1.00]) + rect(5.8, 5.0, center: [-20.50, 9.80]) }
-  chip_11 = extrude(chip_11_plan, 4.2, down: true)
-  color chip_11 "#4a4f57"
-  sketch chip_12_plan on xz { parts = rect(6.0, 3.6, center: [29.40, -20.40]) }
-  chip_12 = extrude(chip_12_plan, 4.4, down: true)
-  color chip_12 "#4a4f57"
-  sketch usb_plan on xz { usb = rect(7.4, 9, center: [-37.3, 0]) }
-  usb = extrude(usb_plan, 3.2, down: true)
-  color usb "#b9bdc2"
-  // Plugs whose cables leave over the top edge: detector, flow sensor, front cover switch, pump, laser.
-  sketch plugs_plan on xz { plugs = rect(12, 7.6, center: [25.7, 18.8]) + rect(10, 7.6, center: [11.4, 18.8]) + rect(6, 7.6, center: [0, 18.8]) + rect(8, 7.6, center: [-10.4, 18.8]) + rect(14, 7.6, center: [-24.8, 18.8]) }
-  plugs = extrude(plugs_plan, 6, down: true)
-  color plugs "#ece7da"
-  // Upright trap switch plug.
-  sketch trap_plug_plan on xz { trap_plug = rect(6, 5.5, center: [36, 8.7]) }
-  trap_plug = extrude(trap_plug_plan, 9, down: true)
-  color trap_plug "#ece7da"
-  // Headers for the bench, and jumper JP1 with its cap. Their pins stand out 1.5 behind the board.
-  sketch headers_plan on xz { headers = rect(15.2, 2.5, center: [13.7, -21.4]) + rect(15.2, 5.1, center: [-6.2, -20]) }
-  headers = extrude(headers_plan, 8.5, down: true)
-  sketch jumper_plan on xz { jumper = rect(2.5, 5.1, center: [-30.5, -14]) }
-  jumper = extrude(jumper_plan, 9, down: true)
-  sketch pins_plan on xz(1.5) { pins = rect(14, 1.5, center: [13.7, -21.4]) + rect(14, 4, center: [-6.2, -20]) + rect(1.5, 4, center: [-30.5, -14]) }
-  pins = extrude(pins_plan, 1.5)
-  color headers "#2b2e33"
-  color jumper "#2b2e33"
-  color pins "#cfae5b"
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
