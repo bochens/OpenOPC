@@ -22,7 +22,7 @@ about 0.3 µm up to coarse dust, in a box a little over half the volume of OpenO
 | Size | 99 x 114 x 68 mm. 138 mm long with the ears, 85 mm tall with the inlet, 110 mm with the wind head |
 | Mounting | flat base, four slotted ears for M4 screws, hole centres 73 x 126 mm, reached from above |
 | Air in | 14 mm round stem on top. It passes through a 16 mm hole in a panel up to 5 mm thick, and a soft collar seals against the panel from below. Mount it with the inlet pointing up |
-| Wind head | for outdoor use, slides onto the stem, sits on the panel, and is held by one M3 set screw. Leave it off indoors |
+| Wind head | for outdoor use, slides onto the stem, sits on the panel, and is held by one M3 set screw. Keep it on indoors too, because it also covers the slot |
 | Air out | stub at the front for soft hose with a 10 mm bore. Lead it out of the enclosure, or the same air may be drawn in again |
 | Power and data | locking 6-way JST GH socket at the front: 5 V, ground, serial out, serial in, trigger out, ground |
 | USB-C | on the right side, for setting up and updates |
@@ -83,19 +83,26 @@ Both are reached with the cover off, and only while **both cables are unplugged*
 4. Take the key out, check that the black pad is on its post inside the cover, close it, and
    repeat from step 2.
 
-Keep the gap under the mirror cell between 0.3 and 1.3 mm all round.
+Keep the gap under the mirror cell between 0.3 and 0.9 mm all round. Wider than that, the
+sponge ring no longer closes it. Turn the focus wheel at most one full turn each way from where
+it started, because it has only 1.2 mm of room before the lens tube.
+
+Whatever holds the camera must close the lens bore as tightly as the detector board does.
 
 ## What is meant to keep the light in
 
 - Three switches in series cut the laser: two for the cover and one for the beam trap.
 - A photodiode beside the beam trap watches the light arriving there. If the fold mirror or
-  its cell is missing, the trap goes dark and the laser must switch off. The program for
-  this has not been written.
+  its cell is missing, the trap goes dark and the laser must switch off
+  within 0.1 s and stay off until someone sends a new command. The program for this has not been written.
+  Glue the photodiode in and cover it with 1 mm of black silicone, 3 mm past its edges, before
+  the laser is ever used, because real light comes up its hole.
 - If the mirror is missing, the beam meets a metal disc behind it. If the whole cell
   is missing, it meets a metal plate inside the cover. Another metal plate sits behind the beam trap.
 - The cover overlaps the base by 6 mm, and by 4.3 mm at the host socket and air outlet.
 - The slot in the inlet is narrow and deep, so from the crossing point it only looks at the
   underside of the wind head's cap. **Without the wind head it looks straight up and out.**
+  Then put nothing in the slot, and never look down it while the counter has power.
 
 ## Calculated performance
 
