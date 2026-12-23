@@ -284,8 +284,10 @@ static laser_reason_t light_fault(laser_t *l)
         return LASER_LIGHT_WRONG;
 
     /* Light must be there once the current is well above the threshold, and at
-     * least half of the stored light once the laser is on. */
-    float least = 0;
+     * least half of the stored light once the laser is on. Before that only a
+     * missing reading counts: with no light, noise can keep the signal just
+     * below its dark reading for a long time. */
+    float least = -INFINITY;
     if (normal && l->state == LASER_ON)
         least = LEAST_LIGHT * c->light_v;
     else if (l->set_ma > LASER_THRESHOLD_MAX_MA + NO_LIGHT_MA && l->t >= STEP_MS - NO_LIGHT_MS - 10)

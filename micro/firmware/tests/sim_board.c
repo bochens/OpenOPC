@@ -169,12 +169,12 @@ double sim_random(void)
 #define NOISE_N (1 << 18)
 static float noise[NOISE_N];
 
-typedef struct { double t, sigma, na; } flash_t;
-static flash_t flying[128];
+typedef struct { double t, sigma, na; } signal_t;
+static signal_t flying[128];
 static int n_flying;
 static double sample, next_one, hi_low_v; /* hi_low_v: how far SIG_HI has sunk */
 
-static void add_flash(double t)
+static void add_scatter(double t)
 {
     double um = sim.um > 0 ? sim.um : 0.25 * pow(sim_random(), -1 / 2.5);
     if (sim.largest_um > 0 && um > sim.largest_um)
@@ -188,11 +188,11 @@ static void add_flash(double t)
         v = 1.0 + 2.8 * pow(sim_random(), 0.55);
     while (sim_random() * 3.8 > v);
     double y = (sim_random() - 0.5) * 0.96; /* mm from the middle of the light */
-    flash_t *f = &flying[n_flying++];
+    signal_t *f = &flying[n_flying++];
     f->t = t;
     f->sigma = 27 / 4.0 / (v * sim.wind);
     /* a particle thicker than the light keeps it lit for longer, and the
-     * sensor board makes every flash a little longer */
+     * sensor board makes every scatter signal a little longer */
     f->sigma = sqrt(f->sigma * f->sigma + pow(um / (v * sim.wind), 2) / 12 + 2.25);
     f->na = sim.mw / 8.5 * sizing_response_na(sim.kind, (float)um) * exp(-2 * y * y / 1.69) / 0.916;
 }
@@ -215,7 +215,7 @@ void sim_signal(uint16_t *hi, uint16_t *lo, uint16_t *big, int count)
         next_one = sample + 60;
     for (int i = 0; i < count; i++, sample++) {
         while (rate > 0 && next_one < sample + 60) {
-            add_flash(next_one);
+            add_scatter(next_one);
             next_one += -log(sim_random()) / rate;
         }
         double na = 0;
@@ -226,7 +226,7 @@ void sim_signal(uint16_t *hi, uint16_t *lo, uint16_t *big, int count)
             else if (x > -8)
                 na += flying[k].na * exp(-0.5 * x * x);
         }
-        /* a strong flash leaves SIG_HI low for some 10 ms */
+        /* a strong scatter signal leaves SIG_HI low for some 10 ms */
         if (na > 600 && hi_low_v < 0.005)
             hi_low_v = 0.005;
         hi_low_v *= 0.9999;
@@ -301,12 +301,14 @@ static void read_pins(laser_in_t *in)
     bool mid = sim.trap && sim.front ? sim.enable : !sim.rear;
     float r = 10 * expf(3435 * (1 / (sim.laser_c + 273.15f) - 1 / 298.15f));
     float ratio = sim.load != LOAD_LASER ? 0.999f : r / (r + 10);
+    /* the converter's own noise, about 0.7 steps */
+    float pin_noise = (float)(1.2 * (sim_random() + sim_random() + sim_random() + sim_random() - 2));
     *in = (laser_in_t){
         .cover_ok = stuck(sim.ok_line, sim.arm),
         .cover_mid = stuck(sim.mid_line, mid),
         .current_ma = sim.current_ma * sim.imon_error + 0.03f,
         .temp_ratio = sim.ntc_ratio > 0 ? sim.ntc_ratio : ratio,
-        .monitor_v = fminf(3.3f, roundf((sim.mw * sim.trap_v_per_mw + 0.004f + 0.0005f * (float)(sim_random() - 0.5)) * 1241) / 1241),
+        .monitor_v = fminf(3.3f, fmaxf(0, roundf((sim.mw * sim.trap_v_per_mw + 0.004f) * 1241 + pin_noise)) / 1241),
     };
 }
 

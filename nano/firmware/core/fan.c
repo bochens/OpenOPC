@@ -1,11 +1,11 @@
 #include "fan.h"
 #include <math.h>
 
-#define ENOUGH 100u               /* flashes for one answer, good to about 2% */
+#define ENOUGH 100u               /* scatter signals for one answer, good to about 2% */
 #define LEAST_S 2.0f              /* the fan needs about 1 s to follow */
 #define GAIN 0.8f                 /* V per m/s. The fan gives about 0.7 m/s per V */
 #define STEP_V 0.2f
-/* A flash of standard deviation s has area / height = 2.507 s, and is 4 s long
+/* A scatter signal of standard deviation s has area / height = 2.507 s, and is 4 s long
  * between the points at 1/e2 of its height. The amplifier and the short
  * averaging add this much to s squared, in us squared. */
 #define SPREAD 3.8f
@@ -21,16 +21,16 @@ float fan_speed(float sheet_um, float width_us)
     return s2 > 0.5f ? sheet_um / (4 * sqrtf(s2)) : NAN;
 }
 
-void flashes_add(flashes_t *f, float width_us)
+void scatter_add(scatter_t *f, float width_us)
 {
     int k = width_us > LONG_US;
     f->sum[k] += width_us;
     f->n[k]++;
 }
 
-uint32_t flashes_count(const flashes_t *f) { return f->n[f->n[1] > f->n[0]]; }
+uint32_t scatter_count(const scatter_t *f) { return f->n[f->n[1] > f->n[0]]; }
 
-float flashes_width(const flashes_t *f)
+float scatter_width(const scatter_t *f)
 {
     int k = f->n[1] > f->n[0];
     return f->n[k] ? f->sum[k] / (float)f->n[k] : NAN;
@@ -40,10 +40,10 @@ void fan_tick(fan_t *f, float dt)
 {
     f->age_s += dt;
     f->time_s += dt;
-    if (flashes_count(&f->flashes) < ENOUGH || f->time_s < LEAST_S)
+    if (scatter_count(&f->scatter) < ENOUGH || f->time_s < LEAST_S)
         return;
-    float v = fan_speed(f->sheet_um, flashes_width(&f->flashes));
-    f->flashes = (flashes_t){0};
+    float v = fan_speed(f->sheet_um, scatter_width(&f->scatter));
+    f->scatter = (scatter_t){0};
     f->time_s = 0;
     if (isnan(v))
         return;

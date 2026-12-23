@@ -28,13 +28,13 @@
 #define SETTLE_MAX_MS 20000u
 #define AUTOSTART_MS 5000u
 #define TRIGGER_MS 10u         /* pulse on TRIG_OUT at the end of each result */
-/* The finding filter lowers a 10 us flash to about this share of its height. */
+/* The finding filter lowers a 10 us scatter signal to about this share of its height. */
 #define FIND_LOSS 0.84f
 /* The channels change over at 0.12 uA. Then SIG_HI is at 2400 of 4095 counts
  * and still far from its end. */
 #define HI_FULL_COUNTS 2390
 #define LO_FULL_COUNTS (MERGE_FULL - 100)
-/* Only flashes this far above the threshold have a good length. */
+/* Only scatter signals this far above the threshold have a good length. */
 #define CLEAR 2.5f
 /* Unlikely air speeds, as a share of the stored one */
 #define AIR_SLOW 0.6f
@@ -81,9 +81,9 @@ static struct {
     float v5, air_temp, air_rh;
     double clock_offset;         /* real time - time_s, 0: not told */
     counts_t counts;
-    flashes_t flashes;           /* with a good length, for the air speed */
+    scatter_t scatter;           /* with a good length, for the air speed */
     float air_from_na, air_to_na, clear_na;
-    float width, share;          /* median flash, and the air speed from it */
+    float width, share;          /* median scatter signal, and the air speed from it */
     float light;                 /* share of the stored light, for the sizes */
     uint64_t start_samples, start_busy, end_samples, end_busy;
     uint32_t start_lost, end_lost, start_lines_lost, results_lost;
@@ -116,8 +116,8 @@ static void apply_config(void)
                                    LO_NA_PER_COUNT * DET_FIND_GAIN * FIND_LOSS),
         .hi_full = HI_FULL_COUNTS,
         .lo_full = LO_FULL_COUNTS,
-        /* Flashes of 7 to 27 us have 4.5 to 17 us of area / height. The
-         * largest particles are thicker than the light and flash longer. */
+        /* Scatter signals of 7 to 27 us have 4.5 to 17 us of area / height. The
+         * largest particles are thicker than the light and scatter for longer. */
         .width_min_x16 = 56,
         .width_max_x16 = 48 * 16,
         .length_max = 400,
@@ -227,7 +227,7 @@ static void event(const char *what, const char *msg)
     report_send(&rep);
 }
 
-/* Particles at the edge of the air stream flash weaker than average, and noise
+/* Particles at the edge of the air stream scatter less light than average, and noise
  * takes off some more. So all are found only this far above the threshold. */
 #define ALL_FOUND 1.2f
 
@@ -347,7 +347,7 @@ static void take_pulse(const pulse_t *p)
     if (!(p->flags & (PULSE_TOO_LARGE | PULSE_TOO_SHORT | PULSE_TOO_LONG))) {
         float na = sizing_na(&s.sizing, p);
         if (na > s.air_from_na && na < s.air_to_na && na > s.clear_na)
-            flashes_add(&s.flashes, (float)p->width_x16 / 16.0f);
+            scatter_add(&s.scatter, (float)p->width_x16 / 16.0f);
     }
     if (s.pulse_mode == P_LIST)
         s.raws_lost += !list_pulse(p, NULL);
@@ -382,7 +382,7 @@ static void result_warnings(uint32_t total, float live)
     report_words(&rep, "warnings");
     if (!s.cfg.size_calibrated)
         report_word(&rep, "size not calibrated");
-    if (!(s.cfg.flash_us > 0))
+    if (!(s.cfg.scatter_us > 0))
         report_word(&rep, "flow not calibrated");
     else if (isnan(s.share))
         report_word(&rep, "air speed not known yet: too few particles");
@@ -420,11 +420,11 @@ static void send_result(void)
 
     const counts_t *c = &s.counts;
     float seconds = (float)samples / DET_SAMPLE_HZ;
-    float width = flashes_median(&s.flashes);
+    float width = scatter_median(&s.scatter);
     if (!isnan(width)) {
         s.width = width;
-        s.share = s.cfg.flash_us > 0 ? air_share(s.cfg.flash_us, width) : NAN;
-        flashes_clear(&s.flashes);
+        s.share = s.cfg.scatter_us > 0 ? air_share(s.cfg.scatter_us, width) : NAN;
+        scatter_clear(&s.scatter);
     }
     float flow = s.cfg.flow_cm3_s * (isnan(s.share) ? 1 : s.share);
     float volume = flow * seconds;
@@ -457,7 +457,7 @@ static void send_result(void)
     report_num(&rep, "air_c", s.air_temp, 1);
     report_num(&rep, "humidity", s.air_rh, 0);
     report_num(&rep, "flow_cm3_s", flow, 3);
-    report_num(&rep, "flash_us", s.width, 2);
+    report_num(&rep, "scatter_us", s.width, 2);
     report_num(&rep, "live", live, 4);
     report_num(&rep, "light", s.laser.light, 3);
     report_num(&rep, "laser_ma", s.laser.current_ma, 2);
@@ -511,7 +511,7 @@ static void poll_measuring(void)
             instrument_drain(); /* pulses from before */
             mark_end();
             next_interval();
-            flashes_clear(&s.flashes);
+            scatter_clear(&s.scatter);
             s.width = s.share = NAN;
             enter(M_COUNT);
             event("counting", "");
@@ -772,9 +772,9 @@ static const char *flow_command(const char *word)
     if (!number(word, &v) || !(v >= AIR_MIN_CM3_S && v <= AIR_MAX_CM3_S))
         return "give the flow in cm3/s, 0.5 to 6";
     if (s.measuring != M_COUNT || isnan(s.width))
-        return "needs: start, and a result with flash_us in it";
+        return "needs: start, and a result with scatter_us in it";
     s.cfg.flow_cm3_s = v;
-    s.cfg.flash_us = s.width;
+    s.cfg.scatter_us = s.width;
     s.share = 1;
     return NULL;
 }
@@ -872,7 +872,7 @@ void instrument_command(char *line, int port)
         report_num(&rep, "stored_slope", s.cfg.laser.slope, 4);
         report_num(&rep, "stored_stray_na", s.cfg.laser.stray_na, 1);
         report_num(&rep, "stored_flow_cm3_s", s.cfg.flow_cm3_s, 3);
-        report_num(&rep, "stored_flash_us", s.cfg.flash_us, 2);
+        report_num(&rep, "stored_scatter_us", s.cfg.scatter_us, 2);
         report_send(&rep);
     } else {
         const char *e = run(w, n, port);
