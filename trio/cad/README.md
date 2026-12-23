@@ -111,13 +111,17 @@ aluminium. Melt in eight M3 and two M4 brass inserts.
    green and violet holders by about 0.6 degrees sideways. The screws allow 1.4 degrees.
 6. If the picture suddenly gets brighter or shows a crack, unplug and replace both filters.
 
-The camera shows how the three sheets lie to each other. It can't show where the needle is. Test particles do that in step 6.
+The camera shows how the three sheets lie to each other. It can't show where the needle is. The tilted sensor and test particles do that in step 6.
 
 ## 6. Closing up
 
 1. Unplugged: put the optics block back, put the joined plug back into J4 and close the focus slots with the black foil tape.
 2. Search for leaks in the dark, still at low power, with a bare BPW34B photodiode along every joint. Violet has its own limit: 0.15 µA. If you read more, stop.
-3. Only after that search, run test particles of known size. If all three scatter signals are weaker than calculated, the needle and the sheets don't
+3. Set the height of the beams, still at low power and with clean air. Read the tilted sensor with the cover closed. Unplug, open, and lower all three
+   beams by the same small amount: 5 degrees of the key on both set screws of each laser. Close, plug in and read again. Go on until the reading
+   stops falling. If the first step changes nothing, raise the beams until the reading climbs, then lower them until it stops falling. The beams are
+   then within 0.05 mm of the right height. Higher up, the green beam touches the nozzle and lights up the sensors.
+4. Only then run test particles of known size. If all three scatter signals are weaker than calculated, the needle and the sheets don't
    meet: move all three lasers sideways together, unplugged and with the block in place. The particles also give the exact
    distances between the sheets, which the flight time needs to 0.2 µm.
 

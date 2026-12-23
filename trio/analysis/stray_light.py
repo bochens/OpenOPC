@@ -25,7 +25,8 @@ def material(b, bright=False):
 BEAM = {"violet": (.120, 3.7*49.9/54.9, -.2, 1.07), "red": (.045, 0., 0., .96), "green": (.025, -3.7*49.9/54.9, .2, 1.25)}
 XL, HZ, WJ = -49.9, .54, .125
 k = np.sqrt(.5); t = np.radians(35)
-DET = {"ring": ((1, 0, 0), 7.0, 2.65, .6), "45": ((k, -k, 0), 11., 2.6, .6), "90": ((0, -1, 0), 11., 2.6, .6), "135": ((-k, -k, 0), 11., 2.6, .6), "tilted": ((0, -np.sin(t), -np.cos(t)), 11., 2.6, .6), "wide violet": ((0, 1, 0), 5.0, 6.0, .32)}
+# axis, first lens surface (mm from the crossing), lens radius in use, radius of the spot at the crossing that the sensor sees
+DET = {"ring": ((1, 0, 0), 10.2, 4.05, .56), "45": ((k, -k, 0), 12.5, 4.05, .8), "90": ((0, -1, 0), 12.5, 4.05, .8), "135": ((-k, -k, 0), 12.5, 4.05, .8), "tilted": ((0, -np.sin(t), -np.cos(t)), 12.5, 4.05, .8), "wide violet": ((0, 1, 0), 5.0, 6.0, .36)}
 RAYLEIGH = {"violet": 4.1e-8, "red": 5.7e-9, "green": 1.5e-8}   # share scattered per mm of air
 
 class Scene:
