@@ -38,3 +38,7 @@ LOADS = [
 ]
 LOAD_NOTES = ["Where a peg meets the lid, the sharp inner corner makes the calculated stress grow with finer cubes. Read those two as rough",
               "The thumb presses on 10 x 10 mm", "The whole module weighs about 20 g, so a 10 cm fall pushes with about 20 N, less than the thumb"]
+
+# For shaking.py. Materials by name, first match wins.
+MATERIALS = [("Laser light|Foam seal|Photodiode foam", "skip"), ("foam", "foam"), ("Silicone", "silicone"), ("Glass rod|trap plate", "glass"), ("insert|screw", "steel"),
+             ("Brass|Laser in", "brass"), ("pcb|switch|Photodiode", "board"), ("Fan", "plastic"), (".*", "resin")]

@@ -13,6 +13,7 @@ import atexit
 import ctypes
 import math
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -137,7 +138,7 @@ if __name__ == "__main__":
     chain = response(det, main, f)
     # noise above 500 kHz folds back into the band when sampled
     T = o.seconds
-    jobs = [(f"spheres {d}", "spheres", tables[1.59], chain, 4, 0, T / 2, i, 1.0, 0) for i, d in enumerate((0.15, 0.17, 0.18, 0.2, 0.25, 0.3, 0.35, 0.5, 0.8, 1.2, 2.0, 3.0, 5.0, 8.0))]
+    jobs = [(f"spheres {d}", "spheres", tables[1.59], chain, 4, 0, T / 2, i, 1.0, 0) for i, d in enumerate((0.15, 0.17, 0.18, 0.2, 0.21, 0.25, 0.3, 0.35, 0.5, 0.8, 1.2, 2.0, 3.0, 5.0, 8.0))]
     # spheres use the table for spheres (0), air the table for outdoor particles (1), as the user would set it
     for air, times, seed in (("city air", 3, 20), ("smoke", 1, 21), ("dust", 3, 22), ("clean room", 30, 23)):
         for k in (("dust",) if air == "dust" else (1.50,) if air == "clean room" else (1.45, 1.50, 1.53, "soot")):

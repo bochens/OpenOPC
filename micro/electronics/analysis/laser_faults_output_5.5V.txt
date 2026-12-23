@@ -1,0 +1,62 @@
+291 single faults (114 of them bridges between copper on the board) and 14 cable faults.
+Laser current in mA, final value (highest value). The processor asks for full current. U6 at the top of its range.
+
+Nothing broken
+  closed, full power: 35.0 (35.0)
+  closed, jumper out: 16.5 (16.5)
+  trap switch open: 0.0 (0.0)
+  front switch open: 0.0 (0.0)
+  rear switch open: 0.0 (0.0)
+  host loop open: 0.0 (0.0)
+  closed, LASER_EN low: 0.0 (0.0)
+
+More than 3 mA with a switch open:
+  none
+
+1 to 5 mA with a switch open (below the laser's threshold, no beam):
+  none
+
+More than 3 mA with the host loop open, all three switches closed:
+  J14 short7-8: 35.0 (35.0)
+  bridge /Power and USB/LOOP_IN + +5V: 35.0 (35.0)
+  bridge /Power and USB/LOOP_IN + +3V3: 35.0 (35.0)
+  bridge LOOP_MID + +5V: 35.0 (35.0)
+  bridge LOOP_MID + +3V3: 35.0 (35.0)
+  bridge Net-(J11-Pin_2) + +5V: 35.0 (35.0)
+  bridge Net-(J11-Pin_2) + +3V3: 35.0 (35.0)
+  bridge Net-(J10-Pin_1) + +5V: 35.0 (35.0)
+  bridge Net-(J10-Pin_1) + +3V3: 35.0 (35.0)
+  bridge /Laser driver/LASER_ARM + +5V: 35.0 (35.0)
+  bridge /Laser driver/LASER_ARM + +3V3: 35.0 (35.0)
+  bridge /Laser driver/LASER_A + +5V: 43.2 (43.2)
+  bridge /Laser driver/LASER_A + +3V3: 15.3 (15.3)
+
+Cable faults, more than 5 mA with a switch open:
+  bridge Net-(J11-Pin_2) + +5V, trap switch open: 35.0 (35.0)
+  bridge Net-(J11-Pin_2) + +3V3, trap switch open: 35.0 (35.0)
+  bridge Net-(J10-Pin_1) + +5V, trap switch open: 35.0 (35.0)
+  bridge Net-(J10-Pin_1) + +5V, front switch open: 35.0 (35.0)
+  bridge Net-(J10-Pin_1) + +3V3, trap switch open: 35.0 (35.0)
+  bridge Net-(J10-Pin_1) + +3V3, front switch open: 35.0 (35.0)
+  bridge /Laser driver/LASER_ARM + +5V, trap switch open: 35.0 (35.0)
+  bridge /Laser driver/LASER_ARM + +5V, front switch open: 35.0 (35.0)
+  bridge /Laser driver/LASER_ARM + +5V, rear switch open: 35.0 (35.0)
+  bridge /Laser driver/LASER_ARM + +3V3, trap switch open: 35.0 (35.0)
+  bridge /Laser driver/LASER_ARM + +3V3, front switch open: 35.0 (35.0)
+  bridge /Laser driver/LASER_ARM + +3V3, rear switch open: 35.0 (35.0)
+  bridge /Laser driver/LASER_A + +5V, trap switch open: 43.2 (43.2)
+  bridge /Laser driver/LASER_A + +5V, front switch open: 43.2 (43.2)
+  bridge /Laser driver/LASER_A + +5V, rear switch open: 43.2 (43.2)
+  bridge /Laser driver/LASER_A + +3V3, trap switch open: 15.3 (15.3)
+  bridge /Laser driver/LASER_A + +3V3, front switch open: 15.3 (15.3)
+  bridge /Laser driver/LASER_A + +3V3, rear switch open: 15.3 (15.3)
+
+Over the hardware limit with everything closed, five worst:
+  closed, full power: R30 short1-2 42.5 (42.6); U8 short3-4 42.5 (42.6); U8 short5-4 42.5 (42.6); R27 open 40.4 (40.4); U7 open8 40.4 (40.4)
+  closed, jumper out: R30 short1-2 42.5 (42.6); U8 short3-4 42.5 (42.6); U8 short5-4 42.5 (42.6); Q4 short3-2 40.4 (40.4); R27 open 40.4 (40.4)
+  number over: closed, full power 34, closed, jumper out 37
+
+89 faults change nothing that the processor or the resistor test can see:
+  C24 open; C25 open; C27 open; C28 open; C29 open; C30 open; C31 open; C32 open; C33 open; C34 open; C34 short1-2; C35 open; C35 short2-1; C36 open; C42 open; C43 open; D4 open1; D4 open2; D4 short1-2; D5 open1; D5 open2; D5 short1-2; J14 short1-2; J14 short2-3; J14 short3-4; J14 short4-5; J14 short5-6; Q1 short2-3; Q2 open2; Q2 open1; Q2 open3; Q2 short2-1; R17 short1-2; R19 short1-2; R20 open; R23 open; R23 short2-1; R24 open; R25 short1-2; R28 short1-2; R29 open; R31 short2-1; R32 short2-1; R33 open; R33 short1-2; R39 short2-1; R41 short2-1; R42 open; R42 short1-2; R45 short1-2; R46 short2-1; R49 open; R49 short2-1; R52 short1-2; R61 short1-2; R62 short1-2; U6 open2; U6 open4; U6 short3-4; U6 short5-4; U6 stuck6=hi; U7 stuck7=hi; U8 open2; bridge +3.3VA + LASER_TEMP; bridge +3V3 + LASER_SET; bridge +3V3 + LASER_TEMP; bridge +5V + LASER_TEMP; bridge /Laser driver/LASER_A + GND; bridge /Laser driver/LASER_OUT + GND; bridge /Power and USB/HOST_RX + LASER_TEMP; bridge /Power and USB/HOST_TX + LASER_TEMP; bridge GND + LASER_TEMP; bridge GND + Net-(D4-A); bridge GND + Net-(Q1-D); bridge GND + Net-(R42-Pad2); bridge GND + Net-(U6-ILIM); bridge GND + unconnected-(U6-~{FAULT}-Pad4); bridge LASER_EN + LASER_TEMP; bridge LASER_SET + LED_A; bridge LASER_SET + V5_MON; bridge LASER_SET + unconnected-(U4-PA6-Pad14); bridge LASER_TEMP + LED_A; bridge LASER_TEMP + SIG_LO; bridge LASER_TEMP + USB_DP; bridge LASER_TEMP + unconnected-(U4-PB2-Pad18); bridge Net-(C30-Pad1) + Net-(Q3-G); bridge Net-(Q1-D) + USB_DP; bridge Net-(Q2-D) + Net-(U7A-+); pin LASER_SET 3.3
+
+Simulations with no answer: 0 []

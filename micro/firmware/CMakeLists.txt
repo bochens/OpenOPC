@@ -21,7 +21,7 @@ target_include_directories(files PUBLIC ${LIGHT}/core SYSTEM PUBLIC ${fatfs_SOUR
 
 set(SHARED ${LIGHT}/core/detector.c ${LIGHT}/core/capture.c ${LIGHT}/core/sizing.c
   ${LIGHT}/core/report.c ${LIGHT}/core/sensors.c ${LIGHT}/core/cover_log.c
-  ${LIGHT}/core/card.c ${LIGHT}/core/sdcard.c)
+  ${LIGHT}/core/card.c ${LIGHT}/core/sdcard.c ${LIGHT}/core/clock.c)
 file(GLOB CORE CONFIGURE_DEPENDS core/*.c)
 add_library(core OBJECT ${CORE} ${SHARED})
 target_link_libraries(core PUBLIC files)
@@ -48,8 +48,8 @@ else()
       add_test(NAME ${name}.${p} COMMAND ${name} ${p})
     endforeach()
   endfunction()
-  parts(test_laser starting switches stuck_switch new_board lines current jumper limits diodes warmth
+  parts(test_laser starting switches stuck_switch new_board lines loop current jumper limits diodes warmth
         misled stray temperature focus_and_test random1 random2 random3 random4)
-  parts(test_instrument measuring room_air air warm_sizes card card_trouble autostart two_ports
+  parts(test_instrument measuring room_air air warm_sizes card card_trouble busy_stop clock autostart two_ports
         lines memory)
 endif()

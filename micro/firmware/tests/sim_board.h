@@ -13,6 +13,7 @@ typedef enum { LOAD_LASER, LOAD_NOTHING, LOAD_RESISTOR } load_t;
 
 typedef struct {
     /* the world: change these at any time */
+    bool loop;                   /* closed by the host */
     bool trap, front, rear;      /* switches closed */
     bool jp1;                    /* jumper fitted */
     load_t load;
@@ -25,7 +26,7 @@ typedef struct {
     float imon_error;            /* and the reading is this times the current */
     float jp1_error;             /* added to the JP1 voltage */
     float leak_ma;               /* flows whatever is set */
-    int ok_line, mid_line;       /* -1 works, 0 or 1 stuck there */
+    int ok_line, mid_line, loop_line; /* -1 works, 0 or 1 stuck there */
     float ntc_ratio;             /* not 0: this instead of the thermistor */
     float stray_na;              /* at 7.5 mW */
     float supply_v;
@@ -34,6 +35,7 @@ typedef struct {
     bool samples_stop;
     bool quiet_signal;           /* constant detector level: runs faster */
     bool air_sensor;
+    bool crystal;                /* of the battery-backed clock */
     bool power_up;               /* how the last start came about */
     int listening;               /* ports that somebody reads */
     int rate[2];                 /* bytes per ms from its 8 KB queue: serial, USB. 0 = no limit */
@@ -50,7 +52,6 @@ typedef struct {
     bool fan_on;
     float speed;
     bool lamp;
-    int triggers;                /* pulses on TRIG_OUT */
     uint32_t ms;
     uint8_t flash[512];
     int stores;
@@ -61,6 +62,10 @@ typedef struct {
     int light_ms;                /* time with laser light */
 } sim_t;
 extern sim_t sim;
+
+/* The battery-backed clock, in seconds since 1970, 0: not set. It goes on
+ * through sim_reset. */
+extern uint32_t sim_clock;
 
 void sim_reset(uint64_t seed);   /* power up with everything in order, flash as it was */
 void sim_blank(void);            /* empty flash, as on a new board */
@@ -78,6 +83,8 @@ bool sim_saw(const char *text);
 double sim_value(const char *name);
 /* Called every simulated ms after the firmware ran */
 extern void (*sim_hook)(void);
+/* Called every ms while the program waits for the memory card */
+extern void (*sim_in_card_wait)(void);
 /* Three converter signals with particles, count samples of 1 us */
 void sim_signal(uint16_t *hi, uint16_t *lo, uint16_t *big, int count);
 #endif

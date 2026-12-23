@@ -24,7 +24,7 @@ part "Cover" {
   frame left = place(origin: [-75, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
   sketch ports_plan on left {
     usb = rect(9.8, 4, center: [17, 18.9], corner: 1.6)
-    host = rect(12.4, 5.4, center: [4, 19.6], corner: 0.8)
+    host = rect(14.4, 5.4, center: [3.75, 19.6], corner: 0.8)
     air = rect(7.4, 20, center: [20, 4], corner: 1)
   }
   ports = cut(ports_plan, depth: 3)

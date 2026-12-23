@@ -18,3 +18,10 @@ $ python tests/emulate.py build/board/nano
   ok   the three sense pins were never outputs
   ok   settings are still there after a power cut
 RESULT: pass
+
+$ python tests/emulate.py build/board/interlock_test
+  ok   waits 5 s before it drives anything
+  ok   drives all lines: 31 mA with everything closed
+  ok   one switch open: it still drives, and no current flows
+  ok   stops when it sees light from a laser
+RESULT: pass

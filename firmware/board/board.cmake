@@ -21,12 +21,12 @@ file(WRITE ${CMAKE_BINARY_DIR}/startup.s "${patched}")
 add_library(chip OBJECT
   ${CMAKE_BINARY_DIR}/startup.s
   ${cmsis_g4_SOURCE_DIR}/Source/Templates/system_stm32g4xx.c
-  board/board.c board/faults.c board/syscalls.c)
+  board/board.c board/faults.c board/rtc.c board/syscalls.c)
 target_compile_definitions(chip PUBLIC STM32G474xx)
 target_include_directories(chip PUBLIC board core)
 target_include_directories(chip SYSTEM PUBLIC
   ${cmsis_g4_SOURCE_DIR}/Include ${cmsis_core_SOURCE_DIR}/CMSIS/Core/Include)
-set_source_files_properties(board/board.c board/faults.c board/main.c board/usb.c
+set_source_files_properties(board/board.c board/faults.c board/main.c board/rtc.c board/usb.c
   bench/interlock_test.c PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra")
 
 function(program name)

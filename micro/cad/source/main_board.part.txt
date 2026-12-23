@@ -3,32 +3,8 @@ part "Main board" {
   material "FR4" (density: 0.00185 g/mm3)
   color "#2f6b4f"
   bought
-  // rough: outline, holes and plug places only, until the routed board is imported. All its parts are on top.
-  sketch plan on xy(15.6) { outline = rect(96.1, 36, center: [-23.85, -6.2], corner: 1) - circle(d: 13.2) - rect(3.6, 5, center: [-70.5, 6.6]) - rect(15, 3.8, center: [0, 10]) - rect(2, 7, center: [24.5, -4]) - rect(2.8, 10.4, center: [-60.6, -19.0]) }
-  board = extrude(plan, 1.6)
+  // The bare board from its own KiCad file, 1.6 mm thick, with every hole. Its parts sit on it as separate pieces from the same file.
+  body = import("board_main.step")
   frame top = place(origin: [0, 0, 17.2], z: [0, 0, 1], x: [1, 0, 0])
-  holes = hole(top, at: [[-57, 6.2], [-37.8, 6.2], [20.6, 5.6], [9.5, -17], [-37.1, -20.4]], d: 2.7, depth: 1.6)
-  // For the key that steers the laser.
-  key_hole = hole(top, at: [[-64.6, 0]], d: 3, depth: 1.6)
-  pin_holes = hole(top, at: [[-52.48, 8.6], [-47.4, 8.6], [-42.32, 8.6], [-25.08, -20.8], [-20, -20.8], [-14.92, -20.8], [15.2, -9.08], [15.2, -4], [15.2, 1.08]], d: 1.3, depth: 1.6)
-  sketch usb_plan on xy(17.2) { usb = rect(7.3, 9, center: [-68.75, -17]) }
-  usb = extrude(usb_plan, 3.2)
-  color usb "#c9ccd0"
-  sketch plugs_plan on xy(17.2) {
-    host = rect(6, 10.8, center: [-69, -4])
-    laser = rect(8.6, 16, center: [-52.8, -5.4])
-    fan = rect(5.8, 6.4, center: [-54.3, -18.8])
-    sensor = rect(5.8, 9.8, center: [-14.8, 5.9])
-    monitor = rect(5.8, 7.6, center: [12.9, 7.1])
-  }
-  plugs = extrude(plugs_plan, 4.1)
-  color plugs "#d9d4c6"
-  sketch card_plan on xy(17.2) { card = rect(12, 11.5, center: [-0.4, -13.8]) }
-  card = extrude(card_plan, 1.5)
-  color card "#b9bdc2"
-  sketch chips_plan on xy(17.2) { chips = rect(7, 7, center: [-24.9, -5.2]) + rect(5, 6, center: [-39, -2.2]) }
-  chips = extrude(chips_plan, 1.6)
-  color chips "#2b2e33"
-  frame heads = axis(holes, at: board.end)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
