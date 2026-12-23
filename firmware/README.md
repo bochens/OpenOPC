@@ -110,6 +110,12 @@ separately and not sized.
 **Concentration.** Counts are divided by the measured air volume and by the
 share of time in which the detector was free to see a new particle.
 
+**Pump.** The voltage rises to `pump_start` in one second and then further, until
+air flows. If nothing moves within 2 s of reaching `pump_start`, the pump is
+switched off. After that the voltage follows the measured flow. A rising
+`pump_v` at the same flow means the filters are filling up: a warning comes
+above 4.2 V, and another when full voltage (4.7 V) is no longer enough.
+
 **Stray light.** The high-gain channel has little room, so BASE_SET follows the
 steady level and keeps the channel near its lower end.
 
@@ -181,8 +187,10 @@ Do these in order. Steps 1 to 6 need no laser.
    80% is a problem. Take a `burst` in the dark: the expected noise is 0.23 nA.
    Look for steps every 1 ms, when the slow readings are taken between samples.
 7. **Air.** Compare the flow sensor and the BME280 with known values, check that
-   the pump settles, then calibrate `flow_r1` and `flow_r2` with a flow meter.
-   A tube bore wrong by 0.1 mm changes the flow by about 27%.
+   the pump settles. Find the voltage at which the pump starts to turn
+   (`pump_v` in `status`) and store a little more with `set pump_start`. Then
+   calibrate `flow_r1` and `flow_r2` with a flow meter. A tube bore wrong by
+   0.1 mm changes the flow by about 27%.
 8. **Memory.** `save`, unplug, plug in, `get`. With the resistor on J6, hold one
    cover switch closed while the other opens. `laser test` must then refuse,
    also after a RESET and after unplugging USB, until both have opened.

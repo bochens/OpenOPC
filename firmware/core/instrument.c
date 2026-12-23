@@ -365,6 +365,8 @@ static void send_result(void)
         report_word(&rep, "flow off target");
     if (pump_weak(&s.pump))
         report_word(&rep, "pump at full speed: check filters");
+    else if (pump_high(&s.pump))
+        report_word(&rep, "pump near full speed: filters are filling up");
     if (live < 0.9f)
         report_word(&rep, "many overlapping particles");
     if (s.laser.stray_drifted)
@@ -731,7 +733,7 @@ static const char *run(char **w, int n)
             return "laser is on: switch it off first";
         s.fault = false;
         s.shown_pump = s.pump.fault = PUMP_OK;
-        pump_start(&s.pump, s.cfg.flow_target);
+        pump_start(&s.pump, s.cfg.flow_target, s.cfg.pump_start_v);
         enter(M_PUMP);
         return NULL;
     }
@@ -744,7 +746,7 @@ static const char *run(char **w, int n)
             return "measuring: stop first";
         if (!strcmp(w[1], "on")) {
             s.shown_pump = s.pump.fault = PUMP_OK;
-            pump_start(&s.pump, s.cfg.flow_target);
+            pump_start(&s.pump, s.cfg.flow_target, s.cfg.pump_start_v);
         } else {
             pump_stop(&s.pump);
         }

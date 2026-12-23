@@ -1,5 +1,6 @@
 #include "config.h"
 #include "laser.h"
+#include "pump.h"
 #include "sensors.h"
 #include <math.h>
 #include <stddef.h>
@@ -9,6 +10,7 @@ const config_item_t config_items[] = {
     {"flow", offsetof(config_t, flow_target), 0.5f, 1.5f, "sample flow to hold, cm3/s"},
     {"flow_r1", offsetof(config_t, flow_r1), 10, 1000, "flow tube: Pa per cm3/s"},
     {"flow_r2", offsetof(config_t, flow_r2), 0, 20, "flow tube: Pa per (cm3/s)^2"},
+    {"pump_start", offsetof(config_t, pump_start_v), PUMP_MIN_V, PUMP_MAX_V, "pump voltage to start at"},
     {"interval", offsetof(config_t, interval_s), 1, 3600, "seconds per result"},
     {"laser_ma", offsetof(config_t, laser_ma), LASER_MIN_MA, LASER_HW_MAX_MA, "laser current for measuring"},
     {"monitor", offsetof(config_t, monitor), 0, 2, "trap photodiode: 0 undecided, 1 fitted, 2 not fitted"},
@@ -65,6 +67,7 @@ void config_defaults(config_t *c)
     c->flow_target = 1.0f;
     c->flow_r1 = FLOW_R1_DEFAULT;
     c->flow_r2 = FLOW_R2_DEFAULT;
+    c->pump_start_v = PUMP_START_V;
     c->interval_s = 10;
     c->laser_ma = LASER_DEFAULT_LIMIT_MA;
     c->laser_limit_ma = LASER_DEFAULT_LIMIT_MA;

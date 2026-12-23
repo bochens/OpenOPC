@@ -1,12 +1,21 @@
-/* Pump control: starts slowly, then holds the measured flow. Call every 0.1 s. */
+/* Pump control: starts slowly, then holds the measured flow. Call every 0.1 s.
+ *
+ * A vane pump rubs, so it needs more voltage to start turning than to keep
+ * turning. The voltage rises to start_v within a second, and then further until
+ * air flows. */
 #ifndef OPC_PUMP_H
 #define OPC_PUMP_H
 #include <stdbool.h>
 
+#define PUMP_MIN_V 1.2f      /* PUMP_SET can't go above about 3.1 V */
+#define PUMP_MAX_V 4.7f
+#define PUMP_START_V 2.0f    /* default for start_v */
+#define PUMP_HIGH_V 4.2f     /* little left to hold the flow with */
+
 typedef enum { PUMP_OFF, PUMP_SETTLE, PUMP_STARTING, PUMP_RUNNING } pump_state_t;
 typedef enum {
     PUMP_OK,
-    PUMP_NO_FLOW,       /* nothing moved within 2 s, or flow vanished */
+    PUMP_NO_FLOW,       /* nothing moved within 2 s of reaching start_v, or flow vanished */
     PUMP_NO_SENSOR,     /* flow sensor stopped answering */
 } pump_fault_t;
 
@@ -14,18 +23,19 @@ typedef struct {
     pump_state_t state;
     pump_fault_t fault;
     float target;       /* cm3/s */
-    float volts;
-    float t, no_flow_s, no_sensor_s, good_s, weak_s;
+    float volts, start_v;
+    float t, no_flow_s, no_sensor_s, good_s, weak_s, high_s;
 } pump_t;
 
 typedef struct { bool enable; float set_v; } pump_out_t;
 
 void pump_init(pump_t *p);
-void pump_start(pump_t *p, float target_cm3_s);
+void pump_start(pump_t *p, float target_cm3_s, float start_v);
 void pump_stop(pump_t *p);
 /* flow is NAN when the sensor did not answer */
 void pump_tick(pump_t *p, float flow, float dt, pump_out_t *out);
 bool pump_steady(const pump_t *p);  /* within 5% for 3 s */
 bool pump_weak(const pump_t *p);    /* full speed is not enough: blocked? */
+bool pump_high(const pump_t *p);    /* close to that: filters are filling up */
 const char *pump_fault_text(pump_fault_t f);
 #endif

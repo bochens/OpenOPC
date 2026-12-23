@@ -7,22 +7,21 @@
 #define R35 56.0f
 #define R36 8.66f
 #define R37_38 49.2f
-#define PUMP_MIN_V 1.2f      /* PUMP_SET can't go above about 3.1 V */
-#define PUMP_MAX_V 4.7f
-#define START_V 2.0f         /* reached after the first second */
+#define CLIMB_RATE 1.5f      /* V/s above start_v, while nothing moves */
 #define GAIN 0.7f            /* V/s per cm3/s of error */
 #define MAX_RATE 1.0f        /* V/s */
 #define MIN_FLOW 0.2f        /* cm3/s. Below this the pump counts as stuck */
 
 void pump_init(pump_t *p) { memset(p, 0, sizeof *p); p->volts = PUMP_MIN_V; }
 
-void pump_start(pump_t *p, float target)
+void pump_start(pump_t *p, float target, float start_v)
 {
     p->target = target;
     if (p->state != PUMP_OFF)
         return;
     pump_init(p);
     p->target = target;
+    p->start_v = start_v;
     p->state = PUMP_SETTLE;
 }
 
@@ -45,15 +44,16 @@ void pump_tick(pump_t *p, float flow, float dt, pump_out_t *out)
         break;
     case PUMP_STARTING:
         p->t += dt;
-        p->volts = PUMP_MIN_V + (START_V - PUMP_MIN_V) * fminf(p->t, 1.0f);
-        if (flow >= 0.8f * p->target) {
-            p->state = PUMP_RUNNING; /* a strong pump: don't overshoot */
-        } else if (p->t >= 2.0f) {
-            if (!(flow >= MIN_FLOW))
-                fail(p, bad ? PUMP_NO_SENSOR : PUMP_NO_FLOW);
-            else
-                p->state = PUMP_RUNNING;
-        }
+        if (p->no_sensor_s >= 2.0f)
+            fail(p, PUMP_NO_SENSOR);
+        else if (flow >= 0.8f * p->target || (p->t >= 1.0f && flow >= MIN_FLOW))
+            p->state = PUMP_RUNNING; /* at once, so that a strong pump doesn't overshoot */
+        else if (p->t >= 3.0f)
+            fail(p, bad ? PUMP_NO_SENSOR : PUMP_NO_FLOW);
+        else if (p->t < 1.0f)
+            p->volts = PUMP_MIN_V + (p->start_v - PUMP_MIN_V) * p->t;
+        else if (!bad) /* it does not turn yet */
+            p->volts = fminf(PUMP_MAX_V, p->start_v + CLIMB_RATE * (p->t - 1.0f));
         break;
     case PUMP_RUNNING:
         p->no_flow_s = !bad && flow < MIN_FLOW ? p->no_flow_s + dt : 0;
@@ -70,6 +70,7 @@ void pump_tick(pump_t *p, float flow, float dt, pump_out_t *out)
         }
         p->good_s = fabsf(flow - p->target) < 0.05f * p->target ? p->good_s + dt : 0;
         p->weak_s = p->volts >= PUMP_MAX_V && flow < 0.95f * p->target ? p->weak_s + dt : 0;
+        p->high_s = p->volts >= PUMP_HIGH_V ? p->high_s + dt : 0;
         break;
     }
     out->enable = !settling && (p->state == PUMP_STARTING || p->state == PUMP_RUNNING);
@@ -79,6 +80,8 @@ void pump_tick(pump_t *p, float flow, float dt, pump_out_t *out)
 
 bool pump_steady(const pump_t *p) { return p->state == PUMP_RUNNING && p->good_s >= 3.0f; }
 bool pump_weak(const pump_t *p) { return p->state == PUMP_RUNNING && p->weak_s >= 5.0f; }
+
+bool pump_high(const pump_t *p) { return p->state == PUMP_RUNNING && p->high_s >= 5.0f; }
 
 const char *pump_fault_text(pump_fault_t f)
 {
