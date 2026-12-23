@@ -132,7 +132,10 @@ don't count.
       cables and from every wire that carries 5 V, 3.3 V or pump power. If a bare
       spot touched one of those, the switches couldn't turn the laser off. The
       switch cables stay away from those wires too.
-- [ ] The pump wires run at least 10 mm from the switch, laser and monitor cables.
+- [ ] The pump wires are twisted together in their own sleeve and tied down. They
+      run at least 10 mm from the switch, laser and monitor cables. Only at the
+      plug of the front cover switch do they come closer, so that cable keeps its
+      sleeve right up to the plug.
 - [ ] The laser monitor photodiode is glued over its hole. I filled its printed cap
       with black silicone and pressed it on, so silicone fills the lead channel
       and shows all the way round the cap. The light that comes up this hole is a
@@ -158,7 +161,7 @@ pins 5 and 6 empty. Every 1.0 V across the resistor means 100 mA. Plug and unplu
 J6 only while USB is unplugged.
 
 - [ ] The main board is revision 6 or later, and R40 and R44 are empty. Revisions
-      6 to 8 passed a check of their drawings and a fault simulation. The tests
+      6 to 9 passed a check of their drawings and a fault simulation. The tests
       below show whether your own board is sound. On revisions 1 to 5, a single
       fault can keep the laser on with a cover switch open (see
       `electronics/README.md`). Never connect a laser to them, and don't order
@@ -218,10 +221,11 @@ JP1 stays off, which limits the laser to 71 mA, typically about 6 mW.
       and all four screws.
 - [ ] I start with `laser on 40` and go up in steps of 10 mA, to `laser on 71` at
       most. `laser off` turns it off, and so does pulling the USB plug. `status`
-      says why it is off.
+      says why it is off. The STATUS light doesn't tell me whether the laser is on.
 - [ ] At each step, in a dark room, I search for leaks with a bare BPW34
-      photodiode on a microamp meter: the inlet, the USB opening, the joint round
-      the cover, the wall in line with the beam, and the air slots underneath.
+      photodiode on a microamp meter: the inlet, the USB opening, the memory card
+      slot, the STATUS window, the air sensor socket, the joint round the cover,
+      the wall in line with the beam, and the air slots underneath.
 - [ ] No reading rises by more than 3 uA over the reading with the laser off.
 - [ ] I repeated the search after any part in the light path was changed, for
       example after a focusing camera was taken out.
@@ -309,7 +313,7 @@ Be honest with yourself about these. Passing the list doesn't settle them.
 
 - **Hidden faults on the board.** All three switches act on one shared line and
   one power switch. The response to broken parts was only simulated. No single
-  fault on board revisions 6 to 8 left the laser on with a switch open, but some
+  fault on board revisions 6 to 9 left the laser on with a switch open, but some
   pairs of faults did, and a damaged cable can. That is why section 5 is repeated.
 - **The real strength of your eyewear.** You rely on the maker's marking.
 - **The laser class of the finished box.** Class 1 needs tests set by a standard,
