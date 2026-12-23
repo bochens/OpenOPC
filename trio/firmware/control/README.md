@@ -70,12 +70,13 @@ A watchdog resets the chip if the program hangs for 250 ms, and that lets the en
 **Locked.** Some readings can't come from a sound board, such as a laser supply that stays on after it was cut. After one of these the lasers stay
 locked, also after a power cut, until someone has repaired the board and sent `laser unlock`.
 
-**Cover switches.** Each time the cover has been open, both switches must have been seen open, or the lasers don't start. The program
-also tests the cut-off while the cover is open: it raises the enable line with all settings at zero, and no laser supply may come up. A new board has to pass this once.
+**Cover switches.** If the cover was opened while the lasers were on, both switches must have been seen open, or the lasers don't start. If only one
+of them opens while the lasers are off, the program can't see it. The board still keeps the lasers off until that switch closes. The program also tests the cut-off while the cover is open: it raises the enable line with all settings at zero, and no laser supply may come up. A new board has to pass this once.
 
 **Starting by itself.** With `set autostart 1` and `save`, the instrument starts to measure 5 s after the power comes on, so no computer is needed. **This
 switches the lasers on without a command**, so it is off by default. It needs the stored light of every laser in use and the stored stray light. All checks still apply. It
-tries only once, and not after a stop, a dip of the supply or a restart by the watchdog.
+tries only once, and not after a stop, a dip of the supply or a restart by the watchdog. A power cut that is long enough to reset the processor counts as
+a new power-up, so the lasers come on 5 s after it. **Pull the plug before you open the box, and put a label on the box: "Starts by itself".**
 
 **Steady light.** Each laser is watched alone once a minute, by switching the other two off for a third of a second. No particles are counted during
 that time. Small changes of the current keep the light at its stored value. The current never goes above its limit, nor far past the highest
@@ -111,7 +112,7 @@ These numbers show that the code does what it should with calculated signals. Th
 
 ## Checks on a new board
 
-**The lasers are not plugged in for steps 1 to 7.** A 10 ohm resistor of at least 2 W sits in place of each one. The program
+**The lasers are not plugged in until the end of step 8.** A 10 ohm resistor of at least 2 W sits in place of each one. The program
 `interlock_test.bin` in step 3 drives the laser lines on purpose and must never be loaded on a board with a laser.
 
 1. **Supplies.** `status` shows `input_v`, `supply_9v` and `supply_6v`. Compare them with a meter.
@@ -125,10 +126,11 @@ These numbers show that the code does what it should with calculated signals. Th
 5. **The normal program and the switches.** Load `control.bin`. Take the cover off once, close it, and use `laser test 60 60 80 resistors`. Opening any switch must
    stop all currents, and closing it must not bring them back. `status` names the reason. Compare `laser_ma` with a meter.
 6. **Watchdog.** Halt the program with the debugger while the resistors carry current. All currents must stop within 0.3 s.
-7. **Memory.** `save`, take the power away, `get`. Hold one cover switch closed while the other opens: the lasers must then refuse to start, also after
-   a power cut. Then cut the power many times during `save`. The program must start every time.
-8. **Cover off, once.** Plug in the lasers. With the cover off, switch the power on and wait 5 s. No laser current may flow: `laser_ma` stays below 1 for each, and `status` must not say that anything is locked.
-   This is the test of the cut-off that a new board has to pass. Repeat it every year.
+7. **Memory.** `save`, take the power away, `get`. While the resistors carry current, hold one cover switch closed and open the other: the lasers must
+   then refuse to start, also after a power cut. Then cut the power many times during `save`. The program must start every time.
+8. **Cover off, once.** With the 10 ohm resistors still in place of the lasers and the cover off, switch the power on and wait 5 s. No current may flow: `laser_ma`
+   stays below 1 for each, and `status` must not say that anything is locked. This is the test of the cut-off that a new board has to pass.
+   Only after it has passed, plug in the lasers and repeat it, with laser glasses for all three colours on and nobody else in the room. Repeat it every year.
 9. **With the lasers**, only after the steps in [SAFETY.md](../../../SAFETY.md): cover closed, laser glasses for all three colours on. Raise one laser at a time in the steps that the program allows,
    and send `laser store` at each. With a power meter, look for light around the closed housing. Repeat this for red at 100 mA, because a red laser may only
    start to shine there.

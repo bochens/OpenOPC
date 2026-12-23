@@ -311,6 +311,7 @@ def main():
     check(n.clock.charging == 0, "the chip never charges the clock's battery")
 
     flash = bytearray(n.u.mem_read(FLASH, 128 * 1024))
+    gone = 86400 + (n.ms - n.clock.set_at) / 1000 + 6          # when it will be asked, in s after the clock was set
     n.clock.set_at -= n.ms + 86400e3                           # a day without power: only the battery
     m = Trio(flash=flash, seed=3, clock=n.clock)
     m.run(6000)
@@ -319,7 +320,7 @@ def main():
     m.run(200)
     check(b'"green_ma":66.0' in m.out and b'"green_trap_ma":[66' in m.out, "settings and stored light survived")
     a = [struct.unpack("<IIII15f", p) for _, kind, p in m.packets if kind == b"A"][-1]
-    check(86400 <= a[1] - 1800000000 < 86400 + 60, "the clock went on for a day without power")
+    check(abs(a[1] - 1800000000 - gone) < 5, "the clock went on for a day without power")
     return result()
 
 

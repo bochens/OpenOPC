@@ -551,8 +551,14 @@ static void cover_open(void)
     stops("one switch opened", "cover opened", 70);
     plant.open1 = false;
     run(1000);
-    say("laser on 60 60 90");
-    CHECK(until("must be seen open first", 5000), "%s", b.log);
+    say("start");
+    CHECK(until("must be seen open first", 30000), "%s", b.log);
+    cover(true);
+    run(3000);
+    cover(false);
+    run(700);
+    say("start");
+    CHECK(until("\"counting\"", 60000), "%s", b.log);
 }
 
 static void faults(void)
@@ -676,7 +682,7 @@ static void autostart(void)
     CHECK(!b.pump_on, "didn't wait");
     CHECK(until("\"counting\"", 60000), "%s", b.log);
     run(300);
-    CHECK(b.air.measuring && b.air.interval_s == 10 && b.air.raw == 1, "not passed on");
+    CHECK(b.air.measuring && b.air.interval_s == 10 && b.air.raw == 100, "not passed on");
     b.watchdog = true; /* restarted because it hung */
     power_up();
     run(60000);

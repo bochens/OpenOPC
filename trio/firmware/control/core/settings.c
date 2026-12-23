@@ -90,7 +90,7 @@ void settings_defaults(settings_t *c)
     }
     c->lasers.hold_light = true;
     c->interval_s = 10;
-    c->raw = 1;
+    c->raw = 100;
     c->density = 1.5f;
 }
 
