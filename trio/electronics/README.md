@@ -2,7 +2,7 @@
 
 Five boards, drawn in KiCad 9.
 
-- `main-board/`: main board r4, 120 × 90 mm, 6 layers, 624 parts. Three laser drivers with a shared cut-off
+- `main-board/`: main board r4, 120 × 90 mm, 6 layers, 629 parts. Three laser drivers with a shared cut-off
   line, six fast sensor inputs, a data processor, pump supply, sensor supply, air and flow sensors, clock and USB-C.
 - `power-board/`: 55 × 38 mm, 4 layers, 94 parts. Battery charger, key switch, and the supplies for the fan and the radio.
 - `card-board/`: 46 × 34 mm, 4 layers, 25 parts. Memory card, Wi-Fi and Bluetooth.
@@ -100,7 +100,8 @@ With everything closed, one broken part can raise a laser's current above its se
   backwards: the lasers could run with the cover open. Check with a meter before you plug it in: no
   connection when the lever is free, a connection when it is pressed.
 - **Lamps** (`J8`). Pin 1 is the plus of the two laser lamps, pin 3 the plus of the power lamp, pin 2 the minus of all. Use plain
-  light-emitting diodes. Wire the two laser lamps in parallel, with a 100 Ω resistor in the plus lead of each. The supplies drive both lamps directly, so
+  light-emitting diodes, amber for the laser lamps. Wire the two laser lamps in parallel, with a 100 Ω resistor in the plus
+  lead of each. The control processor can light them too (`LED_A`), to warn before a remote start. It cannot turn them off. The supplies drive both lamps directly, so
   they work even if a processor hangs.
 - **Battery** (`BATTERY` on the power board). Use a 14.4 V lithium-ion pack of four cells in series with its own protection
   circuit. Two wires go to the plus pins and two to the minus pins. Tape a 10 kΩ thermistor (103AT type) to the pack and
