@@ -40,21 +40,21 @@ outdoor particles.
 | **Instrument** | | | | |
 | Outside size, cm | 4.3 x 3.3 x 1.2 | 10.5 x 4.3 x 4.5 | 17.7 x 8.8 x 9 | 18.4 x 10.4 x 10.8 |
 | Power | 5 V, under 1 W | 5 V, about 1 W, 1.7 W at most | 5 V, about 2 W, 4 W at most | 12 V, about 11 W, 19 W at most ¹ |
-| Parts cost | about $94 with the board, if you solder it | about $272 with boards | about $517, boards extra | about $1,800, boards and machined parts extra |
+| Parts cost | about $94 with the board, if you solder it | about $272 with boards | about $517, boards extra | about $3,300 to $4,200 with everything, partly estimated ² |
 | **Sizing** | | | | |
-| Designed for, µm | 0.35 to 10 | 0.3 to 40 | 0.3 to 10 | 0.15 to 10 |
+| Designed for, µm | 0.35 to 10 | 0.3 to 40 | 0.2 to 10, firmware from 0.3 so far | 0.15 to 10 |
 | Smallest particle, half of them counted, µm | 0.31 | 0.26 | 0.18 | 0.11 |
 | Scatter at 0.3 µm, times the noise (more is better) | 5 | 10 | 71 | 298 |
-| Largest size error | 8% | 18% | 10% | 17% |
-| Two sizes are told apart if one is larger by | 63% ² | 51% | 40% | 33% |
+| Largest size error | 8% | 18% | 10% | 4% |
+| Two sizes are told apart if one is larger by | 63% ³ | 51% | 40% | 33% |
 | **Air** | | | | |
 | Moved by | fan | fan | rotary vane pump | rotary vane pump |
 | Flow measured by | length of the scatter signal | length of the scatter signal | flow sensor | flow sensor |
 | Flow held steady by | adjusting the fan | not held: 130 to 200 cm³ per minute, depending on the fan | adjusting the pump | adjusting the pump, planned |
 | Clean air around the sample | no | no | yes | yes |
 | Sample volume: air measured per minute, cm³ | 20 | 160 | 60 | 25 |
-| Volume lit by the laser at any moment, mm³ ³ | 0.006 | 0.03 | 0.02 | 0.0002 for each laser |
-| Particles per cm³ at which about 10% are missed ⁴ | 10,000 | 2,300 | 2,900 | far above 10,000 |
+| Volume lit by the laser at any moment, mm³ ⁴ | 0.006 | 0.03 | 0.02 | 0.0002 for each laser |
+| Particles per cm³ at which about 10% are missed ⁵ | 10,000 | 2,300 | 2,900 | far above 10,000 |
 | **Light** | | | | |
 | Laser, and its power at the air | red, 2 mW | red, 7 mW | red, 54 mW | green 25 mW, red 45 mW, violet 120 mW |
 | Scatter is seen by | one bare photodiode | one photodiode with a curved mirror | one photodiode with a curved mirror | six sensors with lenses, at different angles |
@@ -63,7 +63,7 @@ outdoor particles.
 | Scatter signal of every particle | yes | yes | yes | planned: three colours, five angles, flight time |
 | Temperature, humidity, air pressure | no | temperature and humidity | all three | all three |
 | Connection | USB, or serial lines to the host | USB, or serial lines to the host, with the same plug as Nano | USB-C | USB-C |
-| Saves without a computer | no | memory card and clock battery | planned: memory card and clock battery ⁵ | planned: memory card and clock battery ¹ |
+| Saves without a computer | no | memory card and clock battery | planned: memory card and clock battery ⁶ | planned: memory card and clock battery ¹ |
 | **State** | | | | |
 | Circuit boards | drawn | drawn | drawn | being redrawn |
 | Firmware | tested in simulation | tested in simulation | tested in simulation | only the counting code, tested in simulation |
@@ -71,11 +71,12 @@ outdoor particles.
 None of them reports PM2.5 or any other mass yet, only numbers of particles by size.
 
 1. From Trio's present main board. The new one will have another processor, so these can change.
-2. This fails our own limit of 60%. Nano can't tell sizes between 0.45 and 0.9 µm apart.
-3. Cross section of the sampled air times the thickness of the light sheet. The smaller it is, the less often two particles
+2. The bought parts are about $1,800 of this. The rest, boards and machined parts, has no real quote yet.
+3. Nano can't tell sizes between 0.45 and 0.9 µm apart, so it has no class edge there.
+4. Cross section of the sampled air times the thickness of the light sheet. The smaller it is, the less often two particles
    are lit at once.
-4. Two particles that cross the light together count as one. The firmware corrects for most of this.
-5. Not on Light's present board (r6), which needs a computer to save results.
+5. Two particles that cross the light together count as one. The firmware corrects for most of this.
+6. Not on Light's present board (r6), which needs a computer to save results.
 
 ## What it looks like
 
@@ -107,7 +108,7 @@ which ends inside the box, and leaves through slots in the floor. The box has no
 
 | | Target |
 | --- | --- |
-| Size range | 0.3 to 10 µm, and smaller if possible. By calculation, half of ordinary outdoor particles are still counted at 0.18 µm |
+| Size range | 0.2 to 10 µm. By calculation, half of ordinary outdoor particles are still counted at 0.18 µm. The firmware's size classes start at 0.3 µm so far |
 | Sample flow | 1 cm³/s, measured to within 5% |
 | Concentration | up to about 600 particles/cm³ |
 | Parts cost, without the assembled board | about $517 for the first one |
