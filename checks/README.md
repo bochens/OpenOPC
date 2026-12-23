@@ -8,7 +8,7 @@ state. Nothing here has been compared with a real instrument yet.
 
 ```sh
 python3 -m venv venv
-venv/bin/pip install numpy scipy matplotlib pillow cadquery-ocp trimesh manifold3d embreex miepython pytest
+venv/bin/pip install numpy scipy matplotlib pillow cadquery-ocp trimesh manifold3d embreex miepython pyamg pytest
 ```
 
 The circuit checks also need `ngspice` and a C compiler. Export a netlist with
@@ -27,6 +27,7 @@ python mechanical.py light fits --step new.step --save results
 | `apart` | takes the instrument apart in the reverse of its assembly steps, 0.5 mm at a time, and checks that a straight key reaches every screw |
 | `fits` | pushes each sliding part sideways until it touches, and compares the room with the worst printing error |
 | `print` | closed solids, thin walls, flat ceilings |
+| `strong` | bending and stress when pressed by hand or dropped (`strength.py`, checked against a simple beam) |
 
 `plans/` holds what the tests need to know about each instrument: the assembly steps, which parts
 are printed and how, and which parts slide. `findpath.py` searches for any way out for a part that

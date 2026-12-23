@@ -1,4 +1,6 @@
 """Checks of the ray tracer against answers known on paper."""
+import pathlib
+
 import numpy as np
 
 import light_signal
@@ -6,7 +8,7 @@ from light_signal import Optics, jet
 from light_stray import CASES, STRAY_PARTS, follow
 from rays import lambert, sphere_points
 
-STEP = "../light/cad/openopc_light.step"
+STEP = pathlib.Path(__file__).parent.parent / "light/cad/openopc_light.step"
 
 
 def test_lambert_is_cosine():

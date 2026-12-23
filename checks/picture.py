@@ -23,12 +23,12 @@ def draw(things, path, look=(-1, 1, -0.7), at=None, span=None, size=(1200, 800),
             normal = [0.0, 0, 0]
             normal[axis] = -side
             m = m.trim_by_plane(normal, -side * value)
-        v, t = arrays(m)
+        v, t = m if isinstance(m, tuple) else arrays(m)
         if not len(t):
             continue
         vs.append(v)
         ts.append(t + n)
-        cs.append(np.tile([int(c[i:i + 2], 16) for i in (1, 3, 5)], (len(t), 1)))
+        cs.append(np.tile([int(c[i:i + 2], 16) for i in (1, 3, 5)], (len(t), 1)) if isinstance(c, str) else c(v[t].mean(1)))
         n += len(v)
     v, t, c = np.vstack(vs), np.vstack(ts), np.vstack(cs).astype(float)
     look = np.asarray(look, float) / np.linalg.norm(look)

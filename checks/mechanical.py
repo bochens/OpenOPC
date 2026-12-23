@@ -1,6 +1,6 @@
 """Mechanical tests on the drawn parts of one instrument.
 
-    python mechanical.py PLAN [collide] [apart] [tools] [fits] [print] [--step FILE] [--file]
+    python mechanical.py PLAN [collide] [apart] [tools] [fits] [print] [strong] [--step FILE] [--file]
 
 PLAN is a file in plans/, such as light. Without names, all tests run. --file also writes
 each result, with pictures and moving parts, to the test evidence folder.
@@ -10,6 +10,7 @@ each result, with pictures and moving parts, to the test evidence folder.
   tools    a straight 3 mm key with a 12 mm handle reaches every screw head at the moment it is needed
   fits     sideways room of every sliding fit, against the worst printing error
   print    closed solids, thin walls, overhangs
+  strong   the loads listed in the plan: pressed by hand, dropped
 """
 import argparse
 import importlib
@@ -18,14 +19,17 @@ import pathlib
 import re
 import shutil
 import tempfile
+from multiprocessing import Pool
 
 import manifold3d as m3
 import numpy as np
+from scipy.spatial import cKDTree
 
 import evidence
 import overlaps
 import printable
-from picture import BLUE, GREY, RED, draw, save_stl
+import strength
+from picture import BLUE, GREY, RED, arrays, draw, save_stl
 from solid import manifolds
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -79,6 +83,18 @@ def section(fixed, moving, path, title, label, span=45):
     draw([(cut(fixed - hit), GREY), (cut(moving - hit), BLUE), (cut(hit), RED)], path, look=look, at=c, span=span, marks=[(c, label)], title=title)
 
 
+def spots(parts, places, out):
+    """STL of every part involved and a poses.json that marks each place: (label, gap, parts, xyz)."""
+    files = []
+    for n in sorted({n for _, _, names, _ in places for n in names}):
+        files.append(out / f"{slug(n)}.stl")
+        save_stl(parts[n], files[-1])
+    files.append(out / "poses.json")
+    files[-1].write_text(json.dumps([{"label": label, "gap_mm": gap, "closest": " / ".join(names), "at": [round(float(c), 1) for c in at], "move": {}}
+                                     for label, gap, names, at in places], indent=1))
+    return files
+
+
 def collide(plan, parts, bad, out):
     threads = getattr(plan, "THREADS", ("screw",))
     hit, _ = overlaps.check(parts, 0)
@@ -97,13 +113,14 @@ def collide(plan, parts, bad, out):
         f = out / f"clash-{i + 1}.png"
         section(parts[a], parts[b], f, f"{a} / {b}, cut open", f"{v:.1f} mm3 shared")
         files.append(f)
+    extra = spots(parts, [(f"{a} cuts into {b}", 0, [a, b], c) for _, a, b, c in real], out) if real else []
     return "collision-static", dict(
         title="Every pair of parts, as drawn", status="failed" if real or bad else "passed",
         summary=f"{len(real)} pairs of parts cut into each other." if real else f"None of the {len(parts)} parts cut into each other. Screw threads in their holes are left out.",
         what_was_done=f"All {len(parts)} parts were turned into closed solids from the drawing, and every pair was intersected. Shared volume over 0.05 mm3 counts.",
         numbers=[evidence.number("Pairs that clash", len(real), "", "0", not real), evidence.number("Parts that are not closed solids", len(bad), "", "0", not bad)]
         + [evidence.number(f"{a} / {b}", round(v, 2), "mm3", "0", False) for v, a, b, _ in real],
-        media=[dict(file=f.name, caption=f"{r[1]} and {r[2]}: red is the shared space", from_cad=True) for f, r in zip(files, real)]), files
+        media=[dict(file=f.name, caption=f"{r[1]} and {r[2]}: red is the shared space", from_cad=True) for f, r in zip(files, real)]), files + extra
 
 
 def inside_volume(parts, s, host):
@@ -116,9 +133,6 @@ def inside_volume(parts, s, host):
 def apart(plan, parts, bad, out):
     here = dict(parts)
     rows, files, media, poses, tools = [], [], [], [], []
-    rest_file = out / "all-parts-at-rest.stl"
-    save_stl(list(parts.values()), rest_file)
-    files.append(rest_file)
     for what, names, path, way, may_cut in plan.STEPS:
         names = [n for n in names if n in here]
         if not names:
@@ -187,6 +201,10 @@ def apart(plan, parts, bad, out):
         else:
             print(f"  ok   {what}")
     left = [n for n in here]
+    moved = {n for _, names, *_ in plan.STEPS for n in names}
+    f = out / "all-parts-that-stay.stl"
+    save_stl([p for n, p in parts.items() if n not in moved], f)
+    files.append(f)
     f = out / "poses.json"
     f.write_text(json.dumps(poses, indent=1))
     files.append(f)
@@ -206,6 +224,8 @@ def apart(plan, parts, bad, out):
         draw([(parts[r], GREY), (parts[n], BLUE), (tool, "#d9a400")], g, at=c, span=110, marks=[(c, f"{r} is in the way")], title=what)
         tfiles.append(g)
         tmedia.append(dict(file=g.name, caption=f"{what}: the key meets {r}", from_cad=True))
+    if blocked:
+        tfiles += spots(parts, [(f"{n}: key blocked by {r}", 0, [n, r], middle(tool ^ parts[r])) for n, _, _, r, tool in blocked], out)
     print(f"  tools: {len(tools) - len(blocked)} of {len(tools)} screw heads reached" + "".join(f"\n    BLOCKED {n} ({w}) by {r}" for n, w, _, r, _ in blocked))
     b = "tool-access", dict(
         title="A straight key reaches every screw", status="failed" if blocked else "passed",
@@ -266,6 +286,57 @@ def fits(plan, parts, bad, out):
         cannot_tell=["The real printer's error. Print one test ring first"]), files
 
 
+def bend(job):
+    solid, load, how = job
+    p = strength.Part(m3.Manifold(m3.Mesh(*solid)), load.get("grid", 1.0), strength.RESIN if how == "SLA" else strength.PETG)
+    held = np.any([p.box(*b) for b in load["held"]], 0)
+    push = [(p.box(*b), f) for b, f in load.get("push", ())]
+    move, mises, u = p.solve(held, push, load.get("g"))
+    return p.at, (p.cell + 0.5) * p.h + p.lo, move, mises, u, *p.worst(mises, [held, *[b for b, _ in push]]), p.mat
+
+
+def strong(plan, parts, bad, out):
+    """Each load of the plan on its printed part: how far it bends, how hard it is stressed."""
+    rows, files, media = [], [], []
+    loads = [x for x in plan.LOADS if x["part"] in parts]
+    jobs = []
+    for x in loads:
+        mesh = parts[x["part"]].to_mesh()
+        jobs.append(((np.array(mesh.vert_properties)[:, :3], np.array(mesh.tri_verts)), x, plan.PRINTED[x["part"]][0]))
+    with Pool(3) as pool:
+        done = pool.map(bend, jobs, chunksize=1)
+    for load, (nodes, cubes, move, mises, u, top, at, mat) in zip(loads, done):
+        name, n = load["name"], load["part"]
+        ok = bool(top <= mat["strength"] / 2 and move <= load["limit"])
+        rows.append((name, move, load["limit"], top, mat["strength"] / 2, ok))
+        print(f"  {'ok  ' if ok else 'FAIL'} {name}: bends {move:.2f} mm (limit {load['limit']}), stress {top:.1f} MPa (limit {mat['strength'] / 2}) at {np.round(at, 1)}")
+        f = out / f"load-{slug(name)}.png"
+        tree, cells = cKDTree(nodes), cKDTree(cubes)
+        v, t = arrays(parts[n].refine_to_length(6.0))
+        big = min(30.0, 6 / max(move, 1e-6))
+        d, i = tree.query(v, k=4)
+        w = 1 / (d + 0.1)
+        warped = v + big * (u[i] * w[:, :, None]).sum(1) / w.sum(1)[:, None]
+        hot = mises[cells.query(v[t].mean(1))[1]] / (mat["strength"] / 2)
+
+        def paint(_, h=np.clip(hot, 0, 1)[:, None]):
+            return np.where(h < 0.5, np.array([70, 110, 200]) * (1 - 2 * h) + np.array([235, 215, 90]) * 2 * h,
+                            np.array([235, 215, 90]) * (2 - 2 * h) + np.array([205, 40, 30]) * (2 * h - 1))
+        draw([((warped, t), paint)], f, look=load.get("look", (1, 1, -0.6)), title=f"{name}: bending drawn {big:.0f} times larger")
+        files.append(f)
+        media.append(dict(file=f.name, caption=f"{name}. Blue is unloaded, yellow a quarter of the plastic's strength, red half of it. Bending is drawn {big:.0f} times larger", from_cad=True))
+    wrong = [r for r in rows if not r[5]]
+    return "drop-and-handling", dict(
+        title="Pressed by hand and dropped", status="failed" if wrong else "passed",
+        summary=f"{len(rows) - len(wrong)} of {len(rows)} loads stay under half the plastic's strength." + (" Too weak or too soft: " + "; ".join(r[0] for r in wrong) + "." if wrong else ""),
+        what_was_done="Each printed part was cut into small elastic bricks. The load was put on, and bending and stress were solved for the whole part. The method gives the bending of a simple beam within 2%.",
+        numbers=[x for name, move, lim, top, smax, ok in rows for x in (
+            evidence.number(f"{name}: bends", round(float(move), 2), "mm", f"at most {lim}", bool(move <= lim)),
+            evidence.number(f"{name}: highest stress", round(float(top), 1), "MPa", f"at most {smax}", bool(top <= smax)))],
+        media=media, assumptions=["Printed solid, strength between layers 25 MPa for filament and 35 MPa for resin", "A drop counts as 100 times the part's weight, about a 10 cm fall onto a hard desk", *getattr(plan, "LOAD_NOTES", [])],
+        cannot_tell=["How well the printed layers stick together", "Damage from many small knocks"]), files
+
+
 def prints(plan, parts, bad, out, path):
     rows, files, media = [], [], []
     for n, (how, up) in plan.PRINTED.items():
@@ -285,6 +356,8 @@ def prints(plan, parts, bad, out, path):
             files.append(f)
             media.append(dict(file=f.name, caption=f"{n}: largest thin place", from_cad=True))
     wrong = [r for r in rows if r[2] is None or r[2]["bad"]]
+    thin = [(f"{n}: under {r['least']} mm", 0, [n], at) for n, _, r in rows if r and r["thin"] > 15 for _, at in r["thin_at"][:3]]
+    files += spots(parts, thin, out) if thin else []
     nums = []
     for n, how, r in rows:
         if r:
@@ -311,13 +384,14 @@ if __name__ == "__main__":
     path = pathlib.Path(o.step) if o.step else ROOT / plan.STEP_FILE
     parts, bad = manifolds(path)
     parts = {n: p for n, p in parts.items() if n not in plan.SKIP}
-    want = o.tests or ["collide", "apart", "fits", "print"]
+    want = o.tests or ["collide", "apart", "fits", "print", "strong"]
     for t in want:
         print(t)
         with tempfile.TemporaryDirectory() as tmp:
             out = pathlib.Path(tmp)
             got = {"collide": lambda: [collide(plan, parts, bad, out)], "apart": lambda: apart(plan, parts, bad, out), "tools": lambda: apart(plan, parts, bad, out)[1:],
-                   "fits": lambda: [fits(plan, parts, bad, out)], "print": lambda: [prints(plan, parts, bad, out, path)]}[t]()
+                   "fits": lambda: [fits(plan, parts, bad, out)], "print": lambda: [prints(plan, parts, bad, out, path)],
+                   "strong": lambda: [strong(plan, parts, bad, out)]}[t]()
             for test, result, files in got:
                 if o.save:
                     d = pathlib.Path(o.save) / test

@@ -70,3 +70,15 @@ FITS = [
     ("Sample tube, 1/8 inch steel", "Inlet nozzle", (X, Y), 0.05), ("Base", "Cover", (X, Y), 0),
     ("Rotary vane pump", "Base", (Y,), 0.3), ("Laser monitor photodiode", "Optics block", (X, Y), 0.2),
 ]
+
+# (part, what holds it, what pushes where in N, acceleration in g, most it may bend in mm)
+RIM = [((-116, -36, -38.5), (62, 54, -36))]
+FEET = [((-108, 36, -41), (-93, 50, -38)), ((40, 36, -41), (54, 50, -38)), ((-108, -32, -41), (-93, -18, -38)), ((40, -32, -41), (54, -18, -38))]
+LOADS = [
+    dict(name="Thumb, 50 N on the top", part="Cover", grid=1.0, held=RIM, push=[(((-70, 0, 42), (-55, 15, 45.1)), (0, 0, -50))], limit=2.0, look=(1, 1, -0.6)),
+    dict(name="Thumb, 50 N on the front", part="Cover", grid=1.0, held=RIM, push=[(((-60, -35.1, 0), (-45, -32, 15)), (0, 50, 0))], limit=2.0, look=(1, 1, -0.6)),
+    dict(name="Thumb, 50 N on the back", part="Cover", grid=1.0, held=RIM, push=[(((-60, 50, 0), (-45, 53.1, 15)), (0, -50, 0))], limit=2.0, look=(1, -1, -0.6)),
+    dict(name="Base dropped flat, carrying block and pump", part="Base", grid=1.0, held=FEET, g=(0, 0, -100), limit=1.5, look=(1, 1, -0.6),
+         push=[(((-89, -22, -38.1), (-79, 22, -37.9)), (0, 0, -115)), (((36, -22, -38.1), (46, 22, -37.9)), (0, 0, -115)), (((18, 27, -38.1), (52, 45, -37.9)), (0, 0, -40))]),
+]
+LOAD_NOTES = ["The optics block with its parts weighs 230 g and the pump 40 g"]
