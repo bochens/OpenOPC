@@ -1,0 +1,25 @@
+partdown 2
+part "Detector board" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#2f6b4f"
+  bought
+  // rough: a new board, not designed yet. Four amplifiers: three middle elements, and the shared pin that sees all 16.
+  // The origin is the middle of the face toward the lenses, which looks along -Z. The row of elements lies along X.
+  sketch plan on xy { outline = rect(33, 33, corner: 3) }
+  board = extrude(plan, 1.6)
+  slide_holes = hole(board.top, at: grid(center: [0, 0], count: [2, 2], step: [24, 24]), d: 3.4)
+  sketch array_plan on xy { package = rect(21, 7.6) }
+  package = extrude(array_plan, 1.5, down: true)
+  color package "#2b2e33"
+  sketch elements_plan on xy(-1.5) { elements = repeat(rect(0.9, 1.45), at: row(from: [-7, 0], to: [8, 0], count: 16)) }
+  elements = extrude(elements_plan, 0.06, down: true)
+  color elements "#7f8fb8"
+  sketch chips_plan on board.top { chips = repeat(rect(3, 3), at: [[-7, 6], [0, 6], [7, 6], [0, -1]]) }
+  chips = extrude(chips_plan, 1)
+  color chips "#2b2e33"
+  sketch plug_plan on board.top { plug = rect(11, 6, center: [0, -10]) }
+  plug = extrude(plug_plan, 5)
+  color plug "#ece7da"
+  frame heads = axis(slide_holes, at: board.top)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

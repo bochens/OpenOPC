@@ -1,0 +1,11 @@
+partdown 2
+part "Condenser lens, 25 mm" {
+  material "B270 glass" (density: 0.00255 g/mm3)
+  color "#a9cfe0"
+  bought
+  designation "Edmund Optics 36-168"
+  // rough: thicknesses are the maker's. The curved face is drawn as part of a sphere, but the real one is aspheric.
+  sketch half on xz { half = path([0, 0], line([12.5, 0]), line([12.5, 3.21]), arc([0, 12.27], radius: 13.15, way: ccw)) }
+  glass = revolve(half, axis: y)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

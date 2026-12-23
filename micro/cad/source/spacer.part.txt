@@ -1,0 +1,11 @@
+partdown 2
+part "Lens spacer" {
+  material "PETG"
+  color "#3b3d41"
+  made by print(walls: 3, infill: 100)
+  param length: length = 19.2 in 4..25 "Length"
+  // Ends are bevelled to sit on the lens rim, clear of its curved face.
+  sketch half on xz { wall = polygon([[12.55, 0], [12.4, 0], [11.75, 2.2], [11.75, length - 2.2], [12.4, length], [12.55, length]]) }
+  ring = revolve(half, axis: y)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

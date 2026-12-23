@@ -1,0 +1,42 @@
+partdown 2
+part "Beam trap" {
+  material "PETG"
+  color "#3b3d41"
+  // why: print in black and solid. Solid plastic carries heat away from the metal strip better.
+  made by print(walls: 5, infill: 100)
+  // Glued into the block for good, before the laser is ever connected. The clamp screw only holds it while the glue sets.
+  sketch plug_plan on yz(28.2) { plug = circle(d: 18) }
+  plug = extrude(plug_plan, 22)
+  sketch cap_plan on yz(50) { cap = circle(d: 24) }
+  cap = extrude(cap_plan, 3)
+  // Ear that presses the trap switch. It reaches the switch only when the cap sits against the block.
+  sketch ear_plan on yz(50) { ear = rect(12, 11, center: [-15, 3], corner: 1.5) }
+  ear = extrude(ear_plan, 3)
+  sketch room_plan on yz(42) { room = circle(d: 15.2) }
+  room = cut(room_plan, depth: 20)
+  // Cheeks hold the glass by its sides and leave the middle open. If the glass ever fell out, the beam would land on the metal strip.
+  sketch cheeks_plan on yz(28.2) { cheeks = circle(d: 15.8) - rect(7, 20) }
+  cheeks = extrude(cheeks_plan, 14)
+  // Slot at 45 degrees. The glass slides in from the open end until it stops, then it is glued.
+  sketch slot_plan on xz(6.4) { slot = rect(20, 3.5, center: [30.68, -3.32], turn: 45 deg) }
+  slot = cut(slot_plan, depth: 12.8)
+  // Opens the lower front edge, where the wall beside the slot would be too thin to print.
+  sketch entry_plan on xz(10) { entry = rect(8, 6, center: [29, -8]) }
+  entry = cut(entry_plan, depth: 20)
+  // The weak glint from the glass leaves here, to the photodiode that watches the laser. Off by default, see the block.
+  //off sketch peep_plan on xy(12) { peep = circle(d: 3, center: [32, 0]) }
+  //off peep = cut(peep_plan, depth: 6)
+  // Grooves give the glue something to grip.
+  sketch grooves_half on xy { grooves = repeat(rect(1.5, 1, center: [0, 9.1]), at: [[42, 0], [46, 0]]) }
+  grooves = cut(grooves_half, axis: x)
+  sketch warn_plan on cap.end {
+    line_a = text("LASER", height: 3, font: bold, at: [0, 5.3], align: center)
+    line_b = text("BEHIND", height: 3, font: bold, at: [0, 1], align: center)
+    line_c = text("DO NOT", height: 3, font: bold, at: [0, -3.8], align: center)
+    line_d = text("REMOVE", height: 3, font: bold, at: [0, -8.1], align: center)
+  }
+  warning_text = cut(warn_plan, depth: 0.6)
+  color warning_text "#ffd45c"
+  frame print_bed = place(cap.end, at: [0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
