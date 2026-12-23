@@ -22,7 +22,7 @@ PARTICLES = {
 TABLE = "outdoor"
 GRID = np.geomspace(0.04, 45, 420)                     # um, sizes that are calculated
 SIZES = (0.1, 0.15, 0.2, 0.3, 0.5, 1.0, 2.5, 5.0, 10.0)
-CLASSES = (0.3, 0.5, 1.0, 2.5, 5.0, 10.0)              # um, edges for the mixture test
+CLASSES = (0.2, 0.3, 0.5, 1.0, 2.5, 5.0, 10.0)         # um, edges for the mixture test. The first class starts at the claimed smallest size
 
 # ---- noise -----------------------------------------------------------------------------------------
 # stray: share of each laser's power that something near the beam scatters evenly in all directions.
@@ -65,6 +65,8 @@ KINDS = ("drawn", "calculated", "data sheet", "assumed", "measured")
 
 class Instrument:
     """Numbers of one design. put() records where each number comes from."""
+
+    fit_from = 0                                       # um, see FitSizer in sizing.py
 
     def __init__(self, name, claimed):
         self.name, self.claimed, self.inputs, self.lasers, self.detectors = name, claimed, [], [], []
