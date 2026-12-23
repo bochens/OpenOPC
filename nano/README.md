@@ -26,6 +26,7 @@ air through one face, has one 8-pin plug for power and data, and is held by four
 3. If anything will stand closer than 50 mm in front of the openings, such as a cover or a grille, put a divider between them.
    It stands on your wall between the two openings, is 24 mm long across them, and reaches all the way to that cover. Without it the module
    measures its own used air: 27% of the sample with a cover 15 mm away, 7% at 30 mm. With it, less than 0.1%.
+   In the open, a slight draught along the wall still brings back 2 to 3%.
 4. Fasten the module by the four M2 inserts in its flat side, from a bracket or a board that stands at a right angle
    to the wall. Hold it 1.2 mm from the wall, so that the foam is squeezed to a little over half its thickness.
 5. Push in the plug from the short side. Leave about 12 mm there for the plug and the bend of its cable.
@@ -172,7 +173,7 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | Stray light | passed | 0.05 µW on the photodiode, 0.12 µW if the black plate is dusty, none found leaving the closed module in clean air | `analysis/stray_light.py` |
 | Something white in the light, module closed | passed for a blink | about 0.1 mW up the air inlet, 0.5 mW with the worst single fault on the board, limit 1 mW. The firmware must then switch off within 0.1 s | separate ray trace, not in the repository yet |
 | 200 modules with printing and gluing errors | passed | 96% of them count 95% of 0.5 µm particles | `analysis/tolerance.py` |
-| Air jet in 3D, with room air around the circuit board | passed with a test strip in place of the roof, now being repeated on the drawn roof | 1.0 m/s at the light, 0.63 mm wide, with the fan moving 15 cm³ a second. 93% of particles up to 5 µm reach the light, 90% at 10 µm. Before there was a roof, the jet almost stopped | 3D flow model, not in the repository yet |
+| Air jet in 3D, with room air around the circuit board | passed | 1.26 m/s at the light with the fan at about 2.8 V, 0.6 mm wide, 7 µm off centre. 93% of particles up to 5 µm reach the light, 89% at 10 µm, 67% at 20 µm | 3D flow model, not in the repository yet |
 | Flashes through the real counting code | passed | 0 false counts in 60 s, 99.8% at 1000 per cm³ | `analysis/counting_test.py` |
 | Sizes | 5 of 6 rules passed | telling sizes apart near 0.5 µm fails | `analysis/sizing_nano.py` |
 | Board rules, schematic against board | passed | 0 open connections. One guard outline overlap accepted | KiCad 9 |
@@ -182,14 +183,13 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | Heat | passed | laser 22 °C above the air around it at worst | `analysis/heat.py` |
 | Laser light in warm air | passed for a typical diode | full 5 mW up to 35 °C. A weak diode: 4.8 mW at 20 °C, 1.8 mW at 35 °C | `analysis/laser_warmth.py` |
 | Gaps in the drawing that let room air into the light chamber or the fan | passed | none wider than 0.05 mm. Without any one of the five seals there is a leak | `analysis/leaks.py` |
-| Used air that comes back to the inlet | passed with the divider or 50 mm of free space | 27% of the sample with a cover 15 mm in front and no divider, 7% at 30 mm, 0.01% at 15 mm with the divider | the same |
+| Used air that comes back to the inlet | **failed without a divider** | 27% of the sample with a cover 15 mm in front, 7% at 30 mm, 2 to 3% in a slight draught with nothing in front. 0.01% at 15 mm with the divider | the same |
 
 Two faults at once can leave the laser on with the lid open. In 66 of those pairs one of the two faults could have been there
 unnoticed. The tests for builders below look for these hidden faults one at a time.
 
 **Only real hardware can show:** the focal length of the laser's lens (the seller gives none, 4 mm is assumed), how
-black the prints are, the real stray light and laser flicker, the fan's pull and where exactly its openings are, whether
-the used air stays out of the inlet, and how long the laser lives in warm equipment.
+black the prints are, the real stray light and laser flicker, the fan's pull, whether it runs evenly at 2.5 to 3 V, where exactly its openings are, and how long the laser lives in warm equipment.
 
 ## Tests for builders, before the laser is fitted
 

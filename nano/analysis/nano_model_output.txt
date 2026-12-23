@@ -6,13 +6,13 @@
    lowest ray 12.0 mm past the jet: 3.2 mm below the axis
 
 2. Air: 0.31 cm3/s (19 cm3/min) at 1.1 m/s through a 0.6 mm hole
-   needs a pull of about 4 Pa: 2.1 in the hole's walls, 1.1 to speed the air up, 1.1 in the channel
-   fan at 2.0 V: moves 15 cm3/s, pulls 1.6 Pa, jet 0.5 m/s
-   fan at 2.5 V: moves 18 cm3/s, pulls 2.6 Pa, jet 0.7 m/s
-   fan at 3.0 V: moves 22 cm3/s, pulls 3.7 Pa, jet 1.0 m/s
-   fan at 3.4 V: moves 25 cm3/s, pulls 4.7 Pa, jet 1.2 m/s
-   fan at 4.0 V: moves 30 cm3/s, pulls 6.6 Pa, jet 1.5 m/s
-   fan at 4.4 V: moves 32 cm3/s, pulls 7.9 Pa, jet 1.8 m/s
+   needs a pull of about 5 Pa: 2.1 in the hole's walls, 1.1 to speed the air up, 1.6 in the channel
+   fan at 2.0 V: moves 12 cm3/s, pulls 3.1 Pa, jet 0.8 m/s
+   fan at 2.4 V: moves 14 cm3/s, pulls 4.4 Pa, jet 1.0 m/s
+   fan at 2.6 V: moves 15 cm3/s, pulls 5.2 Pa, jet 1.2 m/s
+   fan at 2.8 V: moves 17 cm3/s, pulls 6.0 Pa, jet 1.3 m/s
+   fan at 3.4 V: moves 20 cm3/s, pulls 8.9 Pa, jet 1.8 m/s
+   fan at 4.4 V: moves 26 cm3/s, pulls 14.9 Pa, jet 2.6 m/s
    pulse 19 us long (1/e2). Lost where the nozzle narrows: 1 um 0 to 0%, 2.5 um 1 to 3%, 5 um 7 to 15%, 10 um 29 to 50%
 
 3. Pulse height (nA) and noise
