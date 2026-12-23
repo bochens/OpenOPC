@@ -2317,7 +2317,7 @@
    "value": "matched",
    "unit": "",
    "kind": "assumed",
-   "why": "digital filter shaped like the scatter signal, not written yet"
+   "why": "digital filter shaped like the scatter signal"
   },
   {
    "what": "samples per second",

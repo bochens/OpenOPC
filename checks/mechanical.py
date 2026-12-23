@@ -42,7 +42,7 @@ ERROR = {"FDM": 0.2, "SLA": 0.1, "TPU": 0.3, "ALU": 0.05, None: 0.0}      # mm, 
 def not_done(test, title, what):
     """A test with nothing to test is not a pass."""
     print(f"  NOT DONE: {what}")
-    return test, dict(title=title, status="not-done", summary=f"Not tested yet: {what}.", numbers=[]), []
+    return test, dict(title=title, status="not-done", summary=f"Not tested: {what}.", numbers=[]), []
 
 
 def verdict(fails):

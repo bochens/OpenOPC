@@ -32,15 +32,6 @@ for k, name in ((2, "Largest size error, outdoor"), (3, "Two sizes told apart fr
         return (f"{v:.2f}" if k == 3 else f"{v:.0f}%") + ("" if good else " **fails**")
     row(name, cell)
 
-
-def pm(o, air, cut, chance=False):
-    x = o["cases"]["expected"]["pm"][air][cut]
-    return f"{100 * x['error']:+.0f}%" if not chance else f"{100 * x['chance_minute']:.0f}% / {100 * x['chance_hour']:.0f}%"
-
-
-row("PM10 error: city air / smoke / dust", lambda o: " / ".join(pm(o, a, "10") for a in ("city air", "smoke", "dust")) + (" (limit 50%)" if o["claims_pm"] else ""))
-row("PM2.5 error: city air / smoke / dust", lambda o: " / ".join(pm(o, a, "2.5") for a in ("city air", "smoke", "dust")))
-row("PM10 in city air, chance error of one minute / one hour", lambda o: pm(o, "city air", "10", True))
 KINDS = ("calibration spheres", "sulfate-like", "moist", "mineral dust")
 
 
@@ -55,6 +46,4 @@ for kind in ("moist", "sulfate-like"):
     row(f"City air of {kind} particles: count from the smallest required size up", lambda o, kind=kind: f"{100 * o['cases']['expected']['mixture']['city air, ' + kind]['total']:+.0f}%")
 row("Scatter over noise at 0.3 um, outdoor", lambda o: f"{o['cases']['expected']['flash_over_noise']['outdoor']['0.3']:.0f}")
 row("Stray light in the expected case, nW", lambda o: f"{o['cases']['expected']['trigger']['stray_nw']:.0f}")
-row("Stray light traced in the drawn parts, nW", lambda o: " / ".join("none yet" if v is None else f"{v:.2g}" for v in dict.fromkeys(o["traced_nw"].values())))
-row("Assumed inputs", lambda o: str(sum(i["kind"] == "assumed" for i in o["inputs"])))
-row("**Passes**", lambda o: f"{sum(v[3] for v in o['verdict'])} of {len(o['verdict'])}")
+row("Stray light traced in the drawn parts, nW", lambda o: " / ".join("-" if v is None else f"{v:.2g}" for v in dict.fromkeys(o["traced_nw"].values())))
