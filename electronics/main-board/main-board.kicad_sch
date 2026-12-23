@@ -322,8 +322,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "eebadc2d-67e6-5ff8-a76b-121b835cacd8")
-		(property "Reference" "#PWR137"
+		(uuid "d07ead1a-a865-5b57-850c-73fbfb484d7d")
+		(property "Reference" "#PWR136"
 			(at 215.9 106.68 0)
 			(effects
 				(font
@@ -368,12 +368,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4e070990-f6c1-5ece-b1cb-879781c89875")
+			(uuid "6dd3f5e2-2c99-5bb7-9a0b-e65b1115061d")
 		)
 		(instances
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
-					(reference "#PWR137")
+					(reference "#PWR136")
 					(unit 1)
 				)
 			)
@@ -453,8 +453,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d861c646-353c-5f89-a90e-78b2c3819399")
-		(property "Reference" "#PWR138"
+		(uuid "eebadc2d-67e6-5ff8-a76b-121b835cacd8")
+		(property "Reference" "#PWR137"
 			(at 231.14 106.68 0)
 			(effects
 				(font
@@ -499,12 +499,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "3d5eb4ad-b1ea-5132-ad71-52d169ef4b38")
+			(uuid "4e070990-f6c1-5ece-b1cb-879781c89875")
 		)
 		(instances
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
-					(reference "#PWR138")
+					(reference "#PWR137")
 					(unit 1)
 				)
 			)
@@ -584,8 +584,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b05ebff0-7c5d-5a2c-8e00-9cd5f373974a")
-		(property "Reference" "#PWR139"
+		(uuid "d861c646-353c-5f89-a90e-78b2c3819399")
+		(property "Reference" "#PWR138"
 			(at 246.38 106.68 0)
 			(effects
 				(font
@@ -630,12 +630,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e85c8bc3-430f-5e3a-a4ab-9ee967c00233")
+			(uuid "3d5eb4ad-b1ea-5132-ad71-52d169ef4b38")
 		)
 		(instances
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
-					(reference "#PWR139")
+					(reference "#PWR138")
 					(unit 1)
 				)
 			)
@@ -715,8 +715,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b6b3f291-6f72-5531-ab03-6c106ec481d2")
-		(property "Reference" "#PWR140"
+		(uuid "b05ebff0-7c5d-5a2c-8e00-9cd5f373974a")
+		(property "Reference" "#PWR139"
 			(at 261.62 106.68 0)
 			(effects
 				(font
@@ -761,12 +761,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1ff7d49e-4a1a-5f39-8c30-2fb316031439")
+			(uuid "e85c8bc3-430f-5e3a-a4ab-9ee967c00233")
 		)
 		(instances
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
-					(reference "#PWR140")
+					(reference "#PWR139")
 					(unit 1)
 				)
 			)

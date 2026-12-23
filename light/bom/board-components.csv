@@ -1,6 +1,6 @@
 Board,Value,Part number,Qty,Package,References,Fit,Stock seen
 Main,10u,,5,C 0805 2012Metric,"C1, C4, C7, C27, C46",Yes,
-Main,100n,,22,C 0603 1608Metric,"C2, C8, C9, C10, C11, C13, C15, C17, C20, C24, C28, C31, C33, C34, C35, C36, C38, C40, C41, C44, C47, C48",Yes,
+Main,100n,,21,C 0603 1608Metric,"C2, C8, C9, C10, C11, C13, C15, C17, C20, C24, C28, C31, C33, C34, C35, C36, C38, C40, C41, C47, C48",Yes,
 Main,1u,,7,C 0603 1608Metric,"C3, C5, C6, C14, C16, C23, C25",Yes,
 Main,4.7u,,4,C 0805 2012Metric,"C12, C18, C29, C37",Yes,
 Main,470p C0G,,2,C 0603 1608Metric,"C19, C22",Yes,
@@ -15,7 +15,7 @@ Main,blue,,1,LED 0603 1608Metric,D3,Yes,
 Main,"red, laser on",,1,LED 0603 1608Metric,D4,Yes,
 Main,SS14,SS14,1,D SMA,D5,Yes,Not checked
 Main,1.5A hold,1206L150THWR,1,Fuse 1206 3216Metric,F1,Yes,Not checked
-Main,600R@100MHz,BLM18KG601SN1D,3,L 0603 1608Metric,"FB1, FB2, FB3",Yes,Not checked
+Main,600R@100MHz,BLM18KG601SN1D,2,L 0603 1608Metric,"FB1, FB2",Yes,Not checked
 Main,USB-C,TYPE-C-31-M-12,1,USB C Receptacle HRO TYPE-C-31-M-12,J1,Yes,"LCSC: 182,785 on 22 Dec, $0.10"
 Main,DEBUG,,1,PinHeader 1x06 P2.54mm Vertical,J2,Yes,
 Main,EXPANSION,,1,PinHeader 2x06 P2.54mm Vertical,J3,Yes,
@@ -85,5 +85,6 @@ Main,CR1220,Keystone 3000,1,BatteryHolder Keystone 3000 1x12mm,BT1,Yes,Not check
 Main,9p C0G,,2,C 0603 1608Metric,"C49, C50",Yes,Not checked
 Main,MEMORY CARD,503398-1892,1,MicroSD Molex 503398-1892,J13,Yes,Not checked
 Main,"32.768 kHz, 7 pF",ECS-.327-7-34B-C-TR,1,Crystal SMD 3215-2Pin 3.2x1.5mm,Y1,Yes,Not checked
-Main,1N5819HW,1N5819HW-7-F,1,D SOD-123,D6,Yes,Not checked
+Main,PMEG3010EJ,"PMEG3010EJ,115",1,D SOD-323F,D6,Yes,Not checked
+Main,0.5A hold,0805L050WR,2,Fuse 0805 2012Metric,"F2, F3",Yes,Not checked
 Main,1u,SRN3015-1R0Y,1,L 3.0x3.0mm H1.5mm,L1,Yes,Not checked

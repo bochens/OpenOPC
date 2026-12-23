@@ -85,11 +85,14 @@ possible bridge fewer, so the list covers it too.
 - Two pumps run together from the PUMP plug (J7): pin 1 is the plus of pump 1, pin 2
   the plus of pump 2, and pin 3 the minus of both. The firmware sets one voltage for
   both.
-- Solder a 100 nF ceramic capacitor across each pump motor's terminals, twist
-  the pump wires, and keep them away from the detector cable.
-- Solder a 3.3 Ω, 2 W resistor into each pump's plus wire, away from plastic. If one
-  pump sticks or its wire is shorted, the other keeps running. Each pump gets up to
-  0.8 V less than the firmware reports.
+- Each pump has its own resettable fuse on the board (F2, F3). If a pump's wire is
+  shorted, its fuse opens and that pump stops. It resets after the power has been off.
+  Don't bypass a fuse, and connect no other load to this plug.
+- Solder a 100 nF ceramic capacitor across each pump motor's terminals and twist the
+  pump wires. No series resistor is needed.
+- Keep the pump wires away from the detector cable, and at least 10 mm from the
+  switch, laser and monitor cables. They carry up to 4.7 V, enough to feed a damaged
+  switch wire.
 - Use low-current switches for the cover and the beam trap: Omron D2F-01L-D3, with
   "01" in the name. They carry about 3 mA. The plain D2F-L needs at least 100 mA to
   make reliable contact.
@@ -103,10 +106,10 @@ possible bridge fewer, so the list covers it too.
   there on a 40 °C day. The holder's open side faces the MONITOR plug. Slide the
   cell out that way, with the lid off and USB unplugged. It keeps only the clock
   running.
-- Power it through USB-C from a 5 V supply rated for 2 A or more. The board takes
-  about 0.5 A in normal use and up to 0.9 A with the laser and both pumps at their
-  highest. Two stuck pumps can take the total to about 1.8 A until the firmware
-  stops them after 3 seconds.
+- Power it through USB-C from a 5 V supply rated for 3 A. The board takes about 0.5 A in
+  normal use and up to 0.9 A with the laser and both pumps at their highest. Two stuck
+  pumps can take the total to about 2.5 A until their fuses open or the firmware stops
+  them after 3 seconds.
 - An ordinary USB power bank works too. At about 2.5 W, one marked 10,000 mAh (37 Wh)
   should last about 12 hours, by calculation. Some power banks switch off when
   little current flows. The board takes 60 to 90 mA with the laser and pump off, so
@@ -140,7 +143,7 @@ This folder holds detector board r3 and main board r8.
 - Detector r3: the output rests at 1.0 V and 1 µA of light current adds 0.5 V,
   up to 4.5 µA. Calculated noise is 0.23 nA.
 - Main r8: runs two pumps together from the same plug. The pump supply is now a
-  step-down converter (U9 and L1), which stays cooler with two pumps than the r7
+  step-down converter (U9 and L1) with a fuse for each pump (F2, F3), and stays cooler with two pumps than the r7
   regulator did with one. Pin 2 of J7, free before, is the second pump's plus. Fuse
   F1 now holds 1.5 A. The laser circuit and its tracks, the outline, holes and plugs are the same as in r7.
 - Main r7: a micro-SD socket (J13), a clock crystal (Y1) and a CR1220 cell (BT1),
