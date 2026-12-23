@@ -538,7 +538,7 @@ static void poll_events(void)
             report_num(&rep, "laser_ma", s.laser.current_ma, 1);
             report_bool(&rep, "jp1_fitted", s.laser.jumper_on);
         } else {
-            s.fault = s.laser.reason > LASER_TIME_UP;
+            s.fault |= s.laser.reason > LASER_TIME_UP;
         }
         report_send(&rep);
     }
@@ -689,6 +689,7 @@ static const char *laser_command(char **w, int n)
     if (s.measuring != M_IDLE)
         return "measuring: stop first";
     float ma = 0, mw = 0;
+    s.fault = false;
     if (n == 3 && !strcmp(w[1], "on"))
         return number(w[2], &ma) ? laser_start(&s.laser, LASER_MODE_NORMAL, ma) : not_number;
     if (n == 3 && !strcmp(w[1], "focus"))
@@ -774,12 +775,14 @@ static const char *run(char **w, int n)
     }
     if (!strcmp(w[0], "stop")) {
         stop_all();
+        s.fault = false;
         return NULL;
     }
     if (!strcmp(w[0], "pump") && n == 2) {
         if (s.measuring != M_IDLE)
             return "measuring: stop first";
         if (!strcmp(w[1], "on")) {
+            s.fault = false;
             s.shown_pump = s.pump.fault = PUMP_OK;
             pump_start(&s.pump, s.cfg.flow_target, s.cfg.pump_start_v);
         } else {

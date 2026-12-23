@@ -10,8 +10,9 @@ air through one face, has one 8-pin plug for power and data, and is held by four
 >   The housing and the board were checked for laser safety on paper, by this project itself. No independent
 >   laser safety specialist has looked at them. The [safety checklist](../SAFETY.md) was written for OpenOPC Light
 >   and does not cover Nano's housing.
-> - Nano has no firmware of its own yet. The laser needs some rules in firmware to be safe (listed below), so
->   leave the laser unpowered until they are written.
+> - Nano's [firmware](firmware/) has never run on a real board, only on simulated electronics. The laser needs some of
+>   its rules to be safe (listed below), so do the [checks on the real board](firmware/README.md#what-only-the-real-board-can-show)
+>   before the laser is fitted.
 
 ![Computer rendering of the closed black module, 42.6 x 33 x 12 mm, with a foam seal around the inlet and outlet](images/module.png)
 
@@ -185,10 +186,9 @@ the used air stays out of the inlet, and how long the laser lives in warm equipm
 
 ## Tests for builders, before the laser is fitted
 
-These belong to a time when the firmware exists. They are written down now because they shaped the board. **Tests 1 and 2 have
-only been simulated.** Fit a 100 ohm resistor in place of the laser, between pads 1 and 2 of J3, and use a test program that
-holds the lines LASER_EN and LASER_SET high. **That test program may only ever run with the resistor fitted, never with the laser,**
-because it keeps both lines high while the lid is open.
+**These have only been simulated.** Fit a 100 ohm resistor in place of the laser, between pads 1 and 2 of J3, and load the test program
+`interlock_test.bin`, which [is built with the firmware](firmware/README.md#build-and-load). **It may only ever run with the resistor
+fitted, never with the laser,** because it keeps the laser lines high while the lid is open.
 
 1. Lid open, 10 kohm from TP9 to ground: TP9 must stay below 0.5 V. More means that the laser's 5 V supply is stuck on.
 2. Lid open, 5 V fed into TP9 through 10 ohm: the voltage across the 100 ohm resistor must stay below 0.2 V. About 2 V means that
@@ -220,8 +220,8 @@ because it keeps both lines high while the lid is open.
 - Switch the laser off above 60 °C. The processor runs about as warm as the laser holder, so its own sensor will do.
 - Get the air speed from the flash length, and hold it by adjusting the fan.
 
-The counting code is shared with OpenOPC Light and was used in the tests above. Nano's pin map, laser rules, serial
-port and size table are not written yet.
+All of this is in the [firmware](firmware/), tested on simulated electronics and on an emulated processor. The counting code is shared
+with OpenOPC Light and was used in the tests above.
 
 ## Cost
 
@@ -234,6 +234,7 @@ solder the board yourself. Factory soldering of the smallest order adds about $1
 - `cad/openopc_nano.step`: the whole module. `cad/print/`: the three printed parts. `cad/tools/`: the focus gauge
 - `cad/host_cutout.dxf`: wall openings. `cad/source/`: editable source, in Partdown, the text format of Claude's 3D Builds page
 - `electronics/`: schematic and routed four-layer board for KiCad 9, 39.8 x 30.2 mm, and its simulations
+- `firmware/`: the program for the board, its tests, and how to set up a new module
 - `analysis/`: light, air, noise, heat, leak, counting and tolerance calculations with their outputs
 - `parts.csv`: parts list
 

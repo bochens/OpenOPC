@@ -33,9 +33,10 @@ from picture import BLUE, GREY, RED, arrays, draw, save_stl
 from solid import manifolds
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+KEY = {"Set": 0.9, "Nylon set": 1.2}        # mm, radius of the tool: 1.5 mm hex key over its corners, 2.4 mm flat blade. Others get 3 mm
 SPOT = 10                      # mm2 of thin wall within 8 mm that is still taken for a sharp edge
 GRID, SMALL = 0.5, 0.15        # mm between steps; mm3 below which surfaces only touch
-ERROR = {"FDM": 0.2, "SLA": 0.1, "TPU": 0.3, None: 0.0}      # mm, on a width or a hole, either way
+ERROR = {"FDM": 0.2, "SLA": 0.1, "TPU": 0.3, "ALU": 0.05, None: 0.0}      # mm, on a width or a hole, either way
 
 
 def not_done(test, title, what):
@@ -56,6 +57,15 @@ def shared(a, b):
 def middle(m):
     b = m.bounding_box()
     return np.array([(b[i] + b[i + 3]) / 2 for i in range(3)])
+
+
+def leaning(way):
+    """Directions 10 and 20 degrees off, which a ball-end key can still turn."""
+    u = np.cross(way, [1, 0, 0] if abs(way[0]) < 0.9 else [0, 1, 0])
+    u /= np.linalg.norm(u)
+    for deg in (10, 20):
+        for f in np.radians(np.arange(0, 360, 30)):
+            yield deg, way * np.cos(np.radians(deg)) + (u * np.cos(f) + np.cross(way, u) * np.sin(f)) * np.sin(np.radians(deg))
 
 
 def driver(head, way, key=1.5):
@@ -118,11 +128,14 @@ def collide(plan, parts, bad, out):
     threads = getattr(plan, "THREADS", ("screw",))
     hit, _ = overlaps.check(parts, 0)
     real, thread, pressed = [], [], []
+    meant = getattr(plan, "MEANT", ())                 # pairs that press on each other on purpose, named in the plan
     give = {n for n in parts if any(w in n for w in getattr(plan, "GIVE", ()))} | set(getattr(plan, "SOFT", ()))
     for v, a, b, box in hit:
         c = [(box[i] + box[i + 3]) / 2 for i in range(3)]
         ends = [n for n in (a, b) if any(w in n.lower() for w in threads)]
         # a thread in a tapped or insert hole overlaps by a thin ring, far less than the screw's own volume
+        if (a, b) in meant or (b, a) in meant:
+            continue
         ring = ends and v < 0.62 * inside_volume(parts, ends[0], b if ends[0] == a else a)
         (thread if ring else pressed if v < 1 and give & {a, b} else real).append((v, a, b, c))
     for v, a, b, c in real:
@@ -136,7 +149,7 @@ def collide(plan, parts, bad, out):
     extra = spots(parts, [(f"{a} cuts into {b}", 0, [a, b], c) for _, a, b, c in real], out) if real else []
     return "collision-static", dict(
         title="Every pair of parts, as drawn", status="failed" if real or bad else "passed",
-        summary=f"{len(real)} pairs of parts cut into each other." if real else f"None of the {len(parts)} parts cut into each other. Screw threads in their holes and rubber or cables pressed by under 1 mm3 are left out.",
+        summary=f"{len(real)} pairs of parts cut into each other." if real else f"None of the {len(parts)} parts cut into each other. Screw threads in their holes and rubber or cables pressed by under 1 mm3 are left out." + (" So are pairs meant to press on each other: " + ", ".join(f"{a} on {b}" for a, b in meant) + "." if meant else ""),
         what_was_done=f"All {len(parts)} parts were turned into closed solids from the drawing, and every pair was intersected. Shared volume over 0.05 mm3 counts.",
         numbers=[evidence.number("Pairs that clash", len(real), "", "0", not real), evidence.number("Parts that are not closed solids", len(bad), "", "0", not bad)]
         + [evidence.number(f"{a} / {b}", round(v, 2), "mm3", "0", False) for v, a, b, _ in real],
@@ -156,7 +169,7 @@ def apart(plan, parts, bad, out):
         return not_done("assembly-order", "Taken apart one part at a time", why), not_done("tool-access", "A straight key reaches every screw", why)
     soft = [n for n in getattr(plan, "SOFT", ()) if n in parts]
     here = {n: p for n, p in parts.items() if n not in soft}
-    rows, files, media, poses, tools = [], [], [], [], []
+    rows, files, media, poses, tools, leant = [], [], [], [], [], []
     for what, names, path, way, may_cut in plan.STEPS:
         lost = [n for n in names if n not in here]
         if lost:                                       # a part that the plan names must be there
@@ -168,9 +181,16 @@ def apart(plan, parts, bad, out):
         if way is not None:
             way = np.asarray(way, float)
             for n in names:
-                tool = driver(here[n], way, 0.9 if n.startswith("Set screw") else 1.5)      # a 1.5 mm hex key is 1.7 mm over its corners
+                tool = driver(here[n], way, KEY.get(n.split(" screw")[0], 1.5))
                 block = [(shared(tool, p), r) for r, p in rest.items()]
                 v, r = max(block, default=(0, ""))
+                if v > SMALL:                          # a ball-end key may lean
+                    for deg, w in leaning(way):
+                        t = driver(here[n], w, KEY.get(n.split(" screw")[0], 1.5))
+                        if all(shared(t, p) <= SMALL for p in rest.values()):
+                            v, tool = 0, t
+                            leant.append((n, deg))
+                            break
                 tools.append((n, what, v if v > SMALL else 0, r, tool))
         at_rest = {(n, r): shared(here[n], p) for n in names for r, p in rest.items()}
         worst, first, at = {}, None, np.zeros(3)
@@ -254,10 +274,10 @@ def apart(plan, parts, bad, out):
         tmedia.append(dict(file=g.name, caption=f"{what}: the key meets {r}", from_cad=True))
     if blocked:
         tfiles += spots(parts, [(f"{n}: key blocked by {r}", 0, [n, r], middle(tool ^ parts[r])) for n, _, _, r, tool in blocked], out)
-    print(f"  tools: {len(tools) - len(blocked)} of {len(tools)} screw heads reached" + "".join(f"\n    BLOCKED {n} ({w}) by {r}" for n, w, _, r, _ in blocked))
+    print(f"  tools: {len(tools) - len(blocked)} of {len(tools)} screw heads reached" + (f", {len(leant)} with a ball-end key leaning 10 or 20 degrees" if leant else "") + "".join(f"\n    BLOCKED {n} ({w}) by {r}" for n, w, _, r, _ in blocked))
     b = "tool-access", dict(
         title="A straight key reaches every screw", status="failed" if blocked else "passed",
-        summary=f"A straight key reaches {len(tools) - len(blocked)} of {len(tools)} screw heads at the moment each one is needed.",
+        summary=f"A straight key reaches {len(tools) - len(blocked)} of {len(tools)} screw heads at the moment each one is needed." + (f" {len(leant)} of them need a ball-end key that leans by {max(d for _, d in leant)} degrees." if leant else ""),
         what_was_done="A 3 mm key (1.8 mm for set screws), 60 mm long, with a 12 mm wide handle was placed on each screw head, with all parts present that are there at that step.",
         numbers=[evidence.number("Screw heads reached", len(tools) - len(blocked), "", f"all {len(tools)}", not blocked)] + [evidence.number(n, f"blocked by {r}", "", "free", False) for n, _, _, r, _ in blocked],
         media=tmedia, cannot_tell=["Whether there is room to swing an L-shaped key"]), tfiles
@@ -321,7 +341,7 @@ def fits(plan, parts, bad, out):
 
 def bend(job):
     solid, load, how = job
-    p = strength.Part(m3.Manifold(m3.Mesh(*solid)), load.get("grid", 1.0), strength.RESIN if how == "SLA" else strength.PETG)
+    p = strength.Part(m3.Manifold(m3.Mesh(*solid)), load.get("grid", 1.0), {"SLA": strength.RESIN, "ALU": strength.ALUMINIUM}.get(how, strength.PETG))
     held = np.any([p.box(*b) for b in load["held"]], 0)
     push = [(p.box(*b), f) for b, f in load.get("push", ())]
     move, mises, u = p.solve(held, push, load.get("g"))
@@ -366,7 +386,7 @@ def strong(plan, parts, bad, out):
     wrong = [r for r in rows if not r[5]]
     return "drop-and-handling", dict(
         title="Pressed by hand and dropped", status=verdict(wrong or lost),
-        summary=f"{len(rows) - len(wrong)} of {len(rows)} loads stay under half the plastic's strength." + (" Too weak or too soft: " + "; ".join(r[0] for r in wrong) + "." if wrong else "") + missing_text(lost),
+        summary=f"{len(rows) - len(wrong)} of {len(rows)} loads stay under half the strength of the material." + (" Too weak or too soft: " + "; ".join(r[0] for r in wrong) + "." if wrong else "") + missing_text(lost),
         what_was_done="Each printed part was cut into small elastic bricks. The load was put on, and bending and stress were solved for the whole part. The method gives the bending of a simple beam within 2%.",
         numbers=[x for name, move, lim, top, smax, ok in rows for x in (
             evidence.number(f"{name}: bends", round(float(move), 2), "mm", f"at most {lim}", bool(move <= lim)),
@@ -384,7 +404,7 @@ def prints(plan, parts, bad, out, path):
             print(f"  FAIL {n}: not in the drawing")
             rows.append((n, how, None))
             continue
-        least = {"FDM": 0.8, "TPU": 0.8, "SLA": 0.4}[how]
+        least = {"FDM": 0.8, "TPU": 0.8, "SLA": 0.4, "ALU": 0.5}[how]
         r = printable.check(path, n, up, least - 0.05, 20)
         r["spot"] = r["thin_at"][0][0] if r["thin_at"] else 0.0
         r["least"], r["bad"] = least, not r["closed"] or r["pieces"] != 1 or bool(r["spot"] > SPOT)

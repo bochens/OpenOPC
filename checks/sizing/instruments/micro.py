@@ -10,18 +10,18 @@ from common import Instrument
 
 ins = Instrument("OpenOPC Micro", claimed=(0.3, 40))
 put = ins.put
-SLOT = 1.6, 0.8                                        # along the laser, across it
+SLOT = 1.6, 0.7                                        # along the laser, across it
 
-ins.speed = put("air speed at the light, mean", 3.3, "calculated", "airflow simulation, scaled to 2.7 m/s in the slot", "m/s")
-ins.speed_range = put("air speed, slowest and fastest place", (1.2, 4.8), "calculated", "airflow simulation, scaled to 2.7 m/s in the slot", "m/s")
-ins.stream_along_mm = put("air stream along the laser", 1.4, "calculated", "airflow simulation", "mm")
-ins.stream_mm = put("air stream across the light", 0.93, "calculated", "airflow simulation", "mm")
-ins.flow = put("sampled air", SLOT[0] * SLOT[1] * 2.7, "calculated", "slot area times 2.7 m/s, which the fan can hold", "cm3/s")
+ins.speed = put("air speed at the light, mean", 2.7, "calculated", "airflow simulation of the 0.7 mm slot at 2.4 m/s in the slot", "m/s")
+ins.speed_range = put("air speed, slowest and fastest place", (1.0, 3.8), "calculated", "airflow simulation of the 0.7 mm slot", "m/s")
+ins.stream_along_mm = put("air stream along the laser", 1.43, "calculated", "airflow simulation", "mm")
+ins.stream_mm = put("air stream across the light", 0.96, "calculated", "airflow simulation", "mm")
+ins.flow = put("sampled air", SLOT[0] * SLOT[1] * 2.4, "calculated", "slot area times 2.4 m/s, which the fan can hold", "cm3/s")
 
 ins.lasers = [dict(name="red", nm=660,
                    power_w=put("laser power at the air", 0.0074, "calculated", "8.5 mW from the diode, lenses 0.97 and 0.92, edges 0.98 (edges assumed)", "W"),
-                   across_mm=put("light sheet, half across", 1.02, "calculated", "4.02 mm lens, 25 degree diode, focused 110 mm ahead", "mm"),
-                   thick_um=put("light sheet, half thickness", 13.7, "calculated", "9 degree diode, 50 mm cylinder lens", "um"))]
+                   across_mm=put("light sheet, half across", 1.30, "calculated", "4.02 mm lens, 25 degree diode, focused 230 mm ahead", "mm"),
+                   thick_um=put("light sheet, half thickness", 13.5, "calculated", "9 degree diode, 40 mm cylinder lens", "um"))]
 
 MIRROR = put("air to mirror", 18.2, "drawn", "housing", "mm")
 CHIP = put("air to photodiode chip", 4.0, "drawn", "housing", "mm")
@@ -66,7 +66,7 @@ def sees(d, at):
 
 
 RF = 1e6
-ins.detectors = [dict(name="photodiode", sees=sees, stray_traced_w=put("stray light, traced", 1.7e-9, "calculated", "ray trace of the drawn parts, dusty lens, glass and mirror", "W"),
+ins.detectors = [dict(name="photodiode", sees=sees, stray_traced_w=put("stray light, traced", 2.1e-9, "calculated", "ray trace of the drawn parts, dusty lens, glass and mirror", "W"),
                       amps={"red": put("photodiode", 0.41, "data sheet", "BPW34 curve at 660 nm", "A/W")},
                       rf=put("feedback resistor", RF, "drawn", "schematic", "ohm"),
                       cf=put("feedback capacitor", 1.5e-12, "drawn", "1 pF and 0.5 pF of board", "F"),

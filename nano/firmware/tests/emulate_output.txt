@@ -1,0 +1,27 @@
+$ python tests/emulate.py build/board/nano
+  ok   starts, and answers on the serial lines
+  ok   laser on in setup: 23.5 mA, 5.0 mW
+  ok   laser off by command
+  ok   air and laser start
+       {"type":"result","time_s":25.0,"seconds":1.00,"per_cm3":292.365,"per_cm3_error":29.685,"size_table":"outdoor air, index 1.50","edges_um":[0.35,0.45,0.90,1.60,2.50,4.00,6.00,10.00],"bins_per_cm3":[0.000,0.000,0.000,292.365,0.000,0.000,0.000],"bin_counts":[0,0,0,97,0,0,0],"below":0,"above":0,"spikes":
+  ok   gives results, laser at 4.99 mW
+  ok   lid switch opened: both laser pins off within 3 ms
+  ok   stays off when the switch closes again
+  ok   stack: 4672 of 6848 bytes never used
+       COVER       2 times, longest    2 us, mean    2 us
+       DMA     54745 times, longest  720 us, mean  266 us
+       FAN      3850 times, longest    2 us, mean    1 us
+       TIM7    28038 times, longest  164 us, mean   17 us
+       USART    2447 times, longest  255 us, mean    2 us
+  ok   longest time between watchdog signals 25 ms of 250
+  ok   flash written only where it was erased
+  ok   the three sense pins were never outputs
+  ok   settings are still there after a power cut
+RESULT: pass
+
+$ python tests/emulate.py build/board/interlock_test
+  ok   waits 5 s before it drives anything
+  ok   drives all lines: 31 mA with everything closed
+  ok   one switch open: it still drives, and no current flows
+  ok   stops when it sees light from a laser
+RESULT: pass
