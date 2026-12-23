@@ -265,6 +265,10 @@ needs a controlled laser area and someone trained to run it.
 - [ ] I finished with `laser off`, `set hold_light 1`, `set laser_ma 120` and
       `save`. The firmware then has 10 mA of room to keep the light steady, and
       never goes above the 130 mA I tested.
+- [ ] I type `set autostart 1` only after everything above has passed. The laser
+      then comes on by itself a few seconds after every power-up. Before I repeat
+      any of sections 4 to 7, or change the laser, a switch, a cable or the trap,
+      I type `set autostart 0` and `save`.
 
 **Stop if** any reading is 0.2 mW or more.
 

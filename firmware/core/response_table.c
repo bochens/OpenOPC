@@ -261,4 +261,4 @@ const response_t response_tables[PARTICLE_KINDS] = {
         3349.0f,
     }},
 };
-const float bin_edges_um[BINS + 1] = {0.30f, 0.40f, 0.55f, 0.75f, 1.00f, 1.50f, 2.50f, 3.50f, 5.00f, 7.00f, 10.00f};
+const float bin_edges_um[BINS + 1] = {0.20f, 0.30f, 0.40f, 0.55f, 0.75f, 1.00f, 1.50f, 2.50f, 3.50f, 5.00f, 7.00f, 10.00f};

@@ -45,7 +45,7 @@ program(openopc board/main.c board/usb.c
   ${tinyusb_SOURCE_DIR}/src/device/usbd_control.c
   ${tinyusb_SOURCE_DIR}/src/class/cdc/cdc_device.c
   ${tinyusb_SOURCE_DIR}/src/portable/st/stm32_fsdev/dcd_stm32_fsdev.c)
-target_link_libraries(openopc core)
+target_link_libraries(openopc core files)
 target_compile_definitions(openopc PRIVATE CFG_TUSB_MCU=OPT_MCU_STM32G4)
 target_include_directories(openopc SYSTEM PRIVATE ${tinyusb_SOURCE_DIR}/src)
 

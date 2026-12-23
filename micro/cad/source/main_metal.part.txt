@@ -1,0 +1,8 @@
+partdown 2
+part "Main board USB socket, card socket and clock battery" {
+  color "#b9bdc2"
+  bought
+  // Shapes and places from the routed board's own KiCad file.
+  body = import("board_main_metal.step")
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

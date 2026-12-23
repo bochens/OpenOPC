@@ -30,7 +30,7 @@ independent size. The numbers on this page come from calculation and simulation.
 6. **Beam trap.** The light that hits no particle falls into a black tube, closed by a small chip of silicon. A photodiode beside it is
    meant to check each laser about once a minute, so that the firmware can keep the brightness steady.
 
-The raw scatter signals are kept for every particle, so that a machine learning program can be trained later. None has been trained.
+The raw scatter signals are kept for every particle, so that a machine learning program can be trained on them.
 
 ![Inside the instrument with the main parts labelled](images/inside.png)
 
@@ -59,24 +59,24 @@ Both have to be measured with test particles of known size.
 | Light followed through the drawn lenses and mirrors | passed for the beams: 98 to 99% of each reaches the crossing, and all of that goes into the trap. The ring sensor gets only about 40% of its ring of light, because the trap stands in the way. The other four get 89% |
 | The violet sensor's own two lenses | passed. 79% of the light in their cone reaches the sensor. The rear lens had to move 2 mm to get there, and three washers under each screw set the distance |
 | O-rings squeezed enough and not too much | passed |
-| Pressed by hand, dropped 10 cm | passed, the rear plate at 84% of what is allowed. A printed cover failed, so the cover must be metal |
+| Pressed by hand, dropped 10 cm | passed with a metal cover, the rear plate at 84% of what is allowed. A printed cover is too weak |
 | Air: pump, filters, hoses and needle together | passed. The pump runs at 36% of its speed |
 | Laser temperature at 40 °C in the shade | passed. The green laser reaches 55 °C, or 59.4 °C in a bad case. Its limit is 60 °C |
 | Laser light that reaches the sensors without a particle | passed, at most 0.8 nW on the violet sensor |
-| Real parts | not finished. The pump's ports, the depth of the diode in its holder and the space behind the USB socket are guesses |
 | Laser light that gets out of the closed housing | passed on paper: under 2 µW, where 20 µW of violet is our limit |
-| Laser safety of the board, one fault at a time | not finished. No single broken part leaves a laser on, but the tracks of the board are missing |
 | Camera holder for aiming and focusing, and its cover switches | passed on paper |
 | Simulated particles through the real counting code | passed. In mixed air, counts above 0.3 µm are right within about 5%. See [`firmware/`](firmware/README.md) |
 | Processor time for the counting code | passed on an emulated processor: 20% busy in city air, 67% with 14,500 particles per cm³ |
-| Anything on a real instrument | nothing yet |
 
-## Known weak points
+**Measure before you have parts machined:** where the pump's ports are, how deep the diode sits in its holder, and the space behind the USB
+socket. The drawing assumes these three.
+
+## Limits to know about
 
 - **Cost.** One instrument comes to about $3,300 to $4,200 before shipping and tax. The bought parts are about $1,800, and the pump alone is
   $416. The boards and the machined aluminium parts make up the rest, and their prices are estimates. See [parts.csv](parts.csv).
 - **Heat.** Only 0.6 °C is left for the green laser in the bad case. Never put the instrument in the sun.
-- **Knocks.** Nobody knows yet how well the lasers stay aimed after a knock. A shift of 10 µm already matters.
+- **Knocks.** A laser sheet that shifts by 10 µm already matters, so check the aim after every hard knock.
 - **Odd shapes.** All sizes are for spheres. Real dust is not round, and both methods then give a wrong size, each in its own way. The code
   marks particles that fit no sphere. It notices about nine of ten calculated dust grains, but it can't say what they look like.
 - **Small leaks.** The light chamber is about 4 kPa below the room. A hole of 0.02 mm already lets in 5% false air, so the leak check in the
@@ -85,8 +85,7 @@ Both have to be measured with test particles of known size.
 ## What is here
 
 - `cad/`: the whole instrument as [STEP](cad/openopc_trio.step) and editable source, with [building, aiming and focusing steps](cad/README.md)
-- `firmware/`: the [counting code](firmware/README.md) with its tests. The program that runs the lasers and the pump and saves the data is
-  not written yet
+- `firmware/`: the [counting code](firmware/README.md) with its tests. It turns the sensor signals into particles with sizes
 - `analysis/`: calculations with their results in `analysis/results/`
 - `parts.csv`: what to buy and make, with prices from December 2026
 

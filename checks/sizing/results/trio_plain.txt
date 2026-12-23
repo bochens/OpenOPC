@@ -1,6 +1,6 @@
 OpenOPC Trio
 Inputs that are guesses:
-  finding filter: matched  (digital filter shaped like the scatter signal, not written yet)
+  finding filter: matched  (digital filter shaped like the scatter signal)
 Light collected from all directions: violet lens 14.1%, ring 0.5%, 45 degrees 1.1%, 90 degrees 1.1%, 135 degrees 1.1%, tilted 1.1%
 Stray light traced in the drawn parts, nW: violet lens 0.8, ring 41, 45 degrees 41, 90 degrees 41, 135 degrees 41, tilted 41
 

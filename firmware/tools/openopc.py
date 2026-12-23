@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Talk to the particle counter from a computer. Needs: pip install pyserial
+(but not for "table").
 
   openopc.py send status              send one command and print the answer
   openopc.py log DIR                  measure until Ctrl+C, save the results
   openopc.py log DIR --pulses raw     also save every pulse with its samples
   openopc.py burst FILE.csv           save 8192 samples in a row
+  openopc.py clock                    set the counter's clock to this computer's time
+  openopc.py table OPC00001.TXT ...   turn files from the memory card into tables:
+                                      OPC00001.csv, one row for each result
 
-"log" starts the pump and the laser, and switches both off at the end.
+"log" sets the clock too. It starts the pump and the laser, and switches both off at the end.
 """
 import argparse
 import base64
@@ -68,8 +72,35 @@ def flat(report):
     return row
 
 
+def table(names):
+    for name in names:
+        rows, broken = [], 0
+        with open(name, encoding="ascii", errors="replace") as f:
+            for line in f:
+                try:
+                    report = json.loads(line)
+                    if report["type"] == "result":
+                        rows.append(flat(report))
+                except (ValueError, KeyError, TypeError):
+                    broken += 1 # the last line can be cut off by a power cut
+        out = os.path.splitext(name)[0] + ".csv"
+        with open(out, "w", newline="") as f:
+            if rows:
+                t = csv.DictWriter(f, list(rows[0]), extrasaction="ignore")
+                t.writeheader()
+                t.writerows(rows)
+        print("%s: %d results%s" % (out, len(rows), ", %d damaged lines skipped" % broken if broken else ""))
+
+
+def set_clock(port):
+    # just after a new second starts, because the counter takes whole seconds
+    time.sleep(1.01 - time.time() % 1)
+    port.write(b"time %d\n" % time.time())
+
+
 def send(port, command, seconds):
-    port.write(command.encode() + b"\n")
+    if command:
+        port.write(command.encode() + b"\n")
     end = time.monotonic() + seconds
     for line in lines(port):
         if line:
@@ -94,6 +125,7 @@ def log(port, folder, pulses):
         pulse_csv.writerow(head)
     broken = 0
     try:
+        set_clock(port)
         port.write(b"get\nstatus\npulses %s\nstart\n" % pulses.encode())
         for line in lines(port):
             if not line:
@@ -170,10 +202,19 @@ def main():
     a.add_argument("--pulses", choices=("off", "list", "raw"), default="off")
     a = sub.add_parser("burst")
     a.add_argument("file")
+    sub.add_parser("clock")
+    a = sub.add_parser("table")
+    a.add_argument("files", nargs="+")
     args = p.parse_args()
+    if args.do == "table":
+        table(args.files)
+        return
     port = open_port(args.port)
     if args.do == "send":
         send(port, " ".join(args.command), args.seconds)
+    elif args.do == "clock":
+        set_clock(port)
+        send(port, "", 1)
     elif args.do == "log":
         log(port, args.folder, args.pulses)
     else:

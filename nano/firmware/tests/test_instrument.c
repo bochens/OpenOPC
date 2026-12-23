@@ -105,9 +105,9 @@ static void room_air(void)
             got[b] += atof(p);
         volume += sim_value("volume_cm3") * sim_value("live");
     }
-    /* signal.c makes sizes with this share above d: (0.25 / d)^2.5 */
+    /* signal.c makes sizes with this share above d: (0.20 / d)^2.5 */
     for (int b = 0; b < BINS; b++) {
-        double lo = pow(0.25 / (double)bin_edges_um[b], 2.5), hi = pow(0.25 / (double)bin_edges_um[b + 1], 2.5);
+        double lo = pow(0.20 / (double)bin_edges_um[b], 2.5), hi = pow(0.20 / (double)bin_edges_um[b + 1], 2.5);
         double want = 300 * volume * (lo - hi);
         printf("%4.2f to %5.2f um: %6.0f made, %6.0f found\n", (double)bin_edges_um[b],
                (double)bin_edges_um[b + 1], want, got[b]);

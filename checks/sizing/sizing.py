@@ -479,7 +479,7 @@ def file(o, name, version, note=None):
                     "points": [[float(d), 100 * x[0]] for d, x in c["size_error"][C.TABLE].items() if x], "limit": 20}],
         "assumptions": [f"{i['what']}: {i['value']} {i['unit']}".strip() + f" ({i['why']})" for i in o["inputs"] if i["kind"] == "assumed"]
                        + ["Stray light and flicker are the same three guessed cases for every instrument. Traced stray light replaces the guess if it is more"]
-                       + [f"No ray trace of stray light yet for: {k}" for k, v in o["traced_nw"].items() if v is None],
+                       + [f"Stray light not traced for: {k}" for k, v in o["traced_nw"].items() if v is None],
         "cannot_tell": ["The real stray light and laser flicker. A run with clean air shows them", "Whether real sizes come out right. That needs calibration spheres",
                         "What particles that are not round do"],
         "evidence": [f"{name}.json", f"{name}.py", "SIZING.md", "common.py", "scatter.py", "sizing.py"], "design_version": version, **({"change": note} if note else {})},

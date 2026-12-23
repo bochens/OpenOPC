@@ -1,4 +1,5 @@
 #include "card.h"
+#include "clock.h"
 #include "board_api.h"
 #include "ff.h"
 #include <stdint.h>
@@ -30,6 +31,17 @@ const char *card_state_text(card_state_t s)
     static const char *const t[] = {"none", "ready", "stopped working", "full"};
     return t[s];
 }
+
+#if !FF_FS_NORTC
+/* For FatFs: the date of a file, UTC */
+DWORD get_fattime(void)
+{
+    uint32_t t = clock_now();
+    date_t d = date_from_unix(t ? t : 1767225600u); /* not set: 1 January 2026 */
+    return (DWORD)(d.year - 1980) << 25 | (DWORD)d.month << 21 | (DWORD)d.day << 16 |
+           (DWORD)d.hour << 11 | (DWORD)d.minute << 5 | (DWORD)d.second / 2;
+}
+#endif
 
 bool card_queue(const char *text, int len)
 {
