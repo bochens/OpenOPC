@@ -247,7 +247,7 @@ Still guessed: the pump's terminals and foot, and how far the laser's lens stand
 
 ## Main board
 
-The housing is drawn for main board r5, 82 x 48 mm, which stands beside the laser. Older boards (90 x 60 mm) do not fit. The plugs in the model are rough
+The housing is drawn for main board r6, 82 x 48 mm (r5 had the same outline but must not be built), which stands beside the laser. Older boards (90 x 60 mm) do not fit. The plugs in the model are rough
 shapes. Trim the solder joints on the back of the board, because the housing's frame is only about 0.6 mm from the header pins.
 
 ## What sets the size
