@@ -1,13 +1,13 @@
 #include "detector.h"
 #include <string.h>
 
-/* Per-sample steps of the running median and quantile, times 256. The noise
- * step up : down is 21 : 4, so it settles where 16% of samples lie further
+/* Per-sample steps of the running quantile and median, times 256. The noise
+ * step up : down is 5 : 1, so it settles where 16% of samples lie further
  * below the steady level. For random noise that is one standard deviation. */
-#define BASE_STEP 32
-#define NOISE_UP 21
-#define NOISE_DOWN 4
+#define NOISE_UP 5
+#define NOISE_DOWN 1
 #define LO_BASE_STEP 4
+#define STILL (256 * DET_FIND_GAIN) /* one count: a signal without noise is followed too */
 /* The finding filter's top comes late by its length less 1 (7 samples), the
  * height filter's by half of its length less 1 (1.5). */
 #define LAG ((2u * DET_FIND_LEN - DET_HEIGHT_GAIN) / 2)
@@ -17,6 +17,16 @@
 #define LEARN_SAMPLES 65536u /* before the level and noise are trusted */
 #define LEARN_BOOST 8        /* larger steps in the first half of learning */
 #define NOISE_START (200 * 256)
+
+/* Follows the steady level and its slope. Call it with every 8th sample. It keeps
+ * up with swings of a few hundred hertz. */
+static inline int32_t follow(int32_t e, int32_t noise, int32_t *slope)
+{
+    int32_t most = 3 * noise + STILL;
+    e = e > most ? most : e < -most ? -most : e;
+    *slope += e / 256;
+    return e / 8 + e / 16;
+}
 
 /* Sum of the last samples up to p, for the height */
 static inline int32_t sum_height(const uint16_t *p)
@@ -44,6 +54,7 @@ void detector_relearn(detector_t *d)
     d->settling = false;
     d->low_run = 0;
     d->noise_q = NOISE_START;
+    d->slope_q = 0;
 }
 
 bool detector_ready(const detector_t *d) { return d->n >= LEARN_SAMPLES; }
@@ -95,7 +106,9 @@ static void learn(detector_t *d, const uint16_t *lo, int i, int32_t find)
         int boost = d->n < LEARN_SAMPLES / 2 ? LEARN_BOOST : 1;
         int32_t e = find * 256 - d->base_q;
         int32_t height = sum_height(lo + i);
-        d->base_q += e > 0 ? BASE_STEP * boost : -BASE_STEP * boost;
+        d->base_q += d->slope_q;
+        if (!(d->n & 7))
+            d->base_q += follow(e, d->noise_q, &d->slope_q);
         d->noise_q += -e > d->noise_q ? NOISE_UP * boost : -NOISE_DOWN * boost;
         d->lo_base_q += height * 256 > d->lo_base_q ? LO_BASE_STEP * boost
                                                 : -LO_BASE_STEP * boost;
@@ -116,6 +129,7 @@ static bool inside(detector_t *d, const uint16_t *hi, const uint16_t *lo, int i,
          * once it is quiet. */
         int32_t height = sum_height(lo + i);
         d->base_q += e / 64;
+        d->slope_q = 0;
         d->lo_base_q += (height * 256 - d->lo_base_q) / 64;
         d->low_run = 0;
         if (x < d->threshold_off && x > -d->threshold_off)
@@ -163,7 +177,7 @@ int detector_run(detector_t *d, const uint16_t *hi, const uint16_t *lo, int n,
     set_threshold(d);
     /* The path without a pulse runs a million times a second, so it keeps its
      * values in local variables. */
-    int32_t base = d->base_q, noise = d->noise_q;
+    int32_t base = d->base_q, noise = d->noise_q, slope = d->slope_q;
     int32_t on = d->threshold_on;
     for (int i = 0; i < n; i++) {
         sum_a += hi[i] - hi[i - L];
@@ -178,12 +192,16 @@ int detector_run(detector_t *d, const uint16_t *hi, const uint16_t *lo, int n,
                 set_threshold(d);
             base = d->base_q;
             noise = d->noise_q;
+            slope = d->slope_q;
             on = d->threshold_on;
             continue;
         }
-        base += e > 0 ? BASE_STEP : -BASE_STEP;
+        base += slope;
         noise += -e > noise ? NOISE_UP : -NOISE_DOWN;
-        if ((i & 7) == 0) { /* the low gain drifts slowly: look less often */
+        if ((i & 7) == 0) {
+            if (!d->in_pulse && e >> 8 <= on)
+                base += follow(e, noise, &slope);
+            /* the low gain drifts slowly */
             int32_t height = sum_height(lo + i);
             d->lo_base_q += height * 256 > d->lo_base_q ? 8 * LO_BASE_STEP
                                                     : -8 * LO_BASE_STEP;
@@ -205,6 +223,7 @@ int detector_run(detector_t *d, const uint16_t *hi, const uint16_t *lo, int n,
         }
         pulse_t p;
         d->base_q = base;
+        d->slope_q = slope;
         if (inside(d, hi, lo, i, e, &p)) {
             if (found < out_max)
                 out[found++] = p;
@@ -212,8 +231,10 @@ int detector_run(detector_t *d, const uint16_t *hi, const uint16_t *lo, int n,
                 d->lost++;
         }
         base = d->base_q;
+        slope = d->slope_q;
     }
     d->base_q = base;
+    d->slope_q = slope;
     d->noise_q = noise;
     d->samples += (uint32_t)n;
     return found;

@@ -7,7 +7,7 @@
 	(title_block 
 		(title "OpenOPC Micro main board") 
 		(date "2026-12-23") 
-		(rev "1") 
+		(rev "3") 
 		(company "OpenOPC")
 	) 
 	(lib_symbols 
@@ -653,7 +653,7 @@
 			(color 0 0 0 0.0000)
 		) 
 		(uuid "f49fe477-7f82-5c4c-9e2b-c961be5dcc1b") 
-		(property "Sheetname" "Memory card and air sensor" 
+		(property "Sheetname" "Memory card and air sensors" 
 			(at 205 94.3 0) 
 			(effects 
 				(font 

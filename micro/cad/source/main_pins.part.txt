@@ -1,0 +1,8 @@
+partdown 2
+part "Main board jumper" {
+  color "#c4c8cc"
+  bought
+  // Shapes and places from the routed board's own KiCad file.
+  body = import("board_main_pins.step")
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

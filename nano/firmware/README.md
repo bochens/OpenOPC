@@ -3,8 +3,8 @@
 The program for the small processor on Nano's board (STM32G431CB). It counts particles and sizes them by their scatter, keeps the
 laser's light and the air speed steady, and sends results over the plug's serial lines and over USB.
 
-It is tested on simulated electronics and on an emulated processor. Go through the
-[list of checks for the real board](#what-only-the-real-board-can-show) before the laser is soldered in.
+Its tests run on simulated electronics and on an emulated processor. Go through the
+[checks on a new board](#checks-on-a-new-board) before the laser is soldered in.
 
 The code that finds, sizes and reports particles is shared with [OpenOPC Light](../../firmware/). This folder holds what is
 different: the laser, the fan, the size table, the commands and the pins.
@@ -131,8 +131,25 @@ A watchdog resets the chip if the program hangs for 250 ms, and that lets the en
 speed. The fan is then adjusted to hold 1.1 m/s. Only particles below 1.5 µm are used, because larger ones overshoot in
 the jet and cross the light faster than the air. This needs particles: in very clean air the fan stays where it was.
 
-**Size.** The height of a scatter signal is compared with a table for outdoor particles, and corrected for the present light. Between
-0.45 and 0.9 µm the signals hardly differ in height, so there is one wide class there.
+**Size.** The height of a scatter signal is compared with a table for outdoor particles, and corrected for the present light. There are
+four wide classes, 0.35 to 1, 2.5, 5 and 10 µm, and `above` counts the rest. Between 0.45 and 0.9 µm the signals hardly differ in
+height, so there is no class edge there.
+
+### PM1, PM2.5 and PM10
+
+These are in µg per m³ of air. Every particle gets a size, and the program adds up the mass of a ball of that size. PM10 is defined by an inlet that lets half of the 10 µm particles through. That size is "aerodynamic": it belongs to a
+water drop that falls equally fast. Denser particles reach it earlier, at 7.8 µm for 1.65 g/cm³. The inlet and the nozzle lose
+8% of the small particles and 47% at 7.8 µm, and the program adds them back. This holds for a module with its openings sideways,
+in still air. Draughts of 0.3 m/s change it by about a tenth.
+
+- `density` is assumed, 1.65 g/cm³ unless you `set density`. If the real one is 10% higher, so is the mass.
+- **Particles below 0.35 µm are not seen, and their mass is missing.** That matters little for dust, but in smoke and exhaust
+  they hold half of the mass or more. `unseen_mass` can stand in for them. It is 0, which adds nothing. Compare with a trusted
+  PM2.5 instrument in the same air, and set it to (its PM2.5 - Nano's PM2.5) / Nano's PM1. It holds only for that kind of air.
+- **PM10 needs time.** Nano draws only 0.3 cm³ of air per second, and a few large particles carry most of PM10. `pm10_error`
+  is the counting error (one standard deviation). In one minute it can be as large as the value, so there are also `pm1_hour`,
+  `pm2_5_hour`, `pm10_hour` and `pm10_hour_error`, over the last hour. `hour_minutes` tells how much of the hour is in them.
+- In humid air particles hold water, and Nano weighs that too. Reference instruments dry the air first.
 
 | Folder | Content |
 | --- | --- |
@@ -153,19 +170,31 @@ These numbers show that the code does what it should with calculated signals. Th
   the sizes are corrected for that.
 - **Counting.** 997 for 1000 particles per cm³. No false counts in 60 s of filtered air.
 - **Air speed.** Held at 1.10 m/s with fans that pull 72 to 140% of the expected air.
+- **PM values** in made-up air, for particles of four kinds (`tests/chain_test.py`). True values count all particles, also unseen ones:
+
+  | Air | PM10 true | PM10 reported | PM2.5 true | PM2.5 reported |
+  | --- | --- | --- | --- | --- |
+  | City | 45 | 31 to 40 | 14 | 6 to 8 |
+  | Smoke | 109 | 53 to 74 | 109 | 53 to 73 |
+  | Desert dust | 555 | 408 to 544 | 29 | 26 to 27 |
+
+  So PM10 comes out 13 to 31% too low in city air, and PM2.5 only about half as high as it is: use PM10. The calculation is for still
+  air and openings that point sideways. With the inlet pointing down or in wind, more of the large particles are lost, and PM10
+  reads lower. It is also without counting errors, with `unseen_mass` 0, and with a density that is known. In city air chance
+  alone adds about 35% in one minute and 5% in one hour.
 - **Sizes**, with scatter signals calculated by [`counting_test.py`](../analysis/counting_test.py) and passed through the amplifier of the schematic: of particles
-  of 0.4 to 8 µm, none came out more than one class off. Those near a class edge often land in the next one: of 2 µm particles, 57
+  of 0.4 to 7 µm, none came out more than one class off. Those near a class edge can land in the next one: of 2 µm particles, 60
   to 100% were in the right class, depending on what they are made of. The full table is in
   [`tests/chain_test_output.txt`](tests/chain_test_output.txt).
 - **The compiled program on an emulated processor** (`tests/emulate.py`): start, lid check, laser setup, saving, measuring, an opened lid
-  and a power cut. It never used more than 2.2 KB of the 6.8 KB left for its stack. The parts of the chip around the processor are simple
+  and a power cut. It never used more than 2.2 KB of the 6.4 KB left for its stack. The parts of the chip around the processor are simple
   stand-ins there, and USB is left out, so this finds crashes and forgotten settings, not wrong assumptions about the chip. The answers are in
   [`tests/emulate_output.txt`](tests/emulate_output.txt).
-- The program takes 73 KB of the 124 KB set aside for it and 31 of 32 KB of main memory.
+- The program takes 75 KB of the 124 KB set aside for it and 31 of 32 KB of main memory.
 
-## What only the real board can show
+## Checks on a new board
 
-**The laser is not fitted in steps 1 to 8.** A 100 ohm, 1/4 W resistor sits in its place, between pads 1 and 2 of J3. The program
+**The laser is not fitted in steps 1 to 8.** A 100 ohm, 1/4 W resistor sits in its place, between pads 2 and 3 of J3. The program
 `interlock_test.bin` in step 3 drives the laser lines on purpose and must never be loaded on a board with a laser.
 
 1. **Ports.** `status` answers on the serial lines and on USB. The time in the results should agree with a clock to 1%: the chip

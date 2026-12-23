@@ -147,7 +147,7 @@ def size_at(m, level, index, noise):
     return float(np.interp(level, np.maximum.accumulate(counted(m, sizes, index, noise)), sizes))
 
 
-BINS = (0.3, 0.45, 0.9, 1.6, 2.5, 4.0, 6.0, 10.0)      # um, chosen where the signal climbs
+BINS = (0.35, 1.0, 2.5, 5.0, 10.0)      # um, wide on purpose, with edges where the signal climbs
 
 
 def smooth_curve(m, grid, index=PSL):

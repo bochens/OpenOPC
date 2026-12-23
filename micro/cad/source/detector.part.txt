@@ -3,19 +3,11 @@ part "Detector board" {
   material "FR4" (density: 0.00185 g/mm3)
   color "#2f6b4f"
   bought
-  // rough: outline and part heights only, until the routed board is imported. The origin is the photodiode's middle on the face toward the mirror, which looks along -Z.
-  sketch plan on xy { outline = rect(26, 21.5, center: [0, 2.75], corner: 1) }
-  board = extrude(plan, 1.6)
-  holes = hole(board.top, at: [[-10.4, 11], [10.4, 11], [-10.4, -6], [10.4, -6]], d: 2.2)
-  sketch diode_plan on xy { body = rect(5.4, 4.3) }
-  diode = extrude(diode_plan, 3.2, down: true)
-  color diode "#8a4b4b"
-  sketch chips_plan on board.top { chips = repeat(rect(5, 6.2), at: [[-4, -2], [4, -2]]) }
-  chips = extrude(chips_plan, 1.75)
-  color chips "#2b2e33"
-  sketch plug_plan on board.top { plug = rect(9.8, 6, center: [0, 10.4]) }
-  plug = extrude(plug_plan, 4.05)
-  color plug "#ece7da"
-  frame heads = axis(holes, at: board.top)
+  // The bare board from its own KiCad file. The origin is the photodiode's middle on the face toward the mirror, which looks along -Z.
+  body = import("board_det.step")
+  frame head_0 = place(origin: [-10.4, 11, 1.6], z: [0, 0, 1], x: [1, 0, 0])
+  frame head_1 = place(origin: [10.4, 11, 1.6], z: [0, 0, 1], x: [1, 0, 0])
+  frame head_2 = place(origin: [-10.4, -6, 1.6], z: [0, 0, 1], x: [1, 0, 0])
+  frame head_3 = place(origin: [10.4, -6, 1.6], z: [0, 0, 1], x: [1, 0, 0])
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

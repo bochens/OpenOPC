@@ -19,7 +19,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 SHOW = {"Base": "#3a3d42", "Silicone": "#d9742b", "Black trap plate": "#000000", "Light path cover": "#8a929c", "Laser in its holder": "#cfae5b", "Brass nozzle, 0.6 mm": "#cfae5b",
-        "Photodiode foam": "#d9772b", "Photodiode BPW34S": "#2f5d8a", "Board": "#3f7a4f"}
+        "Photodiode foam": "#d9772b", "Photodiode D2": "#2f5d8a", "Board": "#3f7a4f"}
 
 
 def follow(mesh, p, d, w, chip):
@@ -110,7 +110,7 @@ def main():
     for s_ in ("top", "right"):
         ax.spines[s_].set_visible(False)
     fig.tight_layout()
-    fig.savefig(out / "light-path.png")
+    fig.savefig(out / "light-path-rays.png")
     fig, ax = plt.subplots(figsize=(4.8, 4.2), dpi=180)
     im = ax.imshow(100 * seen.T, origin="lower", extent=(x - half, x + half, z - half, z + half), vmin=0, vmax=100, cmap="cividis")
     ax.set(xlabel="along the laser, mm", ylabel="along the air, mm", title="Share of the air jet that each\nspot of the chip can see, %")

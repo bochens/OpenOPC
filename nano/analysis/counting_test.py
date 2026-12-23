@@ -174,7 +174,7 @@ def mix():
         truth, got_all = np.concatenate(truth), np.concatenate(got_all)
         a, b = np.histogram(truth, nm.BINS)[0], np.histogram(got_all, nm.BINS)[0]
         print("   %-24s" % label + "  ".join("%g-%g: %d->%d" % (lo, hi, x, y) for lo, hi, x, y in zip(nm.BINS, nm.BINS[1:], a, b)))
-        print("   %-24sall above 0.4 um %d->%d, volume from 0.3 to 2.5 um (PM2.5 follows it) %.0f%% of the real one" % (
+        print("   %-24sall above 0.4 um %d->%d, volume from 0.3 to 2.5 um %.0f%% of the real one" % (
             "", (truth > .4).sum(), (got_all > .4).sum(), 100 * vol(got_all) / vol(truth)))
 
 

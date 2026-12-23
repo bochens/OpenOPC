@@ -1,6 +1,6 @@
 # Independent checks
 
-Tests that try to prove a design wrong before anyone builds it. They read the drawn parts (STEP),
+Tests that try to prove a design wrong. They read the drawn parts (STEP),
 the circuits (KiCad netlists) and the firmware's own C code, not the numbers that the design notes
 state. They calculate and simulate.
 
@@ -45,6 +45,11 @@ See [sizing/SIZING.md](sizing/SIZING.md) and the [table of results](sizing/resul
 simple shapes. A result of the sizing test counts for a drawing only if at least 90% of the assumed light arrives. For Trio it ends at
 the first lens of each sensor.
 
+## Shaking by the pump or fan
+
+`shaking.py nano|micro|light|trio` cuts the whole drawing into elastic bricks, shakes the pump or fan from 20 to 1000 Hz and gives the
+movement of laser, lenses, mirror and sensor against each other. It needs `pypardiso` too.
+
 ## Light
 
 | Script | Question |
@@ -55,6 +60,10 @@ the first lens of each sensor.
 | `end_to_end.py DET.net MAIN.net` | Known particles in: what does the real firmware report? |
 | `laser_faults.py MAIN.net` | One part broken at a time: does the laser stay dark with a cover open? |
 | `heat.py`, `air_light.py` | How warm does the laser get, and how hard does the pump work? |
+
+## Nano
+
+`end_to_end_nano.py` sends known air through the drawn optics and inlet and the real firmware, and compares its PM values with the truth.
 
 ## Micro
 

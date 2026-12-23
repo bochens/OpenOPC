@@ -21,7 +21,7 @@ file(WRITE ${CMAKE_BINARY_DIR}/startup.s "${patched}")
 add_library(chip OBJECT
   ${CMAKE_BINARY_DIR}/startup.s
   ${cmsis_g4_SOURCE_DIR}/Source/Templates/system_stm32g4xx.c
-  board/board.c board/faults.c ${LIGHT}/board/syscalls.c)
+  board/board.c board/faults.c ${LIGHT}/board/rtc.c ${LIGHT}/board/syscalls.c)
 target_compile_definitions(chip PUBLIC STM32G474xx)
 target_include_directories(chip PUBLIC board core ${LIGHT}/core)
 target_compile_options(chip PRIVATE $<$<COMPILE_LANGUAGE:C>:-include ${CMAKE_SOURCE_DIR}/core/design.h>)

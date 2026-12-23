@@ -22,6 +22,8 @@
   the trap's arm gives way too, so its switch pad pushes with 6.0 N at most
   The same with rubber twice as stiff                                   11.95 MPa  limit at most 12.5, PETG         ok
   Trap arm under its switch pad, tightest build                          9.89 MPa  limit at most 12.5, PETG         ok
+  the three bent pins of the trap switch alone would carry that at 243 MPa, too close to the yield of brass
+  Epoxy in the two 2 mm holes of the trap switch, same push              0.96 MPa  limit at most 5, epoxy on a board ok
   One board post taking a whole 20 N push on the USB plug               10.18 MPa  limit at most 12.5, PETG         ok
   Main board, 10 N sideways on the USB plug                             16.41 MPa  limit at most 60, chip capacitors ok
   Pull that strips a 2.5 mm screw from the plastic                     207.35 N    limit at least 100               ok

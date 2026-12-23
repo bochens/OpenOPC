@@ -75,12 +75,13 @@ part "Base" {
   // that a board tilted about any edge lets go of one of them. This post presses one, the inlet block presses the other.
   sketch press_plan on xz(-1.2) { press = rect(3.4, 3.6, center: [2.8, -6.2]) }
   press = extrude(press_plan, 4.6)
-  sketch switch_plan on xz(-2.2) { switch_room = rect(3.5, 4.2, center: [-3.1, 18]) }
-  switch_room = cut(switch_plan, depth: 2)
-  sketch solder_plan on xz(-2.9) { solder_room = rect(5.4, 4.4, center: [-3.1, 18]) }
+  // Pocket for the other switch, which is 1.95 mm tall, with a deeper groove that its lever rests on.
+  sketch switch_plan on xz(-1.6) { switch_room = rect(3.3, 3.9, center: [-3.5, 18]) }
+  switch_room = cut(switch_plan, depth: 3)
+  sketch solder_plan on xz(-2.9) { solder_room = rect(5.4, 4.4, center: [-3.5, 18]) }
   solder_room = cut(solder_plan, depth: 2)
-  sketch button_plan on xz(-1.2) { button_room = circle(d: 2.3, center: [-3.1, 18]) }
-  button_room = cut(button_plan, depth: 2)
+  sketch lever_plan on xz(-1.2) { lever_room = rect(1.3, 1.7, center: [-3.5, 18.9]) }
+  lever_room = cut(lever_plan, depth: 2)
   // Three low walls make the space below the air jet a closed duct. The light path cover is its lid. Without them, air that
   // comes in round the plug would be sucked in here, and the jet would slow down.
   sketch duct_plan on xz(-2.2) { duct = polygon([[-8.6, -8.6], [1.5, -8.6], [1.5, -3.8], [1, -3.8], [1, -7.7], [-7.8, -7.7], [-7.8, -3.8], [-8.6, -3.8]]) }

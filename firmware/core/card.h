@@ -19,6 +19,9 @@ bool card_queue(const char *text, int len);
 /* Call from the main loop. Calls card_wait while the card is busy: a few
  * seconds in all when a slow card has many blocks to write. */
 void card_poll(void);
+/* true: write only once in 10 s, all that has come in since. Sooner only if the
+ * 8 KB kept for it are nearly full. */
+void card_spare(bool on);
 card_state_t card_state(void);
 const char *card_state_text(card_state_t s);
 int card_file_number(void);

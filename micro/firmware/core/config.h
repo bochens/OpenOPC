@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define CONFIG_MAGIC 0x4F504D31u /* change it when the struct changes */
+#define CONFIG_MAGIC 0x4F504D32u /* change it when the struct changes */
 
 typedef struct {
     uint32_t magic;
@@ -17,9 +17,10 @@ typedef struct {
     float gain_ratio;
     float threshold_sigma;
     float threshold_min_na;
-    float flow_cm3_s;        /* sampled air, when flashes last flash_us */
-    float flash_us;          /* 0: not measured with a flow meter yet */
+    float flow_cm3_s;        /* sampled air, when scatter signals last scatter_us */
+    float scatter_us;          /* 0: not measured with a flow meter yet */
     uint32_t size_calibrated;
+    float board_warmth;      /* share of the board's warmth in the air sensor, see climate.h */
     uint32_t crc;
 } config_t;
 

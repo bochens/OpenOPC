@@ -15,6 +15,7 @@ const config_item_t config_items[] = {
     {"sigma", AT(threshold_sigma), false, 4, 20},
     {"min_na", AT(threshold_min_na), false, 0.05f, 20},
     {"size_calibrated", AT(size_calibrated), true, 0, 1},
+    {"board_warmth", AT(board_warmth), false, 0, 1},
 };
 const int config_item_count = sizeof config_items / sizeof config_items[0];
 
@@ -57,6 +58,7 @@ void config_defaults(config_t *c)
     c->gain_ratio = HIGH_GAIN;
     c->threshold_sigma = 5.8f;
     c->threshold_min_na = 0.1f;
+    c->board_warmth = 0.13f;
     c->flow_cm3_s = AIR_CM3_S;
 }
 
@@ -84,7 +86,7 @@ bool config_load(config_t *c, const void *stored)
     bool ok = c->magic == CONFIG_MAGIC && c->crc == crc32(c, offsetof(config_t, crc));
     ok = ok && laser_cfg_ok(&c->laser);
     ok = ok && c->flow_cm3_s >= AIR_MIN_CM3_S && c->flow_cm3_s <= AIR_MAX_CM3_S &&
-         c->flash_us >= 0 && c->flash_us < 40;
+         c->scatter_us >= 0 && c->scatter_us < 40;
     for (int i = 0; ok && i < config_item_count; i++) {
         float v = config_get(c, &config_items[i]);
         ok = v >= config_items[i].min && v <= config_items[i].max;

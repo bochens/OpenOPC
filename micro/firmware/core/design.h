@@ -4,7 +4,7 @@
 #define OPC_DESIGN_H
 
 /* Analog chain, from the sensor board's drawing. All per nA of photocurrent at
- * the top of a 10 us flash; the amplifier's filter takes 14% off it. */
+ * the top of a 10 us scatter signal; the amplifier's filter takes 14% off it. */
 #define AMP_V_PER_NA 0.00086f     /* SIG_LO, R1 = 1 MOhm: 1 mV per nA for steady light */
 #define HIGH_GAIN 15.8f           /* SIG_HI / SIG_LO */
 #define REST_V 1.65f              /* SIG_LO in the dark */
@@ -15,12 +15,12 @@
 #define BIG_V_PER_NA 0.000035f    /* SIG_BIG */
 #define STEADY_NA_PER_COUNT 0.806f /* SIG_LO, light that does not change */
 
-/* Flashes last 7 to 27 us, 10 us on average: about half of Light's. */
+/* Scatter signals last 7 to 27 us, 10 us on average: about half of Light's. */
 #define DET_FIND_BITS 2           /* two running sums of 4 samples */
 #define DET_HEIGHT_BITS 1         /* one of 2 samples */
 #define HEIGHT_KEPT 0.98f
 
-#define BINS 23
+#define BINS 13
 #define RESPONSE_POINTS 90        /* in response_table.c */
 #define REPORT_MAX 2600
 #endif

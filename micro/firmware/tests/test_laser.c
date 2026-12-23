@@ -20,7 +20,7 @@ static struct {
 
 static void watch(void)
 {
-    bool open = !(sim.trap && sim.front && sim.rear);
+    bool open = !(sim.loop && sim.trap && sim.front && sim.rear);
     rule.open_ms = open && sim.enable ? rule.open_ms + 1 : 0;
     CHECK(rule.open_ms < 60, "enable stayed high for %d ms with a switch open", rule.open_ms);
     CHECK(!(sim.set_connected && !sim.enable), "setting without enable");
@@ -305,6 +305,91 @@ static void lines(void)
     sim_lift_cover();
     on();
     CHECK_NEAR(sim.mw, 7.6, 0.3);
+}
+
+/* The host's loop cuts the laser like a switch, but it says nothing about the
+ * switches, so the cover may stay on. */
+static void loop(void)
+{
+    ready();
+    command("laser off");
+    sim_run(100);
+    int stores = sim.cover_stores;
+    sim.loop = false;
+    refused("laser on", "loop is open");
+    sim.loop = true;
+    sim_run(5000);
+    CHECK(!sim.enable, "closing the loop started the laser");
+    on();
+    static const int when[] = {10, 200, 303, 310, 340, 700, 2000, 4500, 11000};
+    for (int k = 0; k < 9; k++) {
+        command("laser off");
+        sim_run(100);
+        sim_clear();
+        command("laser on");
+        sim_run(when[k]);
+        sim.loop = false;
+        sim_run(1);
+        CHECK(!lit(), "lit with the loop open");
+        sim_run(400);
+        CHECK(!sim.enable && sim_saw("loop is open"), "%d ms: %s", when[k], sim_log);
+        sim.loop = true;
+        sim_run(5000);
+        CHECK(!lit(), "closing it restarted the laser");
+        on();
+    }
+    CHECK(sim.cover_stores == stores, "asked for the cover");
+    /* a switch, with the loop closed or opened a little later */
+    for (int k = 0; k < 2; k++) {
+        sim.rear = false;
+        sim_run(1);
+        sim.loop = k == 0;
+        sim_run(300);
+        sim.rear = sim.loop = true;
+        sim_run(300);
+        refused("laser on", "seen open first");
+        sim_lift_cover();
+        on();
+    }
+    /* the cover comes off while the loop is open: both switches are seen */
+    sim.loop = false;
+    sim_run(300);
+    sim_lift_cover();
+    sim.loop = true;
+    sim_run(100);
+    on();
+    /* the wire that reads the loop */
+    command("laser off");
+    sim_run(100);
+    sim.loop_line = 1;
+    refused("laser on", "wiring fault");
+    sim.loop_line = 0;
+    refused("laser on", "a line is broken");
+    sim.loop_line = -1;
+    refused("laser on", "seen open first");
+    sim_lift_cover();
+    on();
+    sim.loop_line = 0;
+    expect_off("a line is broken", 5);
+    sim.loop_line = -1;
+    sim_lift_cover();
+    on();
+    /* A switch that must be seen open is not forgotten when the loop opens,
+     * nor by a power cut. */
+    sim.front = false;
+    expect_off("a switch opened", 1);
+    sim.front = true;
+    for (int k = 0; k < 2; k++) {
+        sim.loop = false;
+        refused("laser on", "seen open first");
+        sim.loop = true;
+        refused("laser on", "seen open first");
+        sim_reset(4);
+        sim.quiet_signal = true;
+        sim_run(200);
+    }
+    sim_lift_cover();
+    on();
 }
 
 static void current(void)
@@ -687,6 +772,8 @@ static void random_events(uint64_t seed)
     for (int i = 0; i < 10000; i++) {
         if (sim_random() < 0.05)
             sim.trap = sim_random() < 0.9;
+        if (sim_random() < 0.05)
+            sim.loop = sim_random() < 0.9;
         if (sim_random() < 0.08) /* the cover moves both switches */
             sim.front = sim.rear = sim_random() < 0.8;
         if (sim_random() < 0.01) /* one switch fails for a while */
@@ -707,7 +794,7 @@ static void random_events(uint64_t seed)
             sim.trap_v_per_mw = 0.033f;
             sim.current_error = 1;
             sim.laser_c = 25;
-            sim.trap = sim.jp1 = true;
+            sim.loop = sim.trap = sim.jp1 = true;
             sim.listening = PORT_SERIAL | PORT_USB;
             command("stop");
             sim_run(100);
@@ -735,7 +822,7 @@ int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*f)(void); } part[] = {
         {"starting", starting}, {"switches", switches}, {"stuck_switch", stuck_switch},
-        {"new_board", new_board}, {"lines", lines}, {"current", current}, {"jumper", jumper},
+        {"new_board", new_board}, {"lines", lines}, {"loop", loop}, {"current", current}, {"jumper", jumper},
         {"limits", limits}, {"diodes", diodes}, {"warmth", warmth}, {"misled", misled},
         {"stray", stray}, {"temperature", temperature}, {"focus_and_test", focus_and_test},
         {"random1", random1}, {"random2", random2}, {"random3", random3}, {"random4", random4},
