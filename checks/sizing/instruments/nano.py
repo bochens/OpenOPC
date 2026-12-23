@@ -38,7 +38,7 @@ def sees(d, at):
     return ok.astype(float)
 
 
-ins.detectors = [dict(name="photodiode", sees=sees, stray_traced_w=put("stray light, traced", 48e-9, "calculated", "ray trace of the drawn parts, nano/analysis/stray_light.py", "W"),
+ins.detectors = [dict(name="photodiode", sees=sees, stray_traced_w=put("stray light, traced", 50e-9, "calculated", "ray trace of the drawn parts, nano/analysis/stray_light.py", "W"),
                       amps={"red": put("photodiode", 0.40, "data sheet", "BPW 34 S curve at 655 nm", "A/W")},
                       rf=put("feedback resistor", 4.02e6, "drawn", "schematic R12", "ohm"), cf=put("feedback capacitor", 0.5e-12, "drawn", "schematic C22", "F"),
                       cin=put("input capacitance", 48e-12, "data sheet", "photodiode 40 pF at 1 V, amplifier 8 pF", "F"),

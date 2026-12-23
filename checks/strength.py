@@ -17,6 +17,7 @@ from scipy.sparse import coo_matrix
 # weakest direction of a print, between layers. E in MPa, strength in MPa
 PETG = dict(E=1600.0, strength=25.0)
 RESIN = dict(E=2000.0, strength=35.0)
+ALUMINIUM = dict(E=68900.0, strength=240.0)            # 6061-T6, where it starts to bend for good
 G = 9.81
 
 CORNERS = np.array([[x, y, z] for x in (0, 1) for y in (0, 1) for z in (0, 1)])
