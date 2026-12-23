@@ -30,6 +30,8 @@ python flight_time.py         # aerodynamic sizing with fast air
 python fast_air.py            # what fast air costs in signal
 python shared_optics.py        # one lens pair and sensor for both laser sheets
 python shared_layout.py 18     # sizing with the 12 to 18 degree ring those lenses need
+python field_gap.py           # keeping the sheet gap steady outdoors
+python field_light.py         # sizing with less laser light
 python roundness.py           # how sensitive the left-right shape check is
 ```
 
