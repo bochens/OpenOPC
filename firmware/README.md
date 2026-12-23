@@ -84,10 +84,10 @@ Settings can't be changed while the laser is on. Give plain numbers: `80mA` is
 refused.
 
 Before the laser may go above 71 mA you must say whether the photodiode at the
-beam trap is fitted: `set monitor 1` if it is, `set monitor 2` if not. If it is, run `laser on 71`, then `laser monitor store`, and go up in
-steps of 10 mA with a store at each step, up to 130 mA. Let the laser warm up
-for 10 minutes before the last few. Then `laser off`, `set laser_ma 120` and
-`save`.
+beam trap is fitted: `set monitor 1` if it is, `set monitor 2` if not. If it is,
+run `laser on 71`, then `laser monitor store`, and go up in steps of 10 mA with
+a store at each step, up to 130 mA. Let the laser warm up for 10 minutes before
+the last few. Then `laser off`, `set laser_ma 120` and `save`.
 
 Why 120 and not 130: the firmware then has 10 mA of room to keep the light
 steady (see [How it works](#how-it-works)). The calculated size table is for
@@ -135,13 +135,14 @@ above 4.2 V, and another when full voltage (4.7 V) is no longer enough.
 **Stray light.** The high-gain channel has little room, so BASE_SET follows the
 steady level and keeps the channel near its lower end.
 
-**Laser.** It is off after power-up and after every stop, and only a new
-command brings it back. Before each start the program checks that the enable
-line is really low, and that no cover switch is remembered as stuck. The current then rises in 5 mA steps, and the measured current has to
-follow. While on, it switches off if a cover opens, the current is wrong, the
-laser is below 0 or above 60 °C or its sensor is missing, the stray light jumps
-by 30%, the beam trap signal halves or doubles, or detector samples stop. A
-watchdog resets the chip if the program hangs for 250 ms.
+**Laser.** It is off after power-up and after every stop, and only a new command
+brings it back. Before each start the program checks that the enable line is
+really low, and that no cover switch is remembered as stuck. The current then
+rises in 5 mA steps, and the measured current has to follow. While on, it
+switches off if a cover opens, the current is wrong, the laser is below 0 or
+above 60 °C or its sensor is missing, the stray light jumps by 30%, the beam
+trap signal halves or doubles, or detector samples stop. A watchdog resets the
+chip if the program hangs for 250 ms.
 
 | Folder | Content |
 | --- | --- |

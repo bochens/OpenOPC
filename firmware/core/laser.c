@@ -432,7 +432,7 @@ static void hold_light(laser_t *l)
         l->trim_ma = 0;
         return;
     }
-    if (l->t <= 1)
+    if (l->hold == HOLD_UNUSED) /* just begun: no average yet */
         l->light_v = l->monitor_v;
     l->light_v += (l->monitor_v - l->light_v) / 1000.0f;
     l->light = l->light_v / want;

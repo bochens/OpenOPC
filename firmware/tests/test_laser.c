@@ -551,6 +551,29 @@ static void hold(void)
     command("laser monitor store"); /* would store a trimmed current */
     CHECK(sim_saw("laser monitor clear"), "%s", sim_log);
 
+    /* a store while the laser is on: the average must not start from an old value */
+    for (int again = 0; again < 2; again++) {
+        fresh();
+        command("set monitor 1");
+        if (again) {
+            store_up_to(130);
+            on(130);
+            command("laser off");
+            sim_run(500);
+            command("laser monitor clear");
+        }
+        on(71);
+        command("laser monitor store");
+        for (int i = 0; i < 30; i++) {
+            sim_run(100);
+            sim_clear();
+            command("status");
+            CHECK(fabs(sim_value("light") - 1) < 0.02 && !sim_saw("odd"),
+                  "light %.3f after a store, run %d", sim_value("light"), again);
+            CHECK(fabsf(sim.current_ma - 71) < 0.3f, "trimmed to %.2f", (double)sim.current_ma);
+        }
+    }
+
     /* no room above the limit */
     store_up_to(130);
     on(130);
