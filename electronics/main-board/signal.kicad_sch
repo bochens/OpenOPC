@@ -7,7 +7,7 @@
 	(title_block
 		(title "Detector signal")
 		(date "2026-12-23")
-		(rev "4")
+		(rev "5")
 		(company "OpenOPC")
 	)
 	(lib_symbols
@@ -378,7 +378,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Connector_Generic:Conn_01x02"
+		(symbol "Connector_Generic:Conn_01x03"
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -387,14 +387,14 @@
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "J"
-				(at 0 2.54 0)
+				(at 0 5.08 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
 			)
-			(property "Value" "Conn_01x02"
+			(property "Value" "Conn_01x03"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -420,7 +420,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(property "Description" "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
 				(at 0 0 0)
 				(effects
 					(font
@@ -447,9 +447,9 @@
 					(hide yes)
 				)
 			)
-			(symbol "Conn_01x02_1_1"
+			(symbol "Conn_01x03_1_1"
 				(rectangle
-					(start -1.27 1.27)
+					(start -1.27 3.81)
 					(end 1.27 -3.81)
 					(stroke
 						(width 0.254)
@@ -457,6 +457,17 @@
 					)
 					(fill
 						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
 					)
 				)
 				(rectangle
@@ -482,7 +493,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 0 0)
+					(at -5.08 2.54 0)
 					(length 3.81)
 					(name "Pin_1"
 						(effects
@@ -500,7 +511,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 -2.54 0)
+					(at -5.08 0 0)
 					(length 3.81)
 					(name "Pin_2"
 						(effects
@@ -510,6 +521,24 @@
 						)
 					)
 					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1604,6 +1633,10 @@
 		(color 0 0 0 0)
 		(uuid "b6a882a0-61d1-5ee0-946b-26a266e7f77d")
 	)
+	(no_connect
+		(at 33.02 106.68)
+		(uuid "c07bc3c4-b11f-5b61-8509-9697fc0e42e5")
+	)
 	(wire
 		(pts
 			(xy 44.45 45.72)
@@ -2167,14 +2200,14 @@
 	)
 	(wire
 		(pts
-			(xy 33.02 106.68)
-			(xy 38.1 106.68)
+			(xy 33.02 104.14)
+			(xy 38.1 104.14)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "6c1ec262-13db-5cd5-ad0a-5b6336ddadc8")
+		(uuid "ea11da44-5f65-5aa4-898d-9245c6357c61")
 	)
 	(wire
 		(pts
@@ -2309,7 +2342,7 @@
 		)
 		(uuid "40d3073b-bab4-53f5-840c-8d51bac91d6a")
 	)
-	(text "Optional second BPW34 that watches the laser power.\nCathode to pin 1, anode to pin 2. 1.6 V is about 2 mW on the diode."
+	(text "Optional second BPW34 that watches the laser power.\nCathode to pin 1, anode to pin 3. 1.6 V is about 2 mW on the diode."
 		(exclude_from_sim no)
 		(at 20 143 0)
 		(effects
@@ -4537,7 +4570,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector_Generic:Conn_01x02")
+		(lib_id "Connector_Generic:Conn_01x03")
 		(at 27.94 106.68 0)
 		(mirror y)
 		(unit 1)
@@ -4564,7 +4597,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_PH_B2B-PH-SM4-TB_1x02-1MP_P2.00mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_GH_BM03B-GHS-TBT_1x03-1MP_P1.25mm_Vertical"
 			(at 27.94 106.68 0)
 			(effects
 				(font
@@ -4582,7 +4615,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+		(property "Description" "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
 			(at 27.94 106.68 0)
 			(effects
 				(font
@@ -4591,7 +4624,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "B2B-PH-SM4-TB"
+		(property "MPN" "BM03B-GHS-TBT"
 			(at 27.94 106.68 0)
 			(effects
 				(font
@@ -4606,6 +4639,9 @@
 		(pin "2"
 			(uuid "f50694a9-62f9-54f7-81d9-954612c117a8")
 		)
+		(pin "3"
+			(uuid "bb3af3bd-02f3-5a45-a04f-74a9bcb59e28")
+		)
 		(instances
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e/ae9c96d1-f888-556a-827b-c23ce8d41239"
@@ -4617,7 +4653,7 @@
 	)
 	(symbol
 		(lib_id "power:+3.3VA")
-		(at 38.1 106.68 270)
+		(at 38.1 104.14 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4625,7 +4661,7 @@
 		(dnp no)
 		(uuid "d584207f-2dc4-5f74-bf15-16756612d446")
 		(property "Reference" "#PWR067"
-			(at 38.1 106.68 90)
+			(at 38.1 104.14 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4634,7 +4670,7 @@
 			)
 		)
 		(property "Value" "+3.3VA"
-			(at 42.5 106.68 90)
+			(at 42.5 104.14 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4643,7 +4679,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 38.1 106.68 90)
+			(at 38.1 104.14 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4652,7 +4688,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 38.1 106.68 90)
+			(at 38.1 104.14 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4661,7 +4697,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3.3VA\""
-			(at 38.1 106.68 90)
+			(at 38.1 104.14 90)
 			(effects
 				(font
 					(size 1.27 1.27)
