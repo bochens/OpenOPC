@@ -304,7 +304,7 @@ Everything here was checked in the 3D model or by calculation. Nothing was built
 | Openings in the air path wider than 0.2 mm | Passed. None in the light chamber, manifold, filters, pump or hoses | 3D air calculation, not in this folder yet |
 | Pressure the pump must make | Passed. 5.1 mbar at 17% of its speed. The filters can get 5.6 times as tight before the pump reaches its limit of 25 mbar | same |
 | Air stream at the light | Passed. 0.75 mm wide, less than 0.01 mm off centre | same |
-| Pump pulses | **Failed.** 21% swing at the light if the pump itself swings by 10%, and the limit is 10%. Two 10 cm3 bottles would fix it | same |
+| Pump pulses | **Failed without the air bottle:** 21% swing at the light if the pump itself swings by 10%, and the limit is 10%. A 15 cm3 bottle on the suction side would give 9%. The drawn one holds about 13 cm3 and still has to be calculated | same |
 | Printing without supports | Passed for the parts printed from filament | |
 | Dropped flat from 10 cm, or pressed with a thumb | Passed. 9.8 MPa at most, where the limit used is 12.5. The front wall bends 1.5 mm under a thumb | |
 | Light from the mirror that reaches the photodiode | 84% when aligned. The nozzles block the rest | `light/analysis/nozzle_shadow.py` |
@@ -332,7 +332,8 @@ The box is 176.5 x 88 x 86 mm without its feet and inlet.
   so check that it starts and runs evenly that slowly.
 - **Pump pulses:** the maker calls the vane pump pulsation free but gives no figure. A calculation with every hose and filter as drawn shows that the air path
   resonates near 83 pulses a second. If the pump's flow swings by 10%, the air at the light would swing by 21% there. **That is too much**, because 10% is the limit used here.
-  A 10 cm3 bottle on each side of the pump would bring it down to 10%. Those bottles are not drawn yet. Measure the pump's real pulses early, before building the rest.
+  So the air manifold now has a bottle of about 13 cm3 on the suction side, between the lower filter and the pump. By the same calculation 15 cm3 there gives 9%. On the outlet side a bottle would make things worse.
+  Measure the pump's real pulses early, before building the rest.
   The simpler sum in `housing_checks.py` gave 10 to 14%, which is too hopeful.
 - **Leaks:** a 0.1 mm gap round the lens could let in as much air as the whole sample. The silicone ring and O-ring are there to stop that.
 - **Heat:** the box air should run about 7 K above the room, and the laser about 6 K above that with its cooling plate (16 K without). In the worst case, with 4 W in the
