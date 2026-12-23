@@ -5,12 +5,12 @@ part "Short hose" {
   bought
   // A straight piece of soft silicone hose that joins two barbs. The origin is the middle of one end, and it runs along +X.
   // Its ends stretch over the barbs, and the drawing shows them stretched.
-  param length: length = 13 in 8..40 "Length"
+  param length: length = 13 in 6..40 "Length"
   param bore: length = 5 in 2..8 "Hose bore"
   param outside: length = 8 in 4..12 "Hose outside"
   param grip_1: length = 6.4 in 3..8 "Barb at the start"
   param grip_2: length = 6.4 in 3..8 "Barb at the end"
-  param on_1: length = 6 in 3..15 "Length on the first barb"
+  param on_1: length = 6 in 2..15 "Length on the first barb"
   param on_2: length = 6 in 3..15 "Length on the second barb"
   sketch half on xy {
     hose = polygon([[0, 0], [length, 0], [length, outside / 2], [0, outside / 2]])

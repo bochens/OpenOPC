@@ -1,0 +1,24 @@
+partdown 2
+part "Inlet funnel" {
+  material "TPU"
+  color "#161616"
+  // why: print in black, because it closes a gap that light could leave by. Thin layers keep the cone smooth.
+  made by print(walls: 3, infill: 100, layer: 0.1)
+  // Swaps with the hose fitting from outside. Air sliding along the cover
+  // is slow, so particles can follow the turn into the funnel. They fly past a tube that sticks up.
+  param tube_end: length = 41.4 in 41..42.5 "End of the steel tube above the beam"
+  param rim_z: length = 45.8 in 45.6..46.5 "Rim above the beam"
+  sketch half on xz { half = polygon([[0, 39.6], [7.4, 39.6], [8.3, 41.2], [8.3, 41.7], [7.8, 42], [7.8, 44.6], [15, 44.6], [15, 45.4], [14.4, rim_z], [0, rim_z]]) }
+  // A small lip snaps under the cover's 3 mm wall and holds the funnel.
+  body = revolve(half, axis: y)
+  // Tight seat for the steel tube, 0.2 mm deeper than the tube reaches.
+  sketch seat_half on xz { half = polygon([[0, 39], [1.6, 39], [1.6, tube_end + 0.2], [0, tube_end + 0.2]]) }
+  seat = cut(seat_half, axis: y)
+  sketch cone_half on xz { half = polygon([[0, tube_end - 0.5], [0.875, tube_end - 0.5], [0.875, tube_end + 0.2], [3.9, rim_z], [3.9, rim_z + 1], [0, rim_z + 1]]) }
+  cone = cut(cone_half, axis: y)
+  // Groove that leaves a 1.2 mm skirt outside, so the lip can bend in when the funnel is pushed home.
+  sketch groove_half on xz { half = polygon([[5.3, 39], [6.6, 39], [6.6, 43.2], [5.9, 43.6], [5.3, 43.2]]) }
+  groove = cut(groove_half, axis: y)
+  frame print_bed = place(origin: [0, 0, rim_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

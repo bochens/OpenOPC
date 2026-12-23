@@ -1,11 +1,11 @@
 1. Share lost before the beam, percent (vertical tubes, grounded steel)
-   size um   needle: hub to 0.84 mm bore   steel tube: 3.2 mm soft tubing to 1.75 mm   tube on its own
-       0.3           0.2 to  0.2                           0.2 to  0.2                     0.21
-       0.5           0.1 to  0.2                           0.1 to  0.1                     0.13
-       1.0           0.2 to  0.3                           0.1 to  0.1                     0.08
-       3.0           1.4 to  3.2                           0.3 to  0.6                     0.03
-       5.0           4.5 to 10.1                           0.9 to  2.1                     0.02
-      10.0          20.6 to 38.0                           4.7 to 10.3                     0.02
+   size um   needle: hub to 0.84 mm bore   hose fitting: 4.93 mm tube, smooth cone, 1.75 mm tube   steel tube on its own
+       0.3           0.2 to  0.2                                 0.1 to  0.1                          0.09
+       0.5           0.1 to  0.2                                 0.1 to  0.1                          0.06
+       1.0           0.2 to  0.3                                 0.0 to  0.0                          0.03
+       3.0           1.4 to  3.2                                 0.1 to  0.2                          0.02
+       5.0           4.5 to 10.1                                 0.2 to  0.5                          0.01
+      10.0          20.6 to 38.0                                 1.1 to  2.5                          0.01
 
 2. Share lost by settling per 10 cm of level tubing, percent
    1.75 mm bore: 0.3 um 0.1  0.5 um 0.2  1 um 0.6  3 um 4.9  5 um 12.8  10 um 45.4

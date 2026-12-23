@@ -83,7 +83,7 @@ These pictures are computer renderings of the 3D model of OpenOPC Light, not pho
 
 <img src="light/images/closed.png" width="560" alt="The closed instrument, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall on its feet, next to a soda can">
 
-The box is about 18 x 9 x 9 cm, shown next to an ordinary 355 ml soda can. Air goes in through the steel tube on top.
+The box is about 18 x 9 x 9 cm, shown next to an ordinary 355 ml soda can. Air goes in through the small funnel on top.
 
 ![Inside the instrument, seen from behind, with the main parts labelled](light/images/inside.png)
 

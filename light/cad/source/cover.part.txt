@@ -13,9 +13,27 @@ part "Cover" {
   soft = fillet(edges(body.top, body.sides), 5)
   sketch inner_plan on xy(top_z - 3) { room = rect(170.5, 82, center: [-26.75, 9], corner: 7) }
   room = cut(inner_plan, depth: floor_z + top_z - 3)
+  // Two posts with M3 inserts for the hose fitting. The holes are closed at the bottom, and the funnel's rim covers them.
+  // Each post is part of a rib from the front wall, so a tug on the hose can't tear it off the thin top.
+  sketch post_plan on xy(top_z - 2.5) {
+    rib_a = rect(9, 48, center: [-11.8, -9.5], corner: 2)
+    rib_b = rect(9, 48, center: [11.8, -9.5], corner: 2)
+  }
+  posts = extrude(post_plan, 5.2, down: true)
   // Opening for the air inlet.
   sketch inlet_plan on xy(top_z + 1) { inlet = circle(d: 16) }
   inlet = cut(inlet_plan, depth: 6)
+  // Room below the wall for the funnel's snap lip.
+  sketch lip_plan on xy(top_z - 3) { lip_room = circle(d: 17.6) }
+  lip_room = cut(lip_plan, depth: 6)
+  // Shallow seat for the rim of the funnel or of the hose fitting.
+  sketch rim_plan on xy(top_z) { rim_seat = circle(d: 30.8) }
+  rim_seat = cut(rim_plan, depth: 0.4)
+  sketch insert_plan on xy(top_z) { inserts = repeat(circle(d: 4), at: [[-11.8, 0], [11.8, 0]]) }
+  insert_holes = cut(insert_plan, depth: 6.5)
+  // Shallow hollow for a fingernail, to lift the funnel out from outside.
+  sketch nail_plan on xy(top_z) { nail = rect(12, 7, center: [0, 16.5], corner: 3) }
+  nail = cut(nail_plan, depth: 1)
   // Opening for a USB-C plug.
   sketch usb_plan on yz(-110) { usb = rect(8.6, 14, center: [-23.8, -5], corner: 3) }
   usb = cut(usb_plan, depth: 8)
@@ -47,7 +65,7 @@ part "Cover" {
   }
   name_text = cut(name_plan, depth: 0.6)
   sketch flow_plan on xy(top_z) { label = text("AIR IN", height: 3.6, font: bold, at: [0, -19.5], align: center)
-    line_b = text("PUT NOTHING IN THIS TUBE", height: 3.6, font: bold, at: [0, -26], align: center) }
+    line_b = text("PUT NOTHING IN THIS HOLE", height: 3.6, font: bold, at: [0, -26], align: center) }
   flow_text = cut(flow_plan, depth: 0.6)
   color warning_text "#f0b92e"
   color name_text "#f3efe6"
