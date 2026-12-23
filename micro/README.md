@@ -132,7 +132,7 @@ Everything below was tested on drawings, circuit files and code. The versions ar
 | Board rules, schematic against board | passed | no errors, 3 warnings about part outlines on the main board | KiCad 9 |
 | Sensor board's three signals | passed | cover 0.3 to over 40 µm | `electronics/analysis/` |
 | One fault at a time in the laser circuit | passed | 291 faults, at most 1 mA with a switch open | `electronics/analysis/laser_faults.py` |
-| Two faults at once | see below | 61 of 22,095 pairs leave the laser on | the same, with `--pairs` |
+| Two faults at once | see below | 61 of 21,805 pairs leave the laser on | the same, with `--pairs` |
 | Laser light that leaves the closed box | passed | about 0.08 mW at most up the slot, with something white in the beam. Limit 0.2 mW | separate ray trace |
 | Heat | passed | laser 16 °C above the room, 26 °C at worst. Clock battery 27 °C above the room, 53 °C at worst | `analysis/laser_heat.py`, heat map of the board |
 
