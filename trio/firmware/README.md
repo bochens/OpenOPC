@@ -4,8 +4,8 @@ The part of Trio's program that turns samples into particles. It finds the scatt
 signal belong to the same particle, and gives each particle a size from its brightness and a second one from its flight time.
 
 It is tested on simulated particles. The simulation and the tables in the code come from the same calculation, so a real
-instrument must first be calibrated with test particles of known size. The program that reads the converters, runs the lasers
-and the pump and saves data is not written yet.
+instrument must first be calibrated with test particles of known size. It is plain C without hardware calls. Reading the
+converters and running the lasers and the pump are the job of the program around it.
 
 | File | What it is |
 | --- | --- |
@@ -34,7 +34,7 @@ Below about 0.45 µm particles keep up with the air, so they get no flight-time 
 
 ## Is the processor fast enough?
 
-On an emulated processor, yes. The main board is being redrawn around an STM32H7R3, one Cortex-M7 core at 480 MHz. The six converter lines
+On an emulated Cortex-M7 at 480 MHz, yes. The six converter lines
 deliver 3 million samples a second each, so there are 160 clock cycles for one sample. `finder_search` does step 1 in an interrupt.
 `finder_look` does the rest in the main loop.
 
@@ -103,8 +103,7 @@ between the two runs mean nothing.
 
 Between 87 and 97% of the calculated dust grains are called not round, and 0 to 5% of the round particles. The comparison favours Trio: the round
 particles follow the same theory that made the tables, and grains above 1 µm are scaled up from smaller ones. `grains.csv` holds the differences
-between 36 calculated grains (and 20 salt cubes) and balls of the same volume. The grains were cut into small cubes for that calculation, and
-the script is not in this folder.
+between 36 calculated grains (and 20 salt cubes) and balls of the same volume. The grains were cut into small cubes for that calculation.
 
 ## Run the tests
 

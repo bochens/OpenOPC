@@ -56,8 +56,10 @@ static void feed(void)
     }
 }
 
-/* The memory card is busy, for half a second at most. Every wait for it has
- * its own time limit, so feeding the watchdog here can't hide an endless loop. */
+/* The memory card is busy. One wait takes half a second at most, but writing
+ * can need many of them, a few seconds together with a slow card. Each has its
+ * own time limit, so feeding the watchdog here can't hide an endless loop. The
+ * cover switches and the laser's checks run in interrupts and don't wait. */
 void card_wait(void)
 {
     serial_poll();

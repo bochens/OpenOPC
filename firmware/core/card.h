@@ -1,6 +1,6 @@
 /* Keeps results and events on the memory card. Each power-up starts a new
- * file: OPC00001.TXT, OPC00002.TXT and so on. The lines are the same as on the
- * serial lines and USB. */
+ * file: OPC00001.TXT, OPC00002.TXT and so on. The lines are the same as those
+ * sent to a computer. */
 #ifndef OPC_CARD_H
 #define OPC_CARD_H
 #include <stdbool.h>
@@ -16,8 +16,8 @@ void card_init(void);
 /* Take text for the card, whole lines only. False if there is no room or no
  * card. */
 bool card_queue(const char *text, int len);
-/* Call from the main loop. Can take up to half a second when the card is slow,
- * and calls card_wait meanwhile. */
+/* Call from the main loop. Calls card_wait while the card is busy: a few
+ * seconds in all when a slow card has many blocks to write. */
 void card_poll(void);
 card_state_t card_state(void);
 const char *card_state_text(card_state_t s);
