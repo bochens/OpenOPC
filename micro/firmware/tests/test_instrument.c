@@ -101,8 +101,8 @@ static void measuring(void)
             sum += sim_value("per_cm3") / factor(um[i]);
             n += conc[i] * sim_value("flow_cm3_s") * sim_value("seconds");
         }
-        printf("%4.0f per cm3 of %.2f um: %.1f found, live %.3f, flash %.2f us, smallest %.2f um\n", conc[i],
-               um[i], sum / 4, sim_value("live"), sim_value("flash_us"), sim_value("smallest_um"));
+        printf("%4.0f per cm3 of %.2f um: %.1f found, live %.3f, scatter signal %.2f us, smallest %.2f um\n", conc[i],
+               um[i], sum / 4, sim_value("live"), sim_value("scatter_us"), sim_value("smallest_um"));
         CHECK_NEAR(sum / 4 / conc[i], 1, 3.5 / sqrt(n) + 0.03);
         CHECK_NEAR(sim_value("flow_cm3_s"), 2.69, 0.001);
         CHECK_NEAR(sim_value("light"), 1, 0.02);
@@ -164,7 +164,7 @@ static void room_air(void)
     CHECK(false_counts < 1.5, "%g false counts", false_counts);
 }
 
-/* The length of the flashes shows how much air came in. */
+/* The length of the scatter signals shows how much air came in. */
 static void air(void)
 {
     fresh(7, 300, 0.5);
@@ -198,7 +198,7 @@ static void air(void)
     sim_command("save");
     sim_reset(1);
     sim_command("get");
-    CHECK(sim_value("stored_flash_us") > 4, "%s", sim_log);
+    CHECK(sim_value("stored_scatter_us") > 4, "%s", sim_log);
     /* hardly any particles: say so, and use the stored flow */
     sim.per_cm3 = 1;
     sim.um = 0.5;

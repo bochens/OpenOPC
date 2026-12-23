@@ -177,7 +177,7 @@ is built with the [firmware](firmware/README.md). **It may only ever run with th
 8. Find out with a diode tester which laser pin is joined to its case. If the cathode is, that is the better case. If the anode is, the metal holder carries the supply voltage: insulate all of it, keep every
    metal part 3 mm away, insulate the temperature sensor too, and check with a meter that the holder touches nothing.
 
-Then follow the firmware's own [list for the real board](firmware/README.md#what-only-the-real-board-can-show).
+Then follow the firmware's own [checks on a new board](firmware/README.md#checks-on-a-new-board).
 
 ### Focus and aim
 

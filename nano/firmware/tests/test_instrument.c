@@ -3,6 +3,7 @@
 #include "config.h"
 #include "fan.h"
 #include "instrument.h"
+#include "mass.h"
 #include "sim_board.h"
 #include <math.h>
 #include <stdio.h>
@@ -125,7 +126,7 @@ static void room_air(void)
     CHECK(sim_saw("air speed not known yet"), "%s", sim_log);
 }
 
-/* The flashes are the only measure of the air speed. */
+/* The scatter signals are the only measure of the air speed. */
 static void air(void)
 {
     static const float gain[] = {0.51f, 0.64f, 0.99f};
@@ -199,7 +200,71 @@ static void warm_sizes(void)
     double n[BINS], all = 0;
     for (int b = 0; b < BINS; b++, p = strchr(p, ',') + 1)
         all += n[b] = atof(p);
-    CHECK(n[2] > 0.9 * all, "1.2 um particles in other classes: %s", sim_log);
+    CHECK(n[1] > 0.9 * all, "1.2 um particles in other classes: %s", sim_log);
+}
+
+/* PM1, PM2.5 and PM10 of particles that are all of one size */
+static void mass(void)
+{
+    /* um, the shares of the mass in PM1, PM2.5 and PM10, for 1.65 g/cm3, and
+     * the share that the inlet lets through */
+    static const double t[][5] = {
+        {0.38, 0.997, 1, 1, 0.92}, {1.2, 0.030, 0.981, 1, 0.913}, {3, 0, 0.030, 0.978, 0.855}, {8, 0, 0, 0.473, 0.51}};
+    for (int i = 0; i < 4; i++) {
+        double per = i < 2 ? 500 : 50;
+        fresh((uint64_t)i, 500, 1.2); /* to learn the air speed: large particles don't show it */
+        sim_command("set interval 60");
+        start(70);
+        sim.signal.um = t[i][0];
+        sim.signal.per_cm3 = per;
+        sim_run(52000); /* the second result is still mixed */
+        sim_clear();
+        sim_run(60000);
+        double all = per * 3.14159 / 6 * 1.65 * pow(t[i][0], 3) / t[i][4];
+        printf("%.1f um, %.0f ug/m3: PM1 %.1f, PM2.5 %.1f, PM10 %.1f +- %.1f\n", t[i][0], all, sim_value("pm1"),
+               sim_value("pm2_5"), sim_value("pm10"), sim_value("pm10_error"));
+        double slack = i == 0 ? 0.25 : 0.15; /* a small error in height is a large one in mass */
+        CHECK_NEAR(sim_value("pm1") / all, t[i][1], slack);
+        CHECK_NEAR(sim_value("pm2_5") / all, t[i][2], slack);
+        CHECK_NEAR(sim_value("pm10") / all, t[i][3], slack);
+        CHECK_NEAR(sim_value("hour_minutes"), 3, 0.1);
+    }
+    /* lighter particles, and as much mass unseen as PM1 */
+    fresh(1, 500, 1.2);
+    sim_command("set unseen_mass 1");
+    sim_command("set density 0.5");
+    start(110);
+    one_result();
+    double all = 500 * 3.14159 / 6 * 0.5 * pow(1.2, 3) / 0.92;
+    CHECK_NEAR(sim_value("pm1_hour") / all, 2 * 0.788, 0.2);
+    CHECK_NEAR(sim_value("pm10_hour") / all, 1 + 0.788, 0.2);
+    /* the error of a mean of few particles: n equal ones give 1 / sqrt(n) */
+    mass_t m = {.cm3 = 100};
+    for (int k = 0; k < 16; k++)
+        mass_add(&m, 4, 1.65f, 1);
+    CHECK_NEAR(mass_error(&m) / (m.pm10 / m.cm3), 0.25, 1e-3);
+    /* 70 minutes of 10, then 30 of 70: the last hour has half of each */
+    hour_t h;
+    mass_t sum;
+    hour_clear(&h);
+    for (int k = 0; k < 600; k++) {
+        mass_t one = {.pm10 = k < 420 ? 10 : 70, .cm3 = 1};
+        hour_add(&h, &one, 10);
+        if (k == 5)
+            CHECK_NEAR(hour_sum(&h, &sum), 60, 0.1);
+    }
+    float s = hour_sum(&h, &sum);
+    printf("the last %.0f minutes: %.1f, wanted 40\n", (double)s / 60, (double)(sum.pm10 / sum.cm3));
+    CHECK(s >= 3600 && s <= 3900, "%g s", (double)s);
+    CHECK_NEAR(sum.pm10 / sum.cm3, 40, 1.5);
+    /* results that take an hour each: only the last one */
+    hour_clear(&h);
+    for (int k = 0; k < 5; k++) {
+        mass_t one = {.pm10 = (float)k, .cm3 = 1};
+        hour_add(&h, &one, 3600);
+    }
+    CHECK_NEAR(hour_sum(&h, &sum), 3600, 0.1);
+    CHECK_NEAR(sum.pm10, 4, 1e-3);
 }
 
 /* Commands from either port, answers to that port, results to both */
@@ -316,7 +381,7 @@ int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*f)(void); } part[] = {
         {"measuring", measuring}, {"room_air", room_air}, {"air", air}, {"warm_sizes", warm_sizes},
-        {"two_ports", two_ports}, {"lines", lines}, {"memory", memory},
+        {"two_ports", two_ports}, {"lines", lines}, {"mass", mass}, {"memory", memory},
     };
     int ran = 0;
     for (unsigned i = 0; i < sizeof part / sizeof part[0]; i++)
