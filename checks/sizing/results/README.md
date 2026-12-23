@@ -2,6 +2,9 @@
 
 Calculated, not measured. Rules: SIZING.md. Made by table.py.
 
+**Only Light's column is for the design in this repository.** Nano and Trio are not here yet. Micro's column is for its next
+design, with one mirror and a weaker laser, not for the one in `micro/`.
+
 |  | Nano | Micro | Light | Trio |
 | --- | --- | --- | --- | --- |
 | Required range, um | 0.3 to 10 | 0.3 to 40 | 0.3 to 10 | 0.15 to 10 |
