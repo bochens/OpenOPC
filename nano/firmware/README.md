@@ -194,7 +194,7 @@ These numbers show that the code does what it should with calculated signals. Th
 
 ## Checks on a new board
 
-**The laser is not fitted in steps 1 to 8.** A 100 ohm, 1/4 W resistor sits in its place, between pads 1 and 2 of J3. The program
+**The laser is not fitted in steps 1 to 8.** A 100 ohm, 1/4 W resistor sits in its place, between pads 2 and 3 of J3. The program
 `interlock_test.bin` in step 3 drives the laser lines on purpose and must never be loaded on a board with a laser.
 
 1. **Ports.** `status` answers on the serial lines and on USB. The time in the results should agree with a clock to 1%: the chip
