@@ -32,7 +32,7 @@ hold the earlier, larger one.
 
 ## The four compared
 
-**Every number here is calculated. Nothing has been built or measured yet.** The sizing numbers come from the
+**These numbers are calculated, and prices are partly estimates. Nothing has been built or measured yet.** The sizing numbers come from the
 [same test](checks/sizing/SIZING.md) for all four, in the expected case, for ordinary outdoor particles.
 
 | | Nano | Micro ¹ | Light | Trio |
