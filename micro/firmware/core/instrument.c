@@ -2,6 +2,7 @@
 #include "air.h"
 #include "board_api.h"
 #include "card.h"
+#include "climate.h"
 #include "clock.h"
 #include "config.h"
 #include "merge.h"
@@ -78,7 +79,8 @@ static struct {
     uint32_t shown_stops;
     card_state_t shown_card;
     bool fan_on, fault, autostart;
-    float v5, air_temp, air_rh;
+    float v5, air_temp, board_temp, air_pa;
+    bool hot;
     bool clock_ok;               /* the clock was set */
     char later[4][COMMAND_MAX];  /* commands that came while the card was busy */
     int later_port[4], later_n;
@@ -144,7 +146,7 @@ void instrument_init(void)
     laser_init(&s.laser, &s.cfg.laser, s.cover_stored);
     apply_config();
     s.burst_sent = -1;
-    s.v5 = s.air_temp = s.air_rh = s.width = s.share = NAN;
+    s.v5 = s.air_temp = s.board_temp = s.air_pa = s.width = s.share = NAN;
     /* Not after a restart by the watchdog: that came from a fault. */
     s.autostart = s.cfg.autostart && board_power_up();
     board_port(PORT_ALL);
@@ -409,6 +411,10 @@ static void result_warnings(uint32_t total, float live)
         report_word(&rep, "less laser light: too warm, or the laser is ageing. Sizes are corrected for it");
     if (s.laser.stray_drifted)
         report_word(&rep, "stray light differs from setup");
+    if (isnan(s.air_temp) || isnan(s.air_pa))
+        report_word(&rep, "no temperature or pressure: a sensor does not answer");
+    if (s.hot)
+        report_word(&rep, "too hot: above 75 C on the board. Let it cool");
     if (s.v5 < 4.6f)
         report_word(&rep, "supply voltage low");
     if (card_state() == CARD_FAULT || card_state() == CARD_FULL)
@@ -464,7 +470,8 @@ static void send_result(void)
     report_num(&rep, "spikes", c->spikes, 0);
     report_num(&rep, "too_long", c->too_long, 0);
     report_num(&rep, "air_c", s.air_temp, 1);
-    report_num(&rep, "humidity", s.air_rh, 0);
+    report_num(&rep, "board_c", s.board_temp, 1);
+    report_num(&rep, "pressure_hpa", s.air_pa / 100, 1);
     report_num(&rep, "flow_cm3_s", flow, 3);
     report_num(&rep, "scatter_us", s.width, 2);
     report_num(&rep, "live", live, 4);
@@ -546,8 +553,11 @@ static void poll_slow(uint32_t now)
     if (now - s.slow_ms < SLOW_MS)
         return;
     s.slow_ms = now;
-    if (!board_read_air(raw) || !sht_parse(raw, &s.air_temp, &s.air_rh))
-        s.air_temp = s.air_rh = NAN;
+    if (!board_read_pressure(raw) || !bmp581_parse(raw, &s.board_temp, &s.air_pa))
+        s.board_temp = s.air_pa = NAN;
+    s.air_temp = air_celsius(thermistor_c(board_read_thermistor()), s.board_temp, s.cfg.board_warmth);
+    s.hot = too_hot(s.hot, s.board_temp);
+    card_spare(s.hot);
 }
 
 static const char *start_measuring(void)
@@ -714,7 +724,8 @@ static void send_status(void)
     }
     report_num(&rep, "laser_c", l->temp_c, 1);
     report_num(&rep, "air_c", s.air_temp, 1);
-    report_num(&rep, "humidity", s.air_rh, 0);
+    report_num(&rep, "board_c", s.board_temp, 1);
+    report_num(&rep, "pressure_hpa", s.air_pa / 100, 1);
     report_bool(&rep, "fan", s.fan_on);
     report_num(&rep, "supply_v", board_read_5v(), 2);
     report_num(&rep, "hi_level", detector_hi_level(&s.det), 0);

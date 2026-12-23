@@ -91,15 +91,15 @@ The sizes come from the [size test](../checks/sizing/) that every OpenOPC design
 | Two sizes told apart | if one is 1.51 times the other (limit 1.6) |
 | Large particles that reach the light | 88% at 30 µm and 68% at 40 µm, corrected by calculation |
 | Overlap | 4% of the particles missed at 1000 per cm³, 13% at 3000 per cm³ |
-| Size classes | 23, with lower edges from 0.30, 0.35, 0.40, 0.60 and 0.72 µm upwards |
+| Size classes | 13, with edges at 0.30, 0.37, 0.60, 0.69, 0.88, 1.6, 3.1, 3.9, 4.9, 10, 14, 20, 28 and 37 µm. Larger particles are counted together |
 
 This holds from 0.75 to 1.3 times the design air speed.
 
 ### Limits to know about
 
-- **Sizes near 0.5 µm.** Particles from 0.41 to 0.54 µm scatter the same amount of light. There is one class from 0.40 to 0.60 µm and no edge at 0.5 µm.
-- **Counts in city air, smoke and dust** come out 13 to 17% too high above 0.3 µm, because some smaller particles look a little larger. The volume from
-  0.3 to 2.5 µm, which PM2.5 follows, comes out at 110% in city air, 131% in smoke and 101% in dust.
+- **Sizes near 0.5 µm.** Particles from 0.41 to 0.54 µm scatter the same amount of light. There is one class from 0.37 to 0.60 µm and no edge at 0.5 µm.
+- **Counts in city air, smoke and dust** come out 8 to 13% too high above 0.3 µm, because some smaller particles look a little larger. The volume from
+  0.3 to 2.5 µm, which PM2.5 follows, comes out at 108% in city air, 127% in smoke and 101% in dust.
 - **Moist and dark particles.** In moist city air it counts 22% too few. Soot reads about a third too small.
 - **The largest particles.** A third of the 40 µm particles settle in the inlet. The count is corrected for this, but such particles are rare, so measure for longer.
 - **Wind.** At 0.5 m/s along its top it takes in 84% of 5 µm particles, but only 65% of 20 µm. At 2 m/s it is 74% and 31%.
@@ -128,7 +128,7 @@ Everything below was tested on drawings, circuit files and code. The versions ar
 | Air speed with a weak and a strong fan | passed | 0.80 to 1.28 times the design, limit 1.3 | `analysis/air_speed.py` |
 | Air stream in 3D | passed | all particles from 0.3 to 30 µm cross the light | 3D flow model |
 | Particles that get through the inlet, still air | see [above](#design-specifications) | 100% up to 20 µm, 88% at 30 µm, 68% at 40 µm | the same |
-| Scatter signals through the real counting code | passed | 95% of 0.30 µm particles found, no false counts in 5 minutes | [`firmware/tests`](firmware/README.md) |
+| Scatter signals through the real counting code | passed | 92% of 0.30 µm particles found, no false counts in 5 minutes | [`firmware/tests`](firmware/README.md) |
 | Board rules, schematic against board | passed | no errors, 3 warnings about part outlines on the main board | KiCad 9 |
 | Sensor board's three signals | passed | cover 0.3 to over 40 µm | `electronics/analysis/` |
 | One fault at a time in the laser circuit | passed | 291 faults, at most 1 mA with a switch open | `electronics/analysis/laser_faults.py` |
