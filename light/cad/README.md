@@ -56,7 +56,7 @@ plastic lets red laser light through.
 | Laser monitor cap | FDM, PETG, solid | flat top | none |
 | Inlet funnel, for open air | FDM, black TPU, 0.1 mm layers, solid | top | none |
 | Hose fitting, for tubing | SLA, black resin | tilted, supports off the inner barb and the cone | from the slicer |
-| Pump deck, the lid over both pumps | FDM, PETG | flat top | none |
+| Pump deck, the lid over both pumps | FDM, PETG, solid | flat top | none |
 | Pump spacer, between the two pumps | FDM, PETG | rear face, standing | a small one under the front hook |
 | Focus wheel | SLA, black resin | flat | none |
 | Pump link, from the lower pump to the upper one | SLA, black resin | tilted, supports off the two barbs | from the slicer |
