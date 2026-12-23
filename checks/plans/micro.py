@@ -83,3 +83,7 @@ LOADS = [
          push=[(((-61, -4.6, -14.9), (-53.3, 4.6, -13.9)), (0, 0, -35)), (((-45, -4.6, -14.9), (-38.3, 4.6, -13.9)), (0, 0, -35)), (((14.3, -4.6, -14.9), (22.9, 4.6, -13.9)), (0, 0, -35))]),
 ]
 LOAD_NOTES = ["The optics block with its parts is taken as 105 g", "The base stands on its three panel screws"]
+
+# For shaking.py. Materials by name, first match wins.
+MATERIALS = [("[Cc]able|Silicone|Spring$|Switch pad|Pad under|gasket|seal|Metal plate", "skip"), ("[Ff]oam", "foam"), ("Curved mirror|Black glass|Cylindrical", "glass"),
+             ("insert|screw$|screw #|Spring cap", "steel"), ("Laser holder", "brass"), ("[Bb]oard|photodiode", "board"), ("Blower|switch|filter", "plastic"), (".*", "resin")]
