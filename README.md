@@ -52,7 +52,7 @@ outdoor particles.
 | Power | 5 V, under 1 W | 5 V, about 1 W, 1.7 W at most | 5 V, about 2 W, 4 W at most | 12 V, about 11 W, 19 W at most ² |
 | Parts cost | about $94 with the board, if you solder it | about $265 with boards | about $508, boards extra | about $3,300 to $4,200 with everything, partly estimated ⁷ |
 | **Sizing** | | | | |
-| Designed for, µm | 0.35 to 10 | 0.3 to 40 | 0.3 to 10 | 0.15 to 10 |
+| Designed for, µm | 0.35 to 10 | 0.3 to 40 | 0.2 to 10, firmware from 0.3 so far | 0.15 to 10 |
 | Smallest particle, half of them counted, µm | 0.31 | 0.26 | 0.18 | 0.11 |
 | Flash at 0.3 µm, times the noise (more is better) | 5 | 10 | 71 | 298 |
 | Largest size error | 8% | 18% | 10% | 17% |
@@ -120,7 +120,7 @@ which ends inside the box, and leaves through slots in the floor. The box has no
 
 | | Target |
 | --- | --- |
-| Size range | 0.3 to 10 µm, and smaller if possible. By calculation, half of ordinary outdoor particles are still counted at 0.18 µm |
+| Size range | 0.2 to 10 µm. By calculation, half of ordinary outdoor particles are still counted at 0.18 µm. The firmware's size classes start at 0.3 µm so far |
 | Sample flow | 1 cm³/s, measured to within 5% |
 | Concentration | up to about 600 particles/cm³ |
 | Parts cost, without the assembled board | about $517 for the first one |
