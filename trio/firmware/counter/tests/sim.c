@@ -195,6 +195,21 @@ bool board_write(const char *text, int len)
     return true;
 }
 
+unsigned board_buttons(void) { return sim.buttons; }
+void board_screen_light(bool on) { sim.screen_light = on; }
+bool board_screen(const uint8_t *message, int n)
+{
+    static uint32_t since;
+    if (sim.pictures && board_ms() - since < 50) /* 2 Mbit/s */
+        return false;
+    if (!message)
+        return true;
+    since = board_ms();
+    memcpy(sim.screen, message, (size_t)n);
+    sim.pictures++;
+    return true;
+}
+
 bool board_send(const uint8_t *packet, int n)
 {
     for (int i = 0; i < n; i++)
@@ -271,7 +286,7 @@ void sim_start(uint64_t seed)
     sim.looks_per_block = 1;
     sim.air = (link_air_t){.version = LINK_VERSION, .unix_s = 1800000000u, .measuring = 1, .speed = 1,
         .sample_cm3_s = 1, .temp_c = 25, .pressure_pa = 101325, .humidity = 40, .laser_ma = {66, 80, 90},
-        .light = {1, 1, 1}, .violet_v = 160, .interval_s = 1, .raw = 10, .density = 1.65f};
+        .light = {1, 1, 1}, .violet_v = 160, .interval_s = 1, .raw = 10, .density = 1.65f, .inside_c = 33, .fan_rpm = 5400, .battery = 78, .minutes = 240};
     format();
     sim_clear();
     counter_init();

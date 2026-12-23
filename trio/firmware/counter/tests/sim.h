@@ -6,6 +6,7 @@
 #ifndef SIM_H
 #define SIM_H
 #include "counter.h"
+#include "draw.h"
 #include "link.h"
 #include <stdbool.h>
 #include <stdint.h>
@@ -21,12 +22,16 @@ typedef struct {
     bool usb;                  /* a computer listens */
     uint32_t card_blocks;      /* 0: no card */
     int card_wait_ms;          /* a write takes this long */
+    unsigned buttons;          /* pressed now */
     int looks_per_block;       /* how much time the main loop gets */
     /* results */
     uint64_t made;             /* particles */
     double made_ug;            /* their mass */
     link_sensors_t sensors;
     uint32_t sensors_n;
+    uint8_t screen[SCREEN_BYTES]; /* the last picture sent */
+    uint32_t pictures;
+    bool screen_light;
     char command[256];         /* the last line passed on to the control processor */
 } sim_t;
 extern sim_t sim;

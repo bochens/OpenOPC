@@ -2,6 +2,7 @@
 #include "board_api.h"
 #include "card.h"
 #include "ff.h"
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -73,6 +74,15 @@ void raw_add(const particle *p, const finder *f, uint32_t one_in, uint32_t unix_
         return;
     }
     r.kept++;
+}
+
+float raw_free_gb(void)
+{
+    FATFS *fs;
+    DWORD clusters;
+    if (card_state() != CARD_READY || f_getfree("", &clusters, &fs) != FR_OK)
+        return NAN;
+    return (float)((double)clusters * fs->csize * 512 / 1e9);
 }
 
 static bool room_on_card(void)

@@ -2,6 +2,7 @@
 #include "card.h"
 #include "clock.h"
 #include "counter_board.h"
+#include "front.h"
 #include "gate.h"
 #include "link.h"
 #include "raw.h"
@@ -18,6 +19,8 @@
 #define TOO_OLD (HISTORY / 4u * 3u)
 #define FIND_AT 6.3f           /* noise widths, see scatter.c */
 #define SMALLEST_OK 0.13f      /* um. More noise than that gets a warning */
+#define REFUSED_MS 6000u       /* shown on the screen for so long */
+#define FREE_MS 10000u
 #define LIVE_LOW 0.9f          /* of the time that could count */
 
 int16_t counter_past[SENSORS][HISTORY];
@@ -38,6 +41,9 @@ static struct {
     uint32_t restarts, results_lost;
     double flow_ms, flow_sum, speed_sum; /* averages over the result */
     uint32_t averaged_ms;
+    view_t view;
+    char message[120];         /* the last fault or refusal */
+    uint32_t refused_ms, free_ms;
 } s;
 static report_t rep;
 
@@ -79,6 +85,10 @@ void counter_init(void)
     memset(&s, 0, sizeof s);
     card_init();
     raw_init();
+    front_init();
+    s.view.message = s.message;
+    s.view.radio_name = "";
+    s.view.card_free_gb = NAN;
     begin_finder();
 }
 
@@ -175,7 +185,10 @@ static void warnings(float live, float small, float plain, float violet)
         {AIR_SPEED_OFF, "air speed off target"},
         {AIR_NO_PRESSURE, "nozzle pressure sensor not answering"},
         {AIR_NO_FLOW, "sample flow unknown"},
-        {AIR_NO_WEATHER, "air temperature and pressure guessed"},
+        {AIR_NO_WEATHER, "air pressure assumed"},
+        {AIR_NO_OUTSIDE, "outside sensor not answering: no humidity, and the temperature is that inside the box"},
+        {AIR_NO_PUMP_TEMP, "pump temperature unknown"},
+        {AIR_BATTERY_LOW, "battery low"},
         {AIR_PUMP_HIGH, "pump near full speed: filters are filling up"},
         {AIR_LIGHT_ODD, "laser light far from the stored value"},
         {AIR_LIGHT_UNKNOWN, "no stored value for the laser light"},
@@ -260,6 +273,8 @@ static void send_result(void)
     report_num(&rep, "air_c", (double)s.air.temp_c, 1);
     report_num(&rep, "pressure_hpa", (double)s.air.pressure_pa / 100, 1);
     report_num(&rep, "humidity", (double)s.air.humidity, 0);
+    report_num(&rep, "inside_c", (double)s.air.inside_c, 1);
+    report_num(&rep, "battery_percent", (double)s.air.battery, 0);
     report_list(&rep, "laser_ma", s.air.laser_ma, 3, 1);
     report_list(&rep, "light", s.air.light, 3, 3);
     steady_light(&plain, &violet);
@@ -272,6 +287,13 @@ static void send_result(void)
     report_num(&rep, "results_lost", s.results_lost, 0);
     warnings(share, small, plain, violet);
     s.results_lost += !send_report();
+
+    s.view.result = true;
+    s.view.per_cm3 = (float)in_range / cm3;
+    s.view.pm1 = mass.pm1 / cm3;
+    s.view.pm2_5 = mass.pm2_5 / cm3;
+    s.view.pm10 = mass.pm10 / cm3;
+    memcpy(s.view.bins, per_cm3, sizeof per_cm3);
 }
 
 static void send_status(void)
@@ -311,7 +333,26 @@ static void take_air(const link_air_t *a)
     if (s.measuring && !was) {
         hour_clear(&s.hour);
         begin_result();
+        s.view.result = false;
     }
+}
+
+/* Keep the words of a fault or a refusal for the screen */
+static void take_line(const char *t)
+{
+    bool refused = strstr(t, "\"type\":\"error\"") != NULL;
+    if (!refused && !strstr(t, "\"what\":\"stopped\"") && !strstr(t, "\"what\":\"lasers off\""))
+        return;
+    const char *m = strstr(t, "\"message\":\"");
+    if (!m || m[11] == '"')
+        return;
+    m += 11;
+    size_t n = strcspn(m, "\"");
+    n = n < sizeof s.message ? n : sizeof s.message - 1;
+    memcpy(s.message, m, n);
+    s.message[n] = 0;
+    s.view.refused = refused;
+    s.refused_ms = board_ms();
 }
 
 void counter_link_byte(uint8_t b)
@@ -325,6 +366,7 @@ void counter_link_byte(uint8_t b)
     case LINK_LINE:
         board_write((const char *)s.link.data, s.link.length);
         card_queue((const char *)s.link.data, s.link.length);
+        take_line((const char *)s.link.data);
         break;
     case LINK_CLOSE:
         s.close = true;
@@ -417,9 +459,38 @@ static void urgent(void)
 /* Called while the memory card is busy */
 void card_wait(void) { urgent(); }
 
+static void command(const char *text)
+{
+    static uint8_t packet[sizeof s.host + LINK_EXTRA];
+    board_send(packet, link_pack(packet, LINK_COMMAND, text, (int)strlen(text)));
+}
+
+static void poll_front(void)
+{
+    uint32_t now = board_ms();
+    view_t *v = &s.view;
+    v->heard = s.heard && !s.silent;
+    v->air = s.air;
+    bool changed = v->card != card_state();
+    v->card = card_state();
+    v->card_file = card_file_number();
+    if (changed || now - s.free_ms >= FREE_MS) {
+        s.free_ms = now;
+        v->card_free_gb = raw_free_gb();
+    }
+    uint32_t t = clock_now();
+    v->clock_set = t != 0;
+    v->clock = date_from_unix(t);
+    if (now - s.refused_ms > REFUSED_MS)
+        v->refused = false;
+    if (front_poll(v, urgent))
+        command("start");
+}
+
 void counter_poll(void)
 {
     urgent();
+    poll_front();
     if (s.measuring && (float)(board_ms() - s.begun_ms) >= s.air.interval_s * 1000) {
         send_result();
         begin_result();

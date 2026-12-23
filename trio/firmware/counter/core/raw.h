@@ -39,5 +39,7 @@ void raw_poll(void);
 /* Write everything now: the supply is failing */
 void raw_flush(void);
 uint32_t raw_kept(void);
+/* Free space on the card, or NAN. Now and then, from the main loop */
+float raw_free_gb(void);
 uint32_t raw_lost(void);       /* the card was too slow, or full */
 #endif

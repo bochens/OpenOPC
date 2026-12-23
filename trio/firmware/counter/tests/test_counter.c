@@ -241,11 +241,138 @@ static void no_card(void)
     CHECK(sim_value("results_lost") == 2, "%s", sim_log);
 }
 
+/* Is this word on the screen, in this font? */
+static bool shown(const font_t *f, const char *word, bool white)
+{
+    static picture_t want;
+    draw_clear(&want);
+    draw_text(&want, f, 0, 0, LEFT, BLACK, word);
+    int wide = text_width(f, word), tall = f->tall;
+    for (int y = 0; y + tall <= TALL; y++)
+        for (int x = 0; x + wide <= WIDE; x++) {
+            bool same = true;
+            for (int j = 0; j < tall && same; j++)
+                for (int i = 0; i < wide && same; i++) {
+                    bool dot = !(sim.screen[2 + (y + j) * (WIDE / 8 + 2) + (x + i) / 8] >> ((x + i) % 8) & 1);
+                    same = (dot != white) == (want.black[j][i / 8] >> (i % 8) & 1);
+                }
+            if (same)
+                return true;
+        }
+    return false;
+}
+
+static void push(unsigned button)
+{
+    sim.buttons = button;
+    sim_run(0.06);
+    sim.buttons = 0;
+    sim_run(0.12);
+}
+
+static void screen(void)
+{
+    sim_start(10);
+    sim.per_s = 2000;
+    sim_run(1.3);
+    CHECK(sim.screen[0] >> 2 == 0 && sim.screen[0] & 1 && sim.screen[1] == 1 && sim.screen[1 + 52] == 2, "bad message");
+    uint32_t n = sim.pictures;
+    uint8_t turn = sim.screen[0];
+    sim_run(1);
+    CHECK(sim.pictures - n == 1 && sim.screen[0] != turn, "%u pictures in a second", sim.pictures - n);
+    char pm[16];
+    snprintf(pm, sizeof pm, sim_value("pm10") < 9.995 ? "%.2f" : sim_value("pm10") < 99.95 ? "%.1f" : "%.0f", sim_value("pm10"));
+    sim.air.measuring = 0; /* the last result stays */
+    sim_run(1.1);
+    snprintf(pm, sizeof pm, sim_value("pm10") < 9.995 ? "%.2f" : sim_value("pm10") < 99.95 ? "%.1f" : "%.0f", sim_value("pm10"));
+    CHECK(shown(&font_middle, pm, false), "PM10 of %s is not on the screen", pm);
+    CHECK(shown(&font_small, "Stopped", true) && shown(&font_bold, "Start", false), "state");
+    static const char *const title[] = {"Sizes", "Air", "Instrument", "Wireless", "Particles"};
+    for (int i = 0; i < 5; i++) {
+        push(2);
+        CHECK(shown(&font_bold, title[i], true), "page %s", title[i]);
+        if (i == 1)
+            CHECK(shown(&font_bold, "40 %", false), "humidity");
+        if (i == 2)
+            CHECK(shown(&font_bold, "8.6 GB free", false) || shown(&font_bold, "8.5 GB free", false), "card space");
+    }
+    sim.air.flags = AIR_NO_OUTSIDE;
+    sim_run(1.1);
+    CHECK(shown(&font_small, "Outside air sensor not plugged in", false), "no word about the missing sensor");
+    static const char fault[] = "{\"type\":\"event\",\"what\":\"stopped\",\"message\":\"the fan does not turn\"}\n";
+    sim_from_control(LINK_LINE, fault, sizeof fault - 1);
+    sim.air.state = STATE_FAULT;
+    sim_run(1.2);
+    CHECK(shown(&font_middle, "Stopped by a fault", true) && shown(&font_bold, "the fan does not turn", true), "fault");
+    sim.air_on = false;
+    sim_run(2.2);
+    CHECK(shown(&font_small, "The laser processor does not answer", false) && !shown(&font_bold, "Start", false), "silence");
+}
+
+static void buttons(void)
+{
+    sim_start(11);
+    sim.air.measuring = 0;
+    sim.buttons = 7; /* held at power-up */
+    sim_run(0.5);
+    sim.buttons = 0;
+    sim_run(0.5);
+    CHECK(!*sim.command && sim.screen_light && shown(&font_bold, "Particles", true), "a held button did something");
+    push(1); /* the control processor gives no permission, as with an open cover */
+    sim_run(3);
+    sim.air.state = STATE_PERMIT; /* and an old press must not start anything later */
+    sim_run(2);
+    CHECK(!*sim.command, "%s without permission", sim.command);
+    sim.air.state = 0;
+    sim_run(0.2);
+    sim.buttons = 1;
+    sim_run(0.1);
+    sim.air.state = STATE_PERMIT;
+    sim_run(0.2);
+    sim.buttons = 0;
+    CHECK(!strcmp(sim.command, "start"), "button 1 does not start: %s", sim.command);
+    *sim.command = 0;
+    sim.air.state = STATE_PERMIT | STATE_BUSY;
+    sim.air.measuring = 1;
+    sim_run(1.2);
+    CHECK(shown(&font_bold, "Stop", false), "label");
+    push(1); /* the control processor stops by itself */
+    sim.air.state = 0;
+    sim_run(1);
+    sim.air.state = STATE_PERMIT;
+    sim_run(1);
+    CHECK(!*sim.command, "%s after a stop", sim.command);
+    /* on the wireless page it only allows */
+    sim.air.state = 0;
+    sim.air.measuring = 0;
+    sim_run(0.2);
+    for (int i = 0; i < 4; i++)
+        push(2);
+    CHECK(shown(&font_bold, "Allow start", false), "label");
+    push(1);
+    sim.air.state = STATE_PERMIT;
+    sim_run(1);
+    CHECK(!*sim.command, "%s from the wireless page", sim.command);
+    push(4);
+    CHECK(!sim.screen_light, "light");
+    sim.air.starts_in_s = 8;
+    int lit = 0;
+    for (int i = 0; i < 100; i++) {
+        sim_run(0.02);
+        lit += sim.screen_light;
+    }
+    CHECK(lit > 35 && lit < 65, "the light does not blink before a start: %d", lit);
+    CHECK(shown(&font_middle, "Lasers on in 8 s", true), "no countdown");
+    sim.air.starts_in_s = 0;
+    sim_run(0.3);
+    CHECK(!sim.screen_light, "light stays on");
+}
+
 int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*run)(void); } parts[] = {
         {"gate", gate}, {"density", density}, {"air", air}, {"dense", dense}, {"trig", trig},
-        {"files", files}, {"link", link}, {"no_card", no_card}};
+        {"files", files}, {"link", link}, {"no_card", no_card}, {"screen", screen}, {"buttons", buttons}};
     int ran = 0;
     for (unsigned i = 0; i < sizeof parts / sizeof *parts; i++)
         if (argc < 2 || !strcmp(argv[1], parts[i].name)) {
