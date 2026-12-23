@@ -1,0 +1,176 @@
+# OpenOPC Trio electronics
+
+Two boards, drawn in KiCad 9.
+
+- `main-board/`: main board r2, 120 × 90 mm, 6 layers, 593 parts. Three laser drivers with a shared cut-off
+  line, six fast sensor inputs, a data processor, pump supply, sensor supply, air and flow sensors, memory card,
+  clock and USB-C.
+- `sensor-board/`: sensor board r2, 14 × 14 mm, 4 layers, one light sensor with its amplifier. The instrument needs six.
+- `analysis/`: the simulations, each with its output.
+- `trio.kicad_sym`, `trio.pretty/`, `trio.3dshapes/`: symbols, footprints and simple bodies.
+
+Each board's `output/` folder holds a schematic PDF, assembly drawing, parts list, part positions,
+factory files (`-gerbers.zip`) and a 3D model.
+
+## How it works
+
+Each sensor board turns scattered light into a voltage. On the main board every signal passes a 1 MHz filter
+and is measured 3 million times a second with 16 bits. All six channels are measured at the same
+moment, so the flight times between the lasers can be compared.
+
+Two processors share the work.
+
+- **Data processor** (`U31`, STM32N657, 800 MHz). Each sensor has its own serial port into it. It finds and sorts the
+  particles, writes the memory card and talks to a computer over USB-C. It loads its program from `U34`.
+- **Control processor** (`U30`, STM32G474). It runs the lasers, the pump, the sensor supply, the air sensors and the
+  clock. It can reset the data processor. The data processor cannot reset it or reach the lasers.
+
+Each laser has two current limits that work without a processor. The power for all three lasers
+passes three electronic fuses that share one enable line, and that line runs through every cover
+switch. If any switch opens, all three lasers lose power. A small photodiode behind the beam trap
+(`MONITOR` plug) lets the firmware measure each laser in turn and correct its current.
+
+Trio is powered from outside, through one plug: 11 to 17 V, 2.5 A or more. A 12 V mains adapter or a 12 V field
+supply fits. USB-C carries only data.
+
+## Calculated and simulated
+
+| Subject | Result |
+| --- | --- |
+| Electrical and design rules, both boards | no errors, nothing unconnected. Harmless warnings are left: one pin type, printed lines at the board edge, one edited footprint |
+| Signal filter | 0.96 to 1.08 MHz over 200 boards with random part errors, 5% overshoot |
+| Sensor supply | 99 to 184 V, 98% of the way in 0.33 s, never above 187 V, ripple under 0.1 mV at the plug |
+| 9 V, 6 V, 5 V and pump supplies | inside their limits. 8.5 W in normal use, 1.9 A at most from an 11 V supply |
+| One broken part or one solder bridge, about 400 cases for each laser, at 11 V and at 17 V | at most 2.8 mA with a cover switch open. The lasers need tens of mA to start |
+| The same while a broken 9 V converter passes the full 17 V to the lasers | at most 3.4 mA with a cover switch open |
+| Power off | the laser supplies are below 0.5 V within 0.2 s, and the 184 V below 60 V within 0.5 s |
+| Heat in 58 °C air, with the heat pad | every part inside its limit. The data processor reaches 98 °C (limit 125 °C) and the clock battery 73 °C (limit 85 °C) |
+
+The parts lists name two parts for the signal amplifier and for the sensor supply chip. Either fits.
+
+The simulations use simple part models. They show logic, currents and average heat, but no part damage or radio noise.
+
+**A damaged cable can still defeat a switch.** If a wire of the switch chain or a laser's plus wire
+touches a supply wire, the lasers can stay on with a cover open. Keep the switch cables and the
+laser cables in their own sleeves, away from everything else.
+
+With everything closed, one broken part can raise a laser's current above its set limit: to about
+220 mA for green and red, and 344 mA for violet. This can destroy the diode.
+
+## Before ordering
+
+- Print the footprints 1:1 and lay the real parts on them, above all the pressure sensor `U33`: compare its
+  pins and its high-pressure port with the maker's drawing.
+- Main board: 6 layers, 1.6 mm, 0.25 mm holes, 0.125 mm gaps and tracks.
+- `U31` has 264 solder balls under its body, so the factory has to place it and X-ray it.
+- Buy a CR1220 cell that is rated to 85 °C.
+
+## Before building
+
+- **Heat pad.** The bare copper strip on the back (x 8 to 22 mm, y 28.5 to 81 mm from the top left
+  corner, seen from the front) must touch the metal plate through a soft, electrically insulating
+  pad: 2.5 mm thick, at least 3 W/m/K. Fill the last 0.1 mm with a thin layer of non-conducting heat putty. A
+  thicker pad would bend the board by about 0.3 mm and could crack parts. Leave a gap around the pins of `JP7`.
+  Without the pad the clock battery and the air sensor `U32` get too hot, about 91 °C against a limit of 85 °C.
+- **Pins on the back.** The plate sits 2.6 mm behind the board. Trim every pin to under 1.5 mm. Trim the
+  184 V plug `J17` to 1 mm and cover its joints with insulating tape.
+- **184 V.** The sensor supply takes about half a second to fall to 60 V after power-off, and about 5 seconds if its
+  bleed resistor is broken. Wait 10 seconds, then measure before you touch it. Its copper keeps at
+  least 0.45 mm from all other copper on every layer, set by the rule "184 V parts keep 0.45 mm from everything
+  else" in `main-board.kicad_dru`. That relies on the solder mask, so clean flux off this corner of the board.
+- **Current jumpers.** `FULL G`, `FULL R` and `FULL V` stay off for the first tests and for aiming. The
+  current limits are then about 67, 71 and 92 mA instead of 133, 150 and 287 mA.
+- **Laser plugs.** Green has 5 pins, red 4 and violet 6, so they cannot be swapped.
+- **Switch plugs.** One cover switch goes to `COVER SWITCH 1` (J3) and the other to `COVER SWITCH 2` (J6). Only J4 and
+  J5 may get a plug with a wire bridge. The processor can tell J6 apart from the others, so this order
+  lets it notice a switch that sticks. If any plug is missing, no laser runs.
+- **Switches.** Use low-current ones: Omron D2F-01L-D3, with "01" in the name. Solder each cable to the outer lug
+  marked COM and to the **middle** lug (NO). Leave the other outer lug (NC) empty. With COM and NC the switch works
+  backwards: the lasers could run with the cover open. Check with a meter before you plug it in: no
+  connection when the lever is free, a connection when it is pressed.
+- **Lamps** (`J8`). Pin 1 is the plus of the laser lamp, pin 3 the plus of the power lamp, pin 2 the minus of both. Use plain
+  light-emitting diodes, because their resistors are on the board. The supplies drive both lamps directly, so
+  they work even if a processor hangs.
+- **Programming.** Bridge `DEV BOOT` (JP5) with solder to load test programs through `DEBUG U31`. To load
+  the first program over USB, hold `USB LOAD` while you switch the power on.
+
+### Rules for the firmware
+
+**Before every start.** A broken part can stay hidden until a second one breaks. These checks find the hidden faults
+that matter most. If one fails, lock the lasers until someone has repaired the board.
+
+1. With `LASER_EN` low, wait until `G_VMON`, `R_VMON` and `V_VMON` (PB13, PB14, PB15) all read under 0.3 V. If one stays
+   higher, its electronic fuse is stuck on. That can be one bad solder joint on U71, U81 or U91.
+2. `CLAMP_MON` (PC4) must be high with `LASER_EN` low, and low with `LASER_EN` high.
+3. With `LASER_EN` low, `G_FLT`, `R_FLT` and `V_FLT` must all be high. If one is low, its line may touch `LASER_ARM`: they
+   are neighbouring pins on the fuses. Confirm on the first board that these pins stay high while the fuse is off.
+4. With `LASER_EN` low and the cover closed, `COVER_OK` and `COVER_MID` must both be low.
+5. After the cover was open, `COVER_OK` and `COVER_MID` must have shown both switches open.
+
+**Self-test of the cut-off, each time the cover has been open.** Hold all three `SET` lines at 0 V. While both cover
+switches are open, raise `LASER_EN` for about twice the time a bypassed supply would need to pass 1 V. During the pulse
+all three `VMON` must stay under 0.3 V, `COVER_OK` low and `CLAMP_MON` high. Then drop `LASER_EN`. If anything differs, lock.
+
+**While a laser runs.** Its current must stay within 10% of what was asked, its supply within 1 V, all `FLT` lines
+high, and `COVER_OK` and `COVER_MID` high. Anything else switches all lasers off and locks them.
+
+**After a power dip** the lasers stay off until someone starts them again.
+
+These checks have two limits. Two faults that both appear during one run are found only when the cover is next opened.
+A solder bridge to a digital line that happens to be low during the checks can be missed.
+
+The processor cannot see a broken Q72, Q82 or Q92, the transistors that hold each laser's setting at zero. Only the second
+bench test below finds that.
+
+**Reading the sensors.** Use one trigger for all six receivers, circular buffers and an interrupt every 256 samples. At
+start, check each channel with the converter's test pattern. Chip select realigns every reading.
+
+### Bench tests of the cut-off, with no laser connected
+
+Fit a 10 Ω resistor of at least 2 W in place of each laser, never the laser itself. Drive `LASER_EN` and all three `SET` lines high.
+
+1. Open one switch. `TP71`, `TP81` and `TP91` must be below 0.5 V, and the three red LEDs dark.
+2. Leave that switch open. Feed 5 V through another 10 Ω into `TP71`, then `TP81`, then `TP91`. The voltage across
+   that laser's resistor must stay below 0.05 V. More means that its clamp has failed.
+3. Close every switch, then open each cover switch alone. All three currents must stop each time, and the
+   processor must read `COVER_OK` as low while `LASER_EN` is still high.
+4. Switch the power off and open the switches. `TP9` to ground must read about 1 kΩ. 2 kΩ means that R53 or R54 is
+   missing or badly soldered.
+5. Power on, `LASER_EN` low, `J5` and `J6` unplugged. Connect 100 kΩ from pin 1 of `J6` to ground and measure across it.
+   About 1.6 V is right. About 2.2 V means that R51 or R52 is shorted.
+
+In simulation, test 2 gives at most 0.022 V on a good board and about 1.3 V with a failed clamp
+(`analysis/laser_bench_tests.py`). Do not connect a laser if any of these tests fails.
+
+### Fitting the sensor boards
+
+| Sensor position | Sensor | R2 | C2 | Fit | Leave out |
+| --- | --- | --- | --- | --- | --- |
+| Ring, 12 to 18° | S5971 | 75 kΩ | 0.8 pF | R7 | R1, wire J2 |
+| 45° | S5971 | 200 kΩ | 0.3 pF | R7 | R1, wire J2 |
+| 90°, 135° and tilted | S5971 | 499 kΩ | 0.3 pF | R7 | R1, wire J2 |
+| Violet | S12053-10 | 200 kΩ | 0.3 pF | R1, wire J2 | R7 |
+
+- The parts list shows the 499 kΩ version. The ring and 45° boards must be equally fast (about 60 ns),
+  because their signals are added to time the particles. C1 is fitted on all of them.
+- Never fit R1 and R7 together: that would put the 184 V supply on the 5 V parts.
+- Push the sensor `D1` down until its can sits flush on the board, then solder it from the back. There is no
+  copper under the can, because it is joined to one of the pins.
+- `J2` is a single wire for the 184 V. Its return runs through `J1`.
+- The two holes take M2 screws and are 2.8 mm wide, so the board can be shifted to centre the sensor.
+  Use washers of at most 4.5 mm: a larger one could touch the plug.
+
+## Repeating the simulations
+
+The laser simulations need `ngspice`, the rest Python with numpy and scipy, or a C++ compiler.
+Run from this folder:
+
+```
+kicad-cli sch export netlist -o main-board.net main-board/main-board.kicad_sch
+python3 analysis/laser_bridges.py main-board/main-board.kicad_pcb 0.35 bridges.json   # KiCad's Python
+SUPPLY=17 python3 analysis/laser_faults.py green main-board.net bridges.json          # or red, violet; 11 to 17 V
+SUPPLY=17 NINE=17 python3 analysis/laser_faults.py green main-board.net bridges.json  # with a broken 9 V converter
+python3 analysis/power_off.py
+python3 analysis/board_copper.py main-board/main-board.kicad_pcb copper.json          # KiCad's Python
+python3 analysis/board_heat.py copper.json analysis/board_powers_heat_pad.json out
+```
