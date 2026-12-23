@@ -3,15 +3,15 @@ part "Main board" {
   material "FR4" (density: 0.00185 g/mm3)
   color "#2f6b4f"
   bought
-  // Main board revision 7, without its parts. They sit on it as separate pieces, placed by the routed board's own file.
+  // Main board revision 9, from the routed board's own KiCad file. Its pads and parts sit on it as separate pieces.
   // The origin is the centre of the parts face, which looks along +Y.
-  sketch board_plan on xz { outline = rect(82, 48, corner: 2) }
-  board = extrude(board_plan, 1.6)
-  screw_holes = hole(board.start, at: grid(center: [0, 0], count: [2, 2], step: [74, 40]), d: 3.2)
-  sketch pin_holes_plan on xz(1.6) {
-    pins = repeat(circle(d: 1), at: row(from: [7.35, -21.4], to: [20.05, -21.4], count: 6)) + repeat(circle(d: 1), at: grid(center: [-6.2, -20], count: [6, 2], step: [2.54, 2.54])) + repeat(circle(d: 1), at: row(from: [15.5, -10.44], to: [15.5, -7.9], count: 2))
-  }
-  pin_holes = cut(pin_holes_plan, depth: 2)
-  frame heads = axis(screw_holes, at: board.start)
+  body = import("board_main_plate.step")
+  // Copper rings round the four mounting holes. Three take screws, the fourth sits on a peg
+  sketch ring_plan on xz { rings = repeat(circle(d: 6), at: grid(center: [0, 0], count: [2, 2], step: [74, 40])) }
+  rings = extrude(ring_plan, 0.1)
+  screw_holes = hole(rings.start, at: [[-37, -20], [37, 20], [-37, 20]], d: 3.2)
+  peg_hole = hole(rings.start, at: [[37, -20]], d: 3.2)
+  color rings "#c9ccd1"
+  frame heads = axis(screw_holes, at: rings.start)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

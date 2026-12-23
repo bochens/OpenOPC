@@ -18,7 +18,8 @@ import assembly_test as test
 
 PRINT, BOUGHT = 0.15, 0.05          # guesses for a tuned home printer
 PRINTED = {"Base", "Optics block", "Mirror cell", "Inlet nozzle", "Outlet elbow", "Laser sleeve", "Lens tube",
-           "Beam trap", "Air manifold", "Monitor cap", "Cover", "Inlet funnel", "Hose fitting", "Focus wheel"}
+           "Beam trap", "Air manifold", "Monitor cap", "Cover", "Inlet funnel", "Hose fitting", "Focus wheel",
+           "Air manifold lid", "Pump link", "Pump deck", "Pump spacer"}
 
 
 def main(path, out=None):

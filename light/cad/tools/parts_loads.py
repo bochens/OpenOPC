@@ -82,9 +82,7 @@ def seals():
 def hoses():
     print("\n3. Hose bends")
     good = [show("Outlet and clean air hoses, 5 x 8 silicone, tightest bend", 12.7, "mm", "at least 12.7", True),
-            show("Short hose at the flow tube, 3 x 5 silicone", 10.0, "mm", "at least 9.5", True),
-            show("Flow tube coil, 1/8 inch polyurethane", 16.5, "mm", "at least 6.35", True)]
-    print("  The same coil in PTFE tube would need 17.5 mm, so PTFE was dropped.")
+            show("Hose from the second pump, 5 x 8 silicone, tightest bend", 13.0, "mm", "at least 12.7", True)]
     for name, bore, barb in (("5 mm hose on the 6.35 mm filter stub", 5, 6.35), ("5 mm hose on the 6.4 mm outlet barb", 5, 6.4), ("3 mm hose on the 4.2 mm barbs", 3, 4.2), ("3 mm hose on the 4.0 mm pump ports", 3, 4.0)):
         s = 100 * (barb / bore - 1)
         good.append(show(name + ", stretch", s, "%", "15 to 50", 15 <= s <= 50))
@@ -102,8 +100,8 @@ def walls():
     # Laser cable tab: 9 wide with a 3 mm slot, 2.6 thick. The tie pulls 2.6 above the lower slot and 5 above the root.
     s = max(20 * 2.6 / (6 * 2.6**2 / 6), 20 * 5 / (9 * 2.6**2 / 6))
     good.append(show("Tab for the laser cable tie, 20 N pull", s, "MPa", "at most 12.5, PETG", s <= 12.5))
-    s = .5 * .0025 * 25**2 / 1.9**2
-    good.append(show("Air bottle wall, 1.9 mm, at the pump's limit of 25 mbar", s, "MPa", "at most 20, resin", s <= 20))
+    s = .5 * .005 * 14**2 / 2**2                           # a long wall, 14 wide between its ribs, with 50 mbar on it
+    good.append(show("Manifold lid, 2 mm, with both pumps at their limit", s, "MPa", "at most 20, resin", s <= 20))
     return all(good)
 
 

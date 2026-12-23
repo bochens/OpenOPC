@@ -1,0 +1,12 @@
+partdown 2
+part "Status window" {
+  material "Epoxy" (density: 0.0011 g/mm3)
+  color "#dfe5ea"
+  // A drop of clear epoxy that fills the STATUS hole in the cover. It lets the status light through and keeps the hole closed.
+  // The origin is the instrument's origin.
+  sketch shaft_plan on xz(32) { shaft = circle(d: 3.98, center: [-89.5, 9]) }
+  shaft = extrude(shaft_plan, 2)
+  sketch rim_plan on xz(33.99) { rim = circle(d: 5.98, center: [-89.5, 9]) }
+  rim = extrude(rim_plan, 1.01)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

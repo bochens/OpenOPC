@@ -46,14 +46,15 @@ light when the mirror is a few tenths of a millimetre off.
 
 | Item | Value |
 | --- | --- |
-| Outline | 82 x 48 x 1.6, corners rounded 2. This is main board r7 (same outline and screws as r6) |
+| Outline | 82 x 48 x 1.6, corners rounded 2. This is main board r9 (same outline and holes as r6) |
 | Plane | vertical, beside the laser, parts facing +Y (inward) |
 | Parts face | Y = -25.4. Centre X = -70, Z = -5. So X = -111 to -29, Z = -29 to 19 |
-| Mounting holes | 4 x M3 (3.2 dia) on 74 x 40, at X = -107 and -33, Z = -25 and 15 |
+| Mounting holes | 4 x 3.2 dia on 74 x 40, at X = -107 and -33, Z = -25 and 15. Three take M3 x 5 screws. The one at X = -107, Z = -25 sits on a 2.9 peg |
 | Part height | 9 at most. Within 10 of the X = -111 edge 6 at most above Z = -8, because the laser's cooling strip is near |
 | Back side | 4 clear in a 62 wide window centred on X = -70, from Z = -25 up. Only 1.8 clear outside it, where the frame runs |
 | USB-C | on the X = -111 short edge, centred at Z = -0.5, mouth level with the board edge or up to 1 past it |
 | Memory card | push-push micro-SD socket (Molex 503398-1892) on the same edge, card centred at Z = -15.1, 0.1 to 1.2 above the parts face. Pushed in, the card's edge is at X = -112.3, let out it is at -115.7 |
+| Status light | yellow D2 and blue D3, 0805, on the back, centred at X = -89.5, Z = 9. Seen through a 4 mm window in the front wall, filled with clear epoxy |
 | Clock battery | CR1220 in a Keystone 3000 holder, centred at X = -44.5, Z = -12 |
 | Other cables | from the top long edge (Z = 19, 23 clear to the cover) or upright on the parts face. The bottom edge has only 9 clear |
 
@@ -63,8 +64,9 @@ Seen from the parts side (looking toward -Y), +X is on the left. So the USB edge
 
 | Item | Where | Cable |
 | --- | --- | --- |
-| Flow sensor SDP810-125Pa | lying on the flow tube spool, X = 23 to 50, Y = 17 to 46, Z = 14 to 32, pins toward +X | 4-wire JST PH |
-| Pump, Thomas G 6/01-K-LCL | rear right, X = 4 to 54, Y = 25 to 46, Z = -37 to -16, terminals at the X = 54 end. Runs in reverse | 3-pin JST PH, pin 1 +, pin 2 unused, pin 3 ground, 230 long. A 3.3 ohm, 1 W resistor sits in the plus wire, about 75 from the plug |
+| Flow sensor SDP810-125Pa | lying on the pump deck, X = 25 to 52, Y = 18 to 48, Z = 22 to 40, pins toward +X | 4-wire JST PH |
+| Two pumps, Thomas G 6/01-K-LCL, in a row | rear right, one above the other, X = 5 to 57, Y = 25 to 46, Z = -30 to 13, terminals at the X = 57 end, in soft foam. Both turn the way the maker marks | 3-pin JST PH, 250 long, in its own sleeve. Pin 1 lower pump +, pin 2 upper pump +, pin 3 both minus. 100 nF across each motor, no resistor. The board has a fuse for each pump |
+| Outside probe, SHT30 | 3.5 mm four-contact socket in the left end wall, Y = -5, Z = -22, label T/RH. Cover opening 11.4 dia | 4 wires to T/RH (J9), 100 long. Tip 3.3 V, first ring SDA, second ring SCL, sleeve ground |
 | Sample tube (inlet) | steel, 3.18 dia, on the Z axis, Z = 24 to 41.4, under a printed funnel whose rim is at Z = 45.8, or inside the hose fitting | one wire to circuit ground, so it cannot hold a charge. Ring terminal under the board screw at X = -33, Z = 15, about 70 long |
 | Hose fitting, swaps with the funnel from outside | 1/4 inch steel tube, 6.35 dia, on the Z axis up to Z = 75.5. Two M3 x 8 screws at X = -11.8 and 11.8, Y = 0 | the tube is glued into plastic and is not grounded |
 | Rear cover switch | rear wall under the lid, about X = -86, Y = 42, Z = 27 to 35. D2F size with a hinge lever, pressed when the cover is fully down | 2-wire JST GH, plugs into COVER REAR (J10) |
@@ -85,7 +87,7 @@ The cover and every part near the light path must be black, opaque plastic. Oran
 
 Inside: X = -112 to 58.5, Y = -32 to 50, Z = -38 to 42. Walls 3. Outside 176.5 x 88 x 86, plus feet and the inlet on top.
 
-## Main board connectors, r7 (same places as r6, except USB-C)
+## Main board connectors, r9
 
 Centres in instrument X, Z.
 
@@ -94,12 +96,13 @@ Centres in instrument X, Z.
 | J4 detector | -44.3 | 13.8 | JST PH, over the top edge |
 | J8 flow sensor | -58.6 | 13.8 | JST PH, over the top edge |
 | J5 COVER FRONT | -70.0 | 13.8 | JST PH, over the top edge |
-| J7 pump | -80.4 | 13.8 | JST PH, over the top edge |
+| J7 pumps | -80.4 | 13.8 | JST PH, over the top edge |
 | J6 laser | -94.8 | 13.8 | JST PH, over the top edge |
 | J11 TRAP | -34.0 | 3.7 | JST PH, toward +Y |
 | J10 COVER REAR | -90.5 | 4.8 | JST GH, 2-pin, toward +Y |
 | J12 MONITOR | -33.2 | -6.0 | JST GH, 3-pin, toward +Y. BPW34 cathode to pin 1, anode to pin 3 |
+| J9 T/RH | -40.6 | -25.4 | JST SH, 4-pin, toward +Y. 1 ground, 2 supply 3.3 V, 3 SDA, 4 SCL |
 | J1 USB-C | -111 edge | -0.5 | out through the left wall, opening 8.6 x 13.2 |
 | J13 MEMORY CARD | -111 edge | -15.1 | out through the left wall, slot 1.8 x 11.8 |
 
-The headers and the Qwiic plug along the bottom edge are for the bench only. Leave them empty when the box is closed.
+The headers along the bottom edge are for the bench only. Leave them empty when the box is closed.

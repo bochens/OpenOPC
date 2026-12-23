@@ -1,0 +1,24 @@
+partdown 2
+part "Soft foam pads" {
+  material "Soft polyether foam" (density: 0.00003 g/mm3)
+  color "#5a4a78"
+  bought
+  // Cut from one 10 mm sheet of soft open-cell polyether foam that takes 3 to 4 kPa to press by a quarter. Drawn pressed. The origin is the instrument's origin.
+  // Under the lower pump: 10 mm thick, pressed to 7.6. Over the upper pump: 6 mm over the head pressed to 4.6, 8 mm over the motor pressed to 6.1.
+  sketch low_plan on xy(-38) { low = repeat(rect(6, 6), at: [[17, 30], [17, 41]]) }
+  low = extrude(low_plan, 7.6)
+  sketch low_motor_plan on xy(-36) { low_motor = rect(18, 8, center: [42, 35.5]) }
+  low_motor = extrude(low_motor_plan, 8.4)
+  sketch high_plan on xy(12.6) { high = repeat(rect(5, 5), at: [[17, 30], [17, 41]]) }
+  high = extrude(high_plan, 4.6)
+  sketch high_motor_plan on xy(10.4) { high_motor = rect(10, 6, center: [42, 35.5]) }
+  high_motor = extrude(high_motor_plan, 6.8)
+  sketch motors_plan on yz(60) { motors = circle(d: 17.02, center: [35.5, -19.9]) + circle(d: 17.02, center: [35.5, 2.6]) }
+  motors = cut(motors_plan, depth: 40)
+  // Bumpers, 2 mm thick, glued to the walls. They stay 0.7 mm clear of the pumps and only catch them in a drop.
+  sketch front_plan on xz(-22.8) { front = repeat(rect(4, 5), at: [[44, -19.9], [44, 2.6]]) }
+  front = extrude(front_plan, 2, down: true)
+  sketch back_plan on xz(-46.2) { back = repeat(rect(4, 5), at: [[14, -19.9], [14, 2.6]]) }
+  back = extrude(back_plan, 2, down: true)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

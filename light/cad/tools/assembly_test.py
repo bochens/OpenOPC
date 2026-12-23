@@ -26,10 +26,10 @@ STEP = 0.5
 # Radius of the tool that turns each kind of screw, over its corners, and its reach when it is held by the long arm.
 KEYS = {"Socket head screw": None, "Set screw": 0.87, "Spring plunger, M4 x 15": 2.0}
 SHORT_ARM = 18.0        # an L-shaped key turned round fits where this much is free
-HOSES = ("Outlet hose", "Pump hose", "Short hose", "Flow tube hose")
+HOSES = ("Outlet hose", "Pump hose", "Short hose")
 CABLES = ("Monitor cable", "Laser cable", "Pump cable", "Front cover switch cable", "Rear cover switch cable",
           "Trap switch cable", "Flow sensor cable", "Detector cable", "Ground wire", "Cable tie")
-SOFT = ("Mirror seal", "Corner O-rings", "O-ring", "Focus slot pad", "Rubber foot") + HOSES + CABLES
+SOFT = ("Mirror seal", "Soft foam pads", "Pump tie", "Corner O-rings", "O-ring", "Focus slot pad", "Rubber foot") + HOSES + CABLES
 
 
 def mesh_of(shape, fine=0.05):
@@ -124,7 +124,7 @@ def steps(m):
     s = "Socket head screw"
     on_main = lambda c: -108 < c[0] < -28 and c[1] < -20 and -30 < c[2] < 20
     main_board = m.find("Main board") + [p for p in m.parts if p["name"] == "Part on the main board"]
-    detector = m.find("Detector board") + [p for p in m.parts if p["name"] == "Part on the detector board"]
+    detector = m.find("Detector board") + m.find("Photodiode") + [p for p in m.parts if p["name"] == "Part on the detector board"]
     screws = lambda test: [p for p in m.parts if p["name"] == s and test(p["box"].mean(0))]
     yield "Beam trap with its glass and strip", m.find("Beam trap") + m.find("Black glass") + m.find("Metal strip in the trap"), [[45, 0, 0]], "block"
     yield "Clamp screw of the trap", m.find("Set screw", lambda c: c[2] > 5 and c[0] > 0), "screws up", "block"
@@ -145,19 +145,23 @@ def steps(m):
     yield "Outlet screws", screws(lambda c: abs(abs(c[0]) - 14.5) < 1 and -24 < c[2] < -18), [[0, 0, -40]], "block"
     yield "Cover and trap switches", m.find("Cover switch", lambda c: c[1] < 0), [[0, 8, 0], [0, 0, 60]], "base"
     yield "Rear cover switch", m.find("Cover switch", lambda c: c[1] > 0), [[0, -20, 0]], "base"
+    yield "Probe socket, from inside", m.find("Outside sensor socket"), [[5, 0, 0], [0, 0, 70]], "base"
+    yield "Nut of the probe socket", m.find("Outside sensor socket nut"), [[-30, 0, 0]], "base"
     yield "Optics block, all of the above on it", None, [[0, 0, 100]], "both"
     yield "Block screws, from below", screws(lambda c: c[2] < -37 and abs(c[1]) < 19 and (c[0] < -80 or c[0] > 35)), [[0, 0, -30]], "both"
     yield "Main board", main_board, [[0, 1, 0], [0, 0, 70]], "both"
-    yield "Lower main board screws, from behind", screws(lambda c: on_main(c) and c[2] < 0), [[0, 40, 0]], "both"
+    yield "Lower main board screw, from behind", screws(lambda c: on_main(c) and c[2] < 0), [[0, 40, 0]], "both"
     yield "Upper main board screws, from above", screws(lambda c: on_main(c) and c[2] > 0), [[0, 5.2, 0], [0, 0, 40]], "both"
     yield "Cooling strip", m.find("Laser cooling strip"), [[-6, 0, 0], [0, 0, 0]], "both"
-    yield "Pump, joined to the manifold and its air screw", m.find("Rotary vane pump") + m.find("Air manifold") + m.find("Air bottle lid") + screws(lambda c: abs(c[0]) < 1 and c[1] > 25), [[-36, 0, 0], [0, 0, 70]], "both"
-    yield "Manifold screw, from below", screws(lambda c: abs(c[0] + 12.25) < 1 and c[1] > 25), [[0, 0, -30]], "both"
+    pumps = [q for n in ("Rotary vane pump", "Pump spacer", "Pump link", "Air manifold", "Air manifold lid", "Steel tube") for q in m.find(n)]
+    yield "Both pumps, joined to the manifold", pumps, [[0, 0, 80]], "both"
+    yield "Manifold screw, from below", screws(lambda c: abs(c[0] + 15.25) < 1 and c[1] > 25), [[0, 0, -30]], "both"
+    yield "Pump deck", m.find("Pump deck"), [[13.5, 0, 0], [0, 0, 60]], "both"
+    yield "Pump deck screws", screws(lambda c: c[0] > 24 and c[1] > 18 and 5 < c[2] < 25), [[0, 0, 40]], "both"
     yield "Lower filter", m.find("Inline filter", lambda c: c[2] < 10), [[0, 50, 0]], "both"
     yield "Upper filter", m.find("Inline filter", lambda c: c[2] > 10), [[0, 50, 0]], "both"
-    yield "Coiled flow tube", m.find("Flow tube"), [[0, 0, 60]], "both"
     yield "Flow sensor", m.find("Pressure sensor SDP810"), [[0, 0, 50]], "both"
-    yield "Cover, with its plate", m.find("Cover") + m.find("Metal plate on the cover"), [[0, 0, 110]], "both"
+    yield "Cover, with its plate", m.find("Cover") + m.find("Metal plate on the cover") + m.find("Status window"), [[0, 0, 110]], "both"
     if any(p["name"] == "Inlet funnel" for p in m.parts):
         yield "Inlet funnel", m.find("Inlet funnel"), [[0, 0, 40]], "both"
     else:
@@ -232,7 +236,7 @@ def main(path, out=None):
         elif where == "base" or label.startswith("Optics block") is False:
             base = base + [p for p in parts if p not in base]
     # What can still be reached at the end, with only the cover and the inlet part off?
-    late = ("Cover", "Metal plate on the cover", "Inlet funnel", "Hose fitting", "Hose tube, 1/4 inch steel")
+    late = ("Cover", "Metal plate on the cover", "Status window", "Inlet funnel", "Hose fitting", "Hose tube, 1/4 inch steel")
     inside, open_box = [p for p in m.parts if p["name"] not in late + SOFT], []
     names = {"Aiming screw": lambda c: c[0] < -80 and c[2] > 5 and abs(c[1]) > 5, "Laser clamp screw": lambda c: c[2] > 5 and -70 < c[0] < -60}
     wanted = [(n, p) for n, test in names.items() for p in m.find("Set screw", test)]

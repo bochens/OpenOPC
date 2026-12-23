@@ -4,17 +4,17 @@ part "Pump hose" {
   color "#8f9aa3"
   bought
   designation "Soft silicone hose, 5 mm bore, 8 mm outside"
-  // From the pump, by way of the manifold, up the back to the upper filter. Cut it 120 mm long.
+  // From the second pump, by way of the manifold, round the lower filter to the left end of the upper one. Cut it to fit, about 120 mm.
   // The origin is the instrument's origin. No bend is tighter than 13 mm, measured to the middle of the hose.
-  hose = tube(along: [[-22.4, 42.75, -26], [-34.91, 42.75, -26], [-69.56, 42.45, -15.08], [-83.33, 39.3, 1.41], [-113.01, 31, 27.5], [-68.5, 31, 27.5]], d: 8, bend: 13)
+  hose = tube(along: [[-21.4, 41.8, -26], [-34.91, 41.8, -26], [-69.56, 42.45, -15.08], [-83.33, 39.3, 1.41], [-113.01, 31, 27.5], [-68.5, 31, 27.5]], d: 8, bend: 13)
   // The ends stretch over the barbs.
-  sketch end_1_plan on yz(-31.2) { end_1 = circle(d: 8.9, center: [42.75, -26]) }
-  end_1 = extrude(end_1_plan, 8.8)
+  sketch end_1_plan on yz(-31.2) { end_1 = circle(d: 8.9, center: [41.8, -26]) }
+  end_1 = extrude(end_1_plan, 9.8)
   sketch end_2_plan on yz(-79) { end_2 = circle(d: 8.9, center: [31, 27.5]) }
   end_2 = extrude(end_2_plan, 10.5)
-  bore = cut(along: [[-22.4, 42.75, -26], [-34.91, 42.75, -26], [-69.56, 42.45, -15.08], [-83.33, 39.3, 1.41], [-113.01, 31, 27.5], [-68.5, 31, 27.5]], d: 5, bend: 13)
-  sketch grip_1_plan on yz(-22.389999999999997) { grip_1 = circle(d: 6.41, center: [42.75, -26]) }
-  grip_1 = cut(grip_1_plan, depth: 8.81)
+  bore = cut(along: [[-21.4, 41.8, -26], [-34.91, 41.8, -26], [-69.56, 42.45, -15.08], [-83.33, 39.3, 1.41], [-113.01, 31, 27.5], [-68.5, 31, 27.5]], d: 5, bend: 13)
+  sketch grip_1_plan on yz(-21.39) { grip_1 = circle(d: 6.41, center: [41.8, -26]) }
+  grip_1 = cut(grip_1_plan, depth: 9.81)
   sketch grip_2_plan on yz(-68.49) { grip_2 = circle(d: 6.41, center: [31, 27.5]) }
   grip_2 = cut(grip_2_plan, depth: 10.51)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

@@ -38,9 +38,7 @@
 
 3. Hose bends
   Outlet and clean air hoses, 5 x 8 silicone, tightest bend         12.70 mm    limit at least 12.7                ok
-  Short hose at the flow tube, 3 x 5 silicone                       10.00 mm    limit at least 9.5                 ok
-  Flow tube coil, 1/8 inch polyurethane                             16.50 mm    limit at least 6.35                ok
-  The same coil in PTFE tube would need 17.5 mm, so PTFE was dropped.
+  Hose from the second pump, 5 x 8 silicone, tightest bend          13.00 mm    limit at least 12.7                ok
   5 mm hose on the 6.35 mm filter stub, stretch                     27.00 %     limit 15 to 50                     ok
   5 mm hose on the 6.4 mm outlet barb, stretch                      28.00 %     limit 15 to 50                     ok
   3 mm hose on the 4.2 mm barbs, stretch                            40.00 %     limit 15 to 50                     ok
@@ -52,7 +50,7 @@
   Switch post, 10 N sideways at the top                              9.37 MPa   limit at most 12.5, PETG           ok
   Switch post, 20 N pull on its upper cable tie                     11.86 MPa   limit at most 12.5, PETG           ok
   Tab for the laser cable tie, 20 N pull                             9.86 MPa   limit at most 12.5, PETG           ok
-  Air bottle wall, 1.9 mm, at the pump's limit of 25 mbar            0.22 MPa   limit at most 20, resin            ok
+  Manifold lid, 2 mm, with both pumps at their limit                 0.12 MPa   limit at most 20, resin            ok
 
 5. Snap lip of the inlet funnel
   Push it in, tight print                                           46.14 N     limit at most 50, a thumb          ok

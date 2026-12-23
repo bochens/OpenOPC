@@ -1,0 +1,10 @@
+partdown 2
+part "Outside sensor socket nut" {
+  mass 0.5 g
+  color "#b9bcc2"
+  bought
+  designation "Nut M7 x 0.75, comes with the socket"
+  sketch nut_plan on yz(0) { nut = circle(d: 10) - circle(d: 7) }
+  nut = extrude(nut_plan, 2)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

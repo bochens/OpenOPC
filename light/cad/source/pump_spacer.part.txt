@@ -1,0 +1,22 @@
+partdown 2
+part "Pump spacer" {
+  material "PETG"
+  color "#26282b"
+  made by print(walls: 4, infill: 100)
+  // Goes between the two pump heads and hooks round them front and rear. One cable tie round both heads makes one block of the two pumps.
+  // Its two ears slide down into the guides on the walls. In a drop they catch both pumps at the middle of the block, so it can't tip.
+  // Print it standing on its rear face, with a small support under the front hook. The origin is the instrument's origin.
+  sketch plan on xy(-9.9) { plate = rect(23.5, 20, center: [20.25, 35.5]) }
+  plate = extrude(plan, 2)
+  sketch hook_plan on yz(8) { hook = rect(9, 11, center: [35.5, -8.9], corner: 1) }
+  hook = extrude(hook_plan, 2.9)
+  sketch saddle_plan on yz(30.6) {
+    block = rect(20, 11, center: [35.5, -8.9])
+    motors = repeat(circle(d: 19), at: [[35.5, -19.9], [35.5, 2.6]])
+    saddle = block - motors
+  }
+  saddle = extrude(saddle_plan, 5.9)
+  sketch ear_plan on yz(32.5) { ears = repeat(rect(3, 11), at: [[25, -8.9], [46, -8.9]]) }
+  ears = extrude(ear_plan, 4)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

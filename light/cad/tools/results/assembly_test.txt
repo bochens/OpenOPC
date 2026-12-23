@@ -16,26 +16,29 @@ ok   Outlet elbow
 ok   Outlet screws                              key has 60 mm or more
 ok   Cover and trap switches                    
 ok   Rear cover switch                          
+ok   Probe socket, from inside                  
+ok   Nut of the probe socket                    
 ok   Optics block, all of the above on it       
 ok   Block screws, from below                   key has 60 mm or more
 ok   Main board                                 
-ok   Lower main board screws, from behind       key has 60 mm or more
+ok   Lower main board screw, from behind        key has 60 mm or more
 ok   Upper main board screws, from above        key has 60 mm or more
 ok   Cooling strip                              
-ok   Pump, joined to the manifold and its air screw key has 60 mm or more
+ok   Both pumps, joined to the manifold         
 ok   Manifold screw, from below                 key has 60 mm or more
+ok   Pump deck                                  
+ok   Pump deck screws                           key has 60 mm or more
 ok   Lower filter                               
 ok   Upper filter                               
-ok   Coiled flow tube                           
 ok   Flow sensor                                
 ok   Cover, with its plate                      
 ok   Inlet funnel                               
 ok   Cover screws                               key has 60 mm or more
 ok   Memory card, through its slot              
-     finished, cover off: Aiming screw       at [-86, -10, 10]  key has 60 mm or more
+     finished, cover off: Aiming screw       at [-86, -10, 10]  key has 18 mm, then Base
      finished, cover off: Aiming screw       at [-86, 10, 10]   key has 60 mm or more
      finished, cover off: Laser clamp screw  at [-68, 0, 11]    key has 60 mm or more
-     finished, cover off: Mirror screw       at [16, 10, 16]    key has 60 mm or more
-     finished, cover off: Mirror screw       at [-16, 10, 16]   key has 60 mm or more
+     finished, cover off: Mirror screw       at [16, 10, 16]    key has 2 mm, then Pump deck
+     finished, cover off: Mirror screw       at [-16, 10, 16]   key has 4 mm, then Air manifold
      finished, cover off: Mirror screw       at [16, 10, -16]   key has 4 mm, then Rotary vane pump
-     finished, cover off: Mirror screw       at [-16, 10, -16]  key has 60 mm or more
+     finished, cover off: Mirror screw       at [-16, 10, -16]  key has 4 mm, then Air manifold
