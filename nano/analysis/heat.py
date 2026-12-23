@@ -22,6 +22,7 @@ GRID = 0.5                                     # mm
 RESIN, BRASS, FR4, FR4_THIN, AIR, SILICON = 0.2, 115.0, 22.0, 0.35, 0.035, 1.0   # W/m K. Board: along its copper, and through
 FAN_AIR = 0.5 * 16.5e-6 * 1.17 * 1006          # W/K, half of what 16.5 cm3/s could carry
 OUT = 9.0                                      # W/m2 K, still air plus radiation
+BODY = np.array([[-31.4, -4.4, -9.6], [11.2, 7.6, 23.4]])   # mm, the box without its screw ears, which would only cool it a little more
 ELECTRONIC = re.compile(r"(R|C|U|Q|D|F|J|L|FB|TP)\d+$")
 # watts: usual, and worst case (hot day, laser at its largest set current, fan at full voltage, 5.25 V supply)
 HEAT = {"Laser in its holder": (0.045, 0.090), "Q4": (0.040, 0.065), "R43": (0.035, 0.083), "U2": (0.060, 0.100), "U3": (0.020, 0.030),
@@ -35,8 +36,8 @@ def cubes(path):
     for name, mesh in parts(path):
         mesh.merge_vertices()
         found.setdefault("Board" if name.startswith("=>") else name, []).append(mesh)
-    lo = found["Base"][0].bounds[0] - GRID / 2
-    n = np.ceil((found["Base"][0].bounds[1] + GRID / 2 - lo) / GRID).astype(int)
+    lo = BODY[0] - GRID / 2
+    n = np.ceil((BODY[1] + GRID / 2 - lo) / GRID).astype(int)
     k = np.full(n, AIR)
     kind = np.zeros(n, np.int16)               # 0: air, else number of the part
     names = [""]

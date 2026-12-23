@@ -1,12 +1,12 @@
 partdown 2
-part "Divider, cut to the cover" {
+part "Divider" {
   material "Black resin" (density: 0.00118 g/mm3)
   color "#232528"
   // Goes on the outside of the host's wall, round the two openings. Keeps the used air (left) away from the inlet (right).
-  // The two screws that hold the wall bracket go through its ends and hold it too.
+  // Only needed when a cover or grille sits close in front. It is glued to the wall.
   made by print(process: "SLA")
   param tall: length = 50 in 5..60 "Height of the wall above the plate"
-  sketch plate_plan on xy(0) { plate = rect(34, 24, center: [-9.8, 1.5], corner: 2) + rect(63.4, 10, center: [-10.1, 1.6], corner: 3) - repeat(circle(d: 3.4), at: [[-37.2, 1.6], [17.0, 1.6]]) - rect(14, 6.6, center: [-17.8, 1.2], corner: 0.6) - rect(12, 7.6, center: [-2.9, 0.3], corner: 0.6) }
+  sketch plate_plan on xy(0) { plate = rect(34, 24, center: [-9.8, 1.5], corner: 2) - rect(14, 6.6, center: [-17.8, 1.2], corner: 0.6) - rect(12, 7.6, center: [-2.9, 0.3], corner: 0.6) }
   plate = extrude(plate_plan, 1)
   sketch fin_plan on xy(0.5) { fin = rect(1.2, 24, center: [-9.85, 1.5]) }
   fin = extrude(fin_plan, tall + 0.5)

@@ -5,10 +5,16 @@ part "Base" {
   // why: one black part holds the light path, the nozzle and the fan, so they can't be set wrong. Pale plastic, and nylon that is dyed only on its surface, let laser light through.
   made by print(process: "SLA")
   // The origin is where the air jet crosses the light. Light goes +X, air flows down (-Z), the circuit board is at +Y.
-  // The mounting face is flat, at -Y. The air face is on top.
+  // The flat back is at -Y. The air face is on top.
   param stop_h: length = 0.8 in 0.5..1.2 "Light stop"
   param slit: length = 0.9 in 0.5..1.4 "Slit height"
-  sketch outer_plan on xz(-7.6) { outline = rect(42.6, 33, center: [-10.1, 6.9], corner: 2) }
+  // Two ears beside the air face take the wall screws. They stop on the host's wall 1.2 mm above the air face, so that the
+  // 2 mm foam is always squeezed by the right amount.
+  param gap: length = 1.2 in 0.8..1.6 "Foam gap at the wall"
+  let wall = 23.4 + gap
+  sketch outer_plan on xz(-7.6) { outline = rect(42.6, 33, center: [-10.1, 6.9], corner: 2)
+    ear_right = polygon([[9.1, 16.4], [11.2, 16.4], [14.2, 19.4], [20, 19.4], [20, wall], [10.4, wall], [10.4, 23.4], [9, 23.4], [9, 16.4]], corner: [0, 0, 0, 1.5, 0, 0, 0, 0, 0])
+    ear_left = polygon([[-29.3, 16.4], [-31.4, 16.4], [-34.4, 19.4], [-40.2, 19.4], [-40.2, wall], [-30.6, wall], [-30.6, 23.4], [-29.2, 23.4], [-29.2, 16.4]], corner: [0, 0, 0, 1.5, 0, 0, 0, 0, 0]) }
   body = extrude(outer_plan, 12)
   soft = fillet(edges(body.front), 0.8)
   sketch room_plan on xz(3.1) { room = rect(40.2, 30.6, center: [-10.1, 6.9], corner: 0.8) }
@@ -57,7 +63,7 @@ part "Base" {
   // Way out for the sample.
   sketch catch_plan on xz(0.9) { catch = rect(1.8, 2.6, center: [0, -3]) }
   catch = cut(catch_plan, depth: 9)
-  // Thick floor that carries the fan and keeps a thumb from bending the mounting face. The fan draws air from below
+  // Thick floor that carries the fan and keeps a thumb from bending the back. The fan draws air from below
   // itself, through a round pocket that is open towards the extra air slot.
   sketch ledge_plan on xz(2.15) { ledge = rect(23.2, 18.6, center: [-19.3, 12.9]) - circle(d: 13.4, center: [-16.7, 12.8]) - rect(10, 13.4, center: [-11.7, 12.8]) }
   fan_ledge = extrude(ledge_plan, 1.4)
@@ -95,9 +101,10 @@ part "Base" {
   port = cut(port_plan, depth: 1.7)
   sketch pilots_plan on xz(-0.6) { pilots = repeat(circle(d: 1.6), at: [[-28, 20], [-28, -6.2], [7.8, 20], [7.8, -6.2]]) }
   pilots = cut(pilots_plan, depth: 5)
-  // Pockets for the M2 threaded inserts in the mounting face.
-  // why: 0.2 mm wider than the insert, for the glue. Resin doesn't melt, so a hot insert would crack it.
-  sketch mount_plan on xz(4.7) { mounts = repeat(circle(d: 3.4), at: [[-28, 20], [-28, -6.2], [7.8, 20], [7.8, -6.2]]) }
-  mounts = cut(mount_plan, depth: 4.3)
+  // Wall screws, and pockets that hold their M3 nuts. The pockets are open downwards.
+  sketch ear_holes_plan on xy(wall + 0.5) { ear_holes = repeat(circle(d: 3.4), at: [[-35.6, 1.6], [15.4, 1.6]]) }
+  ear_holes = cut(ear_holes_plan, depth: 9)
+  sketch nuts_plan on xy(22.2) { nuts = repeat(ngon(6, across: 5.7), at: [[-35.6, 1.6], [15.4, 1.6]]) }
+  nuts = cut(nuts_plan, depth: 6)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

@@ -14,8 +14,7 @@ sys.path.insert(0, str(ROOT / "checks"))
 from solid import manifolds
 
 CAD = ROOT / "nano" / "cad"
-PARTS = {"openopc_nano.step": {"Base": "base", "Lid": "lid", "Light path cover": "light_path_cover"},
-         "mounting.step": {"Wall bracket": "wall_bracket", "Divider, open air": "divider_open"}}
+PARTS = {"openopc_nano.step": {"Base": "base", "Lid": "lid", "Light path cover": "light_path_cover"}}
 LIMIT = 0.06        # mm
 
 

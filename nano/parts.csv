@@ -11,11 +11,9 @@ Electronics,Circuit board,"4 layers, 39.8 x 30.2 x 1.0 mm",,1,15.00,0.90,Estimat
 Electronics,Parts on the board,see electronics/board-parts.csv,,1,25.03,11.25,Partly checked,
 Electronics,Factory soldering,both sides,https://jlcpcb.com/help/article/pcb-assembly-price,1,0.00,2.11,Estimate,"For 1: you solder it yourself. Factory soldering of the smallest order adds about 150 USD, parts not included"
 Electronics,Host cable,"8 wires, GHR-08V-S plug",,1,3.00,0.80,Estimate,
-Hardware,Threaded inserts,"M2 x 4 mm, brass, 3.2 mm outside",,4,2.50,0.20,Estimate,"Price for the set of four. Glue them in: resin does not melt"
-Hardware,Screws,"M2 x 6, countersunk",,8,2.00,0.20,Estimate,"Price for all eight: four for the lid, four for the wall bracket. Never longer"
-Hardware,Wall screws and nuts,"M3 x 10, pan head, with M3 nuts",,2,1.00,0.10,Estimate,"Price for two of each. For walls from 1 to 4 mm"
+Hardware,Screws,"M2 x 6, countersunk, black",,4,1.50,0.10,Estimate,Price for the set of four
+Hardware,Wall screws and nuts,"M3 x 8, countersunk, black, with M3 nuts",,2,1.00,0.10,Estimate,"Price for two of each. For walls from 2 to 3 mm"
 Hardware,Black silicone sealant,"holds the laser holder, seals the nozzle's back, the glass rod, the fan and the light path cover",,1,2.00,0.10,Estimate,
 Printing,Printed parts,"base, lid and light path cover in black resin (SLA)",,1,12.00,5.00,Estimate,"From a printing service, without shipping. Hold a torch behind each part: no light may come through"
-Printing,Wall bracket,"cad/print/wall_bracket.stl, black PETG (FDM)",,1,2.00,0.60,Estimate,"8.6 g. Holds the module on the host's wall"
-Printing,Divider for the host's wall,"cad/print/divider_open.stl or divider_cover.stl, any black plastic",,1,1.00,0.40,Estimate,"Keeps used air out of the inlet. See the fitting steps in README.md"
-Total,,,,,99,31,,Without shipping and tax
+Printing,Divider (optional),"cad/print/divider.stl, any black plastic",,1,1.00,0.40,Estimate,"Only when a cover or grille sits close in front of the openings"
+Total,,,,,94,30,,Without shipping and tax

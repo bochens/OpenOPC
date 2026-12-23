@@ -3,7 +3,7 @@ Degrees C above the air around the module, average of each part
                       room temperature at which the laser reaches 60 C: 48 C
   usual, fan stopped  0.42 W: Laser in its holder +15, Photodiode D2 +12, U5 +16, U2 +24, U4 +21, Q4 +21, R43 +23, Board +14, hottest outside spot +16
                       room temperature at which the laser reaches 60 C: 45 C
-  worst case          0.75 W: Laser in its holder +22, Photodiode D2 +16, U5 +22, U2 +36, U4 +32, Q4 +31, R43 +42, Board +19, hottest outside spot +23
+  worst case          0.75 W: Laser in its holder +22, Photodiode D2 +17, U5 +22, U2 +36, U4 +32, Q4 +31, R43 +42, Board +19, hottest outside spot +23
                       room temperature at which the laser reaches 60 C: 38 C
   worst, fan stopped  0.75 W: Laser in its holder +27, Photodiode D2 +21, U5 +27, U2 +41, U4 +37, Q4 +36, R43 +46, Board +24, hottest outside spot +28
                       room temperature at which the laser reaches 60 C: 33 C

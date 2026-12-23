@@ -2,9 +2,12 @@ partdown 2
 part "Your wall" {
   material "ABS"
   color "#e6d9c4"
+  bought
   // Example of the host's wall, 2 mm thick, with the two openings and the two screw holes. Not a part of Nano.
-  param thick: length = 2 in 1..3 "Wall"
-  sketch plan on xy(24.6) { plate = rect(76, 40, center: [-10.1, 1.6], corner: 3) - rect(14, 6.6, center: [-17.8, 1.2], corner: 0.6) - rect(12, 7.6, center: [-2.9, 0.3], corner: 0.6) - repeat(circle(d: 3.4), at: [[-37.2, 1.6], [17.0, 1.6]]) }
+  param thick: length = 2 in 2..3 "Wall"
+  sketch plan on xy(24.6) { plate = rect(72, 34, center: [-10.1, 1.6], corner: 3) - rect(14, 6.6, center: [-17.8, 1.2], corner: 0.6) - rect(12, 7.6, center: [-2.9, 0.3], corner: 0.6) }
   plate = extrude(plan, thick)
+  // Countersunk, so that the screw heads sit flush.
+  screw_holes = hole(plate.top, at: [[-35.6, 1.6], [15.4, 1.6]], d: 3.4, countersink_d: 6.2)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
