@@ -2,7 +2,7 @@
 
 Tests that try to prove a design wrong before anyone builds it. They read the drawn parts (STEP),
 the circuits (KiCad netlists) and the firmware's own C code, not the numbers that the design notes
-state. Nothing here has been compared with a real instrument yet.
+state. They calculate and simulate.
 
 ## Set up
 

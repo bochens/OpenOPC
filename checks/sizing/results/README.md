@@ -2,8 +2,8 @@
 
 Calculated, not measured. Rules: SIZING.md. Made by table.py.
 
-**All columns are for the designs in this repository.** With the light traced through the drawing instead of simple shapes, Micro's
-largest size error is 19%, and 20% with the mirror 0.3 mm nearer to the air. The limit is 20%, so there is no margin.
+With the light traced through the drawing instead of simple shapes, Micro's
+largest size error is 19%, and 20% with the mirror 0.3 mm nearer to the air. The limit is 20%.
 
 |  | Nano | Micro | Light | Trio |
 | --- | --- | --- | --- | --- |
@@ -30,9 +30,8 @@ largest size error is 19%, and 20% with the mirror 0.3 mm nearer to the air. The
 Trio with a plain photodiode in place of the avalanche one for violet (cheaper, no high voltage) also passes 6 of 6. Its smallest outdoor
 particle is 0.12 / **0.13** / 0.15 um. See trio_plain.txt, made with `VIOLET=plain python sizing.py trio`.
 
-Mixtures are counted from each instrument's own smallest required size up. That is stricter than the earlier count from 0.3 um up for all.
-Trio reads sizes below 0.18 um from its violet lens alone, as its counting code does. With all signals in the fit there, it reported 36% too
-many particles in city air and failed.
+Mixtures are counted from each instrument's own smallest required size up. Trio reads sizes below 0.18 um from its violet lens alone, as its
+counting code does.
 
 In the bad case Light counts half of the particles at 0.21 um, so there it misses part of those between 0.20 and 0.21 um.
 
@@ -40,4 +39,5 @@ In the bad case Light counts half of the particles at 0.21 um, so there it misse
 of outdoor particles land in the right one. It tells sizes apart from a ratio of 1.63, which would fail the 1.6 that the others must meet.
 Its PM10 reads 14 to 34% too low, or up to 40% in the bad case with much stray light. Wind at the inlet is not included and takes away more
 large particles: at 10 um, 90% get in at 0.5 m/s and 62% at 2 m/s. PM2.5 and PM1 are much too low in city air, because most of that mass is
-in particles below 0.35 um. Only Nano's numbers include losses in its nozzle; the other three have none yet, so their PM10 is flattering.
+in particles below 0.35 um. Only Nano's numbers include particles lost in its nozzle. The PM10 of the other three
+leaves such losses out, so expect it to read lower than shown.

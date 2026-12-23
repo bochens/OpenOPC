@@ -1,24 +1,20 @@
 # OpenOPC
 
-Open source optical particle counters built from parts that anyone can buy.
-Air is drawn through a thin sheet of laser light. Each particle scatters some of it. The
-brightness of this scatter gives its size, and the count divided by the air volume gives
-the concentration.
+OpenOPC is a family of four open source instruments that count and size the particles in air, such as dust, smoke and
+haze. Each one draws air through a thin sheet of laser light. A particle that crosses the sheet scatters some of the light. The
+brightness of this scatter tells the size of the particle, and the number of particles divided by the volume of air
+gives the concentration.
 
 ![The four OpenOPC instruments side by side at the same scale, next to a soda can. From left to right: Nano, Micro, Light and Trio](images/lineup.png)
 
-Nano, Micro, Light and Trio at the same scale, as computer renderings.
-
-- **[OpenOPC Nano](nano/README.md)** is a module of 4.3 x 3.3 x 1.2 cm that goes inside other equipment.
-- **[OpenOPC Micro](micro/README.md)** covers the widest range of sizes, from fine particles to coarse dust, in a small box. A fan moves the air.
-- **[OpenOPC Light](light/cad/README.md)** counts accurately in a steady, measured air flow. It has a pump, a flow sensor and filtered air around the sample.
-- **[OpenOPC Trio](trio/README.md)** sends every particle through three lasers. It sizes them by brightness and by flight time.
+This repository holds the 3D models, circuit boards, firmware, parts lists and building steps, and the calculations
+and tests behind the designs. The pictures on this page are computer renderings of the 3D models.
 
 ## Design specifications
 
 Calculated for ordinary outdoor particles. All four go through the [same size test](checks/sizing/SIZING.md).
 
-| | Nano | Micro | Light | Trio |
+| | [Nano](#openopc-nano) | [Micro](#openopc-micro) | [Light](#openopc-light) | [Trio](#openopc-trio) |
 | --- | --- | --- | --- | --- |
 | **Best for** | building into other devices | a wide size range in a small box | accurate counts, on a desk or in the field | research and the smallest particles |
 | **Particles** | | | | |
@@ -50,75 +46,129 @@ Calculated for ordinary outdoor particles. All four go through the [same size te
 Size accuracy is the largest error for ordinary outdoor particles. At the highest concentration, about one particle in ten is missed because
 two cross the light together. Prices are for the parts of one instrument, in US dollars, from December 2026.
 
-## What it looks like
+## OpenOPC Nano
 
-These pictures are computer renderings of the 3D model of OpenOPC Light, not photos.
+**A module that goes inside other equipment**, such as an air purifier, a weather station or a sensor box. It is 4.3 x 3.3 x 1.2 cm and
+connects with one 8-pin plug for power and data.
 
-<img src="light/images/closed.png" width="560" alt="The closed instrument, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall on its feet, next to a soda can">
+<img src="nano/images/module.png" width="420" alt="The closed Nano module, a black block with an air inlet and an outlet on one side">
 
-The box is about 18 x 9 x 9 cm, shown next to an ordinary 355 ml soda can. Air goes in through the small funnel on top.
+![Cut through Nano behind a wall with two openings, showing the fan, laser, glass rod, brass nozzle and the way of the air](nano/images/install.png)
 
-![Inside the instrument, seen from behind, with the main parts labelled](light/images/inside.png)
+A small fan pulls air through a brass nozzle with a 0.6 mm hole. A glass rod spreads a 5 mW red laser into a sheet just below the
+nozzle, and a photodiode on the circuit board sees the scatter. The time that a particle needs to cross the sheet tells how fast the
+air moves, so no flow meter is needed. Used air leaves on the same side, through your equipment's wall.
 
-With the cover off, seen from behind. Every hose and cable is drawn at its real length. Four screws aim the curved
-mirror, and two more aim the laser. The laser is focused by turning a small wheel inside the optics block.
+It counts particles from 0.35 to 10 µm in seven size classes, which suits watching how dusty the air is.
 
-![Cut through the optics block, seen from above, showing the light path](light/images/light-path.png)
+[Nano's page](nano/README.md) · [3D model](nano/cad/openopc_nano.step) · [circuit board](nano/electronics) ·
+[firmware](nano/firmware/README.md) · [parts list](nano/parts.csv)
 
-The light path, cut level and seen from above. A lens flattens the laser beam into a
-sheet of light. When a particle crosses it, the curved mirror gathers part of the
-scattered light onto the photodiode.
+## OpenOPC Micro
 
-<img src="light/images/air-path.png" width="700" alt="Cut through the optics block, seen from the side, showing the air path">
+**A small box for a very wide range of sizes**, from 0.3 µm smoke particles to 40 µm coarse dust. It stands on its own or goes inside other
+equipment. A small fan moves the air, so it needs no pump.
 
-The air path, cut upright through the jet. The laser sheet is drawn thicker than it is.
-After the first filter, the air goes through a rotary vane pump and a second filter.
-Part of it returns as the clean air around the sample. The rest goes through the flow tube,
-which ends inside the box, and leaves through slots in the floor. The box has no exhaust pipe.
+<img src="micro/images/closed.png" width="480" alt="The closed Micro, a flat black box with a round funnel for the air on top">
 
-## OpenOPC Light targets
+![Micro's two circuit boards from above: the long main board and the small sensor board](micro/images/board.png)
 
-| | Target |
+Air falls through a narrow slot, crosses the laser sheet and lands in a cup that leads to the fan. A curved mirror beside the air
+stream sends the scatter to a photodiode. The sensor board splits each signal into three strengths, because the largest particles scatter
+thousands of times as much light as the smallest. As in Nano, the time in the light gives the speed of the air.
+
+It sorts particles into 23 size classes and measures temperature and humidity. Results go to a memory card, a
+computer or your own device.
+
+[Micro's page](micro/README.md) · [3D model](micro/cad/openopc_micro.step) · [circuit boards](micro/electronics) ·
+[firmware](micro/firmware/README.md) · [parts list](micro/parts.csv)
+
+## OpenOPC Light
+
+**An accurate counter for a desk or the field**, from 0.2 to 10 µm. A pump and a flow sensor keep the air flow
+steady, and filtered air around the sample keeps it in the middle of the light. Open air goes in through a funnel, or through a
+hose fitting when you connect tubing.
+
+<img src="light/images/closed.png" width="560" alt="The closed Light, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall, next to a soda can">
+
+![Cut through Light's optics block, seen from above, showing the laser, lens, curved mirror, photodiode and beam trap](light/images/light-path.png)
+
+The sampled air flows down, away from you in this cut, as a jet 0.8 mm wide with filtered air around it. That keeps every particle in the
+brightest part of the laser sheet. A curved mirror gathers the scatter onto a photodiode, and a trap absorbs the rest of the
+beam. A second photodiode watches the laser, so that the firmware can keep its brightness steady.
+
+It gives counts by size, the signal of every particle on request, and temperature, humidity and air pressure. It runs from
+USB-C, also from a power bank.
+
+[Light's page](light/README.md) · [3D model and building steps](light/cad/README.md) · [circuit boards](electronics/README.md) ·
+[firmware](firmware/README.md) · [parts list](light/bom/README.md)
+
+## OpenOPC Trio
+
+**A research instrument with three lasers in a row**, green, red and violet, for particles down to 0.15 µm and smaller. It sizes each particle in
+two independent ways, and collects clues about what the particle is made of.
+
+<img src="trio/images/closed.png" width="420" alt="The closed Trio, a black box with the air inlet on top">
+
+![Cut through Trio's optics, seen from above: three lasers, four mirrors, two lenses, the crossing point and six light sensors](trio/images/light-path.png)
+
+A pump pulls the air through a tiny nozzle at 80 m/s, into the page in this cut. Each particle crosses the three laser sheets one after the other, 0.2 mm
+apart. Six sensors look from different angles, so every particle leaves a pattern of brightness over angle and colour.
+That pattern depends on its size and its material. Heavy or large particles also lag behind the fast air, so the time from the first laser to
+the last gives a second size.
+
+It is designed to keep the signals of every particle, for machine learning.
+
+[Trio's page](trio/README.md) · [3D model](trio/cad/openopc_trio.step) · [building steps](trio/cad/README.md) ·
+[counting code](trio/firmware/README.md) · [parts list](trio/parts.csv)
+
+## What the four share
+
+**One size test.** Every size range and accuracy on this page comes from the [same test](checks/sizing/SIZING.md), with the same particles, the same
+air and the same rules. The [results](checks/sizing/results/README.md) stand side by side.
+
+**Tests of the drawings and circuits.** The scripts in [`checks/`](checks/README.md) read the 3D models, the circuits and the firmware's own code. They
+look for parts that collide, screws that no key can reach and walls that are too weak. They follow the scattered light through the drawn parts, work out
+the heat, and break one electronic part at a time to see whether the laser still stays off with the cover open.
+
+**Firmware.** Nano, Micro and Light use the same code to find and size particles, and each adds its own laser control, air flow and
+commands. You can [try Light's program on a computer](firmware/README.md#try-it-without-a-board), without a board.
+
+**Boards.** All boards are drawn in KiCad 9. Nano and Micro follow Light's laser circuit, in which switches under the cover cut the laser's power when it opens.
+
+**Look.** Four black boxes with the same corners and lettering.
+
+## Build one
+
+1. Choose an instrument from the table and read its page.
+2. Work through the [laser safety checklist](SAFETY.md). All four have a laser that can injure an eye when the box is open.
+3. Get the parts and the circuit boards, and print the housing, or have it machined for Trio.
+4. Follow the building steps on the instrument's page. Test the electronics with a resistor in place of the laser first.
+5. Aim and focus the laser, then calibrate the air flow with a flow meter and the sizes with particles of known size.
+
+## Join in
+
+Questions, ideas and corrections are welcome as [issues](https://github.com/bochens/open-opc/issues), and changes as pull requests. Photos and
+measurements from your own build help most of all.
+
+- If you change a housing, run `checks/mechanical.py` on it.
+- If you change the light, the air or the electronics, run the [size test](checks/sizing/SIZING.md) again and quote its numbers.
+- If you change a laser circuit or anything that keeps light inside, say so in the pull request, because it needs a new safety check.
+
+## Folders
+
+| Folder | What is in it |
 | --- | --- |
-| Size range | 0.2 to 10 µm. By calculation, half of ordinary outdoor particles are still counted at 0.18 µm. |
-| Sample flow | 1 cm³/s, measured to within 5% |
-| Concentration | up to about 600 particles/cm³ |
-| Parts cost, without the assembled board | about $517 for the first one |
-
-## What is here
-
-- `light/`: everything that belongs to OpenOPC Light only
-  - `cad/`: 3D model of the whole instrument, as STEP and editable source, with printing and
-    assembly steps in its [README](light/cad/README.md)
-  - `bom/`: [parts list](light/bom/README.md) with prices from December 2026
-  - `analysis/`: calculations for the light, signal, noise, air, heat and laser safety, with their
-    output. `instrument_model.py` estimates the whole instrument and makes the pulse height
-    table used by the firmware
-- `micro/`: OpenOPC Micro: 3D model, boards, firmware, calculations and parts list
-- `nano/`: OpenOPC Nano: 3D model, board, firmware, calculations and parts list
-- `trio/`: OpenOPC Trio: 3D model, counting code, calculations and parts list
-- `electronics/`: KiCad detector board and main board for Light, see its
-  [README](electronics/README.md)
-- `checks/`: independent tests of the drawings, circuits and firmware, see
-  [checks/README.md](checks/README.md)
-- `firmware/`: program for Light's main board, see its [README](firmware/README.md)
-
-### Run the model
-
-The scripts in `light/analysis/` need Python 3.12 or newer with numpy. The scattering
-scripts, `feasibility.py` and `instrument_model.py`, also need the
-`sizedistmerge` package, and `instrument_model.py` needs miepython. Each script's
-saved output is next to it.
-
-```sh
-python light/analysis/instrument_model.py   # a few minutes
-```
+| [`nano/`](nano/README.md), [`micro/`](micro/README.md), [`trio/`](trio/README.md) | that instrument's own files: 3D model, calculations, code, boards and parts list |
+| [`light/`](light/README.md) | Light's 3D model, calculations and parts list |
+| [`electronics/`](electronics/README.md) | Light's detector board and main board, whose circuits the others reuse |
+| [`firmware/`](firmware/README.md) | Light's program, with the counting code that Nano and Micro share |
+| [`checks/`](checks/README.md) | tests for all four |
 
 ## Safety
 
-Light's laser is class 3B. Work through the [laser safety checklist](SAFETY.md) before you
-connect it. The checklist also lists free laser safety courses, and says where the steps for the
-other three instruments are.
+Treat the lasers in all four as class 3B. The [laser safety checklist](SAFETY.md) lists free courses and the steps before a laser is connected, and says
+where to find the steps for each instrument.
 
 ## Licence
 
