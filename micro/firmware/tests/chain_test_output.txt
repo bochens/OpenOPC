@@ -1,9 +1,9 @@
-1. What the sensor board does to a flash of 1.2 um beads
-   1.9 m/s: height 1.070 of the real one, air speed from the flash length 1.001 of the real one  ok
-   2.7 m/s: height 0.993 of the real one, air speed from the flash length 1.013 of the real one  ok
-   3.8 m/s: height 0.888 of the real one, air speed from the flash length 1.043 of the real one  ok
+1. What the sensor board does to a scatter signal of 1.2 um beads
+   1.9 m/s: height 1.070 of the real one, air speed from the scatter signal length 1.001 of the real one  ok
+   2.7 m/s: height 0.993 of the real one, air speed from the scatter signal length 1.013 of the real one  ok
+   3.8 m/s: height 0.888 of the real one, air speed from the scatter signal length 1.043 of the real one  ok
 
-2. From the most sensitive signal to the others: height read against real height, 10 us flashes
+2. From the most sensitive signal to the others: height read against real height, 10 us scatter signals
         1 nA: 200 of 200 found, height 1.029, spread 7.5%  ok
        10 nA: 200 of 200 found, height 1.002, spread 0.8%  ok
        50 nA: 200 of 200 found, height 1.002, spread 0.2%  ok

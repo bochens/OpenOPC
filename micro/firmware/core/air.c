@@ -6,9 +6,9 @@
  * (area / height), in us squared. From tests/chain_test.py. */
 #define SPREAD 17.0f
 
-void flashes_clear(flashes_t *f) { memset(f, 0, sizeof *f); }
+void scatter_clear(scatter_t *f) { memset(f, 0, sizeof *f); }
 
-void flashes_add(flashes_t *f, float width_us)
+void scatter_add(scatter_t *f, float width_us)
 {
     int i = (int)(width_us / AIR_BIN_US);
     if (i < 0 || i >= AIR_BINS)
@@ -17,7 +17,7 @@ void flashes_add(flashes_t *f, float width_us)
     f->all++;
 }
 
-float flashes_median(const flashes_t *f)
+float scatter_median(const scatter_t *f)
 {
     if (f->all < AIR_LEAST)
         return NAN;

@@ -1,0 +1,11 @@
+partdown 2
+part "Memory card" {
+  bought
+  mass 0.25 g
+  color "#1b1c1f"
+  designation "micro-SD card, 8 GB or more"
+  // Pushed into its socket on the main board. It comes out toward the front with the cover off.
+  sketch plan on xy(17.65) { card = rect(11, 15, center: [-0.65, -17.52], corner: 0.7) }
+  card = extrude(plan, 0.7)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

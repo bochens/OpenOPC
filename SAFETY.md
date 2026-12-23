@@ -17,8 +17,8 @@ This list was written for OpenOPC Light. The other three have their own steps:
 
 | Instrument | Laser | Where its steps are |
 | --- | --- | --- |
-| Nano | red diode, up to 10 mW. Treat an open module as class 3B | [tests before the laser is fitted](nano/README.md#tests-for-builders-before-the-laser-is-fitted) and [firmware checks](nano/firmware/README.md#what-only-the-real-board-can-show) |
-| Micro | red diode, up to 10 mW. Treat an open instrument as class 3B | [tests before the laser is plugged in](micro/README.md#tests-for-builders-before-the-laser-is-plugged-in) and [firmware checks](micro/firmware/README.md#what-only-the-real-board-can-show) |
+| Nano | red diode, up to 10 mW. Treat an open module as class 3B | [tests before the laser is fitted](nano/README.md#tests-for-builders-before-the-laser-is-fitted) and [firmware checks](nano/firmware/README.md#checks-on-a-new-board) |
+| Micro | red diode, up to 10 mW. Treat an open instrument as class 3B | [tests before the laser is plugged in](micro/README.md#tests-for-builders-before-the-laser-is-plugged-in) and [firmware checks](micro/firmware/README.md#checks-on-a-new-board) |
 | Trio | three class 3B lasers: green, red and violet. The violet one, up to 200 mW, looks much dimmer than it is | [rules for the lasers](trio/cad/README.md#rules-for-the-lasers). Its boards and laser firmware are not finished, so it has no complete list yet |
 
 This project checked the housings of all three, and the boards of Nano and Micro, for laser safety on paper.

@@ -30,6 +30,7 @@ bool cover_mid(void);
 void laser_enable(bool on);
 void laser_set(bool connected, float volts);
 void i2c_start(void);
+void board_clock_start(void); /* rtc.c. Once, with the clocks of PWR and RTCAPB on */
 
 void usb_start(void);
 void usb_poll(void);

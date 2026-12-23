@@ -8,7 +8,7 @@
 #define REST_V 1.0f               /* amplifier output in the dark */
 #define HIGH_GAIN 16.0f           /* 1 + R16 / R17 */
 
-#define BINS 7
+#define BINS 4
 #define RESPONSE_POINTS 80        /* in response_table.c */
 
 /* This processor has a third of the memory of Light's. */

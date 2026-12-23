@@ -633,7 +633,7 @@ static void focus_and_test(void)
     /* resistor in place of the laser */
     fresh();
     sim.load = LOAD_RESISTOR;
-    refused("laser test 20", "100 ohm between pads 1 and 2");
+    refused("laser test 20", "100 ohm between pads 2 and 3");
     command("laser test 20 resistor");
     sim_run(6000);
     CHECK_NEAR(sim.current_ma, 20, 0.5);
