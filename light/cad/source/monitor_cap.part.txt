@@ -1,0 +1,19 @@
+partdown 2
+part "Monitor cap" {
+  material "PETG"
+  color "#232528"
+  // why: print in black and solid. It keeps the laser light that passes the photodiode inside, and holds the wires.
+  made by print(walls: 5, infill: 100)
+  // Filled with black silicone and pressed over the photodiode, so at least 1 mm of silicone and 1.6 mm of plastic cover its back.
+  // It reaches at least 3 mm past the photodiode's seat, and also covers the beam trap's clamp screw. The origin is the instrument's origin.
+  sketch shell_plan on xy(13) { shell = rect(16, 15.5, center: [33.5, -1.75], corner: 2.5) }
+  shell = extrude(shell_plan, 4)
+  soft = chamfer(edges(shell.end), 0.8)
+  sketch room_plan on xy(15.4) { room = rect(13, 12.5, center: [33.5, -1.75], corner: 1) }
+  room = cut(room_plan, depth: 2.4)
+  // The left edge rests on the slope of the optics block.
+  sketch slope_plan on xz(10) { slope = polygon([[25, 12.9], [27.4, 12.9], [25, 15.3]]) }
+  slope = cut(slope_plan, depth: 20)
+  frame print_bed = place(shell.end, at: [0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

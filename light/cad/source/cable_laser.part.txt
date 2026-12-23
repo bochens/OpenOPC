@@ -1,0 +1,10 @@
+partdown 2
+part "Laser cable" {
+  mass 1.4 g
+  color "#8d2f2a"
+  bought
+  designation "JST PH plug PHR-6, six wires, 28 AWG, cut 80 mm long"
+  // From LASER, J6, along the top of the board, where a cable tie holds it, then round the front edge of the cooling plate to the laser's pins and to the temperature sensor. Drawn as one round bundle on a path that keeps clear of everything. The origin is the instrument's origin.
+  wires = tube(along: [[-94.75, -22.5, 20.2], [-94.75, -22.5, 23.83], [-97.97, -26.2, 23.5], [-107.79, -26.2, 23.5], [-108.74, -2.0, 0.0], [-105.5, -2.0, 0.0]], d: 3.0, bend: 3)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,7 +1,7 @@
 partdown 2
 part "Inlet collar" {
   material "TPU"
-  color "#5b6c80"
+  color "#161616"
   // why: print in black, because it closes a gap that light could leave by.
   made by print(walls: 3, infill: 100)
   // Soft ring that closes the gap round the inlet to light and dust.

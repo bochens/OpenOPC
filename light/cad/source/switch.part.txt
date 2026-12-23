@@ -14,6 +14,9 @@ part "Cover switch" {
   lever = extrude(lever_plan, 0.3)
   sketch hinge_plan on xy(6) { hinge = rect(0.8, 3.4, center: [6, -2.9]) }
   hinge = extrude(hinge_plan, 1.8)
+  // rough: three terminals, 5.08 apart. The cable is soldered to the common one and the normally open one.
+  sketch terminals_plan on xy(-3.5) { terminals = repeat(rect(0.9, 0.5, center: [0, -2.9]), at: [[-5.08, 0], [0, 0], [5.08, 0]]) }
+  terminals = extrude(terminals_plan, 3.6)
   color plunger "#d9584a"
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

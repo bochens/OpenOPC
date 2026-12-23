@@ -1,0 +1,40 @@
+ok   Beam trap with its glass and strip         
+ok   Clamp screw of the trap                    key has 60 mm or more
+ok   Laser monitor                              
+ok   Monitor cap                                
+ok   Lens tube with its lens                    
+ok   Laser in its sleeve, with the focus wheel  
+ok   Aiming and clamp screws                    key has 60 mm or more
+ok   Spring plungers                            key has 60 mm or more
+ok   Mirror cell with its mirror                
+ok   Mirror cell screws                         key has 60 mm or more
+ok   Detector board                             
+ok   Detector board screws                      key has 60 mm or more
+ok   Inlet nozzle with its steel tube           
+ok   Nozzle screws                              key has 60 mm or more
+ok   Outlet elbow                               
+ok   Outlet screws                              key has 60 mm or more
+ok   Cover and trap switches                    
+ok   Rear cover switch                          
+ok   Optics block, all of the above on it       
+ok   Block screws, from below                   key has 60 mm or more
+ok   Main board                                 
+ok   Lower main board screws, from behind       key has 60 mm or more
+ok   Upper main board screws, from above        key has 60 mm or more
+ok   Cooling strip                              
+ok   Pump, joined to the manifold and its air screw key has 60 mm or more
+ok   Manifold screw, from below                 key has 60 mm or more
+ok   Lower filter                               
+ok   Upper filter                               
+ok   Coiled flow tube                           
+ok   Flow sensor                                
+ok   Cover, with its plate                      
+ok   Inlet collar                               
+ok   Cover screws                               key has 60 mm or more
+     finished, cover off: Aiming screw       at [-86, -10, 10]  key has 60 mm or more
+     finished, cover off: Aiming screw       at [-86, 10, 10]   key has 60 mm or more
+     finished, cover off: Laser clamp screw  at [-68, 0, 11]    key has 60 mm or more
+     finished, cover off: Mirror screw       at [16, 10, 16]    key has 60 mm or more
+     finished, cover off: Mirror screw       at [-16, 10, 16]   key has 60 mm or more
+     finished, cover off: Mirror screw       at [16, 10, -16]   key has 4 mm, then Rotary vane pump
+     finished, cover off: Mirror screw       at [-16, 10, -16]  key has 60 mm or more

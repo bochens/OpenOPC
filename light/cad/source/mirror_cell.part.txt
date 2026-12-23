@@ -1,46 +1,50 @@
 partdown 2
 part "Mirror cell" {
   material "PETG"
-  color "#5b6c80"
+  color "#232528"
   // why: print in black. Orange or pale plastic lets red laser light through.
   made by print(walls: 5, infill: 40)
   or made by machine, material "6061-T6"
-  // It floats 0.8 mm off the block. A spring behind each of its three screws pushes it out against the screw head, so each screw moves its own corner in or out.
-  // The mirror is part of a ball, so tilting the cell by 1 degree works like a sideways shift of 0.25 mm. That replaces sliding it by hand.
-  // The origin is the mirror's vertex. The front of the cell is 5.5 in front of it.
-  // Front layer, with a pocket for each spring.
-  sketch front_plan on xz(5.5) { outline = rect(40, 40, corner: 5) - repeat(circle(d: 5.4), at: [[-15.5, 15.5], [15.5, 15.5], [15.5, -15.5]]) }
-  front = extrude(front_plan, 5.2, down: true)
-  // Floor that the springs push on from one side and the screw heads hold from the other.
-  sketch plate_plan on xz(0.3) { outline = rect(40, 40, corner: 5) - repeat(circle(d: 3.6), at: [[-15.5, 15.5], [15.5, 15.5], [15.5, -15.5]]) }
-  plate = extrude(plate_plan, 3, down: true)
+  // It rests on O-rings at its four corners and four screws hold it down, so tightening or loosening the screws tilts the mirror. Published particle spectrometers hold their mirror the same way.
+  // The rubber also grips the cell, so it can't slide while a screw is turned. The origin is the mirror's vertex. The front of the cell is 5 in front of it.
+  // Front layer, with a pocket at each corner for three stacked O-rings.
+  sketch front_plan on xz(5) { outline = rect(40.4, 40.4, corner: 3) - repeat(circle(d: 7.6), at: [[-15.5, 15.5], [15.5, 15.5], [15.5, -15.5], [-15.5, -15.5]]) }
+  front = extrude(front_plan, 3.2, down: true)
+  // Middle layer between the O-rings and the screw heads.
+  sketch plate_plan on xz(1.8) { outline = rect(40.4, 40.4, corner: 3) - repeat(circle(d: 3.7), at: [[-15.5, 15.5], [15.5, 15.5], [15.5, -15.5], [-15.5, -15.5]]) }
+  plate = extrude(plate_plan, 4.5, down: true)
   // The screw heads sit in deep pockets, so the cell prints flat on its back.
-  sketch cup_plan on xz(-2.7) { cup = rect(40, 40, corner: 5) - repeat(circle(d: 6.6), at: [[-15.5, 15.5], [15.5, 15.5], [15.5, -15.5]]) }
+  sketch cup_plan on xz(-2.7) { cup = rect(40.4, 40.4, corner: 3) - repeat(circle(d: 6.8), at: [[-15.5, 15.5], [15.5, 15.5], [15.5, -15.5], [-15.5, -15.5]]) }
   cup = extrude(cup_plan, 4.8, down: true)
-  // The rim still overlaps the block by 0.6 mm at the widest gap allowed, so light never has a straight way out.
-  // Rim that reaches into the block. It keeps the cell in the middle and stops light at the gap.
-  sketch rim_plan on xz(7.5) { rim = circle(d: 27) }
-  rim = extrude(rim_plan, 3, down: true)
-  // Pocket centres the mirror. The mirror's back rests on the inner edge of the shoulder, which sets the distance from the jet.
-  sketch pocket_plan on xz(7.5) { pocket = circle(d: 25.4) }
-  pocket = cut(pocket_plan, depth: 7.53)
+  // Shallow groove that keeps the sponge ring in place.
+  sketch seat_plan on xz(5) { seat = circle(d: 35) - circle(d: 30.6) }
+  seat = cut(seat_plan, depth: 1)
+  // Rim that reaches 2 mm into the block with 0.7 mm of room all round, so it can tilt without touching. It stops light at the gap.
+  sketch rim_plan on xz(8.3) { rim = circle(d: 27.4) }
+  rim = extrude(rim_plan, 4, down: true)
+  // The maker allows the mirror to be 24.5 to 25.5 across, so centre it in the pocket by eye before the glue sets. The screws take out what is left. The mirror's back rests on the inner edge of the shoulder, which sets the distance from the jet.
+  sketch pocket_plan on xz(8.3) { pocket = circle(d: 25.7) }
+  pocket = cut(pocket_plan, depth: 8.33)
   // Room for the bulge on the back of the mirror.
-  sketch relief_plan on xz(7.5) { relief = circle(d: 21) }
-  relief = cut(relief_plan, depth: 12.2)
-  // Names of the three corners.
+  sketch relief_plan on xz(8.3) { relief = circle(d: 21) }
+  relief = cut(relief_plan, depth: 13)
+  // Numbers of the four screws, read from behind, where +X is on the left.
   sketch names_plan on cup.end {
-    fixed_corner = text("FIXED", height: 3, font: bold, at: [14, 8], align: center)
-    left_right = text("L - R", height: 3, font: bold, at: [-15, 8], align: center)
-    up_down = text("U - D", height: 3, font: bold, at: [14.5, -11], align: center)
+    one = text("1", height: 4, font: bold, at: [-15.5, 7.5], align: center)
+    two = text("2", height: 4, font: bold, at: [15.5, 7.5], align: center)
+    three = text("3", height: 4, font: bold, at: [-15.5, -7.5], align: center)
+    four = text("4", height: 4, font: bold, at: [15.5, -7.5], align: center)
   }
   names_text = cut(names_plan, depth: 0.5)
   color names_text "#f3efe6"
-  frame fixed_head = place(origin: [15.5, 2.7, 15.5], z: [0, 1, 0], x: [1, 0, 0])
-  frame left_right_head = place(origin: [-15.5, 2.7, 15.5], z: [0, 1, 0], x: [1, 0, 0])
-  frame up_down_head = place(origin: [15.5, 2.7, -15.5], z: [0, 1, 0], x: [1, 0, 0])
-  frame fixed_spring = place(origin: [15.5, -0.3, 15.5], z: [0, -1, 0], x: [1, 0, 0])
-  frame left_right_spring = place(origin: [-15.5, -0.3, 15.5], z: [0, -1, 0], x: [1, 0, 0])
-  frame up_down_spring = place(origin: [15.5, -0.3, -15.5], z: [0, -1, 0], x: [1, 0, 0])
+  frame head_1 = place(origin: [15.5, 2.7, 15.5], z: [0, 1, 0], x: [1, 0, 0])
+  frame head_2 = place(origin: [-15.5, 2.7, 15.5], z: [0, 1, 0], x: [1, 0, 0])
+  frame head_3 = place(origin: [15.5, 2.7, -15.5], z: [0, 1, 0], x: [1, 0, 0])
+  frame head_4 = place(origin: [-15.5, 2.7, -15.5], z: [0, 1, 0], x: [1, 0, 0])
+  frame rings_1 = place(origin: [15.5, -1.8, 15.5], z: [0, -1, 0], x: [1, 0, 0])
+  frame rings_2 = place(origin: [-15.5, -1.8, 15.5], z: [0, -1, 0], x: [1, 0, 0])
+  frame rings_3 = place(origin: [15.5, -1.8, -15.5], z: [0, -1, 0], x: [1, 0, 0])
+  frame rings_4 = place(origin: [-15.5, -1.8, -15.5], z: [0, -1, 0], x: [1, 0, 0])
   frame print_bed = place(cup.end, at: [0, 0])
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

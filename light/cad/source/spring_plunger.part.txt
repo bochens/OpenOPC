@@ -1,0 +1,16 @@
+partdown 2
+part "Spring plunger, M4 x 15" {
+  material "Steel" (density: 0.00785 g/mm3)
+  color "#8d9399"
+  bought
+  designation "Spring plunger M4 x 15 with plastic bolt, 1.5 mm stroke, 4.5 to 16 N"
+  // The bolt is drawn pushed in by 0.75 mm, half its stroke. The origin is the bolt's tip, and the body points up.
+  sketch bolt_plan on xy { bolt = circle(d: 1.5) }
+  bolt = extrude(bolt_plan, 1.25)
+  sketch body_plan on xy(0.75) { body = circle(d: 3.9) }
+  body = extrude(body_plan, 15)
+  color bolt "#efece4"
+  sketch slot_plan on body.end { slot = rect(5, 0.6) }
+  slot = cut(slot_plan, depth: 1)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

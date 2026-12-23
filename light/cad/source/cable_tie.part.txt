@@ -1,0 +1,16 @@
+partdown 2
+part "Cable tie" {
+  mass 0.3 g
+  material "Nylon"
+  color "#3b3e44"
+  bought
+  designation "Cable tie, 2.5 mm wide, 1.1 mm thick, about 100 mm long"
+  // Drawn closed, with its end cut off. The loop lies in the plane of x and y and is centred on the origin. Its head sits on the side of positive x.
+  param deep: length = 6 in 3..15 "Room inside the loop, along x"
+  param high: length = 4.2 in 2..10 "Room inside the loop, along y"
+  sketch loop_plan on xy(-1.25) { loop = rect(deep + 2.2, high + 2.2, corner: 1.2) - rect(deep, high) }
+  loop = extrude(loop_plan, 2.5)
+  sketch head_plan on xy(-2) { head = rect(3, 4, center: [deep / 2 + 1.5, 0]) }
+  head = extrude(head_plan, 4)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

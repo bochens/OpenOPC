@@ -1,7 +1,7 @@
 partdown 2
 part "Base" {
   material "PETG"
-  color "#6b7078"
+  color "#26282b"
   made by print(walls: 4, infill: 25)
   or made by print(process: "SLS"), material "PA12"
   // The origin is where the air jet crosses the light, 38 above this floor.
@@ -41,7 +41,7 @@ part "Base" {
   board_holes = hole(bosses.end, at: [[107, -25], [33, -25], [107, 15], [33, 15]], d: 2.6)
 
   // Post for the cover switch.
-  sketch post_plan on xy(f) { post = rect(18, 4.4, center: [-86.5, 47.1]) + rect(3, 8, center: [-94, 45.5]) }
+  sketch post_plan on xy(f) { post = rect(16.2, 4.4, center: [-87.4, 47.1]) + rect(3, 8, center: [-94, 45.5]) }
   post = extrude(post_plan, floor_z + 35)
   // Upright slots let the switch slide, so it can be set to open as soon as the cover lifts. M2 nuts sit in the grooves behind.
   sketch switch_slots_plan on xz(-36) { slots = repeat(slot(from: [0, 27.2], to: [0, 30.3], width: 2.2), at: [[-89.25, 0], [-82.75, 0]]) }
@@ -66,20 +66,17 @@ part "Base" {
   // Spool for the flow tube, standing over the pump. The coil drops onto its shelf and the pressure sensor lies on top.
   sketch spool_plan on xy(f - 0.5) { spool = circle(d: 29.4, center: [37.4, 31.4]) }
   spool = extrude(spool_plan, floor_z + 14.5)
-  sketch shelf_plan on xy(-13.4) { shelf = circle(d: 34.2, center: [37.4, 31.4]) }
+  sketch shelf_plan on xy(-13.4) { shelf = circle(d: 34.2, center: [37.4, 31.4]) - rect(6, 40, center: [19.1, 31.4]) }
   shelf = extrude(shelf_plan, 2)
   // Wider foot under the spool, round the pump.
-  sketch spool_foot_plan on xy(f - 0.5) { spool_foot = rect(28, 26, center: [40, 35.2]) }
+  sketch spool_foot_plan on xy(f - 0.5) { spool_foot = rect(30, 26, center: [39, 35.2]) }
   spool_foot = extrude(spool_foot_plan, 27.1)
-  // Clear the block's foot.
-  sketch notch_plan on xy(f + 4.5) { notch = polygon([[33, 10], [50.3, 10], [50.3, 21.6], [33, 21.6]]) }
-  notch = cut(notch_plan, depth: 4.5)
   // Tray for the pump's head, lined with 0.5 mm foam to keep vibration away from the optics.
   sketch tray_plan on xy(f - 0.5) { tray = rect(16, 26, center: [18, 35.5]) }
   tray = extrude(tray_plan, 10.5)
   // Tunnel through both, wide for the pump's head and narrow for its motor. It stops short of the lip, which must stay whole to keep light in.
-  // The pump goes in from the left, motor first, before the manifold and filters: lift it 3 over the cradle, then set it down.
-  sketch head_room_plan on yz(30) { head_room = polygon([[24.2, f + 1], [46.8, f + 1], [46.8, f + 22.5], [42.8, f + 26], [28.2, f + 26], [24.2, f + 22.5]]) }
+  // The pump goes in before the filters: join it to the manifold, set both down on the left and slide them straight in, motor first.
+  sketch head_room_plan on yz(30) { head_room = polygon([[24.2, f + 1], [46.8, f + 1], [46.8, f + 22.5], [42.9, f + 24.4], [28.1, f + 24.4], [24.2, f + 22.5]]) }
   head_room = cut(head_room_plan, depth: 22)
   sketch motor_room_plan on yz(55.4) { motor_room = rect(19.6, 14, center: [35.5, f + 8]) + circle(d: 19.6, center: [35.5, f + 14.5]) }
   motor_room = cut(motor_room_plan, depth: 26)
@@ -95,6 +92,9 @@ part "Base" {
     walls = rect(23.4, 27.3, center: [-12.5, 35.45]) - rect(19.4, 23.3, center: [-12.5, 35.45])
   }
   manifold_cradle = extrude(cradle_m_plan, 4.9)
+  // Only the two rails stay, so the pump and the manifold can slide in together.
+  sketch cradle_gap_plan on xy(f + 5) { cradle_gap = rect(26, 23.3, center: [-12.5, 35.45]) }
+  cradle_gap = cut(cradle_gap_plan, depth: 5)
 
   // Stand for the two filters, one above the other. They go in from the back, and a cable tie through the small holes holds each.
   // The seats hold the 25.4 body by its middle, so a longer filter fits too.
@@ -108,20 +108,46 @@ part "Base" {
   sketch stand_back_plan on xy(f - 0.5) { stand_back = rect(12, 2.5, center: [-53, 14.75]) }
   stand_back = extrude(stand_back_plan, 78.5)
 
+  // Two clips hold the laser monitor's cable to the floor. Press it in from above.
+  sketch clips_plan on xy(f - 0.5) { clips = repeat(rect(6, 1.4), at: [[18, -16.95], [18, -13.05], [-10, -16.95], [-10, -13.05]]) }
+  cable_clips = extrude(clips_plan, 4.5)
+  sketch clip_lips_plan on xy(f + 2.8) { lips = repeat(rect(6, 0.5), at: [[18, -16.05], [18, -13.95], [-10, -16.05], [-10, -13.95]]) }
+  cable_clip_lips = extrude(clip_lips_plan, 1.2)
+
   // Four screws come up through the floor into the optics block. Everything else is printed in or tied down.
-  mount_holes = hole(plate.bottom, at: [[-84, 17], [-84, -17], [41, 17], [41, -17]], d: 3.4)
+  mount_holes = hole(plate.bottom, at: [[-84, 17], [-84, -17], [42, 8], [42, -8]], d: 3.4)
   // One more holds the air manifold.
   manifold_hole = hole(plate.bottom, at: [[-12.25, -32]], d: 3.4)
   // Floor slots let air out toward the table, never straight toward an eye.
   sketch vent_plan on xy(f) { slots = repeat(slot(from: [0, -40], to: [0, -24], width: 2.4), at: row(from: [-50, 32], to: [-22, 32], count: 8)) }
   vents = cut(vent_plan, depth: 4)
+  // Places to tie down the cables with 2.5 mm cable ties, so no wire can rub on metal or pull on its plug.
+  // Laser cable: a tab on top of the board's frame.
+  sketch laser_tie_plan on xy(18.5) { tab = rect(5, 2.6, center: [-102.3, -29.1]) }
+  laser_tie = extrude(laser_tie_plan, 10)
+  sketch laser_tie_slots on xz(40) { slots = repeat(rect(3, 1.6), at: [[-102.3, 20.9], [-102.3, 26.1]]) }
+  laser_tie_holes = cut(laser_tie_slots, depth: 20)
+  // Trap switch cable and front cover switch cable: a tab beside their post.
+  sketch front_tie_plan on xy(f) { tab = rect(6, 2.4, center: [31, -22.7]) }
+  front_tie = extrude(front_tie_plan, floor_z + 24)
+  sketch front_tie_slots on xz(40) { slots = repeat(rect(3, 1.6), at: [[30.5, 0.9], [30.5, 5.1], [30.5, 14.9], [30.5, 19.1]]) }
+  front_tie_holes = cut(front_tie_slots, depth: 22)
+  // Rear cover switch cable: on the rear post, with the stiffening rib cut short there and a groove behind for the tie.
+  sketch rear_rib_plan on xy(35) { rib_top = rect(3.2, 3.5, center: [-94, 43.15]) }
+  rear_rib_cut = cut(rear_rib_plan, depth: 26)
+  sketch rear_tie_slots on xz(-35) { slots = repeat(rect(3, 1.6), at: [[-93, 13.4], [-93, 18.6]]) }
+  rear_tie_holes = cut(rear_tie_slots, depth: 20)
+  sketch rear_tie_groove_plan on xz(-47.8) { groove = rect(3, 6.8, center: [-93, 16]) }
+  rear_tie_groove = cut(rear_tie_groove_plan, depth: 3)
   // Cover screws go in from the sides.
   frame left_side = place(origin: [-111.7, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
   frame right_side = place(origin: [58.2, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
   left_holes = hole(left_side, at: [[20, f + 3.5], [-8, f + 3.5]], d: 4, depth: 7)
-  right_holes = hole(right_side, at: [[-21.5, f + 3.5], [10, f + 3.5]], d: 4, depth: 7)
+  right_holes = hole(right_side, at: [[-21.5, f + 3.5], [10, f + 3.5]], d: 4, depth: 6)
   // Shallow seats for four rubber feet.
   foot_holes = hole(plate.bottom, at: grid(center: [-26.75, -9], count: [2, 2], step: [148, 68]), d: 14.2, depth: 0.8)
+  // Two more feet carry the optics block's own feet from below, so the floor hardly bends if the instrument is dropped. They sit 0.2 mm deeper, so it doesn't rock.
+  mid_foot_holes = hole(plate.bottom, at: [[-84, 0], [30, 0]], d: 14.2, depth: 1)
   frame foot_seats = axis(foot_holes, at: plate.bottom)
   frame mount_seats = axis(mount_holes, at: plate.bottom)
   frame manifold_seat = axis(manifold_hole, at: plate.bottom)

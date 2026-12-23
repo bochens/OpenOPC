@@ -1,10 +1,27 @@
 partdown 2
 part "Laser monitor photodiode" {
   mass 0.1 g
-  color "#8a4b4b"
+  color "#c9d3cf"
   bought
   designation "BPW34"
-  sketch body_plan on xy(10.05) { body = rect(5.4, 4.3, center: [32, 0]) }
-  body = extrude(body_plan, 3.2)
+  // Clear plastic body, face down on the block, so its face looks at the glass in the beam trap. The origin is the instrument's origin.
+  // The maker gives 5.4 x 4.3 x 3.2 overall. The body's own thickness, the depth of the chip and the shape of the leads follow another maker's drawing of the same type.
+  sketch body_plan on xy(10.05) { body = rect(4.5, 4.3, center: [32, 0]) }
+  body = extrude(body_plan, 2.2)
+  soft = chamfer(edges(body.end), 0.25)
+  // The light-sensitive square, 2.65 x 2.65. It is really 0.5 mm under the clear face.
+  sketch chip_plan on xy(10.15) { chip = rect(2.65, 2.65, center: [32, 0]) }
+  chip = cut(chip_plan, depth: 0.1)
+  color chip "#2c3350"
+  // Two leads, 5.08 apart, cut to 2 mm behind the body. The wide part is the shoulder that would rest on a circuit board.
+  sketch arms_plan on xy(10.7) { arms = rect(5.4, 1.6, center: [32, 0]) - rect(4.4, 3, center: [32, 0]) }
+  arms = extrude(arms_plan, 0.3)
+  sketch shoulders_plan on xy(10.7) { shoulders = rect(5.4, 1.6, center: [32, 0]) - rect(4.8, 3, center: [32, 0]) }
+  shoulders = extrude(shoulders_plan, 2.55)
+  sketch legs_plan on xy(13.2) { legs = rect(5.4, 0.5, center: [32, 0]) - rect(4.8, 3, center: [32, 0]) }
+  legs = extrude(legs_plan, 1.05)
+  color arms "#c4c8cc"
+  color shoulders "#c4c8cc"
+  color legs "#c4c8cc"
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

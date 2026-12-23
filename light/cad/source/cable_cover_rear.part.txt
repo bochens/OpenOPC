@@ -1,0 +1,10 @@
+partdown 2
+part "Rear cover switch cable" {
+  mass 0.7 g
+  color "#5b5f66"
+  bought
+  designation "JST GH plug GHR-02V-S, two wires, 28 AWG, cut 130 mm long"
+  // From COVER REAR, J10, up between the cooling plate and the optics block, clear of the two aiming screws, to the switch at the back. A cable tie holds it to the rear post. Drawn as one round bundle on a path that keeps clear of everything. The origin is the instrument's origin.
+  wires = tube(along: [[-90.65, -17.8, 4.8], [-90.65, -15.4, 4.8], [-97.21, -14.13, 11.39], [-97.53, 2.32, 16.34], [-97.9, 43.9, 16.0], [-89.06, 43.9, 16.0], [-87.94, 42.76, 16.91], [-86.0, 42.0, 17.9], [-86.0, 42.0, 23.5]], d: 1.8, bend: 2)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

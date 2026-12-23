@@ -1,0 +1,10 @@
+partdown 2
+part "Air bottle lid" {
+  material "Black resin" (density: 0.00118 g/mm3)
+  color "#1b1c1f"
+  made by print(process: "SLA")
+  // Closes the back of the air bottle in the manifold. Glue it on with epoxy all the way round. The origin is the manifold's origin.
+  sketch lid_plan on xz(-46) { lid = rect(15.5, 52.7, center: [-4.75, 43.65]) + rect(7, 23, center: [-15.5, 38]) + rect(9.5, 18.5, center: [7.25, 32.75]) }
+  lid = extrude(lid_plan, 2, down: true)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

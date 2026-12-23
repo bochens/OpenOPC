@@ -1,12 +1,12 @@
 1. Pump: 5 mbar across it with one DIF-MN50 on each side (limit for long running 25), 17% of full speed
    Pulses: swing of the air through the laser, percent of its mean (sample tube alone in brackets)
    swing of the air the vanes move                  25 a second     50 a second    100 a second    200 a second
-   5%, as designed                                   5.0 ( 3.5)      5.1 ( 3.8)      6.8 (12.5)      5.2 ( 7.9)
-   5%, with a 30 cm3 bottle on each side             3.3 ( 3.8)      2.0 ( 2.2)      1.3 ( 1.9)      0.7 ( 1.0)
-   10%, as designed                                 10.0 ( 6.9)     10.2 ( 7.6)     13.6 (25.1)     10.4 (15.8)
-   10%, with a 30 cm3 bottle on each side            6.5 ( 7.5)      3.9 ( 4.4)      2.6 ( 3.8)      1.3 ( 2.0)
-   20%, as designed                                 20.1 (13.9)     20.4 (15.1)     27.2 (50.1)     20.8 (31.6)
-   20%, with a 30 cm3 bottle on each side           13.1 (15.1)      7.9 ( 8.7)      5.1 ( 7.7)      2.6 ( 4.0)
+   5%, as designed                                   5.0 ( 3.8)      5.0 ( 3.5)      6.6 (11.6)      4.4 ( 6.6)
+   5%, with a 30 cm3 bottle on each side             3.2 ( 3.8)      1.9 ( 2.1)      1.2 ( 1.8)      0.6 ( 0.9)
+   10%, as designed                                  9.9 ( 7.5)     10.1 ( 6.9)     13.2 (23.1)      8.7 (13.3)
+   10%, with a 30 cm3 bottle on each side            6.5 ( 7.6)      3.9 ( 4.2)      2.5 ( 3.6)      1.1 ( 1.7)
+   20%, as designed                                 19.9 (15.1)     20.2 (13.8)     26.4 (46.2)     17.5 (26.6)
+   20%, with a 30 cm3 bottle on each side           12.9 (15.3)      7.8 ( 8.5)      5.0 ( 7.2)      2.2 ( 3.4)
    The maker calls the pump pulsation free and gives no pulse rate, so both must be measured.
 
 2. Leaks into the light chamber, which sits about 6 Pa below room pressure
@@ -25,10 +25,7 @@
    20 K warmer: mirror distance grows 17 um, lens to jet 59 um
    top 5 K warmer than bottom: line moves 28 um up or down at the jet
 
-5. Print tolerances: share of mirror light on the photodiode, 200 random layouts
-   printed as is, 0.25 mm spread                   perfect 84%, typical 81%, worst 1 in 20 36%
-   after setting the cell with its screws, 0.1 mm  perfect 84%, typical 85%, worst 1 in 20 80%
-   one turn of the left-right or up-down screw moves the ball's centre 0.23 mm; the gap allows about +-0.23 mm
+5. Mirror out of place: share of its light on the photodiode
    ball's centre off to one side:  0.0 mm 84%, 0.1 mm 84%, 0.2 mm 81%, 0.3 mm 69%, 0.5 mm 35%
    mirror too near or too far:     -0.50 mm 80%, -0.25 mm 84%, +0.00 mm 84%, +0.25 mm 84%, +0.50 mm 80%
 
@@ -44,4 +41,4 @@
    bore and nozzle hole positions                   0.10
    nozzle clearance in its hole                     0.06
    together, as assembled 0.35. The slanted screws are there to bring it within 0.1.
-   screws can move the light about +-1.0 mm at the jet; 1/16 turn moves it 0.11 mm
+   1 degree of tilt moves the light 1.2 mm sideways or 0.9 mm up; 1/16 turn of one screw moves it 0.08 and 0.06 mm

@@ -34,7 +34,7 @@ def tube(length, bore):
 def pump_point():
     """Pressure across the pump in Pa, air its vanes move in m3/s, and share of full speed."""
     q = SAMPLE + CLEAN
-    pressure = 2 * FILTER * q + tube(600, 1.6)[0] * SAMPLE + chamber_suction()
+    pressure = 2 * FILTER * q + tube(600, 1.68)[0] * SAMPLE + chamber_suction()
     moved = q + pressure / PUMP_LEAK
     return pressure, moved, moved / PUMP_FREE
 
@@ -47,8 +47,8 @@ def ripple(freq, pump_ripple, room=3.0):
     """
     s = 2j * np.pi * freq
     inlet_r, inlet_l = tube(40, 2.16)
-    jacket_r, jacket_l = tube(80, 3.0)
-    flow_tube_r, flow_tube_l = tube(600, 1.6)
+    jacket_r, jacket_l = tube(35, 2.6)          # hose and channels from the manifold to the nozzle
+    flow_tube_r, flow_tube_l = tube(600, 1.68)
     y_in = 1 / (inlet_r + s * inlet_l)
     y_jacket = 1 / (jacket_r + 60 / CLEAN + s * jacket_l)                 # clean-air screw drops about 60 Pa
     links = [(0, 1, 1 / FILTER), (1, 2, 1 / PUMP_LEAK), (2, 3, 1 / FILTER), (3, 0, y_jacket)]
@@ -140,18 +140,9 @@ if __name__ == "__main__":
     bend = cte * 5 / 26
     print("   top 5 K warmer than bottom: line moves %.0f um up or down at the jet" % (1e3 * (bend * 25 * 50 + 0.5 * bend * 49**2)))
 
-    print("\n5. Print tolerances: share of mirror light on the photodiode, 200 random layouts")
-    rng = np.random.default_rng(2)
-    base = share(n=20000)
-    for name, side, vert in (("printed as is, 0.25 mm spread", 0.25, 0.25), ("after setting the cell with its screws, 0.1 mm", 0.1, 0.1)):
-        got = [share(vertex=14.3 + rng.normal(0, vert * 0.6), side=rng.normal(0, side), detector=17 + rng.normal(0, 0.2), n=4000)
-               for _ in range(200)]
-        print("   %-47s perfect %.0f%%, typical %.0f%%, worst 1 in 20 %.0f%%" % (name, base, np.median(got), np.percentile(got, 5)))
-
-    # The mirror is part of a ball, so only the place of the ball's centre matters. The cell tilts about its fixed corner.
-    pitch, span, arm = 0.5, 31.0, 14.3                                    # screw pitch, screw spacing, pivot to the ball's centre, mm
-    print("   one turn of the left-right or up-down screw moves the ball's centre %.2f mm; the gap allows about +-%.2f mm"
-          % (pitch / span * arm, 0.5 / span * arm))
+    print("\n5. Mirror out of place: share of its light on the photodiode")
+    # The mirror is part of a ball, so only the place of the ball's centre matters. alignment_budget.py works out how
+    # far off it can be after printing, and whether the screws can bring it back.
     print("   ball's centre off to one side:  " + ", ".join("%.1f mm %.0f%%" % (x, share(side=x)) for x in (0, 0.1, 0.2, 0.3, 0.5)))
     print("   mirror too near or too far:     " + ", ".join("%+.2f mm %.0f%%" % (x, share(vertex=14.3 + x)) for x in (-0.5, -0.25, 0, 0.25, 0.5)))
 
@@ -169,5 +160,8 @@ if __name__ == "__main__":
     for k, v in parts.items():
         print("   %-48s %.2f" % (k, v))
     print("   together, as assembled %.2f. The slanted screws are there to bring it within 0.1." % np.sqrt(sum(v**2 for v in parts.values())))
-    clear = 0.3
-    print("   screws can move the light about +-%.1f mm at the jet; 1/16 turn moves it %.2f mm" % (clear / 19.5 * 66.5, 0.5 / 16 * 66.5 / 19.5))
+    # The sleeve turns about its front ring, 68 mm before the jet. The screws press on it 18 mm behind that. The lens works 50 mm before the jet.
+    # The movement was tested in the 3D model to 1 degree every way (light/cad/tools/laser_aim_motion.py).
+    turn = 0.5 / 16 / 18 / np.sqrt(2)
+    print("   1 degree of tilt moves the light %.1f mm sideways or %.1f mm up; 1/16 turn of one screw moves it %.2f and %.2f mm"
+          % (68 * np.radians(1), 50 * np.radians(1), 68 * turn, 50 * turn))

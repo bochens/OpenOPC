@@ -1,7 +1,7 @@
 partdown 2
 part "Outlet elbow" {
   material "Black resin" (density: 0.00118 g/mm3)
-  color "#5b6c80"
+  color "#1b1c1f"
   // why: resin printing makes the thin tip and the elbow in one airtight piece. Use black, because pale resin lets red laser light through.
   made by print(process: "SLA")
   or made by machine, material "6061-T6"
@@ -9,9 +9,9 @@ part "Outlet elbow" {
   sketch body_half on xz { half = polygon([[0, -tip_z], [1.7, -tip_z], [1.7, -11.5], [3, -13.5], [4.95, -13.5], [4.95, -20], [6.5, -20], [6.5, -34], [5.5, -35], [0, -35]]) }
   body = revolve(body_half, axis: y)
   sketch flange_plan on xy(-23.5) {
-    ears = stroke([[-14.5, -5], [0, 0], [14.5, -5]], width: 9)
-    tip_a = circle(d: 9, center: [-14.5, -5])
-    tip_b = circle(d: 9, center: [14.5, -5])
+    ears = stroke([[-14.5, -7], [0, 0], [14.5, -7]], width: 9)
+    tip_a = circle(d: 9, center: [-14.5, -7])
+    tip_b = circle(d: 9, center: [14.5, -7])
     middle = circle(d: 15.6)
   }
   flange = extrude(flange_plan, 3.5)
@@ -27,7 +27,7 @@ part "Outlet elbow" {
   tip_bore = cut(tip_plan, depth: 22 - tip_z)
   sketch ring_half on xz { groove = rect(2, 2, center: [4.8, -16.8]) }
   ring = cut(ring_half, axis: y)
-  screw_holes = hole(flange.bottom.near([14.5, -5, -23.5]), at: [[-14.5, 5], [14.5, 5]], d: 3.4)
-  frame heads = axis(screw_holes, at: flange.bottom.near([14.5, -5, -23.5]))
+  screw_holes = hole(flange.bottom.near([14.5, -7, -23.5]), at: [[-14.5, 7], [14.5, 7]], d: 3.4)
+  frame heads = axis(screw_holes, at: flange.bottom.near([14.5, -7, -23.5]))
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
