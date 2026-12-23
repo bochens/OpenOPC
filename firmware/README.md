@@ -5,8 +5,8 @@ revision 3. It finds the pulses, sizes and counts them, holds the air flow and
 controls the laser. From main board revision 7 on it also saves the results on a
 memory card, with date and time, so that no computer is needed.
 
-So far it is tested on a computer, with signals calculated from the design. On a
-new board, go through [this list](#what-only-the-real-board-can-show) before you
+Its tests run on a computer, with signals calculated from the design. On a
+new board, go through [these checks](#checks-on-a-new-board) before you
 connect a laser. The code does not replace the cover switches or the hardware
 current limit.
 
@@ -268,7 +268,7 @@ signals (noise 0.23 nA, pulses of 5.2 nA at 0.3 µm). They are not measurements.
 - The program takes 92 KB of the 124 KB set aside for it and 98 of 128 KB of
   main memory.
 
-## What only the real board can show
+## Checks on a new board
 
 Do these in order. Steps 1 to 6 need no laser.
 
@@ -312,8 +312,8 @@ Do these in order. Steps 1 to 6 need no laser.
    cover switch closed while the other opens. `laser test` must then refuse,
    also after a RESET and after unplugging USB, until both have opened.
    Then, with nothing on J6, cut the power many times during `save`. The board
-   must start every time. A write that was cut off can leave a page the chip
-   can't read, and the code that handles this has never run.
+   must start every time, with the last settings that were saved or with the
+   defaults. A write that was cut off can leave a page the chip can't read.
 9. **USB speed.** `pulses raw` in room air: the warnings "pulses lost" and "USB
    too slow" should not appear, and `results_lost` must stay 0.
 10. **Card and clock** (revision 7). `status` must show `"card":"ready"`. Measure for an

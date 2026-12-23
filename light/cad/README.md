@@ -330,6 +330,8 @@ The funnel and the hose fitting swap from outside, with the cover on.
 4. Push your hose onto the 1/4 inch steel tube, or join it with a standard union for 1/4 inch tube. A soft hose of 4.8 mm (3/16 inch) bore
    stretches over it and holds by itself. A hose of 1/4 inch bore needs a clamp.
 5. Plug USB in again only when the fitting or the funnel is fully seated.
+6. Check for leaks. Let the pump run and close the far end of the hose with a finger for a few seconds. The flow reading must fall to
+   nearly zero. If it doesn't, air leaks in, most likely at the soft sleeve.
 
 To make the fitting, cut 24 mm of 1/4 inch stainless tube with a 4.93 mm bore, deburr it and glue it into the socket with epoxy.
 Push a 6.5 mm piece of the 3 mm silicone hose onto the barb inside. All its parts are in `hose_fitting.step`.
@@ -337,6 +339,10 @@ Push a 6.5 mm piece of the 3 mm silicone hose onto the barb inside. All its part
 - Use black, carbon-filled conductive silicone hose. PTFE and PVC hold charge, which pulls particles to the wall. Conductive silicone gives off
   siloxane vapour that can coat particles, so keep it short. The 1/4 inch tube sits in plastic and has no ground wire, so ground the other end of the conductive hose.
 - Never blow pressurised air into the inlet. Let a calibration source overflow through a tee, so that the hose stays at room pressure.
+- Put no filter or dryer in the hose. Anything that holds the air back makes the instrument draw more clean air instead, and then the
+  particles cross the light faster. By calculation, a pull of 0.1 mbar adds 8% to the clean air, and 1 mbar adds 65%. A plain hose
+  1 m long with a 4.9 mm bore pulls only 0.01 mbar. If you can't avoid it, set the clean air screw again with everything connected.
+- A slammed door or a squeeze of the hose spoils less than a tenth of a second of data, by calculation.
 - Keep the hose short and upright. Light draws only 1 cm3/s, so large particles have time to settle in it. For a long line, pull more air through it with a separate pump and sample from a tee.
 
 Share lost, by calculation (`light/analysis/particle_loss.py`):
