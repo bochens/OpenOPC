@@ -72,11 +72,13 @@ start. Opening the host's loop needs nothing afterwards but a new `start`.
 Do this once, at 20 to 25 °C, with the lid closed and **after** the checks 1 to 8 below. Every laser is a little different, so
 the module has to learn its own.
 
+**Lid on and seams sealed. Wear laser glasses for 650 nm, OD 2 or more. Don't look into the inlet, and put nothing shiny in it.**
+
 1. **Start with R36 left empty.** The electronics then allow 22 mA at most.
 2. `laser setup 12`, then 2 mA more at a time. While the laser is on, a new `laser setup` changes the current. Once laser
    light has begun, `status` shows `laser_threshold_ma`, the current at which it began (18.5 mA is typical).
    If there is none at 22 mA, stop, fit 10 kohm as R36, send `set laser_ohm 1304` and go on in steps of 1 mA. If there is
-   none at 25 mA, the laser stops by itself: check the wiring.
+   none at 25 mA, stop: check the wiring.
 3. **Choose R36 for this laser.** The usual light needs 5 mA above the threshold, and a warm laser needs up to 6 mA more. For
    a threshold of 18.5 mA that is 29.5 mA. The limit in mA is 33300 divided by R35 and R36 in parallel, in ohm:
 
@@ -91,6 +93,9 @@ the module has to learn its own.
    Take the power away, fit it, and `set laser_ohm` to the value in the table. **Never fit less than 3.0 kohm.** A laser that begins
    above 22 mA is not used.
 4. `laser setup` again, at the threshold plus 5 mA. Wait 5 s, then `laser store`, `laser off`, `save`.
+
+   Then switch the laser on again (`laser on`) and measure around the module and above the inlet with a laser power meter that
+   reads down to 0.01 mW. **Every reading must be below 0.2 mW.** Until then, keep the glasses on.
 5. `start`. Compare the air through the nozzle with a flow meter and correct `sheet_um`: new value = old value x real flow /
    reported flow. Then `set flow_calibrated 1`.
 6. With calibration spheres, send `set particles 0` and correct `size_scale` until the size is right. Then `set particles 1`,
