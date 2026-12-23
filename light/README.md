@@ -18,7 +18,7 @@ through the USB-C port, from a charger or a power bank. A light in the front win
 | --- | --- |
 | Size range | 0.2 to 10 µm |
 | Smallest size, half of the particles counted | 0.18 µm for ordinary outdoor particles |
-| Size accuracy | within 10% for ordinary outdoor particles |
+| Size accuracy (simulated) | within 10% for ordinary outdoor particles |
 | Two sizes told apart | if one is 1.4 times the other |
 | Concentration | 3% of the particles missed at 1,000 per cm³, 10% at 2,900 per cm³ |
 | Sample | 1 cm³ a second, inside 2 cm³ a second of filtered air |
