@@ -8,7 +8,7 @@ state. Nothing here has been compared with a real instrument yet.
 
 ```sh
 python3 -m venv venv
-venv/bin/pip install numpy scipy matplotlib pillow "cadquery-ocp<8" trimesh manifold3d embreex miepython pyamg pytest
+venv/bin/pip install numpy scipy matplotlib pillow "cadquery-ocp<8" trimesh manifold3d embreex miepython pyamg pymeshfix pytest
 ```
 
 The circuit checks also need `ngspice` and a C compiler. Export a netlist with

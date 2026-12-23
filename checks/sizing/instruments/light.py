@@ -10,7 +10,7 @@ ins.lasers = [dict(name="red", nm=658,
                    power_w=put("laser power at the air", 0.054, "calculated", "62 mW at 130 mA, lenses 0.97 and 0.92, slits 0.98 (slits assumed)", "W"),
                    across_mm=put("light sheet, half across", 1.04, "calculated", "4.02 mm collimator, diode's typical spread", "mm"),
                    thick_um=put("light sheet, half thickness", 18.4, "calculated", "50 mm cylinder lens", "um"))]
-ins.detectors = [dict(name="photodiode", map="light_map.npz",
+ins.detectors = [dict(name="photodiode", map="light_map.npz", stray_traced_w=put("stray light, traced", 0.15e-9, "calculated", "ray trace of the drawn parts with a dusty lens and glass, ../light_stray.py", "W"),
                       amps={"red": put("photodiode", 0.40, "data sheet", "BPW34 curve at 658 nm", "A/W")},
                       rf=put("feedback resistor", 499e3, "drawn", "schematic", "ohm"), cf=put("feedback capacitor", 2e-12, "drawn", "schematic", "F"),
                       cin=put("input capacitance", 48e-12, "data sheet", "BPW34 at 1 V, 38 pF, plus amplifier and board 10 pF", "F"),

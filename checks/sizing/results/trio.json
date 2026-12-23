@@ -4,6 +4,14 @@
   0.15,
   10
  ],
+ "traced_nw": {
+  "violet lens": 0.6,
+  "ring": 5.0,
+  "45 degrees": 5.0,
+  "90 degrees": 5.0,
+  "135 degrees": 5.0,
+  "tilted": 5.0
+ },
  "collected": {
   "violet lens": 0.1643816161058846,
   "ring": 0.007477139305067996,
@@ -1845,6 +1853,20 @@
    "unit": "A",
    "kind": "calculated",
    "why": "94 dB converter"
+  },
+  {
+   "what": "stray light on the violet detector, traced",
+   "value": "6e-10",
+   "unit": "W",
+   "kind": "calculated",
+   "why": "ray trace of the drawn parts"
+  },
+  {
+   "what": "stray light on each other detector, traced",
+   "value": "5e-09",
+   "unit": "W",
+   "kind": "calculated",
+   "why": "ray trace of the drawn parts, largest of the five"
   },
   {
    "what": "violet filter passes",

@@ -49,8 +49,12 @@ four instruments, so each test runs three cases:
 
 The stray light share is what something near the beam scatters evenly in all directions. Each detector gets it in proportion
 to how much of the sphere it sees, just as it does for particle light. So a stronger laser or a wider lens also brings more stray
-light, and no design may choose its own number. For scale, a 0.05 mm speck at the faint edge of a 2 mm wide beam scatters
-roughly 10 millionths. Ray traces of clean drawn parts give far less. They may be shown beside the result, but not used in it.
+light. For scale, a 0.05 mm speck at the faint edge of a 2 mm wide beam scatters roughly 10 millionths.
+
+**A ray trace can make this worse, never better.** Each design traces the stray light in its drawn parts and gives the result as
+`stray_traced_w`. The test then uses the larger of the share above and the trace (three times the trace in the bad case). For a
+photodiode behind lenses or a mirror the trace is usually far lower, because clean drawn parts have no dust. A bare photodiode that
+looks at the light trap can get more than the share. Without a trace, the result says so.
 
 Steady stray light also uses up part of each amplifier's range. The result says so if a detector goes blind.
 

@@ -97,9 +97,10 @@ class Channel:
         self.sigma_t = l["thick_um"] * 1e-6 / 2 / ins.speed
         seen = [q for q in ins.lasers if d["amps"].get(q["name"], 0) > 0]
         self.alone = len(seen) == 1
-        self.stray_w = sum(q["power_w"] for q in seen) * case["stray"] * op.catch[i]
+        rule = [q["power_w"] * case["stray"] * op.catch[i] for q in seen]
+        self.stray_w = max(sum(rule), case["traced"] * d.get("stray_traced_w", 0))
         gain, self.excess = d.get("gain", 1.0), d.get("excess", 1.0)
-        steady = sum(q["power_w"] * d["amps"][q["name"]] for q in seen) * case["stray"] * op.catch[i] + d.get("dark_a", 1e-9) / gain
+        steady = sum(w * d["amps"][q["name"]] for w, q in zip(rule, seen)) * self.stray_w / sum(rule) + d.get("dark_a", 1e-9) / gain
         rf, cf, cin = d["rf"], d["cf"], d["cin"]
         parts = {"light": 2 * C.Q * steady * self.excess + 0 * F, "flicker": 10**(case["flicker"] / 10) * steady**2 + 0 * F,
                  "amplifier": (4 * C.KB * C.KELVIN / rf + d["en"]**2 * (1 + (W * rf * (cin + cf))**2) / rf**2) / gain**2}
@@ -289,7 +290,7 @@ def counts(d, edges):
 def test(ins, quick=False):
     op = Optics(ins)
     tables = {k: op.table(f, C.GRID)[0] for k, f in C.PARTICLES.items()}
-    out = dict(instrument=ins.name, claimed=ins.claimed, collected={d["name"]: float(c) for d, c in zip(ins.detectors, op.catch)}, cases={})
+    out = dict(instrument=ins.name, claimed=ins.claimed, traced_nw={d["name"]: d["stray_traced_w"] * 1e9 if "stray_traced_w" in d else None for d in ins.detectors}, collected={d["name"]: float(c) for d, c in zip(ins.detectors, op.catch)}, cases={})
     for name, case in C.CASES.items():
         r = Run(op, tables, case, np.random.default_rng(1))
         c = r.ch[r.t]
@@ -352,6 +353,7 @@ def show(o, ins):
         if k == "assumed":
             print(f"  {w}: {v} {u} ({why})")
     print("Light collected from all directions: " + ", ".join(f"{k} {100 * v:.1f}%" for k, v in o["collected"].items()))
+    print("Stray light traced in the drawn parts, nW: " + ", ".join(f"{k} " + ("not traced" if v is None else f"{v:.3g}") for k, v in o["traced_nw"].items()))
     for name, c in o["cases"].items():
         t = c["trigger"]
         print(f"\n{name} case: {t['channel']}, stray {t['stray_nw']:.3g} nW, noise {t['noise_na']:.3g} nA (" + ", ".join(f"{k} {100 * v:.0f}%" for k, v in t["noise_from"].items())
@@ -376,7 +378,7 @@ def show(o, ins):
         print(f"  {'pass' if good else 'FAIL'}  {n:40s} {v:8.3g}   {t}")
 
 
-def file(o, name, version):
+def file(o, name, version, note=None):
     """Put the result where the test pages read it."""
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
     import evidence as E
@@ -394,10 +396,11 @@ def file(o, name, version):
                    {"title": "Size read back, outdoor particles, expected case", "x": "True size (um)", "y": "Error of the middle result (%)",
                     "points": [[float(d), 100 * x[0]] for d, x in c["size_error"][C.TABLE].items() if x], "limit": 20}],
         "assumptions": [f"{i['what']}: {i['value']} {i['unit']}".strip() + f" ({i['why']})" for i in o["inputs"] if i["kind"] == "assumed"]
-                       + ["Stray light and flicker are the same three guessed cases for every instrument"],
+                       + ["Stray light and flicker are the same three guessed cases for every instrument. Traced stray light replaces the guess if it is more"]
+                       + [f"No ray trace of stray light yet for: {k}" for k, v in o["traced_nw"].items() if v is None],
         "cannot_tell": ["The real stray light and laser flicker. A run with clean air shows them", "Whether real sizes come out right. That needs calibration spheres",
                         "What particles that are not round do"],
-        "evidence": [f"{name}.json", f"{name}.py", "SIZING.md", "common.py", "scatter.py", "sizing.py"], "design_version": version},
+        "evidence": [f"{name}.json", f"{name}.py", "SIZING.md", "common.py", "scatter.py", "sizing.py"], "design_version": version, **({"change": note} if note else {})},
         [here / "results" / f"{name}.json", here / "instruments" / f"{name}.py", *(here / f for f in ("SIZING.md", "common.py", "scatter.py", "sizing.py"))])
 
 
@@ -407,6 +410,7 @@ if __name__ == "__main__":
     ap.add_argument("--save")
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--file", metavar="VERSION", help="file the saved result as test evidence, for this design version")
+    ap.add_argument("--note", help="what changed since the last filed result")
     a = ap.parse_args()
     if a.instrument.endswith(".py"):
         spec = importlib.util.spec_from_file_location("variant", a.instrument)
@@ -423,4 +427,4 @@ if __name__ == "__main__":
         q.mkdir(parents=True, exist_ok=True)
         (q / f"{a.instrument}.json").write_text(json.dumps(o, indent=1, default=float))
     if a.file:
-        file(json.loads((pathlib.Path(a.save or "results") / f"{a.instrument}.json").read_text()), a.instrument, a.file)
+        file(json.loads((pathlib.Path(a.save or "results") / f"{a.instrument}.json").read_text()), a.instrument, a.file, a.note)

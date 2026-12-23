@@ -3,6 +3,8 @@ import numpy as np
 
 STEP_FILE = "light/cad/openopc_light.step"
 SKIP = ["Laser light"]
+THREADS = ("screw", "plunger")
+GIVE = ("O-ring", "seal")            # rubber that is meant to be squeezed
 S = "Socket head screw"
 X, Y, Z = np.eye(3)
 
@@ -11,47 +13,59 @@ def screw(n):
     return S if n == 1 else f"{S} #{n}"
 
 
-BLOCK = ["Optics block", "Laser module, 658 nm", "Laser sleeve", "Cylindrical lens, 50 mm", "Lens tube", "Beam trap",
-      "Metal strip in the trap", "Black glass", "Laser monitor photodiode", "Focus wheel", "Outlet elbow", screw(4), screw(5),
-      "Set screw", *[f"Set screw #{k}" for k in range(2, 8)]]
+# Hoses and cables bend, so they are checked where they end up, but not moved. They are joined as the parts go in.
+SOFT = ["Outlet hose", "Pump hose", "Flow tube hose", "Short hose", *[f"Short hose #{k}" for k in range(2, 7)],
+        "Monitor cable", "Laser cable", "Pump cable", "Front cover switch cable", "Rear cover switch cable", "Trap switch cable",
+        "Flow sensor cable", "Detector cable", "Ground wire", *["Rubber foot"], *[f"Rubber foot #{k}" for k in range(2, 7)]]
+MIRROR = ["Mirror cell", "Concave mirror, 25 mm", "Mirror seal", "Corner O-rings", "Corner O-rings #2", "Corner O-rings #3", "Corner O-rings #4"]
+DETECTOR = ["Detector board", "Detector board chips", "Detector board capacitors", "Detector board sockets", "Detector board cable plugs"]
+LASER = ["Laser module, 658 nm", "Laser sleeve", "Focus wheel", "Set screw #3", "Set screw #4"]
+BLOCK = ["Optics block", *LASER, "Cylindrical lens, 50 mm", "Lens tube", "Beam trap", "Metal strip in the trap", "Black glass",
+         "Laser monitor photodiode", "Monitor cap", *MIRROR, *DETECTOR, "Inlet nozzle", "Sample tube, 1/8 inch steel", "Outlet elbow",
+         "Spring plunger, M4 x 15", "Spring plunger, M4 x 15 #2", *[screw(k) for k in (2, 3, 4, 5, 20, 21, 22, 23, 28, 29, 30, 31)],
+         "Set screw", "Set screw #2", "Set screw #5", "Set screw #6", "Set screw #7"]
+UP, DOWN = 2**-.5, -(2**-.5)
 
-# In the reverse of the README's assembly steps.
+# In the reverse of building it: everything on the block first, then the block and the rest into the base.
 # (what, parts that move together, [(direction, mm), ...], driver direction or None, parts it may cut)
 STEPS = [
     ("cover screws, left", [screw(10), screw(11)], [(-X, 30)], -X, ["Base"]),
     ("cover screws, right", [screw(12), screw(13)], [(X, 30)], X, ["Base"]),
     ("collar", ["Inlet collar"], [(Z, 40)], None, []),
-    ("cover, with its plate and pad", ["Cover", "Metal plate on the cover", "Focus slot pad"], [(Z, 100)], None, []),
+    ("cover, with its plate and pad", ["Cover", "Metal plate on the cover", "Focus slot pad"], [(Z, 110)], None, []),
     ("flow sensor", ["Pressure sensor SDP810"], [(Z, 60)], None, []),
-    ("flow tube coil", ["Flow tube, 600 x 1.6 mm bore"], [(Z, 60)], None, []),
-    ("upper filter, slid 2 mm right first", ["Inline filter #2"], [(X, 2), (Y, 50)], None, []),
-    ("lower filter, slid 2 mm right first", ["Inline filter"], [(X, 2), (Y, 50)], None, []),
+    ("flow tube coil", ["Flow tube"], [(Z, 60)], None, []),
+    ("upper filter", ["Inline filter #2"], [(Y, 50)], None, []),
+    ("lower filter", ["Inline filter"], [(Y, 50)], None, []),
     ("manifold screw", [screw(1)], [(-Z, 30)], -Z, ["Air manifold"]),
-    ("manifold", ["Air manifold"], [(Z, 60)], None, []),
-    ("pump", ["Rotary vane pump"], [(Z, 3), (-X, 60), (Z, 60)], None, []),
-    ("cooling strip", ["Laser cooling strip"], [(-X, 60)], None, []),
-    ("mirror cell screws", [screw(20), screw(21), screw(22)], [(Y, 40)], Y, ["Optics block"]),
-    ("mirror cell, mirror, springs and seal", ["Mirror cell", "Concave mirror, 25 mm", "Spring", "Spring #2", "Spring #3", "Mirror seal"], [(Y, 40)], None, []),
+    ("pump, joined to the manifold", ["Rotary vane pump", "Air manifold"], [(-X, 36), (Z, 80)], None, []),
+    ("temperature sensor on the strip", ["Laser temperature sensor"], [(-X, 3), (Z, 60)], None, []),
+    ("cooling strip, straight out to the left", ["Laser cooling strip"], [(-X, 60)], None, []),
+    ("upper main board screws", [screw(26), screw(27)], [(Y, 5.2), (Z, 40)], Y, ["Base"]),
+    ("lower main board screws", [screw(24), screw(25)], [(Y, 40)], Y, ["Base"]),
+    ("main board", ["Main board", "Main board chips", "Main board capacitors", "Main board sockets", "Main board pin headers",
+                    "Main board USB-C socket", "Main board cable plugs"], [(Y, 1), (Z, 90)], None, []),
+    ("block screws", [screw(k) for k in (6, 7, 8, 9)], [(-Z, 30)], -Z, ["Optics block"]),
+    ("optics block and what is on it", BLOCK, [(Z, 100)], None, []),
+    ("outlet screws", [screw(4), screw(5)], [(-Z, 40)], -Z, ["Optics block"]),
+    ("outlet", ["Outlet elbow"], [(-Z, 50)], None, []),
     ("nozzle screws", [screw(2), screw(3)], [(Z, 40)], Z, ["Optics block"]),
     ("nozzle with its tube", ["Inlet nozzle", "Sample tube, 1/8 inch steel"], [(Z, 60)], None, []),
-    ("main board screws", [screw(k) for k in (23, 24, 25, 26)], [(Y, 7)], Y, ["Base"]),
-    ("main board", ["Main board", "Main board chips", "Main board capacitors", "Main board sockets", "Main board pin headers",
-                    "Main board USB-C socket", "Main board cable plugs"], [(Z, 90)], None, []),
-    ("detector screws", [screw(k) for k in (27, 28, 29, 30)], [(-Y, 14)], -Y, ["Optics block"]),
-    ("detector board", ["Detector board", "Detector board chips", "Detector board capacitors", "Detector board sockets",
-                        "Detector board cable plugs"], [(-Y, 5), (Z, 60)], None, []),
-    ("block screws", [screw(k) for k in (6, 7, 8, 9)], [(-Z, 30)], -Z, ["Optics block"]),
-    ("optics block and what is in it", BLOCK, [(Z, 90)], None, []),
-    ("outlet screws", [screw(4), screw(5)], [(-Z, 40)], -Z, ["Optics block"]),
-    ("outlet", ["Outlet elbow"], [(-Z, 60)], None, []),
-    ("steering and clamp screws, top", ["Set screw #5", "Set screw #6", "Set screw #7"], [(Z, 30)], Z, ["Optics block"]),
-    ("steering screw, front", ["Set screw"], [((Z - Y) / 2**.5, 25)], (Z - Y) / 2**.5, ["Optics block"]),
-    ("steering screw, back", ["Set screw #2"], [((Z + Y) / 2**.5, 25)], (Z + Y) / 2**.5, ["Optics block"]),
-    ("laser, sleeve and focus wheel", ["Laser module, 658 nm", "Laser sleeve", "Focus wheel", "Set screw #3", "Set screw #4"], [(-X, 60)], None, []),
+    ("detector screws", [screw(k) for k in (28, 29, 30, 31)], [(-Y, 30)], -Y, ["Optics block"]),
+    ("detector board", DETECTOR, [(-Y, 40)], None, []),
+    ("mirror cell screws", [screw(k) for k in (20, 21, 22, 23)], [(Y, 40)], Y, ["Optics block"]),
+    ("mirror cell, mirror, O-rings and seal", MIRROR, [(Y, 40)], None, []),
+    ("spring plunger, front", ["Spring plunger, M4 x 15"], [((DOWN * Y + DOWN * Z), 20)], None, ["Optics block"]),
+    ("spring plunger, back", ["Spring plunger, M4 x 15 #2"], [((UP * Y + DOWN * Z), 20)], None, ["Optics block"]),
+    ("laser monitor and its cap", ["Laser monitor photodiode", "Monitor cap"], [(Z, 30)], None, []),
+    ("clamp screws, top", ["Set screw #5", "Set screw #6", "Set screw #7"], [(Z, 30)], Z, ["Optics block"]),
+    ("aiming screw, front", ["Set screw"], [((DOWN * Y + UP * Z), 25)], DOWN * Y + UP * Z, ["Optics block"]),
+    ("aiming screw, back", ["Set screw #2"], [((UP * Y + UP * Z), 25)], UP * Y + UP * Z, ["Optics block"]),
+    ("laser, sleeve and focus wheel", LASER, [(-X, 60)], None, []),
     ("lens tube with lens", ["Lens tube", "Cylindrical lens, 50 mm"], [(-X, 90)], None, []),
-    ("beam trap", ["Beam trap", "Metal strip in the trap", "Black glass"], [(X, 40)], None, []),
+    ("beam trap", ["Beam trap", "Metal strip in the trap", "Black glass"], [(X, 45)], None, []),
 ]
-KEEP_AFTER = "optics block and what is in it"        # after this step, go on with these parts only
+KEEP_AFTER = "optics block and what is on it"        # after this step, go on with these parts only
 
 # printed parts: how they are made, and which way is up on the printer
 PRINTED = {
@@ -61,24 +75,26 @@ PRINTED = {
     "Inlet nozzle": ("SLA", (0, 0, 1)), "Outlet elbow": ("SLA", (0, 0, -1)), "Air manifold": ("SLA", (0, 0, 1)),
 }
 
-# parts that slide into others: (inner, outer, sideways directions to push it, maker's tolerance on the inner part's width)
+# parts that slide into others: (inner, outer, sideways directions to push it, maker's tolerance on the inner part's width,
+# and if needed a first move that lifts the part off its seat)
 FITS = [
     ("Laser sleeve", "Optics block", (Y, Z), 0), ("Lens tube", "Optics block", (Y, Z), 0), ("Beam trap", "Optics block", (Y, Z), 0),
     ("Laser module, 658 nm", "Laser sleeve", (Y, Z), 0.05), ("Cylindrical lens, 50 mm", "Lens tube", (Y, Z), 0.1),
-    ("Concave mirror, 25 mm", "Mirror cell", (X, Z), 0.5), ("Black glass", "Beam trap", (Y, (X - Z) / 2**.5), 0.5),
+    ("Concave mirror, 25 mm", "Mirror cell", (X, Z), 0.5, -0.5 * Y),       # half a millimetre forward, off the edge its domed back rests on ("Black glass", "Beam trap", (Y, (X - Z) / 2**.5), 0.5),
     ("Mirror cell", "Optics block", (X, Z), 0), ("Inlet nozzle", "Optics block", (X, Y), 0), ("Outlet elbow", "Optics block", (X, Y), 0),
     ("Sample tube, 1/8 inch steel", "Inlet nozzle", (X, Y), 0.05), ("Base", "Cover", (X, Y), 0),
-    ("Rotary vane pump", "Base", (Y,), 0.3), ("Laser monitor photodiode", "Optics block", (X, Y), 0.2),
+    ("Rotary vane pump", "Base", (Y,), 0.3), ("Laser monitor photodiode", "Optics block", (X, Y), 0.2), ("Monitor cap", "Optics block", (X, Y), 0),
 ]
 
 # (part, what holds it, what pushes where in N, acceleration in g, most it may bend in mm)
+MID = [((-91, -7, -41), (-77, 7, -38)), ((23, -7, -41), (37, 7, -38))]          # two more feet under the block's own feet
 RIM = [((-116, -36, -38.5), (62, 54, -36))]
 FEET = [((-108, 36, -41), (-93, 50, -38)), ((40, 36, -41), (54, 50, -38)), ((-108, -32, -41), (-93, -18, -38)), ((40, -32, -41), (54, -18, -38))]
 LOADS = [
     dict(name="Thumb, 50 N on the top", part="Cover", grid=1.0, held=RIM, push=[(((-70, 0, 42), (-55, 15, 45.1)), (0, 0, -50))], limit=2.0, look=(1, 1, -0.6)),
     dict(name="Thumb, 50 N on the front", part="Cover", grid=1.0, held=RIM, push=[(((-60, -35.1, 0), (-45, -32, 15)), (0, 50, 0))], limit=2.0, look=(1, 1, -0.6)),
     dict(name="Thumb, 50 N on the back", part="Cover", grid=1.0, held=RIM, push=[(((-60, 50, 0), (-45, 53.1, 15)), (0, -50, 0))], limit=2.0, look=(1, -1, -0.6)),
-    dict(name="Base dropped flat, carrying block and pump", part="Base", grid=1.0, held=FEET, g=(0, 0, -100), limit=1.5, look=(1, 1, -0.6),
+    dict(name="Base dropped flat, carrying block and pump", part="Base", grid=1.0, held=FEET + MID, g=(0, 0, -100), limit=1.5, look=(1, 1, -0.6),
          push=[(((-89, -22, -38.1), (-79, 22, -37.9)), (0, 0, -115)), (((36, -22, -38.1), (46, 22, -37.9)), (0, 0, -115)), (((18, 27, -38.1), (52, 45, -37.9)), (0, 0, -40))]),
 ]
 LOAD_NOTES = ["The optics block with its parts weighs 230 g and the pump 40 g"]

@@ -3,59 +3,59 @@ Inputs that are guesses:
   converter noise per sample: 1.9e-11 A (1.5 steps of 12 bits, behind a gain of 16)
   lowest threshold: 5e-11 A (a setting; low enough that the noise decides)
 Light collected from all directions: photodiode 3.0%
+Stray light traced in the drawn parts, nW: photodiode 67
 
-good case: photodiode, stray 0.0623 nW, noise 0.0193 nA (light 5%, flicker 0%, amplifier 83%, converter 12%), threshold 0.108 nA or 5.6 noise widths (5.6 would do), flash 19 us
-  smallest size, um: calibration spheres 0.271, outdoor 0.287, sulfate-like 0.281, moist 0.299, mineral dust 0.281, soot-like 0.232
-  largest size, um: calibration spheres 17.9, outdoor 18.5
-  flash over noise, outdoor: 0.1 um 0.0, 0.15 um 0.1, 0.2 um 0.7, 0.3 um 7.0, 0.5 um 44.0, 1.0 um 128.6, 2.5 um 460.4, 5.0 um 1595.5, 10.0 um 6314.9
+good case: photodiode, stray 67 nW, noise 0.0307 nA (light 56%, flicker 0%, amplifier 39%, converter 5%), threshold 0.175 nA or 5.7 noise widths (5.7 would do), flash 19 us
+  smallest size, um: calibration spheres 0.296, outdoor 0.315, sulfate-like 0.308, moist 0.329, mineral dust 0.308, soot-like 0.267
+  largest size, um: calibration spheres 17.0, outdoor 18.2
+  flash over noise, outdoor: 0.1 um 0.0, 0.15 um 0.1, 0.2 um 0.5, 0.3 um 4.4, 0.5 um 27.6, 1.0 um 80.6, 2.5 um 288.7, 5.0 um 1000.5, 10.0 um 3959.9
 
-expected case: photodiode, stray 0.623 nW, noise 0.0194 nA (light 6%, flicker 0%, amplifier 82%, converter 12%), threshold 0.109 nA or 5.6 noise widths (5.6 would do), flash 19 us
-  smallest size, um: calibration spheres 0.271, outdoor 0.287, sulfate-like 0.281, moist 0.300, mineral dust 0.281, soot-like 0.232
-  largest size, um: calibration spheres 17.9, outdoor 18.5
-  flash over noise, outdoor: 0.1 um 0.0, 0.15 um 0.1, 0.2 um 0.7, 0.3 um 7.0, 0.5 um 43.7, 1.0 um 127.9, 2.5 um 457.8, 5.0 um 1586.6, 10.0 um 6279.5
+expected case: photodiode, stray 67 nW, noise 0.0308 nA (light 55%, flicker 0%, amplifier 39%, converter 5%), threshold 0.175 nA or 5.7 noise widths (5.7 would do), flash 19 us
+  smallest size, um: calibration spheres 0.297, outdoor 0.315, sulfate-like 0.308, moist 0.329, mineral dust 0.308, soot-like 0.267
+  largest size, um: calibration spheres 17.0, outdoor 18.2
+  flash over noise, outdoor: 0.1 um 0.0, 0.15 um 0.1, 0.2 um 0.5, 0.3 um 4.4, 0.5 um 27.5, 1.0 um 80.5, 2.5 um 288.1, 5.0 um 998.3, 10.0 um 3951.3
   size error %, middle (16 to 84 of 100 particles)
-    calibration spheres  0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   +6 (+1 to +10)  0.5:  +62 (-5 to +65)  1.0:   +6 (+2 to +11)  2.5:  +10 (-9 to +11)  5.0:   +1 (-5 to +11)  10.0:   +6 (-2 to +13)
-    outdoor              0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   -0 (-6 to +5)  0.5:   -1 (-11 to +61)  1.0:   -1 (-9 to +2)  2.5:   -8 (-10 to +10)  5.0:   -5 (-15 to -2)  10.0:   -1 (-6 to +6)
-    sulfate-like         0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   +2 (-3 to +7)  0.5:  +14 (-9 to +64)  1.0:   +2 (-3 to +4)  2.5:   -9 (-15 to +10)  5.0:   -1 (-6 to +11)  10.0:   -1 (-4 to +10)
-    moist                0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   -4 (-11 to +1)  0.5:   -8 (-15 to +0)  1.0:   -8 (-11 to -3)  2.5:  +10 (-9 to +10)  5.0:  -12 (-15 to -5)  10.0:   -8 (-11 to -2)
-    mineral dust         0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   +2 (-3 to +7)  0.5:   +7 (-9 to +63)  1.0:   +1 (-7 to +3)  2.5:  -10 (-30 to -8)  5.0:  -12 (-17 to -3)  10.0:  -19 (-24 to -10)
-    soot-like            0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:  +11 (+8 to +15)  0.5:  -25 (-28 to -23)  1.0:  -55 (-57 to -53)  2.5:  -55 (-58 to -49)  5.0:  -42 (-45 to -42)  10.0:  -40 (-44 to -39)
-  two sizes told apart from this ratio: 0.1 um -, 0.15 um -, 0.2 um -, 0.3 um 1.11, 0.5 um 1.63, 1.0 um 1.44, 2.5 um 1.20, 5.0 um 1.20, 10.0 um 1.23
-  missed in dense air: 100/cm3 0.1%, 1000/cm3 1.2%, 3000/cm3 3.6%, 10000/cm3 11.4%
+    calibration spheres  0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   +6 (+1 to +11)  0.5:  +61 (-6 to +65)  1.0:   +6 (+2 to +11)  2.5:  +10 (-9 to +11)  5.0:   +1 (-3 to +11)  10.0:   +6 (-2 to +12)
+    outdoor              0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   +1 (-7 to +5)  0.5:   -2 (-11 to +62)  1.0:   -0 (-8 to +2)  2.5:   -8 (-10 to +10)  5.0:   -5 (-15 to -2)  10.0:   -0 (-6 to +6)
+    sulfate-like         0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   +3 (-4 to +8)  0.5:  +15 (-8 to +64)  1.0:   +2 (-2 to +4)  2.5:   -9 (-15 to +10)  5.0:   +1 (-5 to +11)  10.0:   +1 (-6 to +11)
+    moist                0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:  -   (- to -)  0.5:   -8 (-15 to +1)  1.0:   -8 (-11 to -2)  2.5:  +10 (-9 to +10)  5.0:  -11 (-15 to -5)  10.0:   -8 (-12 to -2)
+    mineral dust         0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   +3 (-3 to +8)  0.5:   +7 (-10 to +63)  1.0:   +1 (-6 to +3)  2.5:  -15 (-30 to -8)  5.0:   -6 (-15 to -3)  10.0:  -19 (-24 to -10)
+    soot-like            0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:  +11 (+7 to +16)  0.5:  -25 (-29 to -22)  1.0:  -55 (-57 to -52)  2.5:  -55 (-58 to -50)  5.0:  -42 (-45 to -42)  10.0:  -40 (-44 to -39)
+  two sizes told apart from this ratio: 0.1 um -, 0.15 um -, 0.2 um -, 0.3 um 1.11, 0.5 um 1.63, 1.0 um 1.44, 2.5 um 1.20, 5.0 um 1.17, 10.0 um 1.17
+  missed in dense air: 100/cm3 0.1%, 1000/cm3 0.8%, 3000/cm3 2.8%, 10000/cm3 9.0%
   known mixtures, reported against true from 0.3 um up
-    clean room               all   -2% (chance 3%)   per class 1153/1121 158/218 5/6 0/0 0/0 0/0
-    city air                 all   -3% (chance 2%)   per class 2882/2906 181/241 35/31 11/14 0/0 0/0
-    city air, moist          all  -18% (chance 2%)   per class 2460/2909 93/218 24/26 9/7 0/2 0/0
-    city air, sulfate-like   all   +7% (chance 2%)   per class 3196/2992 276/257 29/30 17/16 2/1 0/0
-    smoke                    all   -3% (chance 2%)   per class 3926/3931 355/474 5/4 0/0 0/0 0/0
-    dust                     all   +3% (chance 3%)   per class 645/588 115/137 292/276 163/159 37/52 0/5
+    clean room               all  -13% (chance 3%)   per class 950/1046 174/243 9/8 0/0 0/0 0/0
+    city air                 all  -20% (chance 2%)   per class 2275/2851 192/234 12/16 15/11 0/1 0/0
+    city air, moist          all  -34% (chance 2%)   per class 1995/2927 103/242 23/27 8/8 4/4 0/0
+    city air, sulfate-like   all  -12% (chance 2%)   per class 2508/2876 268/266 15/15 10/11 7/6 0/0
+    smoke                    all  -17% (chance 2%)   per class 3242/3890 346/445 3/3 0/0 0/0 0/0
+    dust                     all   -7% (chance 3%)   per class 520/590 108/119 304/297 174/168 34/49 3/5
 
-bad case: photodiode, stray 6.23 nW, noise 0.0205 nA (light 16%, flicker 0%, amplifier 73%, converter 11%), threshold 0.115 nA or 5.6 noise widths (5.6 would do), flash 19 us
-  smallest size, um: calibration spheres 0.274, outdoor 0.291, sulfate-like 0.284, moist 0.303, mineral dust 0.284, soot-like 0.236
-  largest size, um: calibration spheres 17.9, outdoor 18.5
-  flash over noise, outdoor: 0.1 um 0.0, 0.15 um 0.1, 0.2 um 0.7, 0.3 um 6.6, 0.5 um 41.4, 1.0 um 121.1, 2.5 um 433.5, 5.0 um 1502.3, 10.0 um 5946.1
+bad case: photodiode, stray 201 nW, noise 0.0524 nA (light 56%, flicker 29%, amplifier 13%, converter 2%), threshold 0.297 nA or 5.7 noise widths (5.7 would do), flash 19 us
+  smallest size, um: calibration spheres 0.328, outdoor 0.350, sulfate-like 0.341, moist 0.367, mineral dust 0.342, soot-like 0.335
+  largest size, um: calibration spheres 16.2, outdoor 17.3
+  flash over noise, outdoor: 0.1 um 0.0, 0.15 um 0.0, 0.2 um 0.3, 0.3 um 2.6, 0.5 um 16.2, 1.0 um 47.4, 2.5 um 169.5, 5.0 um 587.5, 10.0 um 2325.3
   size error %, middle (16 to 84 of 100 particles)
-    calibration spheres  0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   +6 (+1 to +10)  0.5:  +62 (-5 to +65)  1.0:   +6 (+2 to +11)  2.5:  +10 (-9 to +11)  5.0:   +1 (-5 to +11)  10.0:   +6 (-2 to +13)
-    outdoor              0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   +0 (-6 to +5)  0.5:   -1 (-11 to +62)  1.0:   -1 (-9 to +2)  2.5:   -8 (-10 to +10)  5.0:   -5 (-15 to -2)  10.0:   -1 (-6 to +6)
-    sulfate-like         0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   +3 (-3 to +7)  0.5:  +14 (-9 to +63)  1.0:   +2 (-3 to +4)  2.5:   -9 (-15 to +10)  5.0:   -1 (-6 to +11)  10.0:   -1 (-4 to +10)
-    moist                0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   -3 (-10 to +2)  0.5:   -8 (-14 to -0)  1.0:   -8 (-11 to -2)  2.5:  +10 (-9 to +10)  5.0:  -12 (-15 to -5)  10.0:   -8 (-18 to -2)
-    mineral dust         0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   +2 (-4 to +7)  0.5:   +8 (-10 to +63)  1.0:   +1 (-7 to +3)  2.5:  -10 (-30 to -8)  5.0:  -12 (-17 to -3)  10.0:  -19 (-24 to -10)
-    soot-like            0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:  +11 (+7 to +15)  0.5:  -25 (-28 to -22)  1.0:  -55 (-57 to -53)  2.5:  -55 (-58 to -50)  5.0:  -42 (-45 to -42)  10.0:  -40 (-44 to -39)
-  two sizes told apart from this ratio: 0.1 um -, 0.15 um -, 0.2 um -, 0.3 um 1.11, 0.5 um 1.63, 1.0 um 1.44, 2.5 um 1.20, 5.0 um 1.17, 10.0 um 1.20
-  missed in dense air: 100/cm3 0.1%, 1000/cm3 1.1%, 3000/cm3 3.4%, 10000/cm3 11.3%
+    calibration spheres  0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:  +10 (-5 to +15)  0.5:  +62 (-6 to +65)  1.0:   +6 (+2 to +11)  2.5:  +10 (-9 to +11)  5.0:   +1 (-3 to +11)  10.0:   +6 (-2 to +13)
+    outdoor              0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:  -   (- to -)  0.5:   -0 (-11 to +62)  1.0:   -0 (-8 to +2)  2.5:   -8 (-10 to +10)  5.0:   -5 (-15 to -2)  10.0:   -0 (-6 to +6)
+    sulfate-like         0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:  -   (- to -)  0.5:   +8 (-9 to +64)  1.0:   +2 (-3 to +4)  2.5:   -9 (-15 to +10)  5.0:   -2 (-5 to +11)  10.0:   -1 (-6 to +10)
+    moist                0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:  -   (- to -)  0.5:   -9 (-16 to +2)  1.0:   -8 (-11 to -2)  2.5:  +10 (-9 to +10)  5.0:  -12 (-15 to -5)  10.0:   -7 (-11 to -2)
+    mineral dust         0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:  -   (- to -)  0.5:  +12 (-10 to +64)  1.0:   +1 (-6 to +3)  2.5:  -12 (-30 to -8)  5.0:  -12 (-17 to -3)  10.0:  -18 (-24 to -10)
+    soot-like            0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:  +12 (+5 to +17)  0.5:  -25 (-28 to -22)  1.0:  -55 (-57 to -52)  2.5:  -55 (-58 to -49)  5.0:  -42 (-45 to -42)  10.0:  -40 (-44 to -39)
+  two sizes told apart from this ratio: 0.1 um -, 0.15 um -, 0.2 um -, 0.3 um -, 0.5 um 1.63, 1.0 um 1.44, 2.5 um 1.20, 5.0 um 1.17, 10.0 um 1.20
+  missed in dense air: 100/cm3 0.1%, 1000/cm3 0.8%, 3000/cm3 2.5%, 10000/cm3 8.2%
   known mixtures, reported against true from 0.3 um up
-    clean room               all   -3% (chance 3%)   per class 1099/1088 160/208 5/6 0/0 0/0 0/0
-    city air                 all   -3% (chance 2%)   per class 2885/2951 201/239 26/26 10/11 4/4 0/0
-    city air, moist          all  -19% (chance 2%)   per class 2466/2954 97/231 20/19 12/14 4/3 0/0
-    city air, sulfate-like   all   +5% (chance 2%)   per class 3130/2964 290/277 20/21 13/11 4/4 0/0
-    smoke                    all   -4% (chance 1%)   per class 3896/3984 383/460 3/1 0/0 0/0 0/0
-    dust                     all   +2% (chance 3%)   per class 648/604 129/141 259/262 171/163 46/54 1/5
+    clean room               all  -33% (chance 3%)   per class 730/1105 190/261 5/6 0/0 0/0 0/0
+    city air                 all  -46% (chance 2%)   per class 1449/2889 190/208 23/23 14/13 0/1 2/2
+    city air, moist          all  -58% (chance 2%)   per class 1198/2889 102/227 18/19 19/16 3/6 0/0
+    city air, sulfate-like   all  -40% (chance 2%)   per class 1620/2936 260/239 19/17 14/16 0/1 1/1
+    smoke                    all  -43% (chance 2%)   per class 2150/3948 351/462 4/5 0/0 0/0 0/0
+    dust                     all  -21% (chance 3%)   per class 370/616 127/139 296/292 147/146 32/43 0/1
 
 Pass or fail, expected case, required 0.3 to 10 um
-  pass  smallest size, um                           0.287   at most 0.3
-  pass  largest size, um                             18.5   at least 10
-  pass  largest size error, %                        8.03   at most 20
+  FAIL  smallest size, um                           0.315   at most 0.3
+  pass  largest size, um                             18.2   at least 10
+  pass  largest size error, %                        7.95   at most 20
   FAIL  sizes told apart from a ratio of             1.63   at most 1.6
-  pass  missed at 1,000 per cm3, %                   1.18   at most 10
-  pass  worst count error in known mixtures, %       2.88   within 20
-filed nano/size-test: failed
+  pass  missed at 1,000 per cm3, %                  0.764   at most 10
+  pass  worst count error in known mixtures, %      -19.9   within 20

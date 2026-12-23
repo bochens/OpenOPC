@@ -27,11 +27,13 @@ CLASSES = (0.3, 0.5, 1.0, 2.5, 5.0, 10.0)              # um, edges for the mixtu
 # ---- noise -----------------------------------------------------------------------------------------
 # stray: share of each laser's power that something near the beam scatters evenly in all directions.
 #        A detector then gets it in proportion to how much of the sphere it sees, as it does for particle light.
+# traced: a detector may also bring "stray_traced_w", the stray light from a ray trace of its drawn parts. The test uses
+#        this many times that value if it is more than the share above. So a trace can make a result worse, never better.
 # flicker: laser power noise, dB/Hz, the same at every frequency the flash uses.
 CASES = {
-    "good": dict(stray=1e-6, flicker=-140.0),
-    "expected": dict(stray=1e-5, flicker=-130.0),
-    "bad": dict(stray=1e-4, flicker=-117.0),           # 0.1% rms over 500 kHz
+    "good": dict(stray=1e-6, traced=1, flicker=-140.0),
+    "expected": dict(stray=1e-5, traced=1, flicker=-130.0),
+    "bad": dict(stray=1e-4, traced=3, flicker=-117.0),           # 0.1% rms over 500 kHz
 }
 FALSE_SECONDS = 300.0                                  # one false count in this time
 KELVIN = 310.0

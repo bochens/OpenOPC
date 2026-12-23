@@ -5,6 +5,7 @@ Inputs that are guesses:
   extra noise from gain: gain to the power 0.3  (maker's figure for red, used for violet)
   finding filter: matched  (digital filter shaped like the flash, not written yet)
 Light collected from all directions: violet lens 16.4%, ring 0.7%, 45 degrees 1.2%, 90 degrees 1.2%, 135 degrees 1.2%, tilted 1.2%
+Stray light traced in the drawn parts, nW: violet lens 0.6, ring 5, 45 degrees 5, 90 degrees 5, 135 degrees 5, tilted 5
 
 good case: violet lens, violet, stray 19.7 nW, noise 0.0959 nA (light 91%, flicker 0%, amplifier 8%, converter 2%), threshold 0.601 nA or 6.3 noise widths (6.3 would do), flash 0.37 us
   smallest size, um: calibration spheres 0.089, outdoor 0.095, sulfate-like 0.093, moist 0.098, mineral dust 0.093, soot-like 0.073
@@ -61,4 +62,3 @@ Pass or fail, expected case, required 0.15 to 10 um
   pass  sizes told apart from a ratio of             1.47   at most 1.6
   pass  missed at 1,000 per cm3, %                 0.0529   at most 10
   pass  worst count error in known mixtures, %      -3.46   within 20
-filed trio/size-test: passed

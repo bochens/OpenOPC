@@ -37,7 +37,7 @@ def sees(d, at):
     return ok.astype(float)
 
 
-ins.detectors = [dict(name="photodiode", sees=sees,
+ins.detectors = [dict(name="photodiode", sees=sees, stray_traced_w=put("stray light, traced", 67e-9, "calculated", "ray trace of the drawn parts, nano/analysis/stray_light.py", "W"),
                       amps={"red": put("photodiode", 0.40, "data sheet", "BPW 34 S curve at 655 nm", "A/W")},
                       rf=put("feedback resistor", 4.02e6, "drawn", "schematic R12", "ohm"), cf=put("feedback capacitor", 0.5e-12, "drawn", "schematic C22", "F"),
                       cin=put("input capacitance", 48e-12, "data sheet", "photodiode 40 pF at 1 V, amplifier 8 pF", "F"),
@@ -48,7 +48,7 @@ ins.detectors = [dict(name="photodiode", sees=sees,
                       adc_a=put("converter noise per sample", 1.9e-11, "assumed", "1.5 steps of 12 bits, behind a gain of 16", "A"),
                       full_a=put("largest photocurrent", 0.45e-6, "calculated", "low gain path, 2.15 V over 4.02 Mohm, less 0.08 uA of steady light", "A"))]
 put("collection", "bare chip seen through the window in the light path cover, past the air nozzle", "drawn", "3D model")
-ins.find = put("finding filter, samples added up", (12, 12), "drawn", "firmware/core/detector.c, lengths set for this flash")
+ins.find = put("finding filter, samples added up", (8, 8), "drawn", "firmware/core/detector.c")
 ins.measure = put("height filter, samples added up", (4,), "drawn", "firmware/core/detector.c")
 ins.floor_a = put("lowest threshold", 0.05e-9, "assumed", "a setting; low enough that the noise decides", "A")
 ins.sample_hz = put("samples per second", 1e6, "drawn", "processor's converter", "1/s")

@@ -20,16 +20,20 @@ AMP = dict(rf=put("feedback resistor", 200e3, "drawn", "amplifier design", "ohm"
            en=3.3e-9, gbw=900e6, poles=[1.4e6, 1.4e6], full_a=put("largest photocurrent", 1.45 / 200e3, "calculated", "1.45 V of room", "A"), adc_a=put("converter noise", 58e-6 / 2.7 / 200e3, "calculated", "94 dB converter", "A"))
 
 
+VIOLET = put("stray light on the violet detector, traced", 0.6e-9, "calculated", "ray trace of the drawn parts", "W")
+OTHERS = put("stray light on each other detector, traced", 5e-9, "calculated", "ray trace of the drawn parts, largest of the five", "W")
+
+
 def at(deg):
     return math.cos(math.radians(deg)), math.sin(math.radians(deg)), 0
 
 
 def plain(name, sees):
-    return dict(name=name, sees=sees, amps=PLAIN, cin=8e-12, **AMP)
+    return dict(name=name, sees=sees, stray_traced_w=OTHERS, amps=PLAIN, cin=8e-12, **AMP)
 
 
 ins.detectors = [
-    dict(name="violet lens", sees=cone((0, -1, 0), 50, LENS), gain=GAIN, excess=GAIN**0.3, amps={"violet": put("violet filter passes", 0.79, "data sheet", "filter") * QE * 405 / 1239.8}, cin=16e-12, **AMP),
+    dict(name="violet lens", sees=cone((0, -1, 0), 50, LENS), gain=GAIN, excess=GAIN**0.3, stray_traced_w=VIOLET, amps={"violet": put("violet filter passes", 0.79, "data sheet", "filter") * QE * 405 / 1239.8}, cin=16e-12, **AMP),
     plain("ring", cone((1, 0, 0), 18, LENS * 0.6, 12)),
     plain("45 degrees", cone(at(45), 13.3, LENS)),
     plain("90 degrees", cone(at(90), 13.3, LENS)),

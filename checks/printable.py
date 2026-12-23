@@ -28,17 +28,23 @@ def check(path, part, up, least=0.8, angle=45.0, n=60000, tol=0.02):
     # only a wall if the far side faces away
     wall = (hit >= 0) & (np.sum(s.normal[hit] * -nrm, 1) > 0.5)
     thin = wall & (t < least)
+    # Ribs between engraved letters are thin but only as tall as the letters are deep. Leave out what stands less
+    # than 1 mm high on one of the part's six outer faces. A thin wall is taller, so the rest of it still counts.
+    low, high = s.v.min(0), s.v.max(0)
+    side = np.abs(nrm) < 0.1
+    letter = thin & (side & ((p - low < 1) | (high - p < 1))).any(1)
+    thin &= ~letter
     up = np.asarray(up, float) / np.linalg.norm(up)
     h = p @ up
     steep = (nrm @ up < -np.sin(np.radians(90 - angle)) - 1e-6) & (h > h.min() + 0.3)
     area = s.area.sum()
     return dict(closed=part not in [b[0] for b in bad], pieces=len(m.decompose()), volume=m.volume(),
-                thinnest=t[wall].min(), thin=thin.sum() / n * area, thin_at=patches(p[thin], area / n),
+                thinnest=t[wall].min(), thin=thin.sum() / n * area, letters=letter.sum() / n * area, thin_at=patches(p[thin], area / n),
                 hang=steep.sum() / n * area, hang_at=patches(p[steep], area / n))
 
 
 def patches(p, unit, cell=8.0):
-    """Biggest groups of points, as (area mm2, centre)."""
+    """Biggest groups of points within 8 mm cubes, as (area mm2, centre)."""
     if not len(p):
         return []
     key = np.floor(p / cell).astype(int)

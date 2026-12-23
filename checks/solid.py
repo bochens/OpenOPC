@@ -8,8 +8,10 @@ import os
 
 import manifold3d as m3
 import numpy as np
+import pymeshfix
 from OCP.BRep import BRep_Tool
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
+from OCP.BRepTools import BRepTools
 from OCP.TopAbs import TopAbs_FACE, TopAbs_REVERSED
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopLoc import TopLoc_Location
@@ -22,7 +24,7 @@ TOL = 0.01
 
 def triangles(shape, tol=TOL):
     """Vertices and outward triangles of a shape, one array pair for the whole shape."""
-    BRepMesh_IncrementalMesh(shape, tol, False, 0.15, True)
+    BRepMesh_IncrementalMesh(shape, tol, False, 0.15 * max(1, tol / TOL)**0.5, True)
     vs, ts, n = [], [], 0
     e = TopExp_Explorer(shape, TopAbs_FACE)
     while e.More():
@@ -55,7 +57,28 @@ def to_manifold(v, t):
     v, t = weld(v, t)
     mesh = m3.Mesh(vert_properties=v.astype(np.float32), tri_verts=t.astype(np.uint32))
     mesh.merge()
-    return m3.Manifold(mesh)
+    try:
+        return m3.Manifold(mesh)
+    except m3.ManifoldError:                           # some versions raise, others return an empty solid with a status
+        return None
+
+
+def closed(v, t):
+    e = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), 1)
+    return len(t) and (np.unique(e, axis=0, return_counts=True)[1] == 2).all()
+
+
+def mesh(shape, tol):
+    """Welded triangles. A long bent tube can come out with cracks at one fineness and whole at another."""
+    for k in (1, 3, 8):
+        BRepTools.Clean_s(shape)
+        v, t = weld(*triangles(shape, tol * k))
+        if closed(v, t):
+            return v, t
+    # last resort: cut out the cracked triangles and close the hole. Only for tubes and other soft shapes
+    fix = pymeshfix.MeshFix(v, t)
+    fix.repair()
+    return weld(np.array(fix.points), np.array(fix.faces))
 
 
 def cache_folder():
@@ -67,7 +90,7 @@ def cache_folder():
 def bodies(path, tol=TOL):
     """{name: [(vertices, triangles) of each solid]} for an assembly. Kept in your own cache folder, since it is slow."""
     path = pathlib.Path(path)
-    key = hashlib.sha256(path.read_bytes() + str(tol).encode()).hexdigest()[:16]
+    key = hashlib.sha256(path.read_bytes() + f"3 {tol}".encode()).hexdigest()[:16]
     keep = cache_folder() / f"mesh_{key}.npz"
     if keep.exists():
         with np.load(keep) as z:
@@ -76,7 +99,7 @@ def bodies(path, tol=TOL):
             for i, n in enumerate(z["owner"]):
                 out[names[n]].append((z[f"v{i}"], z[f"t{i}"]))
         return out
-    out = {p.name: [weld(*triangles(s, tol)) for s in (solids(p.shape) or [p.shape])] for p in load(path)}
+    out = {p.name: [mesh(s, tol) for s in (solids(p.shape) or [p.shape])] for p in load(path)}
     flat = [(n, v, t) for n, name in enumerate(out) for v, t in out[name]]
     part = keep.with_suffix(f".{os.getpid()}.npz")
     np.savez(part, names=np.array(list(out)), owner=np.array([n for n, _, _ in flat]),
@@ -90,10 +113,10 @@ def manifolds(path, tol=TOL):
     out, bad = {}, []
     for name, pieces in bodies(path, tol).items():
         ms = [to_manifold(v, t) for v, t in pieces if len(t)]
-        wrong = [m for m in ms if m.status() != m3.Error.NoError]
-        if wrong or not ms:
-            bad.append((name, len(wrong), len(ms)))
-        ms = [m for m in ms if m.status() == m3.Error.NoError]
+        good = [m for m in ms if m is not None and m.status() == m3.Error.NoError]
+        if len(good) < len(ms) or not ms:
+            bad.append((name, len(ms) - len(good), len(ms)))
+        ms = good
         if ms:
             out[name] = m3.Manifold.batch_boolean(ms, m3.OpType.Add) if len(ms) > 1 else ms[0]
     return out, bad

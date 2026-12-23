@@ -2,6 +2,7 @@ OpenOPC Light
 Inputs that are guesses:
   slits pass: 0.98  (no measurement)
 Light collected from all directions: photodiode 10.8%
+Stray light traced in the drawn parts, nW: photodiode 0.15
 
 good case: photodiode, stray 5.83 nW, noise 0.0484 nA (light 3%, flicker 0%, amplifier 97%, converter 0%), threshold 0.275 nA or 5.7 noise widths (5.7 would do), flash 18 us
   smallest size, um: calibration spheres 0.169, outdoor 0.178, sulfate-like 0.174, moist 0.184, mineral dust 0.174, soot-like 0.136
@@ -57,4 +58,3 @@ Pass or fail, expected case, required 0.3 to 10 um
   pass  sizes told apart from a ratio of             1.44   at most 1.6
   pass  missed at 1,000 per cm3, %                   3.89   at most 10
   pass  worst count error in known mixtures, %       4.88   within 20
-filed light/size-test: passed

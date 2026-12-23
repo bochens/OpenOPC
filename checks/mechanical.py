@@ -33,6 +33,7 @@ from picture import BLUE, GREY, RED, arrays, draw, save_stl
 from solid import manifolds
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+SPOT = 10                      # mm2 of thin wall within 8 mm that is still taken for a sharp edge
 GRID, SMALL = 0.5, 0.15        # mm between steps; mm3 below which surfaces only touch
 ERROR = {"FDM": 0.2, "SLA": 0.1, "TPU": 0.3, None: 0.0}      # mm, on a width or a hole, either way
 
@@ -57,10 +58,10 @@ def middle(m):
     return np.array([(b[i] + b[i + 3]) / 2 for i in range(3)])
 
 
-def driver(head, way):
+def driver(head, way, key=1.5):
     b, c = head.bounding_box(), middle(head)
     half = sum(abs(way[i]) * (b[i + 3] - b[i]) / 2 for i in range(3)) * (1 if max(abs(way)) > 0.99 else 0.6)
-    shape = m3.Manifold.cylinder(60, 1.5, 1.5, 24) + m3.Manifold.cylinder(60, 6, 6, 24).translate([0, 0, 60])
+    shape = m3.Manifold.cylinder(60, key, key, 24) + m3.Manifold.cylinder(60, 6, 6, 24).translate([0, 0, 60])
     x = np.cross([0, 1, 0] if abs(way[1]) < 0.9 else [1, 0, 0], way)
     x /= np.linalg.norm(x)
     return shape.transform(np.column_stack([x, np.cross(way, x), way, c + way * half * 0.98]))
@@ -116,16 +117,17 @@ def spots(parts, places, out):
 def collide(plan, parts, bad, out):
     threads = getattr(plan, "THREADS", ("screw",))
     hit, _ = overlaps.check(parts, 0)
-    real, thread = [], []
+    real, thread, pressed = [], [], []
+    give = {n for n in parts if any(w in n for w in getattr(plan, "GIVE", ()))} | set(getattr(plan, "SOFT", ()))
     for v, a, b, box in hit:
         c = [(box[i] + box[i + 3]) / 2 for i in range(3)]
         ends = [n for n in (a, b) if any(w in n.lower() for w in threads)]
         # a thread in a tapped or insert hole overlaps by a thin ring, far less than the screw's own volume
         ring = ends and v < 0.62 * inside_volume(parts, ends[0], b if ends[0] == a else a)
-        (thread if ring else real).append((v, a, b, c))
+        (thread if ring else pressed if v < 1 and give & {a, b} else real).append((v, a, b, c))
     for v, a, b, c in real:
         print(f"  CLASH {v:8.2f} mm3  {a} / {b} at {np.round(c, 1)}")
-    print(f"  {len(real)} clashes, {len(thread)} screw threads in their holes, {len(bad)} parts not closed")
+    print(f"  {len(real)} clashes, {len(thread)} screw threads in their holes, {len(pressed)} soft parts pressed by under 1 mm3, {len(bad)} parts not closed")
     files = []
     for i, (v, a, b, c) in enumerate(real[:4]):
         f = out / f"clash-{i + 1}.png"
@@ -134,7 +136,7 @@ def collide(plan, parts, bad, out):
     extra = spots(parts, [(f"{a} cuts into {b}", 0, [a, b], c) for _, a, b, c in real], out) if real else []
     return "collision-static", dict(
         title="Every pair of parts, as drawn", status="failed" if real or bad else "passed",
-        summary=f"{len(real)} pairs of parts cut into each other." if real else f"None of the {len(parts)} parts cut into each other. Screw threads in their holes are left out.",
+        summary=f"{len(real)} pairs of parts cut into each other." if real else f"None of the {len(parts)} parts cut into each other. Screw threads in their holes and rubber or cables pressed by under 1 mm3 are left out.",
         what_was_done=f"All {len(parts)} parts were turned into closed solids from the drawing, and every pair was intersected. Shared volume over 0.05 mm3 counts.",
         numbers=[evidence.number("Pairs that clash", len(real), "", "0", not real), evidence.number("Parts that are not closed solids", len(bad), "", "0", not bad)]
         + [evidence.number(f"{a} / {b}", round(v, 2), "mm3", "0", False) for v, a, b, _ in real],
@@ -152,7 +154,8 @@ def apart(plan, parts, bad, out):
     if not getattr(plan, "STEPS", None):
         why = "the plan has no assembly steps"
         return not_done("assembly-order", "Taken apart one part at a time", why), not_done("tool-access", "A straight key reaches every screw", why)
-    here = dict(parts)
+    soft = [n for n in getattr(plan, "SOFT", ()) if n in parts]
+    here = {n: p for n, p in parts.items() if n not in soft}
     rows, files, media, poses, tools = [], [], [], [], []
     for what, names, path, way, may_cut in plan.STEPS:
         lost = [n for n in names if n not in here]
@@ -165,7 +168,7 @@ def apart(plan, parts, bad, out):
         if way is not None:
             way = np.asarray(way, float)
             for n in names:
-                tool = driver(here[n], way)
+                tool = driver(here[n], way, 0.9 if n.startswith("Set screw") else 1.5)      # a 1.5 mm hex key is 1.7 mm over its corners
                 block = [(shared(tool, p), r) for r, p in rest.items()]
                 v, r = max(block, default=(0, ""))
                 tools.append((n, what, v if v > SMALL else 0, r, tool))
@@ -237,7 +240,7 @@ def apart(plan, parts, bad, out):
         summary=f"{ok} of {len(rows)} steps go cleanly." + (" Blocked: " + "; ".join(r[0] for r in fails) + "." if fails else ""),
         what_was_done=f"The assembly was taken apart in the reverse of its written steps. Each part moved along a straight path in {GRID} mm steps and was checked against every part still in place.",
         numbers=[evidence.number(what, "clear" if w == {} else first if w is None else f"stopped after {np.linalg.norm(first[0]):.1f} mm by {first[2]}", "", "clear", w == {}) for what, w, first in rows],
-        media=media, assumptions=["Parts are stiff and exactly the drawn size", "Cables and soft tubes are not included unless drawn"],
+        media=media, assumptions=["Parts are stiff and exactly the drawn size", "Hoses, cables and rubber feet are left out of the way, because they bend: " + ", ".join(soft) if soft else "No hoses or cables are drawn"],
         cannot_tell=["Whether fingers can hold each part", "Parts left inside at the end and not tested: " + (", ".join(left) or "none")]), files
     if not tools:
         return a, not_done("tool-access", "A straight key reaches every screw", "no step in the plan undoes a screw that is in the drawing")
@@ -255,7 +258,7 @@ def apart(plan, parts, bad, out):
     b = "tool-access", dict(
         title="A straight key reaches every screw", status="failed" if blocked else "passed",
         summary=f"A straight key reaches {len(tools) - len(blocked)} of {len(tools)} screw heads at the moment each one is needed.",
-        what_was_done="A 3 mm key, 60 mm long, with a 12 mm wide handle was placed on each screw head, with all parts present that are there at that step.",
+        what_was_done="A 3 mm key (1.8 mm for set screws), 60 mm long, with a 12 mm wide handle was placed on each screw head, with all parts present that are there at that step.",
         numbers=[evidence.number("Screw heads reached", len(tools) - len(blocked), "", f"all {len(tools)}", not blocked)] + [evidence.number(n, f"blocked by {r}", "", "free", False) for n, _, _, r, _ in blocked],
         media=tmedia, cannot_tell=["Whether there is room to swing an L-shaped key"]), tfiles
     return a, b
@@ -265,26 +268,27 @@ def fits(plan, parts, bad, out):
     if not getattr(plan, "FITS", None):
         return not_done("collision-tolerance", "Sliding fits at the worst printing error", "the plan has no sliding fits")
     rows, files, poses, lost = [], [], [], []
-    for inner, outer, ways, own in plan.FITS:
+    for inner, outer, ways, own, *lift in plan.FITS:
         if inner not in parts or outer not in parts:
             lost += [n for n in (inner, outer) if n not in parts]
             rows.append((inner, outer, None, 0, False))
             continue
-        rest = shared(parts[inner], parts[outer])
+        part = parts[inner].translate(lift[0].tolist()) if lift else parts[inner]
+        rest = shared(part, parts[outer])
         for d in ways:
             d = np.asarray(d, float)
             room = 0.0
             for sign in (1, -1):
                 lo, hi = 0.0, 0.0
-                while hi < 3 and shared(parts[inner].translate((d * sign * (hi + 0.1)).tolist()), parts[outer]) - rest < SMALL:
+                while hi < 3 and shared(part.translate((d * sign * (hi + 0.1)).tolist()), parts[outer]) - rest < SMALL:
                     hi += 0.1
                 lo, hi = hi, hi + 0.1
                 for _ in range(5):
                     mid = (lo + hi) / 2
-                    lo, hi = (mid, hi) if shared(parts[inner].translate((d * sign * mid).tolist()), parts[outer]) - rest < SMALL else (lo, mid)
+                    lo, hi = (mid, hi) if shared(part.translate((d * sign * mid).tolist()), parts[outer]) - rest < SMALL else (lo, mid)
                 room += lo
                 poses.append({"label": f"{inner} pushed {lo:.2f} mm until it touches {outer}", "gap_mm": 0, "closest": f"{inner} / {outer}",
-                              "move": {f"{slug(inner)}.stl": matrix(d * sign * lo)}})
+                              "move": {f"{slug(inner)}.stl": matrix(d * sign * lo + (lift[0] if lift else 0))}})
             made = [plan.PRINTED.get(n, (None,))[0] for n in (inner, outer)]
             worst = ERROR[made[0]] + ERROR[made[1]] + own
             rows.append((inner, outer, room, worst, bool(room >= worst - 0.02)))
@@ -382,30 +386,32 @@ def prints(plan, parts, bad, out, path):
             continue
         least = {"FDM": 0.8, "TPU": 0.8, "SLA": 0.4}[how]
         r = printable.check(path, n, up, least - 0.05, 20)
-        r["least"], r["bad"] = least, not r["closed"] or r["pieces"] != 1 or bool(r["thin"] > 15)
+        r["spot"] = r["thin_at"][0][0] if r["thin_at"] else 0.0
+        r["least"], r["bad"] = least, not r["closed"] or r["pieces"] != 1 or bool(r["spot"] > SPOT)
         rows.append((n, how, r))
-        print(f"  {'FAIL' if r['bad'] else 'ok  '} {n} ({how}): {'closed' if r['closed'] else 'NOT CLOSED'}, {r['pieces']} piece, {r['thin']:.0f} mm2 thinner than {least} mm, "
-              f"{r['hang']:.0f} mm2 of near-flat ceiling" + (f", thin at {r['thin_at'][:2]}" if r["thin"] > 15 else ""))
-        if r["thin"] > 15:
+        print(f"  {'FAIL' if r['bad'] else 'ok  '} {n} ({how}): {'closed' if r['closed'] else 'NOT CLOSED'}, {r['pieces']} piece, {r['spot']:.0f} mm2 in one place ({r['thin']:.0f} in all) thinner than {least} mm, "
+              f"{r['hang']:.0f} mm2 of near-flat ceiling" + (f", thin at {r['thin_at'][:2]}" if r["spot"] > SPOT else ""))
+        if r["spot"] > SPOT:
             c = np.array(r["thin_at"][0][1])
             f = out / f"thin-{slug(n)}.png"
             draw([(near(parts[n], c, 15), GREY)], f, at=c, span=36, look=getattr(plan, "LOOK", {}).get("thin " + n, (-1, 1, -0.7)), marks=[(c, f"under {least} mm")], title=n)
             files.append(f)
             media.append(dict(file=f.name, caption=f"{n}: largest thin place", from_cad=True))
     wrong = [r for r in rows if r[2] is None or r[2]["bad"]]
-    thin = [(f"{n}: under {r['least']} mm", 0, [n], at) for n, _, r in rows if r and r["thin"] > 15 for _, at in r["thin_at"][:3]]
+    thin = [(f"{n}: under {r['least']} mm", 0, [n], at) for n, _, r in rows if r and r["spot"] > SPOT for _, at in r["thin_at"][:3]]
     files += spots(parts, thin, out) if thin else []
     nums = []
     for n, how, r in rows:
         if r:
-            nums += [evidence.number(f"{n}: area thinner than {r['least']} mm", round(float(r["thin"])), "mm2", "at most 15", bool(r["thin"] <= 15)),
+            nums += [evidence.number(f"{n}: largest place thinner than {r['least']} mm", round(float(r["spot"]), 1), "mm2", f"at most {SPOT}", bool(r["spot"] <= SPOT)),
                      evidence.number(f"{n}: near-flat ceilings that need a bridge or support", round(float(r["hang"])), "mm2")]
     nums += missing_rows([n for n, _, r in rows if r is None])
     return "print-check", dict(
         title="Closed files, thin walls and ceilings", status="failed" if wrong else "passed",
         summary=f"{len(rows) - len(wrong)} of {len(rows)} printed parts are closed, in one piece and thick enough." + (" Look at: " + ", ".join(r[0] for r in wrong) + "." if wrong else ""),
         what_was_done="60,000 points on each printed part were measured straight through to the other side. Faces within 20 degrees of level that look down, over 0.3 mm above the bed, were added up.",
-        numbers=nums, media=media, assumptions=["Filament prints need 0.8 mm, two lines of a 0.4 mm nozzle. Resin prints need 0.4 mm", "Sharp edges count as thin, so up to 15 mm2 is allowed"],
+        numbers=nums, media=media, assumptions=["Filament prints need 0.8 mm, two lines of a 0.4 mm nozzle. Resin prints need 0.4 mm", f"Sharp edges count as thin too, so up to {SPOT} mm2 within 8 mm is allowed",
+                                                "Ribs under 1 mm high between engraved letters are left out: " + (", ".join(f"{n} {r['letters']:.0f} mm2" for n, _, r in rows if r and r["letters"] > 1) or "none")],
         cannot_tell=["Whether bridges sag on a real printer"]), files
 
 
@@ -425,7 +431,7 @@ if __name__ == "__main__":
     if lost:
         print(f"note: the plan leaves out parts that are not in the drawing: {', '.join(lost)}")
     parts = {n: p for n, p in parts.items() if n not in plan.SKIP}
-    bad = [n for n in bad if n in parts]
+    bad = [b for b in bad if b[0] not in plan.SKIP]
     want = o.tests or ["collide", "apart", "fits", "print", "strong"]
     for t in want:
         print(t)
