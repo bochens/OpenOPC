@@ -3,10 +3,12 @@
 #include "config.h"
 #include "laser.h"
 #include "offset.h"
+#include "outside.h"
 #include "pump.h"
 #include "report.h"
 #include "board_api.h"
 #include "sensors.h"
+#include "sim_wire.h"
 #include "sizing.h"
 #include <math.h>
 #include <stdio.h>
@@ -69,7 +71,7 @@ static void sensors(void)
     /* Same flow at 1500 m: the sensor reads less, the answer must not change */
     CHECK_NEAR(flow_cm3_s((FLOW_R1_DEFAULT + FLOW_R2_DEFAULT * 84500 / 101325) * 845 / 966,
                           25, 84500, FLOW_R1_DEFAULT, FLOW_R2_DEFAULT), 1, 1e-4);
-    CHECK_NEAR(flow_cm3_s(-dp, 25, 96600, FLOW_R1_DEFAULT, 0), -1.0048, 1e-3);
+    CHECK_NEAR(flow_cm3_s(-FLOW_R1_DEFAULT, 25, 96600, FLOW_R1_DEFAULT, 0), -1, 1e-3);
 }
 
 static void sizing(void)
@@ -136,12 +138,12 @@ static void pump(void)
             float flow = 0, top = 0;
             int steady = -1;
             pump_init(&p);
-            pump_start(&p, 1, PUMP_START_V);
+            pump_start(&p, 1, PUMP_START_V, 0);
             pump_tick(&p, 0, 0.1f, &o);
             CHECK(!o.enable && o.set_v > 3.0f, "PUMP_SET first: %g V", (double)o.set_v);
             for (int i = 0; i < 600; i++) {
                 pump_tick(&p, flow, 0.1f, &o);
-                float volts = 0.55f + 56 * (0.55f / 8.66f - (o.set_v - 0.55f) / 49.2f);
+                float volts = 0.6f + 56 * (0.6f / 9.76f - (o.set_v - 0.6f) / 49.2f);
                 float aim = o.enable ? gain * fmaxf(0, volts - 0.6f) : 0;
                 flow += (aim - flow) * (1 - expf(-0.1f / lag));
                 top = fmaxf(top, flow);
@@ -162,7 +164,7 @@ static void pump(void)
     pump_t p;
     pump_out_t o;
     pump_init(&p);
-    pump_start(&p, 1, PUMP_START_V);
+    pump_start(&p, 1, PUMP_START_V, 0);
     int on = 0;
     for (int i = 0; i < 100; i++) {
         pump_tick(&p, NAN, 0.1f, &o);
@@ -184,10 +186,10 @@ static void vane_pump(void)
                 bool turns = false;
                 int stalls = 0;
                 pump_init(&p);
-                pump_start(&p, 1, start);
+                pump_start(&p, 1, start, 0);
                 for (int i = 0; i < 900; i++) {
                     pump_tick(&p, flow, 0.1f, &o);
-                    float volts = 0.55f + 56 * (0.55f / 8.66f - (o.set_v - 0.55f) / 49.2f);
+                    float volts = 0.6f + 56 * (0.6f / 9.76f - (o.set_v - 0.6f) / 49.2f);
                     bool before = turns;
                     turns = o.enable && volts > (turns ? slip : stick);
                     stalls += before && !turns;
@@ -216,28 +218,76 @@ static void vane_pump(void)
     pump_out_t o;
     int on = 0;
     pump_init(&p);
-    pump_start(&p, 1, PUMP_START_V);
+    pump_start(&p, 1, PUMP_START_V, 0);
     for (int i = 0; i < 100; i++) {
         pump_tick(&p, 0, 0.1f, &o);
         on += o.enable;
     }
     CHECK(on <= 31 && p.fault == PUMP_NO_FLOW, "stuck pump: on for %d ticks", on);
     CHECK(isnan(p.turned_v), "a stuck pump turned at %g V", (double)p.turned_v);
-    /* filters fill up: the early warning, then the late one */
+    /* filters fill up: first the warning, then it stops */
     float flow = 0, block = 1;
     int early = -1, late = -1;
     pump_init(&p);
-    pump_start(&p, 1, PUMP_START_V);
+    pump_start(&p, 1, PUMP_START_V, 0);
     for (int i = 0; i < 6000; i++) {
         pump_tick(&p, flow, 0.1f, &o);
         block += 0.0005f;
         flow += ((p.volts - 1) / block - flow) * 0.2f;
         if (early < 0 && pump_high(&p))
             early = i;
-        if (late < 0 && pump_weak(&p))
+        if (late < 0 && p.fault == PUMP_OVERLOAD)
             late = i;
     }
-    CHECK(early > 0 && late > early + 300, "warnings after %d and %d", early, late);
+    CHECK(early > 0 && late > early + 300, "warning after %d, stop after %d", early, late);
+    CHECK(!o.enable, "still on");
+}
+
+/* Two pumps on one voltage and one flow sensor. One fails: stuck, unplugged or
+ * its wire shorted. The other keeps some air moving, which must not hide it. */
+static void one_of_two(void)
+{
+    for (float each = 0.15f; each < 0.6f; each += 0.05f)     /* cm3/s per volt */
+        for (int stored = 0; stored < 2; stored++) {
+            pump_t p;
+            pump_out_t o;
+            float flow = 0, top = 0, hot_s = 0;
+            pump_init(&p);
+            pump_start(&p, 1, PUMP_START_V, 0);
+            for (int i = 0; i < 300; i++) {
+                pump_tick(&p, flow, 0.1f, &o);
+                flow += (2 * each * (p.volts - 1) - flow) * 0.2f;
+            }
+            float normal = p.volts;
+            CHECK(pump_steady(&p), "each %g: not steady at %g V", (double)each, (double)normal);
+            if (stored)
+                p.normal_v = normal;
+            for (int i = 0; i < 600 && p.state != PUMP_OFF; i++) {
+                pump_tick(&p, flow, 0.1f, &o);
+                flow += (each * (p.volts - 1) - flow) * 0.2f;
+                top = fmaxf(top, p.volts);
+                hot_s += p.volts > normal + PUMP_RISE_V ? 0.1f : 0;
+            }
+            float alone = 1 / each + 1; /* volts that one pump needs for the whole flow */
+            if (alone > PUMP_MAX_V + 0.1f || (stored && alone > normal + PUMP_RISE_V + 0.1f)) {
+                CHECK(p.fault == PUMP_ROSE || p.fault == PUMP_OVERLOAD, "each %g: goes on at %g V",
+                      (double)each, (double)p.volts);
+                CHECK(hot_s < (stored ? 9 : 15), "each %g: %g s too high", (double)each, (double)hot_s);
+            } else {
+                CHECK(p.fault == PUMP_OK, "each %g: %s", (double)each, pump_fault_text(p.fault));
+            }
+            printf("%.2f cm3/s per volt, normal %.1f V, %s: %s, up to %.1f V\n", (double)each, (double)normal,
+                   stored ? "stored" : "not stored", pump_fault_text(p.fault), (double)top);
+        }
+    /* a stored voltage belongs to one flow */
+    config_t c;
+    config_defaults(&c);
+    CHECK(c.pump_normal_v == 0, "stored from the start");
+    config_set(&c, config_find("pump_normal"), 2.9f);
+    config_set(&c, config_find("interval"), 5);
+    CHECK_NEAR(c.pump_normal_v, 2.9, 0.001);
+    config_set(&c, config_find("flow"), 1.2f);
+    CHECK(c.pump_normal_v == 0, "kept for another flow");
 }
 
 static void offset(void)
@@ -304,13 +354,93 @@ static void dates(void)
     }
 }
 
+/* Calls until a good reading comes, 9 if none does */
+static int outside_calls(float *t, float *h)
+{
+    for (int n = 1; n < 9; n++)
+        if (outside_read(t, h))
+            return n;
+    return 9;
+}
+
+static void outside(bool sht4x)
+{
+    float t, h;
+    sim_wire_reset();
+    sim_wire.sht4x = sht4x;
+    CHECK(!outside_read(&t, &h), "outside sensor, line %d", __LINE__); /* nothing was asked before */
+    CHECK(outside_calls(&t, &h) <= 2, "outside sensor, line %d", __LINE__);
+    CHECK_NEAR(t, 25, 0.01);
+    CHECK_NEAR(h, 40, 0.01);
+    sim_wire.temp_c = -12.5f;
+    sim_wire.humidity = 87;
+    outside_read(&t, &h); /* the reading asked for before the change */
+    int before = sim_wire.bits;
+    CHECK(outside_read(&t, &h), "outside sensor, line %d", __LINE__);
+    CHECK(sim_wire.bits - before < 120, "outside sensor, line %d", __LINE__); /* 3 ms at 50 kHz or less */
+    CHECK_NEAR(t, -12.5, 0.01);
+    CHECK_NEAR(h, 87, 0.01);
+
+    bool *trouble[] = {&sim_wire.data_shorted, &sim_wire.clock_shorted, &sim_wire.wrong_sum};
+    for (int i = 0; i < 3; i++)
+        for (int calls = 2; calls < 6; calls++) {
+            *trouble[i] = true;
+            outside_read(&t, &h);
+            for (int k = 1; k < calls; k++)
+                CHECK(!outside_read(&t, &h), "outside sensor, line %d", __LINE__);
+            *trouble[i] = false;
+            CHECK(outside_calls(&t, &h) <= 3, "outside sensor, line %d", __LINE__);
+            CHECK_NEAR(t, -12.5, 0.01);
+            CHECK_NEAR(h, 87, 0.01);
+        }
+    /* missed its address once, and still holds the reading */
+    sim_wire.deaf = 1;
+    CHECK(!outside_read(&t, &h), "outside sensor, line %d", __LINE__);
+    for (int i = 0; i < 4; i++)
+        if (outside_read(&t, &h))
+            CHECK_NEAR(h, 87, 0.01);
+    sim_wire.fitted = false;
+    for (int i = 0; i < 5; i++) {
+        before = sim_wire.bits;
+        CHECK(!outside_read(&t, &h), "outside sensor, line %d", __LINE__);
+        CHECK(sim_wire.bits - before < 240, "outside sensor, line %d", __LINE__); /* 6 ms */
+    }
+    sim_wire.fitted = true;
+    CHECK(outside_calls(&t, &h) <= 3, "outside sensor, line %d", __LINE__);
+    /* pulled out in the middle of a reading, at any clock pulse, and put back */
+    for (int n = 0; n < 120; n++) {
+        sim_wire_cut(n);
+        outside_read(&t, &h);
+        sim_wire.fitted = true;
+        sim_wire_cut(-1);
+        for (int i = 0; i < 4; i++)
+            if (outside_read(&t, &h) || i == 3) {
+                CHECK_NEAR(t, -12.5, 0.01);
+                CHECK_NEAR(h, 87, 0.01);
+            }
+        CHECK(outside_read(&t, &h), "outside sensor, line %d", __LINE__);
+    }
+    /* exchanged for the other kind while running */
+    sim_wire.sht4x = !sht4x;
+    CHECK(!outside_read(&t, &h) || fabsf(h - 87) < 0.01f, "outside sensor, line %d", __LINE__);
+    CHECK(outside_calls(&t, &h) <= 3, "outside sensor, line %d", __LINE__);
+    CHECK_NEAR(h, 87, 0.01);
+    CHECK(!sim_wire.heated, "outside sensor: its heater was switched on");
+    sim_wire.fitted = false; /* so that the next sensor starts from nothing */
+    outside_read(&t, &h);
+    outside_read(&t, &h);
+}
+
 int main(void)
 {
     sensors();
+    outside(false);
+    outside(true);
     sizing();
     settings();
     pump();
     vane_pump();
+    one_of_two();
     offset();
     report();
     dates();

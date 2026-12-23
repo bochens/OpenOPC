@@ -1,0 +1,23 @@
+partdown 2
+part "Photodiode" {
+  mass 0.1 g
+  color "#c9d3cf"
+  bought
+  designation "BPW34"
+  param pd_height: length = 2.5 in 1.5..6 "Photodiode surface above board"
+  // Soldered to the inner face of the detector board. The origin is the centre of that face.
+  // Clear body, the light-sensitive square 2.65 wide, and its two leads.
+  sketch diode_plan on xz(-0.3) { diode = rect(4.5, 4.3) }
+  diode = extrude(diode_plan, pd_height - 0.3, down: true)
+  sketch chip_plan on xz(-pd_height + 0.1) { chip = rect(2.65, 2.65) }
+  chip = cut(chip_plan, depth: 0.1)
+  sketch leads_plan on xz(-0.02) { leads = rect(5.4, 1.6) - rect(4.8, 3) }
+  leads = extrude(leads_plan, pd_height - 0.6, down: true)
+  sketch arms_plan on xz(-pd_height + 0.8) { arms = rect(5.4, 1.6) - rect(4.4, 3) }
+  arms = extrude(arms_plan, 0.3, down: true)
+  color diode "#c9d3cf"
+  color chip "#2c3350"
+  color leads "#c4c8cc"
+  color arms "#c4c8cc"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

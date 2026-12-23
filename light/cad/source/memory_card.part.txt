@@ -1,0 +1,11 @@
+partdown 2
+part "Micro-SD card" {
+  material "Plastic" (density: 0.0013 g/mm3)
+  color "#23262b"
+  bought
+  // 15 x 11 x 1 mm. Drawn pushed in, with its edge just inside the cover's wall. When it is let out, it stands 3.4 mm further out.
+  param out: length = 0 in 0..3.4 "How far it has sprung out"
+  sketch plan on xz(24.25) { outline = rect(15, 11, center: [-104.8 - out, -15.1], corner: 0.8) }
+  body = extrude(plan, 1)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -15,6 +15,8 @@ sim_t sim;
 char sim_log[1 << 20];
 static int log_len, port_bytes[2];
 void (*sim_hook)(void);
+void (*sim_in_card_wait)(void);
+uint32_t sim_clock;
 static int block_us;
 static int ports = PORT_ALL;
 
@@ -24,29 +26,44 @@ void board_unlock(uint32_t k) { (void)k; }
 void board_laser_kill(void) { sim.enable = sim.set_connected = false; }
 void board_light(bool on) { sim.lamp = on; }
 float board_read_5v(void) { return sim.supply_v; }
-void board_trigger(bool on) { sim.triggers += on; }
 void board_fan(bool on) { sim.fan_on = on; }
 bool board_power_up(void) { return sim.power_up; }
+
+bool board_clock_read(date_t *d)
+{
+    if (!sim.crystal || !sim_clock)
+        return false;
+    *d = date_from_unix(sim_clock);
+    return true;
+}
+
+bool board_clock_write(const date_t *d)
+{
+    if (sim.crystal)
+        sim_clock = unix_from_date(d);
+    return sim.crystal;
+}
 
 float board_read_jp1_v(void)
 {
     return (sim.jp1 ? 0 : sim.filter_v * 820 / 1552) + sim.jp1_error;
 }
 
-bool board_read_air(uint8_t raw[6])
+bool board_read_pressure(uint8_t raw[6])
 {
-    /* 23.0 C and 45%, with the check bytes a real one sends */
-    static const uint8_t b[6] = {0x63, 0x78, 0, 0x68, 0x72, 0};
-    memcpy(raw, b, 6);
-    for (int i = 0; i < 6; i += 3) {
-        uint32_t r = 0xFF;
-        for (int k = 0; k < 16; k++) {
-            bool bit = (r >> 7 & 1) != (uint32_t)(b[i + k / 8] >> (7 - k % 8) & 1);
-            r = (r << 1 & 0xFF) ^ (bit ? 0x31 : 0);
-        }
-        raw[i + 2] = (uint8_t)r;
+    int32_t c = (int32_t)lround(sim.board_c * 65536.0);
+    uint32_t p = 84530 * 64;
+    for (int i = 0; i < 3; i++) {
+        raw[i] = (uint8_t)(c >> 8 * i);
+        raw[3 + i] = (uint8_t)(p >> 8 * i);
     }
     return sim.air_sensor;
+}
+
+float board_read_thermistor(void)
+{
+    double c = sim.air_c + 0.13 / 1.13 * (sim.board_c - sim.air_c);
+    return sim.thermistor ? (float)(1 / (1 + exp(4075 * (1 / (c + 273.15) - 1 / 298.15)))) : 0.001f;
 }
 
 /* ---- serial and USB ---- */
@@ -245,17 +262,19 @@ void sim_reset(uint64_t seed)
     rng = 0x9E3779B97F4A7C15ull * (seed + 1);
     sample = next_one = hi_low_v = 0;
     n_flying = 0;
-    sim.trap = sim.front = sim.rear = sim.jp1 = true;
+    sim.loop = sim.trap = sim.front = sim.rear = sim.jp1 = sim.crystal = true;
     sim.laser_c = 25;
     sim.threshold_25 = 11;
     sim.mw_per_ma = 0.75f;
     sim.glow_mw_per_ma = 0.01f;
     sim.trap_v_per_mw = 0.033f;
     sim.current_error = sim.imon_error = 1;
-    sim.ok_line = sim.mid_line = -1;
+    sim.ok_line = sim.mid_line = sim.loop_line = -1;
     sim.stray_na = 20;
     sim.supply_v = 5.02f;
-    sim.fan_turns = sim.air_sensor = sim.power_up = true;
+    sim.fan_turns = sim.air_sensor = sim.thermistor = sim.power_up = true;
+    sim.air_c = 23;
+    sim.board_c = 31;
     sim.wind = 1;
     sim.kind = PARTICLES_AIR;
     sim.noise = 1;
@@ -272,10 +291,11 @@ static bool stuck(int line, bool level) { return line < 0 ? level : line; }
 
 static void laser_circuit(void)
 {
-    bool arm = sim.enable && sim.trap && sim.front && sim.rear;
+    bool arm = sim.enable && sim.loop && sim.trap && sim.front && sim.rear;
     if (sim.arm && !arm) { /* COVER_OK falls: the interrupt drops LASER_EN */
+        bool loop = sim.enable && !stuck(sim.loop_line, sim.loop);
         board_laser_kill();
-        instrument_cover_interrupt();
+        instrument_cover_interrupt(loop);
     }
     sim.arm = arm;
     /* the clamp Q2 holds the setting at zero while the line is low */
@@ -298,7 +318,9 @@ static void read_pins(laser_in_t *in)
 {
     /* before the rear switch: driven through trap and front, else pulled up,
      * unless the rear switch leads to the pull-down */
-    bool mid = sim.trap && sim.front ? sim.enable : !sim.rear;
+    bool mid = sim.loop && sim.trap && sim.front ? sim.enable : !sim.rear;
+    /* after the loop. Open on both sides, the pin floats. */
+    bool loop = sim.loop ? sim.enable : !sim.trap || !sim.front ? sim_random() < 0.5 : !sim.rear;
     float r = 10 * expf(3435 * (1 / (sim.laser_c + 273.15f) - 1 / 298.15f));
     float ratio = sim.load != LOAD_LASER ? 0.999f : r / (r + 10);
     /* the converter's own noise, about 0.7 steps */
@@ -306,6 +328,7 @@ static void read_pins(laser_in_t *in)
     *in = (laser_in_t){
         .cover_ok = stuck(sim.ok_line, sim.arm),
         .cover_mid = stuck(sim.mid_line, mid),
+        .loop_ok = stuck(sim.loop_line, loop),
         .current_ma = sim.current_ma * sim.imon_error + 0.03f,
         .temp_ratio = sim.ntc_ratio > 0 ? sim.ntc_ratio : ratio,
         .monitor_v = fminf(3.3f, fmaxf(0, roundf((sim.mw * sim.trap_v_per_mw + 0.004f) * 1241 + pin_noise)) / 1241),
@@ -317,6 +340,7 @@ static void step_ms(void)
     laser_in_t in;
     laser_out_t out;
     sim.ms++;
+    sim_clock += sim_clock && sim.ms % 1000 == 0;
     for (int i = 0; i < 2; i++)
         sim.queue[i] = sim.queue[i] > sim.rate[i] ? sim.queue[i] - sim.rate[i] : 0;
     laser_circuit();
@@ -352,6 +376,8 @@ static void step_ms(void)
 void card_wait(void)
 {
     step_ms();
+    if (sim_in_card_wait)
+        sim_in_card_wait();
     instrument_drain();
 }
 

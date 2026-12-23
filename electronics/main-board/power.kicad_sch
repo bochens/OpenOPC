@@ -7,7 +7,7 @@
 	(title_block
 		(title "Power and USB")
 		(date "2026-12-23")
-		(rev "6")
+		(rev "9")
 		(company "OpenOPC")
 	)
 	(lib_symbols
@@ -4274,7 +4274,7 @@
 				)
 			)
 		)
-		(property "Value" "1.1A hold"
+		(property "Value" "1.5A hold"
 			(at 93.98 53.48 90)
 			(effects
 				(font
@@ -4309,7 +4309,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "1206L110/16WR"
+		(property "MPN" "1206L150THWR"
 			(at 93.98 55.88 90)
 			(effects
 				(font

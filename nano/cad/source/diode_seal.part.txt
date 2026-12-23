@@ -8,7 +8,7 @@ part "Photodiode foam" {
   ring = extrude(plan, 0.54)
   sketch under_plan on xz(-3.35) { under = rect(2.4, 6.5, center: [2.2, -0.475]) - rect(4.2, 4.7, center: [2.2, -0.475]) }
   under_legs = extrude(under_plan, 0.25)
-  sketch legs_plan on xz(-3.55) { legs = rect(1.5, 7, center: [2.2, -0.475]) }
-  legs = cut(legs_plan, depth: 0.25)
+  sketch legs_plan on xz(-3.605) { legs = rect(1.5, 7, center: [2.2, -0.475]) }
+  legs = cut(legs_plan, depth: 0.2)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

@@ -1,4 +1,4 @@
 (fp_lib_table
   (version 7)
-  (lib (name "micro")(type "KiCad")(uri "${KIPRJMOD}/../micro.pretty")(options "")(descr "Switches of OpenOPC Micro"))
+  (lib (name "micro")(type "KiCad")(uri "${KIPRJMOD}/../micro.pretty")(options "")(descr "Parts of OpenOPC Micro"))
 )

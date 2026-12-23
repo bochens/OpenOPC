@@ -4,6 +4,9 @@
   ok   says that the clock is not set
   ok   takes the time
   ok   reads the air sensor
+  ok   reads the sensor outside the box
+  ok   its clock wire holds each level for 10 us or more
+  ok   says so when that sensor is pulled out
   ok   laser on at 71 mA, trap signal stored, off
   ok   laser on at 81 mA, trap signal stored, off
   ok   laser on at 91 mA, trap signal stored, off
@@ -13,18 +16,18 @@
   ok   laser on at 130 mA, trap signal stored, off
   ok   settings taken and saved
   ok   pump and laser start: 120.0 mA, 1.00 cm3/s
-       {"type":"result","time_s":65.0,"unix_s":1800000063,"utc":"2027-01-15T08:01:03Z","seconds":1.00,"per_cm3":328.330,"per_cm3_error":18.212,"size_table":"outdoor air, index 1.50","edges_um":[0.20,0.30,0.40,0.55,0.75,1.00,1.50,2.50,3.50,5.00,7.00,10.00],"bins_per_cm3":[0.000,0.000,2.020,326.310,0.000,0.000,0.000,0.000,0.000,0.000,0.000],"bin_counts":[0,0,2,323,0,0,0,0,0,0,0],"below":0,"above":0,"spikes":0,"too_long":0,"flow_cm3_s":1.000,"volume_cm3":1.00,"live":0.9895,"air_c":25.0,"board_c":25.1,"pressure_hpa":1006.5,"humidity":40,"laser_ma":120.4,"laser_c":28.2,"stray_na":172.1,"trap_v":1.027,"light":1.001,"laser_trim_ma":-0.02,"noise_na":0.059,"smallest_um":0.19,"width_us":11.7,"gain_ratio":null,"pump_v":2.60,"supply_v":5.00,"results_lost":0,"warnings":["size not calibrated","flow not calibrated","too noisy: smallest particles are missed"]}
+       {"type":"result","time_s":69.4,"unix_s":1800000067,"utc":"2027-01-15T08:01:07Z","seconds":1.00,"per_cm3":307.977,"per_cm3_error":17.635,"size_table":"outdoor air, index 1.50","edges_um":[0.20,0.22,0.24,0.26,0.28,0.30,0.33,0.36,0.43,0.55,0.67,0.79,0.88,1.30,2.20,2.70,3.40,3.80,5.10,6.70,10.00],"bins_per_cm3":[0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,304.948,1.010,2.020,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000],"bin_counts":[0,0,0,0,0,0,0,0,0,302,1,2,0,0,0,0,0,0,0,0],"below":0,"above":0,"spikes":0,"too_long":0,"flow_cm3_s":1.000,"volume_cm3":1.00,"live":0.9900,"air_c":12.0,"flow_c":25.0,"board_c":25.1,"pressure_hpa":1006.5,"humidity":60,"laser_ma":120.4,"laser_c":28.2,"stray_na":172.4,"trap_v":1.027,"light":0.999,"laser_trim_ma":0.02,"noise_na":0.056,"smallest_um":0.19,"width_us":11.8,"gain_ratio":null,"pump_v":2.60,"supply_v":5.00,"results_lost":0,"warnings":["size not calibrated","flow not calibrated","too noisy: smallest particles are missed"]}
   ok   4 results
   ok   no warning about clock, card or lost pulses
   ok   cover opened: both laser pins off within 3 ms
   ok   stays off when the switch closes again
-  ok   7350 bytes in the file on the card, 5 results
-  ok   their times are 1 s apart: [1800000060, 1800000061, 1800000062, 1800000063, 1800000064]
+  ok   8022 bytes in the file on the card, 5 results
+  ok   their times are 1 s apart: [1800000064, 1800000065, 1800000066, 1800000067, 1800000068]
   ok   the file has today's date
-  ok   stack: 36480 of 38992 bytes never used
+  ok   stack: 35472 of 38088 bytes never used
        COVER       8 times, longest    2 us, mean    1 us
-       DMA     75982 times, longest 1701 us, mean  519 us
-       TIM7    78516 times, longest   18 us, mean    9 us
+       DMA     80238 times, longest 1571 us, mean  563 us
+       TIM7    82923 times, longest   18 us, mean    9 us
   ok   longest time between watchdog signals 41 ms of 250
   ok   flash written only where it was erased
   ok   the two sense pins were never outputs

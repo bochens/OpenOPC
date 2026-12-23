@@ -91,11 +91,12 @@ bool bme_parse(const bme_cal_t *c, const uint8_t r[8], float *temp_c, float *pa,
     return true;
 }
 
-bool sht_parse(const uint8_t b[6], float *temp_c, float *rh)
+bool sht_parse(const uint8_t b[6], bool sht3x, float *temp_c, float *rh)
 {
     if (crc8(b) != b[2] || crc8(b + 3) != b[5])
         return false;
-    float h = -6.0f + 125.0f * (float)(b[3] << 8 | b[4]) / 65535.0f;
+    float part = (float)(b[3] << 8 | b[4]) / 65535.0f;
+    float h = sht3x ? 100.0f * part : -6.0f + 125.0f * part;
     *temp_c = -45.0f + 175.0f * (float)(b[0] << 8 | b[1]) / 65535.0f;
     *rh = h > 100 ? 100 : h < 0 ? 0 : h;
     return true;

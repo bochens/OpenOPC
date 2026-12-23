@@ -1,0 +1,22 @@
+PM10 reported against true, expected case, 6 sets of random numbers: average (lowest to highest). Limit: within 50%.
+openings facing up
+  clean room               -15%  (-17 to -12)
+  city air                 -26%  (-27 to -24)
+  city air, moist          -35%  (-39 to -31)
+  city air, sulfate-like   -19%  (-24 to -16)
+  smoke                    -34%  (-34 to -34)
+  dust                     -31%  (-32 to -31)
+openings facing side
+  clean room               -17%  (-20 to -12)
+  city air                 -42%  (-46 to -37)
+  city air, moist          -49%  (-53 to -45)
+  city air, sulfate-like   -33%  (-35 to -31)
+  smoke                    -35%  (-35 to -34)
+  dust                     -49%  (-51 to -47)
+openings facing down, in still air
+  clean room               -17%  (-19 to -14)
+  city air                 -68%  (-71 to -65)
+  city air, moist          -75%  (-79 to -71)
+  city air, sulfate-like   -64%  (-65 to -62)
+  smoke                    -35%  (-36 to -35)
+  dust                     -81%  (-82 to -81)

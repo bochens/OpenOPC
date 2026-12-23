@@ -40,10 +40,10 @@ def main():
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else sl.ROOT / "nano" / "cad" / "openopc_nano.step"
     parts = dict(sl.parts(path))
     tips = []
-    for name in ("Board switch", "Board switch 2"):
+    for name in ("Lid switch SW1", "Lid switch SW2"):
         v = parts[name].vertices
         tips.append(v[v[:, 1] < v[:, 1].min() + 0.02])
-    v = parts["Photodiode BPW34S"].vertices
+    v = parts["Photodiode D2"].vertices
     front = v[v[:, 1] < v[:, 1].min() + 0.06]
     rows = []
     for where, corners in CORNERS.items():

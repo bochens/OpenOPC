@@ -1,9 +1,9 @@
 # OpenOPC Trio
 
-A particle counter with three lasers in a row, green, red and violet. Each particle crosses all three, 0.2 mm apart, in
-fast air. Trio measures a particle in two ways: by how much light it scatters at five angles and in three colours, and by how long it
-takes from the first laser to the last. Heavy or large particles lag behind the air, so the flight time gives a second,
-independent size. The numbers on this page come from calculation and simulation.
+A research instrument that sizes and characterizes single particles from 0.15 to 10 µm. Each particle crosses three lasers in a row, green, red and
+violet, 0.2 mm apart, in fast air. Trio measures a particle in two ways: by how much light it scatters at five angles and in three colours, and by how long it
+takes from the first laser to the last. Heavy or large particles lag behind the air, so from about 0.5 µm up the flight time gives a second,
+independent size. The scatter also holds clues about what the particle is made of. The numbers on this page come from calculation and simulation.
 
 ![Computer rendering of the closed black box with the inlet on top and a laser warning on the front](images/closed.png)
 
@@ -25,7 +25,7 @@ independent size. The numbers on this page come from calculation and simulation.
    that every particle crosses the middle of the lasers.
 3. **Five plain sensors** look from different angles. Together with three colours they show how the brightness changes with
    angle and wavelength, which depends on the size and on what the particle is made of.
-4. **One very sensitive sensor** with a wide lens sees only violet. It finds the smallest particles.
+4. **One very sensitive sensor** with a wide lens sees only violet. It sizes the particles below about 0.2 µm, whose scatter is weak.
 5. **Three time stamps.** Two would mix up "slow because heavy" with "slow because this air was slow". The third tells them apart.
 6. **Beam trap.** The light that hits no particle falls into a black tube, closed by a small chip of silicon. A photodiode beside it is
    meant to check each laser about once a minute, so that the firmware can keep the brightness steady.
@@ -38,8 +38,9 @@ The raw scatter signals are kept for every particle, so that a machine learning 
 
 | | Value | From |
 | --- | --- | --- |
-| Smallest outdoor particle, half of them counted | 0.11 µm. 0.10 in a good case, 0.15 in a bad one | the [sizing test](../checks/sizing/SIZING.md) shared by all four instruments |
-| Largest | 10 µm. Nothing larger is claimed, because 20 µm particles touch the nozzle | the same, and air flow simulation |
+| Size range | 0.15 to 10 µm | the [sizing test](../checks/sizing/SIZING.md) shared by all four instruments, and air flow simulation |
+| Size error | within 4% for ordinary outdoor particles | the sizing test |
+| Two sizes told apart | if one is 1.33 times the other | the sizing test |
 | Size from flight time, error for spheres | 3.0% at 0.5 µm, 1.3% at 0.7 µm, 1.0% at 1 µm | `analysis/versions.py` |
 | Below 0.5 µm | flight time gives no useful size, because small particles keep up with the air. Brightness is used | `analysis/trio.py` |
 | Particles that lose their flight time in ordinary air (3,000 per cm³) | about 1% | `analysis/pairing.py` |

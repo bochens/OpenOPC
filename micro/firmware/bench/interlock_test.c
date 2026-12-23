@@ -1,11 +1,11 @@
 /* ONLY WITH A 47 OHM, 1/4 W RESISTOR IN PLACE OF THE LASER, never with the
- * laser. This is a bench test for the three switches, not the instrument's
- * firmware.
+ * laser. This is a bench test for the three switches and the host's loop, not
+ * the instrument's firmware.
  *
  * It does what a broken program might do: it asks for the highest laser
- * current and drives the pins COVER_OK and COVER_MID high, although they are
- * inputs. The hardware must still keep the current near zero while a switch is
- * open. Test each of the three switches by itself.
+ * current and drives the pins COVER_OK, COVER_MID and LOOP_OK high, although
+ * they are inputs. The hardware must still keep the current near zero while a
+ * switch or the loop is open. Test each of the four by itself.
  *
  * It stops if it sees the laser holder's thermistor on J6, but that is a last
  * resort: check for yourself that no laser is fitted. Load the normal firmware
@@ -30,6 +30,7 @@ static void drive_all(bool on)
 {
     drive(GPIOA, PIN_COVER_OK, on);
     drive(GPIOB, PIN_COVER_MID, on);
+    drive(GPIOB, PIN_LOOP_OK, on);
 }
 
 static void stop(void)

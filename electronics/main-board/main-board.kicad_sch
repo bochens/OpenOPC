@@ -7,7 +7,7 @@
 	(title_block
 		(title "OpenOPC main board")
 		(date "2026-12-23")
-		(rev "6")
+		(rev "9")
 		(company "OpenOPC")
 	)
 	(lib_symbols
@@ -322,8 +322,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "2f27a85a-8102-5ebc-9dce-38bed16879ca")
-		(property "Reference" "#PWR123"
+		(uuid "b6b3f291-6f72-5531-ab03-6c106ec481d2")
+		(property "Reference" "#PWR140"
 			(at 215.9 106.68 0)
 			(effects
 				(font
@@ -368,12 +368,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "18a1fab9-c0ad-538f-86f8-436f0a1ddfe6")
+			(uuid "1ff7d49e-4a1a-5f39-8c30-2fb316031439")
 		)
 		(instances
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
-					(reference "#PWR123")
+					(reference "#PWR140")
 					(unit 1)
 				)
 			)
@@ -453,8 +453,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "be1bf140-d44d-5867-98e6-e9a121afe071")
-		(property "Reference" "#PWR124"
+		(uuid "3dc7d99b-0378-5a32-acdb-acfe593d1ac9")
+		(property "Reference" "#PWR141"
 			(at 231.14 106.68 0)
 			(effects
 				(font
@@ -499,12 +499,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ea19f4de-e2d0-5f6d-a246-0d86f5496f79")
+			(uuid "636b2746-c7a7-5c96-8405-975031b00cee")
 		)
 		(instances
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
-					(reference "#PWR124")
+					(reference "#PWR141")
 					(unit 1)
 				)
 			)
@@ -584,8 +584,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4324e752-daa0-5333-a731-4a6a80d7dc7d")
-		(property "Reference" "#PWR125"
+		(uuid "3ef2f253-c2c8-51ac-937a-273f9de09fc9")
+		(property "Reference" "#PWR142"
 			(at 246.38 106.68 0)
 			(effects
 				(font
@@ -630,12 +630,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "647da5a4-1e49-565f-8912-c437caa3253c")
+			(uuid "6a274101-5f6e-519a-93cc-8f9b6d27405c")
 		)
 		(instances
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
-					(reference "#PWR125")
+					(reference "#PWR142")
 					(unit 1)
 				)
 			)
@@ -715,8 +715,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "ea223a31-9641-552d-8745-e13a067969b6")
-		(property "Reference" "#PWR126"
+		(uuid "9f53d41e-8c3b-58ca-b0fd-d70e16d5a4e7")
+		(property "Reference" "#PWR143"
 			(at 261.62 106.68 0)
 			(effects
 				(font
@@ -761,12 +761,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "06a55fc5-6cf5-52c0-818b-1012274a4e9a")
+			(uuid "05483fbc-36e2-5160-a034-32445b6c2ae8")
 		)
 		(instances
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
-					(reference "#PWR126")
+					(reference "#PWR143")
 					(unit 1)
 				)
 			)
@@ -973,6 +973,47 @@
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
 					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 205 95)
+		(size 70 28)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "eb35ca36-a60c-57d1-95d8-a12790f8c771")
+		(property "Sheetname" "Memory card and clock"
+			(at 205 94.3 0)
+			(effects
+				(font
+					(size 1.6 1.6)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "storage.kicad_sch"
+			(at 205 123.6 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
+					(page "7")
 				)
 			)
 		)

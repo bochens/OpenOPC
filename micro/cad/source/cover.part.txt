@@ -24,12 +24,19 @@ part "Cover" {
   frame left = place(origin: [-75, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
   sketch ports_plan on left {
     usb = rect(9.8, 4, center: [17, 18.9], corner: 1.6)
-    host = rect(12.4, 5.4, center: [4, 19.6], corner: 0.8)
+    host = rect(14.4, 5.4, center: [3.75, 19.6], corner: 0.8)
     air = rect(7.4, 20, center: [20, 4], corner: 1)
   }
   ports = cut(ports_plan, depth: 3)
   sketch usb_pocket_plan on left { pocket = rect(13.4, 7.4, center: [17, 18.9], corner: 2) }
   usb_pocket = cut(usb_pocket_plan, depth: 1.5)
+  // Three slots in the right end let room air reach the temperature sensor on the circuit board's thin finger, just behind them.
+  frame right = place(origin: [29.8, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  sketch air_slots_plan on right { slots = rect(7, 1.8, center: [-20.6, 14.6], corner: 0.6) + rect(7, 1.8, center: [-20.6, 17.4], corner: 0.6) + rect(7, 1.8, center: [-20.6, 20.2], corner: 0.6) }
+  air_slots = cut(air_slots_plan, depth: 3.4)
+  // A thin wall under the roof keeps the warm air of the box away from that sensor.
+  sketch curtain_plan on xy(17.9) { curtain = rect(0.9, 14.7, center: [24.75, -18.45]) + rect(3.4, 0.9, center: [26, -11.55]) }
+  curtain = extrude(curtain_plan, 6.8)
   // Shallow seats that place the two rubber pads over the switches.
   sketch pad_seat_plan on xy(top_z - 2.2) { seats = rect(6.4, 3.4, center: [-47.4, 8.6]) + rect(6.4, 3.4, center: [-20, -20.8]) }
   pad_seats = cut(pad_seat_plan, depth: 0.2)

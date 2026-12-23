@@ -37,7 +37,9 @@ typedef struct {
     bool arm;                    /* LASER_ARM: enable and all switches */
     bool pump_on;
     float pump_v, flow;
-    int leds;
+    int leds;                    /* lit in the last second: 1 = blue, 2 = yellow */
+    uint32_t lit_ms[2];
+    int blinks[2];               /* so far: blue, yellow */
     uint32_t ms;
     uint8_t flash[512];
     int stores;

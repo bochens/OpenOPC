@@ -3,6 +3,7 @@
 #include "check.h"
 #include "instrument.h"
 #include "sim_board.h"
+#include "sim_wire.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -67,25 +68,136 @@ static void measuring(void)
     }
 }
 
+/* With a filter on the inlet: clean air passes. A leak, a blocked filter and a
+ * counter that can't see its smallest particles don't. */
+static void zero_test(void)
+{
+    static const struct { double per_cm3, noise; float weaker; bool pass; const char *text; } t[] = {
+        {0, 0, 1, true, "\"false_counts\":0"},
+        {0, 0, 0.6f, true, "\"false_counts\":0"}, /* the filter takes 40% of the pump's strength */
+        {0.05, 0, 1, false, "\"allowed_counts\":1"},
+        {0, 0.4, 1, false, "too noisy"},
+    };
+    for (int i = 0; i < 4; i++) {
+        fresh((uint64_t)(20 + i), 300); /* room air first */
+        if (t[i].noise > 0)
+            sim.signal.white_na = t[i].noise;
+        sim_command("zero 0");
+        CHECK(sim_saw("1 to 1440 minutes"), "%s", sim_log);
+        sim_command("zero ten");
+        CHECK(sim_saw("give the minutes"), "%s", sim_log);
+        sim_clear();
+        sim_command("zero 5");
+        sim_run(20000);
+        CHECK(sim_saw("flushing") && !sim_saw("counting"), "%s", sim_log);
+        sim_command("status");
+        CHECK(sim_saw("\"zero_test\":true"), "%s", sim_log);
+        sim.signal.per_cm3 = t[i].per_cm3; /* the filter's air arrives */
+        sim.pump_gain *= t[i].weaker;
+        sim_run(65000);
+        CHECK(sim_saw("\"counting\""), "%s", sim_log);
+        sim_clear();
+        sim_run(290000);
+        CHECK(!sim_saw("\"type\":\"result\"") && !sim_saw("\"type\":\"zero\""), "%s", sim_log);
+        sim_run(15000);
+        CHECK(sim_saw("\"type\":\"zero\""), "%s", sim_log);
+        CHECK(sim_saw(t[i].pass ? "\"pass\":true" : "\"pass\":false") && sim_saw(t[i].text), "%s", sim_log);
+        CHECK_NEAR(sim_value("seconds"), 300, 0.1);
+        if (t[i].weaker > 0.5f)
+            CHECK_NEAR(sim_value("flow_cm3_s"), 1, 0.02);
+        printf("%.2f per cm3, noise %.2f nA, pump at %.0f%%: %.0f false counts in %.0f s, flow %.2f cm3/s, pump %.1f V\n",
+               t[i].per_cm3, t[i].noise, (double)t[i].weaker * 100, sim_value("false_counts"), sim_value("seconds"),
+               sim_value("flow_cm3_s"), sim_value("pump_v"));
+        CHECK(!sim.enable && !sim.pump_on, "still running after the test");
+        sim_clear();
+        sim.pump_gain /= t[i].weaker;
+        sim_command("start"); /* an ordinary measurement afterwards */
+        sim_run(35000);
+        CHECK(sim_saw("\"type\":\"result\"") && !sim_saw("flushing"), "%s", sim_log);
+    }
+}
+
 /* Noise raises the threshold by itself. The result must then say that small
  * particles are missed, and not just show a lower count. */
 static void noisy(void)
 {
-    static const struct { double flicker, hum; const char *warning; } t[] = {
-        {0, 2, "too noisy"}, {0.03, 0, "rejected as too short"},
+    static const struct { double flicker, noise; const char *warning; } t[] = {
+        {0, 0.4, "too noisy"}, {0.03, 0, "rejected as too short"},
     };
     for (int i = 0; i < 2; i++) {
         fresh(10, 100);
         sim.signal.flicker = t[i].flicker;
-        sim.signal.hum_na = t[i].hum;
+        if (t[i].noise > 0)
+            sim.signal.white_na = t[i].noise;
         sim_command("start");
         sim_run(22000);
         sim_clear();
         sim_run(5200);
-        printf("flicker %g, hum %g nA: smallest %.2f um, %.1f of 100 per cm3 counted\n",
-               t[i].flicker, t[i].hum, sim_value("smallest_um"), sim_value("per_cm3"));
+        printf("flicker %g, noise %g nA: smallest %.2f um, %.1f of 100 per cm3 counted\n",
+               t[i].flicker, t[i].noise, sim_value("smallest_um"), sim_value("per_cm3"));
         CHECK(sim_saw(t[i].warning), "%s", sim_log);
     }
+}
+
+static void blinks(const char *when, int ms, int blue, int yellow)
+{
+    int b = sim.blinks[0], y = sim.blinks[1];
+    sim_run(ms);
+    b = sim.blinks[0] - b, y = sim.blinks[1] - y;
+    CHECK(b == blue && y == yellow, "%s: blue came on %d times, yellow %d times in %d ms", when, b, y, ms);
+}
+
+static void lights(void)
+{
+    sim_card = (sim_card_t){.there = true, .busy_ms = 2};
+    sim_card_format(true, 0);
+    fresh(21, 50);
+    sim_run(20000);
+    blinks("ready", 12000, 4, 0);
+    sim_command("set interval 3");
+    sim_command("start");
+    sim_run(24000);
+    blinks("measuring, saving", 12000, 8, 0);
+    CHECK(sim.leds == 1, "lights %d", sim.leds);
+    sim_wire.fitted = false;
+    sim_run(3000);
+    blinks("no outside sensor", 12000, 8, 12);
+    sim_wire.fitted = true;
+    sim_run(3000);
+    sim.sw1 = false;
+    sim_run(1000);
+    blinks("stopped by the cover", 12000, 0, 48);
+}
+
+/* The sensor outside the box may be plugged in and pulled out at any time */
+static void outside(void)
+{
+    static const char ask[] = "is the outside sensor plugged in?";
+    fresh(20, 50);
+    sim_wire.temp_c = 12;
+    sim_wire.humidity = 60;
+    sim_command("set interval 1");
+    sim_command("start");
+    sim_run(24000);
+    sim_clear();
+    sim_run(2000);
+    CHECK(sim_saw("\"type\":\"result\"") && sim_saw("\"air_c\":12.0") && sim_saw("\"humidity\":60") && !sim_saw(ask), "%s", sim_log);
+    double flow = sim_value("flow_cm3_s");
+
+    sim_wire.fitted = false;
+    sim_run(2000);
+    sim_clear();
+    sim_run(2000);
+    CHECK(sim_saw("\"type\":\"result\"") && sim_saw("\"air_c\":null") && sim_saw("\"humidity\":null") && sim_saw(ask), "%s", sim_log);
+    CHECK(!sim_saw("\"pressure_hpa\":null") && sim.enable, "%s", sim_log);
+    CHECK_NEAR(sim_value("flow_cm3_s"), flow, 0.02 * flow);
+
+    sim_wire.humidity = 95;
+    sim_wire.fitted = true;
+    sim_run(3000);
+    sim_clear();
+    sim_run(2000);
+    CHECK(sim_saw("\"humidity\":95") && !sim_saw(ask) && sim_saw("humid"), "%s", sim_log);
 }
 
 static void faults(void)
@@ -100,7 +212,7 @@ static void faults(void)
     CHECK(!sim.enable && !sim.pump_on, "laser or pump still on without flow");
     CHECK(sim.leds & 2, "fault light went off by itself");
     sim_command("stop");
-    sim_run(100);
+    sim_run(1200);
     CHECK(!(sim.leds & 2), "fault light still on after stop");
 
     fresh(4, 50);
@@ -132,6 +244,31 @@ static void faults(void)
     sim_command("start");
     sim_run(3500);
     CHECK(sim_saw("no flow") && !sim.pump_on, "%s", sim_log);
+
+    fresh(5, 50); /* one of the two pumps fails: too little for the other */
+    sim_command("zero 5");
+    sim_run(30000);
+    sim_clear();
+    sim.pump_gain /= 2.5f;
+    sim_run(15000);
+    CHECK(sim_saw("full speed is not enough") && !sim.enable && !sim.pump_on, "%s", sim_log);
+
+    fresh(5, 50); /* the same, but the other could do it at a higher voltage */
+    sim_command("pump store");
+    CHECK(sim_saw("not steady"), "%s", sim_log);
+    sim_command("pump on");
+    sim_run(20000);
+    sim_command("pump store");
+    sim_command("pump off");
+    sim_command("status");
+    CHECK(sim_value("pump_normal_v") > 2.3 && sim_value("pump_normal_v") < 2.9, "%s", sim_log);
+    sim_command("start");
+    sim_run(30000);
+    CHECK(sim.pump_on && sim.enable, "%s", sim_log);
+    sim_clear();
+    sim.pump_gain /= 1.8f;
+    sim_run(15000);
+    CHECK(sim_saw("far more voltage than stored") && !sim.enable && !sim.pump_on, "%s", sim_log);
 
     fresh(6, 50);
     sim_command("set monitor 0"); /* as delivered: the choice is not made yet */
@@ -168,7 +305,7 @@ static void lines(void)
     sim_command("nonsense");
     sim_command("");
     sim_command("set flow 9");
-    CHECK(sim_saw("\"state\":\"counting\"") && sim_saw("\"flow_r1\":69") &&
+    CHECK(sim_saw("\"state\":\"counting\"") && sim_saw("\"flow_r1\":37.98") &&
           sim_saw("try: help") && !sim_saw("report too long"), "%s", sim_log);
 }
 
@@ -514,7 +651,7 @@ static void autostart(void)
 int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*f)(void); } part[] = {
-        {"measuring", measuring}, {"noisy", noisy}, {"faults", faults}, {"lines", lines}, {"slow_usb", slow_usb},
+        {"measuring", measuring}, {"noisy", noisy}, {"zero", zero_test}, {"faults", faults}, {"outside", outside}, {"lights", lights}, {"lines", lines}, {"slow_usb", slow_usb},
         {"card", card}, {"card_trouble", card_trouble}, {"busy_stop", busy_stop}, {"clock", clock_time}, {"autostart", autostart},
     };
     int ran = 0;

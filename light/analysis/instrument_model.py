@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Whole-instrument estimate for OpenOPC Light, using the parts and shapes chosen so far.
+"""Whole-instrument estimate for OpenOPC Light, using its parts and shapes.
 
 Follows one particle at many places across the air jet: how bright the laser is there, how
 much of its light reaches the photodiode past the nozzles, how that compares with the noise,

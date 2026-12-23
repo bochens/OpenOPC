@@ -2,6 +2,7 @@
 
 Axes of this file (the shared ones): laser +x, air +z, circuit board and photodiode at +y.
 Environment variables CHIP_X and CHIP_Y (mm) move the photodiode, for comparing positions.
+FACING says where the openings face: side (the standard case), up or down.
 """
 import os
 
@@ -56,5 +57,24 @@ ins.sample_hz = put("samples per second", 1e6, "drawn", "processor's converter",
 ins.size_rule, ins.size_channel = "table", 0
 ins.classes = put("size classes", (0.35, 1.0, 2.5, 5.0, 10.0), "drawn", "wide on purpose: made for PM10, not for fine sizing", "um")
 ins.claims_pm = 10
-ins.gets_in = put("share that gets through the nozzle, in still air", ((5, 10, 20, 40), (0.92, 0.89, 0.67, 0.29)), "calculated", "airflow simulation")
-ins.faster = put("speed of large particles against small ones", ((1, 2.5, 5, 10), (1.0, 1.04, 1.17, 1.54)), "calculated", "airflow simulation")
+# The air flow results are for particles as dense as water (their air-equivalent size). An outdoor particle, 1.65 g/cm3, falls and drifts like
+# one that is 1.285 times larger. The two tables below use air-equivalent sizes. gets_in and faster use real sizes, as this test does.
+WATER = 1.65**0.5
+NOZZLE = ((0.5, 1, 2.5, 5, 10, 20, 40), (0.925, 0.927, 0.927, 0.927, 0.888, 0.669, 0.288))
+# What reaches the nozzle depends on where the openings face, because large particles fall while they drift in.
+# side: average over still air and draughts of 0.1 and 0.3 m/s, with the lid or the plug on top. down: still air, its worst case.
+INLET = {"up": ((1, 20), (1, 1)),
+         "side": ((1, 2.5, 5, 7, 10, 15, 20, 21), (0.99, 0.97, 0.89, 0.795, 0.595, 0.2, 0.005, 0)),
+         "down": ((1, 2.5, 5, 7), (0.986, 0.952, 0.49, 0))}
+FACING = os.environ.get("FACING", "side")
+
+
+def shares(facing):
+    """Real sizes, and the share of them that gets through the inlet and the nozzle."""
+    d = np.array([0.5, 1, 2.5, 4, 5, 6, 7, 8.5, 10, 12, 15, 20, 30])
+    share = np.interp(np.log(d), np.log(NOZZLE[0]), NOZZLE[1]) * np.interp(np.log(d), np.log(INLET[facing][0]), INLET[facing][1])
+    return tuple(float(x) for x in d / WATER), tuple(float(x) for x in share)
+
+
+ins.gets_in = put(f"share that gets through inlet and nozzle, by real size, openings facing {FACING}", shares(FACING), "calculated", "airflow simulation")
+ins.faster = put("speed of large particles against small ones, by real size", (tuple(d / WATER for d in (1, 2.5, 5, 10)), (1.0, 1.04, 1.17, 1.54)), "calculated", "airflow simulation")

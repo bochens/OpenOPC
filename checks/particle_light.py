@@ -53,8 +53,9 @@ def on_chip(o, d, centre, normal):
 def chip(scene, p, d, sensor, centre, normal, mirror=None, radius=20.0, good=11.25):
     """1 where a ray ends on a bare chip straight, 2 by the mirror, and the name of the last part that each ray met."""
     o = np.tile(p, (len(d), 1)).astype(float)
-    name, _ = first(scene, o, d)
-    how = np.where((name == sensor) & on_chip(o, d, centre, normal), 1, 0)
+    name, far = first(scene, o, d)
+    depth = (np.asarray(centre, float) - o - far[:, None] * d) @ np.asarray(normal, float)      # how far the chip lies behind the spot that was hit
+    how = np.where((name == sensor) & (abs(depth) < 1.5) & on_chip(o, d, centre, normal), 1, 0)
     lost = [n for n in (sensor, mirror) if n and n not in scene.names]
     if lost:
         raise SystemExit(f"Not in this drawing: {', '.join(lost)}. The sizing input is for another version of the instrument.")
@@ -79,7 +80,8 @@ def chip(scene, p, d, sensor, centre, normal, mirror=None, radius=20.0, good=11.
 def nano(ins, scene):
     sees = ins.detectors[0]["sees"]
     x, y = (next(v for w, v, *_ in ins.inputs if w == k) for k in ("photodiode centre downstream along the laser", "air to photodiode chip"))
-    yield "photodiode", sees, lambda p, d: (lambda how, name: ((how > 0) * 1.0, name))(*chip(scene, p, d, "Photodiode BPW34S", (x, y, 0), (0, -1, 0)))
+    board = next((n for n in ("Photodiode BPW34S", "pcb") if n in scene.names), "pcb")          # newer drawings have it on the circuit board
+    yield "photodiode", sees, lambda p, d: (lambda how, name: ((how > 0) * 1.0, name))(*chip(scene, p, d, board, (x, y, 0), (0, -1, 0)))
 
 
 def micro(ins, scene):

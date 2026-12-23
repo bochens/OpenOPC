@@ -9,7 +9,8 @@ rise with size, which a size table needs.
 import csv
 import sys
 
-EDGES = (0.2, 0.3, 0.4, 0.55, 0.75, 1.0, 1.5, 2.5, 3.5, 5, 7, 10)
+# No class is narrower than two sizes that the shared sizing test (checks/sizing) can tell apart 90% right.
+EDGES = (0.2, 0.22, 0.24, 0.26, 0.28, 0.3, 0.33, 0.36, 0.43, 0.55, 0.67, 0.79, 0.88, 1.3, 2.2, 2.7, 3.4, 3.8, 5.1, 6.7, 10)
 # In the order of particles_t in sizing.h: column, name shown in the results
 TABLES = (("smoothed_nA", "polystyrene spheres, index 1.59"),
           ("smoothed_index_1.50_nA", "outdoor air, index 1.50"))

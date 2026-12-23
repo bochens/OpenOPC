@@ -16,7 +16,7 @@ Calculated for ordinary outdoor particles. All four go through the [same size te
 
 | | [Nano](#openopc-nano) | [Micro](#openopc-micro) | [Light](#openopc-light) | [Trio](#openopc-trio) |
 | --- | --- | --- | --- | --- |
-| **Best for** | building into other devices | a wide size range in a small box | accurate counts, on a desk or in the field | research and the smallest particles |
+| **Best for** | building into other devices | a wide size range in a small box | accurate counts, on a desk or in the field | research: detailed sizes, and clues to what particles are made of |
 | **Particles** | | | | |
 | Size range | 0.35 to 10 µm | 0.3 to 40 µm | 0.2 to 10 µm | 0.15 to 10 µm |
 | Size accuracy | within 8% | within 19% | within 10% | within 4% |
@@ -25,7 +25,7 @@ Calculated for ordinary outdoor particles. All four go through the [same size te
 | **Air** | | | | |
 | Air sampled per minute | 20 cm³ | 160 cm³ | 60 cm³ | 25 cm³ |
 | Volume lit by the laser | 0.006 mm³ | 0.03 mm³ | 0.02 mm³ | 0.0002 mm³ for each laser |
-| Air moved by | fan | fan | rotary vane pump | rotary vane pump |
+| Air moved by | fan | fan | two rotary vane pumps | rotary vane pump |
 | Air flow measured by | speed of the particles | speed of the particles | flow sensor | flow sensor |
 | Filtered air around the sample | no | no | yes | yes |
 | **Light** | | | | |
@@ -33,15 +33,15 @@ Calculated for ordinary outdoor particles. All four go through the [same size te
 | Laser power at the air | 2 mW | 7 mW | 54 mW | 25, 45 and 120 mW |
 | Light sensors | 1 | 1, with a curved mirror | 1, with a curved mirror | 6, at different angles |
 | **Data** | | | | |
-| Counts by size | 4 wide classes | 23 classes | 11 classes | a size for every particle |
+| Counts by size | 4 wide classes | 13 classes | 20 classes | a size for every particle |
 | Signal of every particle | yes | yes | yes | yes, in three colours |
-| Also measures | PM10 | temperature, humidity | temperature, humidity, air pressure | temperature, humidity, air pressure |
+| Also measures | PM10 | temperature, air pressure | temperature, humidity, air pressure | temperature, humidity, air pressure |
 | Connection | USB or serial | USB-C or serial | USB-C | USB-C |
-| Data goes to | computer or host device | memory card, computer or host device | computer | computer |
+| Data goes to | computer or host device | memory card, computer or host device | memory card or computer | computer |
 | **Box** | | | | |
 | Size | 4.3 x 3.3 x 1.2 cm | 10.5 x 4.3 x 4.5 cm | 17.7 x 8.8 x 9 cm | 18.4 x 10.4 x 10.8 cm |
-| Power | 5 V, 1 W | 5 V, 1 W | 5 V, 2 W | 12 V, 11 W |
-| Parts cost | $94 | $265 | $517 plus circuit boards | $3,300 to $4,200 |
+| Power | 5 V, 1 W | 5 V, 1 W | 5 V, 2.5 W | 12 V, 11 W |
+| Parts cost | $95 | $274 | $645 plus circuit boards | $3,300 to $4,200 |
 
 Size accuracy is the largest error for ordinary outdoor particles. At the highest concentration, about one particle in ten is missed because
 two cross the light together. Prices are for the parts of one instrument, in US dollars, from December 2026.
@@ -77,7 +77,7 @@ Air falls through a narrow slot, crosses the laser sheet and lands in a cup that
 stream sends the scatter to a photodiode. The sensor board splits each signal into three strengths, because the largest particles scatter
 thousands of times as much light as the smallest. As in Nano, the time in the light gives the speed of the air.
 
-It sorts particles into 23 size classes and measures temperature and humidity. Results go to a memory card, a
+It sorts particles into 13 size classes and measures air temperature and pressure. Results go to a memory card, a
 computer or your own device.
 
 [Micro's page](micro/README.md) · [3D model](micro/cad/openopc_micro.step) · [circuit boards](micro/electronics) ·
@@ -85,9 +85,9 @@ computer or your own device.
 
 ## OpenOPC Light
 
-**An accurate counter for a desk or the field**, from 0.2 to 10 µm. A pump and a flow sensor keep the air flow
-steady, and filtered air around the sample keeps it in the middle of the light. Open air goes in through a funnel, or through a
-hose fitting when you connect tubing.
+**An accurate counter for a desk or the field**, from 0.2 to 10 µm. Two small pumps and a flow sensor keep the air flow
+steady, also with a long hose, a filter or a dryer in front. Filtered air around the sample keeps it in the middle of the light. Open air
+goes in through a funnel, or through a hose fitting when you connect tubing.
 
 <img src="light/images/closed.png" width="560" alt="The closed Light, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall, next to a soda can">
 
@@ -97,16 +97,17 @@ The sampled air flows down, away from you in this cut, as a jet 0.8 mm wide with
 brightest part of the laser sheet. A curved mirror gathers the scatter onto a photodiode, and a trap absorbs the rest of the
 beam. A second photodiode watches the laser, so that the firmware can keep its brightness steady.
 
-It gives counts by size, the signal of every particle on request, and temperature, humidity and air pressure. It runs from
-USB-C, also from a power bank.
+It sorts particles into 20 size classes and gives the signal of every particle on request. A probe outside the box measures temperature and
+humidity, and a sensor inside measures air pressure. Results go to a memory card or a computer. It runs from USB-C, also from a power bank.
 
 [Light's page](light/README.md) · [3D model and building steps](light/cad/README.md) · [circuit boards](electronics/README.md) ·
 [firmware](firmware/README.md) · [parts list](light/bom/README.md)
 
 ## OpenOPC Trio
 
-**A research instrument with three lasers in a row**, green, red and violet, for particles down to 0.15 µm and smaller. It sizes each particle in
-two independent ways, and collects clues about what the particle is made of.
+**A research instrument that sizes and characterizes single particles from 0.15 to 10 µm.** Each particle crosses three lasers in a row, green, red
+and violet. Its scatter in three colours and at several angles gives its size, within 4%, and clues about what it is made of. From
+about 0.5 µm up, its flight time between the lasers gives a second, independent size.
 
 <img src="trio/images/closed.png" width="420" alt="The closed Trio, a black box with the air inlet on top">
 
@@ -114,8 +115,8 @@ two independent ways, and collects clues about what the particle is made of.
 
 A pump pulls the air through a tiny nozzle at 80 m/s, into the page in this cut. Each particle crosses the three laser sheets one after the other, 0.2 mm
 apart. Six sensors look from different angles, so every particle leaves a pattern of brightness over angle and colour.
-That pattern depends on its size and its material. Heavy or large particles also lag behind the fast air, so the time from the first laser to
-the last gives a second size.
+That pattern depends on its size and its material. Heavy or large particles also lag behind the fast air, which is why the time from the first laser to
+the last tells their size too.
 
 It is designed to keep the signals of every particle, for machine learning.
 
@@ -148,7 +149,7 @@ commands. You can [try Light's program on a computer](firmware/README.md#try-it-
 
 ## Join in
 
-Questions, ideas and corrections are welcome as [issues](https://github.com/bochens/open-opc/issues), and changes as pull requests. Photos and
+Questions, ideas and corrections are welcome as [issues](https://github.com/bochens/OpenOPC/issues), and changes as pull requests. Photos and
 measurements from your own build help most of all.
 
 - If you change a housing, run `checks/mechanical.py` on it.

@@ -19,8 +19,9 @@ import micro  # noqa: E402
 import sizing  # noqa: E402
 
 # Balls of about 0.41 to 0.54 um all give the same light, so no edge can lie there.
-EDGES = (0.30, 0.35, 0.40, 0.60, 0.72, 0.86, 1.0, 1.25, 1.5, 1.8, 2.2, 2.5, 3.0,
-         3.7, 4.5, 5.5, 6.6, 8.0, 10, 12.5, 16, 20, 28, 40)
+# No class is narrower than two sizes that the shared sizing test can tell apart 90% right. Above 37 um it finds no such pair.
+# Balls of about 0.41 to 0.54 um all give the same light. The edge after them lies where the light has grown by a third.
+EDGES = (0.30, 0.37, 0.60, 0.69, 0.88, 1.6, 3.1, 3.9, 4.9, 10, 14, 20, 28, 37)
 SIZES = np.geomspace(0.15, 45, 90)
 EACH = 24                                              # sizes averaged for one point
 # In the order of particles_t in firmware/core/sizing.h

@@ -2,6 +2,7 @@
  * Names and bits follow ST's reference manual RM0440. "ES0430" is the chip's
  * list of known faults. */
 #include "board.h"
+#include "climate.h"
 #include "cover_log.h"
 #include "pins.h"
 #include "sdcard.h"
@@ -117,7 +118,8 @@ static void clocks(void)
     while (!(RCC->CRRCR & RCC_CRRCR_HSI48RDY))
         ;
     RCC->APB1ENR1 |= RCC_APB1ENR1_CRSEN | RCC_APB1ENR1_TIM6EN | RCC_APB1ENR1_TIM7EN |
-                     RCC_APB1ENR1_I2C1EN | RCC_APB1ENR1_USART3EN | RCC_APB1ENR1_USBEN;
+                     RCC_APB1ENR1_I2C1EN | RCC_APB1ENR1_USART3EN | RCC_APB1ENR1_USBEN |
+                     RCC_APB1ENR1_RTCAPBEN;
     RCC->AHB1ENR |= RCC_AHB1ENR_DMA1EN | RCC_AHB1ENR_DMAMUX1EN;
     RCC->AHB2ENR |= RCC_AHB2ENR_ADC12EN | RCC_AHB2ENR_ADC345EN | RCC_AHB2ENR_DAC1EN;
     RCC->APB2ENR |= RCC_APB2ENR_SYSCFGEN | RCC_APB2ENR_SPI1EN;
@@ -133,10 +135,9 @@ static void pins(void)
     pin_mode(GPIOA, PIN_FAN_EN, OUT);
     pin_mode(GPIOA, PIN_COVER_OK, IN);
     pin_mode(GPIOB, PIN_COVER_MID, IN);
+    pin_mode(GPIOB, PIN_LOOP_OK, IN);
     pin_write(GPIOA, PIN_LED_A, false);
     pin_mode(GPIOA, PIN_LED_A, OUT);
-    pin_write(GPIOB, PIN_TRIG_OUT, false);
-    pin_mode(GPIOB, PIN_TRIG_OUT, OUT);
     pin_write(GPIOB, PIN_SD_CS, true);
     pin_mode(GPIOB, PIN_SD_CS, OUT);
     pin_af(GPIOB, PIN_SD_CLK, 5, false);
@@ -215,6 +216,7 @@ void board_init(void)
     RCC->CSR |= RCC_CSR_RMVF;
     clocks();
     pins();
+    board_clock_start();
     converters();
     NVIC_SetPriorityGrouping(3); /* 16 levels, no sub-levels */
 }
@@ -249,7 +251,8 @@ void sampling_start(void)
     /* 6.5 clocks of sampling; 24.5 for the pins with a high resistance */
     ADC1->SMPR1 = sample_time(CH_SIG_HI, 1) | sample_time(CH_PWR_MON, 1) |
                   sample_time(CH_JP1_SENSE, 3);
-    ADC2->SMPR1 = sample_time(CH_SIG_LO, 1) | sample_time(CH_V5_MON, 3);
+    ADC2->SMPR1 = sample_time(CH_SIG_LO, 1) | sample_time(CH_V5_MON, 3) |
+                  sample_time(CH_AIR_TEMP, 3);
     ADC4->SMPR1 = sample_time(CH_SIG_BIG, 1);
     sampler(ADC1, CH_SIG_HI, DMA1_Channel1, DMAMUX1_Channel0, 5, dma_hi,
             DMA_CCR_HTIE | DMA_CCR_TCIE);
@@ -293,6 +296,7 @@ static float average_of_8(ADC_TypeDef *a, int channel)
 }
 
 float board_read_jp1_v(void) { return average_of_8(ADC1, CH_JP1_SENSE); }
+float board_read_thermistor(void) { return average_of_8(ADC2, CH_AIR_TEMP) / VREF; }
 float board_read_5v(void) { return 2.0f * average_of_8(ADC2, CH_V5_MON); }
 
 void board_read_laser(laser_in_t *in)
@@ -300,6 +304,7 @@ void board_read_laser(laser_in_t *in)
     *in = (laser_in_t){
         .cover_ok = GPIOA->IDR >> PIN_COVER_OK & 1,
         .cover_mid = GPIOB->IDR >> PIN_COVER_MID & 1,
+        .loop_ok = GPIOB->IDR >> PIN_LOOP_OK & 1,
         .current_ma = NAN,
         .temp_ratio = NAN,
         .monitor_v = between_samples(ADC1, CH_PWR_MON),
@@ -331,10 +336,25 @@ void board_laser_kill(void)
     laser_set(false, 0);
 }
 
+/* The loop comes before the switches. While LASER_EN is high, only an open loop
+ * lets LOOP_OK fall. Both pins then follow the same voltage, which falls with
+ * 1 kohm x 100 nF = 100 us, but they don't switch at exactly the same level. So
+ * LOOP_OK can come some 15 us after COVER_OK. */
+bool board_loop_fell(void)
+{
+    if (!(GPIOA->ODR >> PIN_LASER_EN & 1))
+        return false;
+    /* Three readings in a row. Each round takes some 10 clocks, so this ends
+     * after 50 us, whatever the timers do. */
+    int low = 0;
+    for (int i = 0; i < 850 && low < 3; i++)
+        low = GPIOB->IDR >> PIN_LOOP_OK & 1 ? 0 : low + 1;
+    return low == 3;
+}
+
 bool board_power_up(void) { return powered_up; }
 void board_fan(bool on) { pin_write(GPIOA, PIN_FAN_EN, on); }
 void board_light(bool on) { pin_write(GPIOA, PIN_LED_A, on); }
-void board_trigger(bool on) { pin_write(GPIOB, PIN_TRIG_OUT, on); }
 
 /* ---- timers and interrupts ---- */
 
@@ -416,12 +436,24 @@ fail:
 #undef I2C_WAIT
 }
 
-bool board_read_air(uint8_t raw[6])
+bool board_read_pressure(uint8_t raw[6])
 {
-    static bool asked;
-    const uint8_t measure = SHT_MEASURE;
-    bool ok = asked && i2c_transfer(SHT_ADDR, NULL, 0, raw, 6);
-    asked = i2c_transfer(SHT_ADDR, &measure, 1, NULL, 0);
+    /* Registers: 0x01 chip, 0x15 what counts as an event, 0x1D first of the
+     * readings, 0x27 events, 0x36 averaging, 0x37 mode. Its interrupt pin is
+     * tied to ground on the board and stays switched off, as after power-up. */
+    static bool ready, asked;
+    static const uint8_t id = 0x01, first = 0x1D, events = 0x27;
+    static const uint8_t new_data[] = {0x15, 0x01};
+    static const uint8_t average[] = {0x36, 0x40 | 4 << 3 | 1}; /* pressure on, 16 times, temperature twice */
+    static const uint8_t measure[] = {0x37, 0x80 | 2};          /* once, 30 ms */
+    uint8_t v = 0;
+    bool ok = asked && i2c_transfer(BMP_ADDR, &events, 1, &v, 1) && (v & 1) &&
+              i2c_transfer(BMP_ADDR, &first, 1, raw, 6);
+    if (!ready || (asked && !ok))
+        ready = i2c_transfer(BMP_ADDR, &id, 1, &v, 1) && v == BMP_ID &&
+                i2c_transfer(BMP_ADDR, new_data, 2, NULL, 0) &&
+                i2c_transfer(BMP_ADDR, average, 2, NULL, 0);
+    asked = ready && i2c_transfer(BMP_ADDR, measure, 2, NULL, 0);
     return ok;
 }
 

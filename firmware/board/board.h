@@ -1,4 +1,4 @@
-/* Low-level access to main board r6 and r7. The rest of board_api.h is in board.c
+/* Low-level access to main boards r6 to r9. The rest of board_api.h is in board.c
  * too; this adds what only the main programs use. */
 #ifndef BOARD_H
 #define BOARD_H
@@ -30,6 +30,7 @@ bool cover_mid(void);
 void laser_enable(bool on);
 void laser_set(bool connected, float volts);
 void i2c_start(void);
+void board_clock_start(void); /* rtc.c. Once, with the clocks of PWR and RTCAPB on */
 
 void usb_start(void);
 void usb_poll(void);

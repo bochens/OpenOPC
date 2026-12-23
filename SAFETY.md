@@ -8,9 +8,9 @@ rule for when to stop.
 and test almost everything else, with a resistor or a class 2 practice laser in
 its place.
 
-> **What this list can't do.** The design exists only as drawings, calculations
-> and simulations. Nobody has built it, and no independent laser safety
-> specialist has checked it. This list lowers the risk. It doesn't certify the
+> **What this list can't do.** Its limits and test values come from drawings,
+> calculations and simulations, and no independent laser safety specialist has
+> checked the design. This list lowers the risk. It doesn't certify the
 > instrument or make it a class 1 product.
 
 This list was written for OpenOPC Light. The other three have their own steps:
@@ -19,7 +19,7 @@ This list was written for OpenOPC Light. The other three have their own steps:
 | --- | --- | --- |
 | Nano | red diode, up to 10 mW. Treat an open module as class 3B | [tests before the laser is fitted](nano/README.md#tests-for-builders-before-the-laser-is-fitted) and [firmware checks](nano/firmware/README.md#checks-on-a-new-board) |
 | Micro | red diode, up to 10 mW. Treat an open instrument as class 3B | [tests before the laser is plugged in](micro/README.md#tests-for-builders-before-the-laser-is-plugged-in) and [firmware checks](micro/firmware/README.md#checks-on-a-new-board) |
-| Trio | three class 3B lasers: green, red and violet. The violet one, up to 200 mW, looks much dimmer than it is | [rules for the lasers](trio/cad/README.md#rules-for-the-lasers). Its boards and laser firmware are not finished, so it has no complete list yet |
+| Trio | three class 3B lasers: green, red and violet. The violet one, up to 200 mW, looks much dimmer than it is | [rules for the lasers](trio/cad/README.md#rules-for-the-lasers). The checklist below helps with each laser, but its test values are for Light. The glasses must cover all three colours |
 
 This project checked the housings of all three, and the boards of Nano and Micro, for laser safety on paper.
 No independent specialist has checked them. Some rules that keep these lasers safe are in the firmware,
@@ -102,9 +102,10 @@ don't count.
 
 ## 4. Housing, laser unplugged
 
-- [ ] All printed parts round the light are black. In a dark room, a bright torch
-      held against the inside of each one shows no glow, also through the inlet funnel
-      and the hose fitting.
+- [ ] All printed parts round the light are black. In a dark room, a bright
+      torch held against the inside of each one shows no glow, also through the
+      inlet funnel and the hose fitting, and at the card slot, with no card in
+      it.
 - [ ] The beam trap has its black glass and aluminium strip. Both are glued, and
       nothing moves when I shake it.
 - [ ] The trap is glued into the block and I can't pull it out.
@@ -112,6 +113,11 @@ don't count.
 - [ ] The laser and its sleeve don't slide when I pull gently.
 - [ ] The cover reaches at least 4 mm down past the lip of the base all the way
       round, including behind the pump.
+- [ ] All three switches (two for the cover, one for the trap) are soldered to the
+      outer lug marked COM and to the **middle** lug (NO). The other outer lug (NC)
+      is empty. With a meter on each cable: no connection when the lever is free, a
+      connection when it is pressed. A switch on COM and NC works backwards, and
+      the laser could run with the cover open.
 - [ ] Each cover switch opens before the cover has risen 1 mm, checked with a
       meter on one switch at a time.
 - [ ] When I set the trap switch, it closed only as its lever met the glued trap.
@@ -124,9 +130,13 @@ don't count.
 - [ ] The switch cables are tied down where neither the cover nor the cooling
       strip can crush or cut them.
 - [ ] The laser cable (J6) has its own sleeve. It is tied down away from the switch
-      cables and from every wire that carries 5 V or 3.3 V. If a bare spot touched
-      one of those, the switches couldn't turn the laser off. The switch cables
-      stay away from those wires too.
+      cables and from every wire that carries 5 V, 3.3 V or pump power. If a bare
+      spot touched one of those, the switches couldn't turn the laser off. The
+      switch cables stay away from those wires too.
+- [ ] The pump wires are twisted together in their own sleeve and tied down. They
+      run at least 10 mm from the switch, laser and monitor cables. Only at the
+      plug of the front cover switch do they come closer, so that cable keeps its
+      sleeve right up to the plug.
 - [ ] The laser monitor photodiode is glued over its hole. I filled its printed cap
       with black silicone and pressed it on, so silicone fills the lead channel
       and shows all the way round the cap. The light that comes up this hole is a
@@ -151,14 +161,16 @@ Connect a 10 ohm, 1 W resistor between pin 1 or 2 and pin 3 or 4 of J6. Leave
 pins 5 and 6 empty. Every 1.0 V across the resistor means 100 mA. Plug and unplug
 J6 only while USB is unplugged.
 
-- [ ] The main board is revision 6 or later, and R40 and R44 are empty. Revision 6
-      passed a check of its drawings and a fault simulation. No one has built it
-      yet, so the tests below matter. On revisions 1 to 5, a single fault can keep
-      the laser on with a cover switch open (see `electronics/README.md`). Never
-      connect a laser to them, and don't order them. If you already have a revision
-      5, use it only for tests without a laser.
+- [ ] The main board is revision 6 or later, and R40 and R44 are empty. Revisions
+      6 to 9 passed a check of their drawings and a fault simulation. The tests
+      below show whether your own board is sound. On revisions 1 to 5, a single
+      fault can keep the laser on with a cover switch open (see
+      `electronics/README.md`). Never connect a laser to them, and don't order
+      them. If you already have a revision 5, use it only for tests without a laser.
 - [ ] With the power off, resistor R18 measures 1 kohm from end to end. If it is
-      2 kohm, R18 or R47 is missing.
+      2 kohm, R18 or R47 is missing. With the three switch cables unplugged, R19
+      and R41 each measure above 20 kohm, R42 and R49 above 10 kohm, and R31 above
+      0.9 kohm. A lower reading is a short that no other test here shows.
 - [ ] With JP1 fitted and the `interlock_test` program from `firmware/` loaded,
       every line of this table is right, from top to bottom. The program stops by
       itself after 10 minutes, and then every line reads 0 V. **So a reading only
@@ -168,7 +180,7 @@ J6 only while USB is unplugged.
 
 | Test | Voltage across the resistor |
 | --- | --- |
-| Both cover switches pressed, trap switch closed | 1.4 to 1.5 V. If it is 0 V, the rest proves nothing |
+| Both cover switches pressed, trap switch closed | 1.4 to 1.5 V. If it is 0 V, the rest proves nothing. First check that each switch is wired to COM and the middle lug (NO) |
 | Only the front cover switch pressed | 0 V |
 | Only the rear cover switch pressed | 0 V |
 | Neither pressed | 0 V |
@@ -210,10 +222,11 @@ JP1 stays off, which limits the laser to 71 mA, typically about 6 mW.
       and all four screws.
 - [ ] I start with `laser on 40` and go up in steps of 10 mA, to `laser on 71` at
       most. `laser off` turns it off, and so does pulling the USB plug. `status`
-      says why it is off.
+      says why it is off. The STATUS light doesn't tell me whether the laser is on.
 - [ ] At each step, in a dark room, I search for leaks with a bare BPW34
-      photodiode on a microamp meter: the inlet, the USB opening, the joint round
-      the cover, the wall in line with the beam, and the air slots underneath.
+      photodiode on a microamp meter: the inlet, the USB opening, the memory card
+      slot, the STATUS window, the air sensor socket, the joint round the cover,
+      the wall in line with the beam, and the air slots underneath.
 - [ ] No reading rises by more than 3 uA over the reading with the laser off.
 - [ ] I repeated the search after any part in the light path was changed, for
       example after a focusing camera was taken out.
@@ -301,8 +314,8 @@ Be honest with yourself about these. Passing the list doesn't settle them.
 
 - **Hidden faults on the board.** All three switches act on one shared line and
   one power switch. The response to broken parts was only simulated. No single
-  fault on the revision 6 board left the laser on with a switch open, but some pairs
-  of faults did, and a damaged cable can. That is why section 5 is repeated.
+  fault on board revisions 6 to 9 left the laser on with a switch open, but some
+  pairs of faults did, and a damaged cable can. That is why section 5 is repeated.
 - **The real strength of your eyewear.** You rely on the maker's marking.
 - **The laser class of the finished box.** Class 1 needs tests set by a standard,
   including tests with faults.

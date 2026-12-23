@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Runs the compiled program, byte for byte, on an emulated processor (emulator.py) with stand-ins for the laser circuit,
-the cover switches, the pump, the detector, both air sensors, the memory card and the battery-backed clock.
+the cover switches, the pump, the detector, the air sensors in and outside the box, the memory card and the battery-backed clock.
 
 USB is not emulated: the five functions of board/usb.c are replaced, and everything else is the real program.
 
 Needs unicorn and numpy.  Build for the board first, then run it from the folder above (about 15 minutes):
     python tests/emulate.py build/board/openopc
 """
-import datetime
 import pathlib
 import struct
 import subprocess
@@ -16,10 +15,10 @@ import tempfile
 
 import numpy as np
 
-from emulator import ADC1, ADC2, ADC3, FLASH, GPIOA, GPIOB, MHZ, RCC, Card, Chip, check, crc, result
+from emulator import ADC1, ADC2, ADC3, FLASH, GPIOA, GPIOB, MHZ, RCC, Card, Chip, Clock, OutsideSensor, check, crc, result
 
 ELF = sys.argv[1]
-SPI2, I2C1, DAC2, RTC, PWR = 0x40003800, 0x40005400, 0x50000C00, 0x40002800, 0x40007000
+SPI2, I2C1, DAC2 = 0x40003800, 0x40005400, 0x50000C00
 USB, LINE = 0x4002F000, 0x30000000      # free addresses, for the replaced functions
 T0 = 1800000000                         # 15 January 2027, 08:00:00
 LOW_NA = 3.3 / 4095 / 0.000499           # one count of the low-gain channel
@@ -43,20 +42,6 @@ def assemble(text):
         return pathlib.Path(d, "a.bin").read_bytes()
 
 
-def bcd(v):
-    return v // 10 << 4 | v % 10
-
-
-class Clock:
-    """The clock in the chip. It has its own battery, so it outlives a Light."""
-
-    def __init__(self, crystal=True):
-        self.crystal, self.reg, self.set_to, self.set_at, self.locked = crystal, {}, None, 0.0, True
-
-    def now(self, ms):
-        return self.set_to + datetime.timedelta(seconds=int((ms - self.set_at) / 1000))
-
-
 class Light(Chip):
     """The instrument around the processor. The circuit is as in sim_board.c."""
     IRQ = {"DMA": 11, "COVER": 23, "TIM7": 55}
@@ -68,9 +53,10 @@ class Light(Chip):
         self.trap = self.front = self.rear = True
         self.stray_na, self.per_cm3 = 200.0, 300.0
         self.c29 = self.ma = self.light = self.flow = self.ms = 0.0
-        self.sense_driven = self.charging = 0
+        self.sense_driven = 0
         self.card, self.spi_in, self.wire = card or Card(), 0xFF, bytearray()
         self.clock, self.sensor, self.text = clock or Clock(), 0, 0
+        self.outside = OutsideSensor()
         super().__init__(ELF, flash, seed)
         self.reg[RCC + 0x94] = reset                           # why the chip started
         self.u.mem_map(LINE, 4096)
@@ -79,18 +65,15 @@ class Light(Chip):
         self.flash_errors = 0
 
     def written(self, a, v):
-        rtc = self.clock.reg
+        if self.clock.write(self, a, v):
+            return
+        self.outside.write(self, a, v)
         if a in (GPIOA, GPIOB):
             self.sense_driven += self.mode(GPIOA, 9) == 1 or self.mode(GPIOB, 9) == 1
         elif a == USB + 4:
             self.text = v
         elif a == USB + 8:
             self.out += self.u.mem_read(self.text, v)
-        elif a == PWR + 0x0C:
-            self.charging += v >> 8 & 1
-        elif a == RCC + 0x90:
-            assert self.r(PWR) >> 8 & 1, "clock domain is still locked"
-            rtc["bdcr"] = v
         elif a == SPI2 + 0x0C:
             assert self.mode(GPIOB, 13) == self.mode(GPIOB, 14) == self.mode(GPIOB, 15) == 2, "card pins not set up"
             assert self.r(GPIOB + 0x24) >> 20 & 0xFFF == 0x555, "card pins on the wrong part of the chip"
@@ -99,8 +82,6 @@ class Light(Chip):
                 self.card.fastest_start = max(self.card.fastest_start, speed)
             self.cycles += 8 * MHZ / speed
             self.spi_in = self.card.byte(v & 255, self.level(GPIOB, 12) is False)
-        elif RTC <= a < RTC + 0x40:
-            self.write_clock(a - RTC, v)
         elif a == I2C1 + 4 and v & 1 << 13:
             self.talk(v >> 1 & 127, v >> 16 & 255, v >> 10 & 1)
         elif a == I2C1 + 0x28:                                 # a byte to a sensor: for the BME280, where to read
@@ -112,7 +93,7 @@ class Light(Chip):
         if not read:
             return
         if address == 0x25:                                    # the flow sensor, 1006.5 hPa and 25 C
-            pa = (69 * self.flow + 0.328 * self.flow**2) * 1006.5 / 966
+            pa = (37.98 * self.flow + 4.34 * self.flow**2) * 1006.5 / 966
             words = [struct.pack(">h", int(round(x))) for x in (pa * 240, 25 * 200, 240)]
             self.wire = bytearray(b"".join(w + bytes([crc(w, 8, 0x31, 255)]) for w in words))
             return
@@ -123,26 +104,7 @@ class Light(Chip):
                                0xF7: bytes([p >> 12, p >> 4 & 255, p << 4 & 255, t >> 12, t >> 4 & 255, t << 4 & 255,
                                             0x6A, 0])}[self.register])
 
-    def write_clock(self, a, v):
-        c = self.clock
-        assert self.r(RCC + 0x58) >> 10 & 1 and self.r(PWR) >> 8 & 1, "the clock is locked"
-        if a == 0x24:
-            c.locked = not (c.reg.get("key") == 0xCA and v == 0x53)
-            c.reg["key"] = v
-            return
-        assert not c.locked, "clock written without its key"
-        if a in (0, 4, 0x10):
-            assert c.reg.get(0x0C, 0) & 0x80, "clock written while it runs"
-        if a == 0x0C and c.reg.get(a, 0) & 0x80 and not v & 0x80:
-            assert c.reg[0x10] == 127 << 16 | 255, "wrong division of 32768 Hz"
-            t, d = c.reg[0], c.reg[4]
-            num = [(x >> 4) * 10 + (x & 15) for x in (d >> 16 & 255, d >> 8 & 31, d & 63, t >> 16 & 63, t >> 8 & 127, t & 127)]
-            c.set_to, c.set_at = datetime.datetime(2000 + num[0], *num[1:]), self.ms
-            assert d >> 13 & 7 == c.set_to.isoweekday(), "wrong day of the week"
-        c.reg[a] = v
-
     def more_read(self, a):
-        c = self.clock
         if a == USB:                                           # usb_line(): a command, or none
             if b"\n" not in self.inbox:
                 return 0
@@ -150,6 +112,8 @@ class Light(Chip):
             self.inbox = bytearray(rest)
             self.u.mem_write(LINE, line + b"\0")
             return LINE
+        if a == OutsideSensor.PORT + 0x10:
+            return self.outside.level(self)
         if a == SPI2 + 8:
             return 3                                           # sent and received
         if a == SPI2 + 0x0C:
@@ -158,18 +122,7 @@ class Light(Chip):
             return 0x6A | (4 if self.wire else 0)              # always ready, never an error
         if a == I2C1 + 0x24:
             return self.wire.pop(0) if self.wire else 0
-        if a == RCC + 0x90:                                    # the crystal takes a second to start
-            v = c.reg.get("bdcr", 0)
-            c.reg.setdefault("on", self.ms) if v & 1 else c.reg.pop("on", None)
-            return v & ~2 | (2 if v & 1 and c.crystal and (c.set_to or self.ms - c.reg["on"] > 1000) else 0)
-        if a == RTC + 0x0C:
-            v = c.reg.get(0x0C, 0)
-            return v & 0x80 | v >> 1 & 0x40 | (0x10 if c.set_to else 0)
-        if a in (RTC, RTC + 4) and c.set_to:
-            t = c.now(self.ms)
-            return (bcd(t.hour) << 16 | bcd(t.minute) << 8 | bcd(t.second) if a == RTC else
-                    bcd(t.year - 2000) << 16 | t.isoweekday() << 13 | bcd(t.month) << 8 | bcd(t.day))
-        return None
+        return self.clock.read(self, a)
 
     def pins(self, port):
         if port == GPIOA:
@@ -197,7 +150,7 @@ class Light(Chip):
         pump = 0.0
         if self.level(GPIOA, 10):
             set_v = min(3.1, self.r(DAC2 + 8) / 4095 * 3.3)
-            pump = 0.55 + 56 * (0.55 / 8.66 - (set_v - 0.55) / 49.2)
+            pump = 0.6 + 56 * (0.6 / 9.76 - (set_v - 0.6) / 49.2)
         self.flow += (0.5 * max(0, pump - 0.6) - self.flow) * ms / 300
 
     def samples(self):
@@ -229,6 +182,19 @@ def main():
     n.run(100)
     check(b"time set" in n.out and b"2027-01-15T08:00:00Z" in n.out, "takes the time")
     check(b"pressure_hpa\":1006.5" in n.out, "reads the air sensor")
+    n.run(2000)
+    n.out.clear()
+    n.say("status")
+    n.run(100)
+    check(b'"air_c":12.0' in n.out and b'"humidity":60' in n.out and n.outside.readings, "reads the sensor outside the box")
+    check(n.outside.shortest >= 9.9, "its clock wire holds each level for %.0f us or more" % n.outside.shortest)
+    n.outside.fitted = False
+    n.run(2200)
+    n.out.clear()
+    n.say("status")
+    n.run(100)
+    check(b'"air_c":null' in n.out and b"is it plugged in?" in n.out, "says so when that sensor is pulled out")
+    n.outside.fitted = True
     n.front = n.rear = False
     n.run(400)
     n.front = n.rear = True
@@ -305,7 +271,7 @@ def main():
     m.say("time %d" % T0)
     m.run(100)
     check(b"the clock does not run" in m.out, "a board without a crystal still measures, and says so")
-    check(n.charging + m.charging == 0, "never charges the battery")
+    check(n.clock.charging + m.clock.charging == 0, "never charges the battery")
     return result()
 
 

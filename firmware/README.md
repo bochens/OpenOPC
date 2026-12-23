@@ -1,9 +1,10 @@
 # Firmware
 
-The program for the main board (revision 6, STM32G474CE) with detector board
+The program for the main board (STM32G474CE, revisions 6 to 9) with detector board
 revision 3. It finds the pulses, sizes and counts them, holds the air flow and
 controls the laser. From main board revision 7 on it also saves the results on a
-memory card, with date and time, so that no computer is needed.
+memory card, with date and time, so that no computer is needed. From revision 9 on
+it reads a temperature and humidity sensor outside the box.
 
 Its tests run on a computer, with signals calculated from the design. On a
 new board, go through [these checks](#checks-on-a-new-board) before you
@@ -62,6 +63,7 @@ answer is one line of JSON. `help` prints the list.
 | Command | What it does |
 | --- | --- |
 | `start`, `stop` | Pump, laser, settling, then one result every `interval` seconds |
+| `zero [MINUTES]` | Zero test with a particle filter on the inlet, 10 minutes if you don't say how long. See [below](#zero-test) |
 | `status` | All readings, and why the laser is off |
 | `laser on MA` | Laser alone, with all checks |
 | `laser focus MA` | 25 to 71 mA for 30 s, JP1 must be off |
@@ -70,11 +72,33 @@ answer is one line of JSON. `help` prints the list.
 | `laser limit MA [MW]` | Highest current. Above 130 mA it wants the light power measured at that current, 40 to 90 mW |
 | `laser stray store` or `clear` | Remember the present stray light as normal |
 | `laser monitor store` or `clear` | The same for the photodiode at the beam trap |
-| `pump on`, `pump off` | |
+| `pump on`, `pump off` | Both pumps, without the laser |
+| `pump store` | Remember the present pump voltage as normal, see [below](#how-it-works) |
 | `pulses off`, `list`, `raw` | Send every pulse; `raw` adds its samples |
 | `burst` | 8192 samples in a row, 8 ms |
 | `time SECONDS` | Set the clock, in seconds since 1970 (`date +%s`) |
 | `get`, `set NAME VALUE`, `save`, `defaults` | Settings. `save` keeps them after power-off |
+
+### Zero test
+
+In perfectly clean air the counter should count nothing. To check this, put a
+particle filter (HEPA, 0.3 µm or finer) on the inlet and send `zero`. The program
+starts the pump and the laser, lets clean air flow through for a minute, counts for
+the given time and then switches both off. The answer is one line with
+`"type":"zero"`: `pass`, `false_counts`, `allowed_counts`, the measured flow, and
+everything else an ordinary result has. `python tools/openopc.py zero` does the same
+from a computer.
+
+One false count in 5 minutes is allowed. The test also fails if the flow is off by
+more than 5%, or if noise hides the smallest particles, because then a zero proves
+nothing. If it counts too much, look for a leak between the filter and the inlet
+first. `bins_per_cm3` tells the size: false counts from noise are all in the
+smallest class.
+
+The pump works harder to keep the sample flow at 1 cm³ a second through a filter.
+`pump_v` shows how much, and a warning comes when there is little left.
+
+### Cover switches
 
 Each time the cover stops the laser, the program checks that both cover switches
 really opened. If one did not, it refuses to start, also after a reset or a
@@ -147,14 +171,24 @@ something was wrong. `stop` within the first 5 s holds it back. Use it with USB
 power only: a weak battery that sags and recovers looks like a new power-up each
 time, and the laser would keep coming back.
 
-**Lights.** Blue: it is counting. Yellow, blinking: something is wrong. Without a computer
-that is all you see, so yellow also blinks when the card is full or stopped working,
-and with `autostart` when there is no card or the clock is not set.
+**Lights.** Two lights tell the state without a computer. No light at all: no power.
+
+| Light | Meaning |
+| --- | --- |
+| Blue, a short blink every 3 s | ready |
+| Blue, steady | measuring |
+| Blue goes off twice for a moment | a result went to the card |
+| Yellow, once a second | warning, it goes on: the card is full or stopped working, or a sensor for the air does not answer. With `autostart` also: no card, or the clock is not set |
+| Yellow, fast | fault, it has stopped. `status` tells why |
+
+There is no red light, because laser glasses block red, and it could hide a laser leak.
 
 ## How it works
 
 **Pulses.** Both detector channels are read a million times a second. The
-steady level is a running median, and the noise is measured all the time. A
+steady level is a running median that also follows how fast the level rises or
+falls, so slow swings of the stray light don't hide small particles. The noise is
+measured all the time. A
 filter as long as a pulse looks for anything above 6 times its noise. The
 height comes from the high-gain channel, or from the low-gain one when the
 first is full. Pulses too short or too long to be a particle are counted
@@ -166,6 +200,18 @@ particles are found, 0.18 µm in the simulation. The size classes and `per_cm3` 
 0.2 µm; anything smaller is counted in `below`. A
 warning appears when noise hides particles above 0.2 µm, and another when many
 pulses are rejected as too short to be particles.
+
+**Size classes.** There are 20, from 0.2 to 10 µm, and `edges_um` in every result lists
+their edges. No class is narrower than two sizes that the
+[sizing test](../checks/sizing/SIZING.md) can tell apart 90% right. That is why they are fine
+at some sizes and wide at others.
+
+**Outside air.** `air_c` and `humidity` come from a sensor on a cable, plugged into J9: a Sensirion SHT30 or an
+SHT4x. The program finds out by itself which one it is. The sensor hangs
+outside, because the box is warmer than the air. `pressure_hpa` and `board_c` come from the
+sensor on the main board, and `flow_c` from the flow sensor. Without the outside sensor
+the counter works on, `air_c` and `humidity` are `null`, and every result says
+"no temperature and humidity: is the outside sensor plugged in?".
 
 **Size.** The height is compared with a calculated table made from
 `light/analysis/pulse_height_table.csv`, times `size_scale`. How bright a
@@ -198,12 +244,20 @@ high. `status` and the results show `light` (1 = as stored) and
 `laser_trim_ma`. A trim that keeps growing over weeks means: clean the glass, or
 the laser is ageing. `set hold_light 0` switches this off.
 
-**Pump.** The voltage rises to `pump_start` in one second and then further, until
-air flows. If nothing moves within 2 s of reaching `pump_start`, the pump is
-switched off. It is also switched off if the 5 V supply sags below 4.3 V during
+**Pumps.** The two pumps get the same voltage, and one flow sensor measures what
+they move together, so the program treats them as one. The voltage rises to `pump_start` in one second and then further, until
+air flows. If nothing moves within 2 s of reaching `pump_start`, they are
+switched off. They are also switched off if the 5 V supply sags below 4.3 V during
 the start. After that the voltage follows the measured flow. A rising
-`pump_v` at the same flow means the filters are filling up: a warning comes
-above 4.2 V, and another when full voltage (4.7 V) is no longer enough.
+`pump_v` at the same flow means the filters are filling up, and a warning comes
+above 4.2 V.
+
+If one pump fails or its fuse opens, the other still moves some air, and the
+voltage rises to win back the flow. One pump would then work far harder than it
+should. So everything is switched off when full voltage (4.7 V) is not
+enough for 5 s, or when the voltage stays more than 0.8 V above the one you stored
+with `pump store`. Without a stored voltage only the first of the two works. Store it when all is well,
+and again after you add or remove a filter, a dryer or a long hose. A new `flow` setting clears it.
 
 **Stray light.** The high-gain channel has little room, so BASE_SET follows the
 steady level and keeps the channel near its lower end.
@@ -252,6 +306,8 @@ signals (noise 0.23 nA, pulses of 5.2 nA at 0.3 µm). They are not measurements.
 - Smallest size, with the calculated noise: 91% of 0.18 µm calibration spheres
   are found, and 33% of outdoor particles of that size. At 0.20 µm all are found.
   Laser flicker and stray light will decide this on the real instrument.
+- While the stray light swings by 3 nA, 20 to 200 times a second, 98 to 99% of particles
+  of 0.20 µm are still found, with no false count in 60 s.
 - One false count in 2 hours of filtered air, spread over 7 cases with more stray
   light, laser flicker, 100 Hz hum or amplifier noise.
 - Of 595 particles/cm³ it reports 594, of 5020 it reports 4924.
@@ -265,7 +321,7 @@ signals (noise 0.23 nA, pulses of 5.2 nA at 0.3 µm). They are not measurements.
 - The compiled program, run byte for byte on an emulated processor
   (`tests/emulate.py`, [output](tests/emulate_output.txt)), starts, sets the clock,
   measures, writes its file and stops when the cover opens. USB is not part of that.
-- The program takes 92 KB of the 124 KB set aside for it and 98 of 128 KB of
+- The program takes 98 KB of the 124 KB set aside for it and 99 of 128 KB of
   main memory.
 
 ## Checks on a new board
@@ -301,13 +357,15 @@ Do these in order. Steps 1 to 6 need no laser.
    samples. The estimate from counting instructions is 45% of the time; above
    80% is a problem. Take a `burst` in the dark: the expected noise is 0.23 nA.
    Look for steps every 1 ms, when the slow readings are taken between samples.
-7. **Air.** Compare the flow sensor and the BME280 with known values, check that
-   the pump settles. Send `pump on` a few times with a pause in between.
+7. **Air.** Compare the flow sensor, the pressure sensor and the outside sensor with known
+   values. Pull the outside sensor out: `status` must say so. Check that the pump settles. Send `pump on` a few times with a pause in between.
    `pump_turned_v` in `status` is the pump voltage at which air first flowed. It
    reads a little high, because the flow reading comes late. Store the highest
-   value with `set pump_start` and `save`. Then calibrate `flow_r1` and
-   `flow_r2` with a flow meter. A tube bore wrong by 0.1 mm changes the flow by
-   about 27%.
+   value with `set pump_start`. Then calibrate `flow_r1` and
+   `flow_r2` with a flow meter. A tube bore wrong by 0.01 mm changes the flow by
+   about 4%. Last, send `pump on`, wait until the flow is steady, then
+   `pump store` and `save`. Now take one pump's plus wire off with the power
+   off, and send `pump on` again: the other pump must stop by itself within a minute.
 8. **Memory.** `save`, unplug, plug in, `get`. With the resistor on J6, hold one
    cover switch closed while the other opens. `laser test` must then refuse,
    also after a RESET and after unplugging USB, until both have opened.

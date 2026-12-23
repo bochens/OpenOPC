@@ -37,6 +37,9 @@ SKIP = ("laser light", "rod", "seal", "insert", "screw", "connector", "switch", 
 rng = np.random.default_rng(1)
 
 
+READABLE = {"D2": "Photodiode D2", "SW1": "Lid switch SW1", "SW2": "Lid switch SW2"}      # parts of the board that matter here by name
+
+
 def parts(path):
     """Name and mesh of every solid in the STEP file."""
     import cadquery as cq
@@ -72,7 +75,8 @@ def parts(path):
         else:
             shape = cq.Shape.cast(tool.GetShape_s(target).Moved(loc))
             v, f = shape.tessellate(0.02, 0.2)
-            yield name(label) or name(target), trimesh.Trimesh([p.toTuple() for p in v], f, process=False)
+            found = name(label) or name(target)
+            yield READABLE.get(found, found), trimesh.Trimesh([p.toTuple() for p in v], f, process=False)
 
     top = TDF_LabelSequence()
     tool.GetFreeShapes(top)

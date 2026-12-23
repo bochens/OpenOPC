@@ -24,11 +24,9 @@ void bme_parse_cal(bme_cal_t *c, const uint8_t a[26], const uint8_t b[7]);
 bool bme_parse(const bme_cal_t *c, const uint8_t raw[8], float *temp_c,
                float *pa, float *rh);
 
-/* Sensirion SHT40, address 0x44, used by OpenOPC Micro. b: 6 bytes, 9 ms after
- * the command. */
-#define SHT_ADDR 0x44
-#define SHT_MEASURE 0xFD
-bool sht_parse(const uint8_t b[6], float *temp_c, float *rh);
+/* Sensirion SHT3x or SHT4x. b: the 6 bytes of a reading. The two differ only in
+ * how they write the humidity. */
+bool sht_parse(const uint8_t b[6], bool sht3x, float *temp_c, float *rh);
 
 /* Laser holder thermistor: 10k at 25 C, beta 3435, 10k to the supply.
  * ratio = pin voltage / supply. Returns NAN if open or shorted. */
@@ -36,7 +34,7 @@ float ntc_celsius(float ratio);
 
 /* Flow tube. Pressure drop = r1 * Q * viscosity + r2 * Q^2 * density, both
  * relative to dry air at 25 C and 1013.25 hPa. Q in cm3/s at tube conditions. */
-#define FLOW_R1_DEFAULT 69.0f  /* Pa per cm3/s: 60 cm long, 1.6 mm bore */
-#define FLOW_R2_DEFAULT 0.33f  /* ends of the tube, estimated */
+#define FLOW_R1_DEFAULT 37.98f /* Pa per cm3/s: steel tube, 25.4 mm long, 0.838 mm bore */
+#define FLOW_R2_DEFAULT 4.34f  /* ends of the tube, calculated */
 float flow_cm3_s(float sensor_pa, float temp_c, float air_pa, float r1, float r2);
 #endif

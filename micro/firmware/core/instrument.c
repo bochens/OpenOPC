@@ -2,6 +2,8 @@
 #include "air.h"
 #include "board_api.h"
 #include "card.h"
+#include "climate.h"
+#include "clock.h"
 #include "config.h"
 #include "merge.h"
 #include "report.h"
@@ -27,7 +29,6 @@
 #define SETTLE_MIN_MS 2000u
 #define SETTLE_MAX_MS 20000u
 #define AUTOSTART_MS 5000u
-#define TRIGGER_MS 10u         /* pulse on TRIG_OUT at the end of each result */
 /* The finding filter lowers a 10 us scatter signal to about this share of its height. */
 #define FIND_LOSS 0.84f
 /* The channels change over at 0.12 uA. Then SIG_HI is at 2400 of 4095 counts
@@ -73,13 +74,16 @@ static struct {
 
     /* main loop */
     measure_t measuring;
-    uint32_t state_ms, slow_ms, trigger_ms;
+    uint32_t state_ms, slow_ms;
     laser_state_t shown_laser;
     uint32_t shown_stops;
     card_state_t shown_card;
     bool fan_on, fault, autostart;
-    float v5, air_temp, air_rh;
-    double clock_offset;         /* real time - time_s, 0: not told */
+    float v5, air_temp, board_temp, air_pa;
+    bool hot;
+    bool clock_ok;               /* the clock was set */
+    char later[4][COMMAND_MAX];  /* commands that came while the card was busy */
+    int later_port[4], later_n;
     counts_t counts;
     scatter_t scatter;           /* with a good length, for the air speed */
     float air_from_na, air_to_na, clear_na;
@@ -142,7 +146,7 @@ void instrument_init(void)
     laser_init(&s.laser, &s.cfg.laser, s.cover_stored);
     apply_config();
     s.burst_sent = -1;
-    s.v5 = s.air_temp = s.air_rh = s.width = s.share = NAN;
+    s.v5 = s.air_temp = s.board_temp = s.air_pa = s.width = s.share = NAN;
     /* Not after a restart by the watchdog: that came from a fault. */
     s.autostart = s.cfg.autostart && board_power_up();
     board_port(PORT_ALL);
@@ -206,7 +210,7 @@ void instrument_ms(laser_in_t *in, laser_out_t *out)
     s.want_jp1 = out->want_jp1;
 }
 
-void instrument_cover_interrupt(void) { laser_cover_interrupt(&s.laser); }
+void instrument_cover_interrupt(bool loop) { laser_cover_interrupt(&s.laser, loop); }
 
 /* ---- messages ---- */
 
@@ -251,10 +255,17 @@ static double clock_s(void)
 
 static void report_time(void)
 {
-    double t = clock_s();
-    report_num(&rep, "time_s", t, 1);
-    if (s.clock_offset > 0)
-        report_num(&rep, "unix_s", t + s.clock_offset, 0);
+    char utc[24] = "";
+    uint32_t t = clock_now();
+    s.clock_ok = t != 0;
+    if (t) {
+        date_t d = date_from_unix(t);
+        snprintf(utc, sizeof utc, "%04d-%02d-%02dT%02d:%02d:%02dZ", d.year, d.month, d.day,
+                 d.hour, d.minute, d.second);
+    }
+    report_num(&rep, "time_s", clock_s(), 1);
+    report_num(&rep, "unix_s", t ? (double)t : NAN, 0);
+    report_text(&rep, "utc", utc);
 }
 
 /* ---- measuring ---- */
@@ -400,10 +411,16 @@ static void result_warnings(uint32_t total, float live)
         report_word(&rep, "less laser light: too warm, or the laser is ageing. Sizes are corrected for it");
     if (s.laser.stray_drifted)
         report_word(&rep, "stray light differs from setup");
+    if (isnan(s.air_temp) || isnan(s.air_pa))
+        report_word(&rep, "no temperature or pressure: a sensor does not answer");
+    if (s.hot)
+        report_word(&rep, "too hot: above 75 C on the board. Let it cool");
     if (s.v5 < 4.6f)
         report_word(&rep, "supply voltage low");
     if (card_state() == CARD_FAULT || card_state() == CARD_FULL)
         report_word(&rep, "memory card does not take data");
+    if (card_state() == CARD_READY && !s.clock_ok)
+        report_word(&rep, "clock not set: send the time");
     if (s.end_lost != s.start_lost)
         report_word(&rep, "pulses lost");
     if (s.pulse_mode != P_OFF && s.raws_lost + s.cap.lost != s.start_lines_lost)
@@ -414,8 +431,6 @@ static void result_warnings(uint32_t total, float live)
 static void send_result(void)
 {
     uint64_t samples = s.end_samples - s.start_samples, busy = s.end_busy - s.start_busy;
-    board_trigger(true);
-    s.trigger_ms = board_ms();
     drain_pulses(s.end_samples);
 
     const counts_t *c = &s.counts;
@@ -455,7 +470,8 @@ static void send_result(void)
     report_num(&rep, "spikes", c->spikes, 0);
     report_num(&rep, "too_long", c->too_long, 0);
     report_num(&rep, "air_c", s.air_temp, 1);
-    report_num(&rep, "humidity", s.air_rh, 0);
+    report_num(&rep, "board_c", s.board_temp, 1);
+    report_num(&rep, "pressure_hpa", s.air_pa / 100, 1);
     report_num(&rep, "flow_cm3_s", flow, 3);
     report_num(&rep, "scatter_us", s.width, 2);
     report_num(&rep, "live", live, 4);
@@ -537,8 +553,11 @@ static void poll_slow(uint32_t now)
     if (now - s.slow_ms < SLOW_MS)
         return;
     s.slow_ms = now;
-    if (!board_read_air(raw) || !sht_parse(raw, &s.air_temp, &s.air_rh))
-        s.air_temp = s.air_rh = NAN;
+    if (!board_read_pressure(raw) || !bmp581_parse(raw, &s.board_temp, &s.air_pa))
+        s.board_temp = s.air_pa = NAN;
+    s.air_temp = air_celsius(thermistor_c(board_read_thermistor()), s.board_temp, s.cfg.board_warmth);
+    s.hot = too_hot(s.hot, s.board_temp);
+    card_spare(s.hot);
 }
 
 static const char *start_measuring(void)
@@ -648,13 +667,14 @@ void instrument_poll(void)
             break; /* wait. If it lasts, s.cap.lost counts the ones missed */
         s.raw_out++;
     }
-    if (now - s.trigger_ms >= TRIGGER_MS)
-        board_trigger(false);
     poll_slow(now);
     poll_autostart(now);
     poll_events();
     poll_burst();
     poll_card();
+    for (int i = 0; i < s.later_n; i++)
+        instrument_command(s.later[i], s.later_port[i]);
+    s.later_n = 0;
     /* steady: counting. Blinking: something is wrong */
     board_light(s.fault ? now & 512 : s.measuring == M_COUNT);
 }
@@ -671,7 +691,7 @@ static const char help[] =
     "# laser test MA resistor  47 ohm in place of the laser, 10 minutes\n"
     "# fan on | off\n"
     "# flow CM3_S              while counting: what a flow meter at the inlet shows\n"
-    "# time SECONDS            real time, counted from 1970 (date +%s)\n"
+    "# time SECONDS            set the clock: seconds since 1970 (date +%s)\n"
     "# pulses off|list|raw     send every pulse, raw adds its samples\n"
     "# burst                   send 2048 samples in a row\n"
     "# get | set NAME VALUE | save | defaults\n";
@@ -704,7 +724,8 @@ static void send_status(void)
     }
     report_num(&rep, "laser_c", l->temp_c, 1);
     report_num(&rep, "air_c", s.air_temp, 1);
-    report_num(&rep, "humidity", s.air_rh, 0);
+    report_num(&rep, "board_c", s.board_temp, 1);
+    report_num(&rep, "pressure_hpa", s.air_pa / 100, 1);
     report_bool(&rep, "fan", s.fan_on);
     report_num(&rep, "supply_v", board_read_5v(), 2);
     report_num(&rep, "hi_level", detector_hi_level(&s.det), 0);
@@ -800,10 +821,11 @@ static const char *run(char **w, int n, int port)
         return flow_command(w[1]);
     if (!strcmp(w[0], "time") && n == 2) {
         char *end;
-        double t = strtod(w[1], &end);
-        if (*end || !(t > 1.7e9 && t < 1e10))
+        unsigned long long t = strtoull(w[1], &end, 10);
+        if (*end || t < CLOCK_MIN || t > CLOCK_MAX)
             return "give the seconds since 1970, as from: date +%s";
-        s.clock_offset = t - clock_s();
+        if (!clock_set((uint32_t)t))
+            return "the clock does not run: its crystal is missing or broken";
         event("time set", "");
         return NULL;
     }
@@ -880,4 +902,18 @@ void instrument_command(char *line, int port)
         say(e ? "error" : "ok", e ? e : "");
     }
     board_port(PORT_ALL);
+}
+
+bool instrument_busy_room(void) { return s.later_n < (int)(sizeof s.later / sizeof *s.later); }
+
+void instrument_busy_command(const char *line, int port)
+{
+    char a[8] = "", b[8] = "";
+    sscanf(line, "%7s %7s", a, b);
+    if (!strcmp(a, "stop") || (!strcmp(a, "laser") && !strcmp(b, "off"))) {
+        s.later_n = 0; /* what came before must not start the laser again */
+        stop_all();
+    }
+    snprintf(s.later[s.later_n], COMMAND_MAX, "%s", line);
+    s.later_port[s.later_n++] = port;
 }

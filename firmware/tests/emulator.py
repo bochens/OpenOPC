@@ -8,6 +8,7 @@ also inside each other, as on the chip.
 An instrument makes a subclass of Chip with its own circuit: see emulate.py here and in nano/firmware/tests.
 Needs unicorn and numpy.
 """
+import datetime
 import struct
 import subprocess
 
@@ -22,6 +23,7 @@ ADC1, ADC2, ADC3, ADC4 = 0x50000000, 0x50000100, 0x50000400, 0x50000500
 DAC, TIM3, TIM6, TIM7 = 0x50000800, 0x40000400, 0x40001000, 0x40001400
 RCC, FLASH_REG, EXTI, DMA = 0x40021000, 0x40022000, 0x40010400, 0x40020000
 USART1, USART3 = 0x40013800, 0x40004800
+RTC, PWR = 0x40002800, 0x40007000
 FREE = 0xA5A5A5A5
 
 
@@ -285,6 +287,129 @@ def crc(data, bits, poly, value=0):
         for k in range(8):
             value = (value << 1 & 2 * top - 1) ^ (poly if bool(value & top) != bool(byte << k & 128) else 0)
     return value
+
+
+def bcd(v):
+    return v // 10 << 4 | v % 10
+
+
+class Clock:
+    """The clock in the chip. It has its own battery, so it outlives a Chip. The Chip counts its time in ms."""
+
+    def __init__(self, crystal=True):
+        self.crystal, self.reg, self.set_to, self.set_at, self.locked = crystal, {}, None, 0.0, True
+        self.charging = 0
+
+    def write(self, chip, a, v):
+        """True if the register is one of the clock's"""
+        if a == PWR + 0x0C:
+            self.charging += v >> 8 & 1
+        elif a == RCC + 0x90:
+            assert chip.r(PWR) >> 8 & 1, "clock domain is still locked"
+            self.reg["bdcr"] = v
+        elif RTC <= a < RTC + 0x40:
+            assert chip.r(RCC + 0x58) >> 10 & 1 and chip.r(PWR) >> 8 & 1, "the clock is locked"
+            self.write_rtc(chip, a - RTC, v)
+        else:
+            return False
+        return True
+
+    def write_rtc(self, chip, a, v):
+        if a == 0x24:
+            self.locked = not (self.reg.get("key") == 0xCA and v == 0x53)
+            self.reg["key"] = v
+            return
+        assert not self.locked, "clock written without its key"
+        if a in (0, 4, 0x10):
+            assert self.reg.get(0x0C, 0) & 0x80, "clock written while it runs"
+        if a == 0x0C and self.reg.get(a, 0) & 0x80 and not v & 0x80:
+            assert self.reg[0x10] == 127 << 16 | 255, "wrong division of 32768 Hz"
+            t, d = self.reg[0], self.reg[4]
+            num = [(x >> 4) * 10 + (x & 15) for x in (d >> 16 & 255, d >> 8 & 31, d & 63, t >> 16 & 63, t >> 8 & 127, t & 127)]
+            self.set_to, self.set_at = datetime.datetime(2000 + num[0], *num[1:]), chip.ms
+            assert d >> 13 & 7 == self.set_to.isoweekday(), "wrong day of the week"
+        self.reg[a] = v
+
+    def read(self, chip, a):
+        """None if the register is not one of the clock's"""
+        if a == RCC + 0x90:                                    # the crystal takes a second to start
+            v = self.reg.get("bdcr", 0)
+            self.reg.setdefault("on", chip.ms) if v & 1 else self.reg.pop("on", None)
+            return v & ~2 | (2 if v & 1 and self.crystal and (self.set_to or chip.ms - self.reg["on"] > 1000) else 0)
+        if a == RTC + 0x0C:
+            v = self.reg.get(0x0C, 0)
+            return v & 0x80 | v >> 1 & 0x40 | (0x10 if self.set_to else 0)
+        if a in (RTC, RTC + 4) and self.set_to:
+            t = self.set_to + datetime.timedelta(seconds=int((chip.ms - self.set_at) / 1000))
+            return (bcd(t.hour) << 16 | bcd(t.minute) << 8 | bcd(t.second) if a == RTC else
+                    bcd(t.year - 2000) << 16 | t.isoweekday() << 13 | bcd(t.month) << 8 | bcd(t.day))
+        return None
+
+
+class OutsideSensor:
+    """The Sensirion sensor outside the box, bit by bit on two wires: PF0 data, PF1 clock"""
+    PORT, DATA, CLOCK = 0x48001400, 1, 2
+
+    def __init__(self, temp_c=12.0, humidity=60.0):
+        words = [round((temp_c + 45) / 175 * 65535), round((humidity + 6) / 125 * 65535)]
+        self.answer = b"".join(w.to_bytes(2, "big") + bytes([crc(w.to_bytes(2, "big"), 8, 0x31, 255)]) for w in words)
+        self.fitted, self.measured, self.readings = True, None, 0
+        self.lines, self.low, self.bits, self.state = 3, False, [], ""
+        self.last_edge, self.shortest = 0, 1e9
+
+    def level(self, chip):
+        """Both wires. The chip may only ever pull them low."""
+        r = chip.r
+        out = 0
+        for pin in (0, 1):
+            driven = r(self.PORT) >> 2 * pin & 3 == 1
+            assert not driven or r(self.PORT + 4) >> pin & 1, "a wire of the outside sensor is driven high"
+            out |= (not driven or r(self.PORT + 0x14) >> pin & 1) << pin
+        return out & ~(self.low and self.fitted)
+
+    def write(self, chip, a, v):
+        if a == self.PORT + 0x18:
+            chip.reg[a - 4] = (chip.r(a - 4) | v & 0xFFFF) & ~(v >> 16)
+            self.step(chip)
+
+    def step(self, chip):
+        old, new = self.lines, self.level(chip)
+        self.lines = new
+        if (old ^ new) & self.CLOCK:
+            self.shortest = min(self.shortest, (chip.cycles - self.last_edge) / MHZ)
+            self.last_edge = chip.cycles
+            (self.rise if new & self.CLOCK else self.fall)(chip, new & self.DATA)
+        elif new & self.CLOCK and old != new:                  # start or stop
+            self.state, self.bits = ("" if new & self.DATA else "address"), []
+
+    def rise(self, chip, data):
+        if self.state:
+            self.bits.append(data)
+
+    def fall(self, chip, _):
+        n = len(self.bits)
+        if self.state == "send":
+            if n == 9:
+                if self.bits[8] or self.at == 5:
+                    self.readings += self.at == 5
+                    self.state, self.low, self.measured = "", False, None
+                    self.lines = self.level(chip)
+                    return
+                self.at, self.bits, n = self.at + 1, [], 0
+            self.low = n < 8 and not self.answer[self.at] >> 7 - n & 1
+        elif self.state:
+            byte = int("".join(map(str, self.bits[:8])) or "0", 2)
+            if n == 8:
+                ready = self.measured is not None and chip.cycles - self.measured > 8300 * MHZ
+                self.low = byte == 0x88 or byte == 0x89 and ready if self.state == "address" else byte == 0xFD
+            elif n == 9:
+                ok, self.low, self.bits = self.low, False, []
+                if self.state == "command" and ok:
+                    self.measured = chip.cycles
+                self.state = "" if not ok or self.state == "command" else "send" if byte & 1 else "command"
+                if self.state == "send":
+                    self.at, self.low = 0, not self.answer[0] >> 7
+        self.lines = self.level(chip)
 
 
 class Card:

@@ -13,7 +13,7 @@
 #define AMP_V_PER_NA 0.000499f             /* 499 kOhm */
 #define REST_V 1.0f                        /* detector output in the dark */
 #define HIGH_GAIN 16.0f                    /* 1 + 15k / 1k */
-#define BINS 11
+#define BINS 20
 #define RESPONSE_POINTS 83                 /* in response_table.c */
 #endif
 #define LO_NA_PER_COUNT (ADC_VREF / ADC_FULL / AMP_V_PER_NA)

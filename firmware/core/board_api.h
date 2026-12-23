@@ -13,7 +13,7 @@ void board_unlock(uint32_t key);
 void board_laser_kill(void);            /* LASER_EN low, now */
 void board_base_set(uint16_t code);     /* 12-bit BASE_SET */
 void board_pump(bool enable, float set_v);
-void board_leds(bool measuring, bool fault);
+void board_leds(bool blue, bool yellow);
 
 /* These pins share converters with the detector channels. They are read in
  * the gaps between detector samples, which takes about 10 us. */

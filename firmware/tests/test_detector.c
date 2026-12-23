@@ -177,6 +177,66 @@ static void quiet(void)
     }
 }
 
+/* The laser goes off: the light drops, and the converter may then give the same
+ * number again and again. The finder must settle and stay calm. */
+static void still(void)
+{
+    static detector_t d;
+    pulse_t p[64];
+    for (int kind = 0; kind < 3; kind++) {
+        signal_t s;
+        signal_init(&s, 90);
+        s.per_cm3 = 100;
+        s.hum_na = 2;
+        s.base_code = signal_ideal_base(&s);
+        detector_init(&d, &cfg);
+        for (int i = 0; i < 300; i++) {
+            next_block(&s);
+            detector_run(&d, hi, lo, N, p, 64);
+        }
+        uint64_t from = d.samples, busy = d.busy;
+        int found = 0;
+        for (int i = 0; i < 1500; i++) {
+            for (int k = 0; k < N; k++) {
+                raw_hi[k] = (uint16_t)(kind == 0 ? 25 : kind == 1 ? 26 + (i * N + k) / 40000 : 25 + (k & 1));
+                raw_lo[k] = 100;
+            }
+            capture_block(&cap, raw_hi, raw_lo, &hi, &lo);
+            found += detector_run(&d, hi, lo, N, p, 64);
+        }
+        double share = (double)(d.busy - busy) / (double)(d.samples - from);
+        printf("light off, kind %d: %d found, busy %.4f of the time\n", kind, found, share);
+        CHECK(found <= 2 && share < 0.01, "not calm");
+    }
+}
+
+/* Shaking and lamps make the stray light swing. Small particles on it must
+ * still be found, with their size, and nothing else. */
+static void swings(void)
+{
+    static const struct { double hz, na; } t[] = {
+        {20, 3}, {50, 3}, {100, 3}, {150, 3}, {200, 3}, {500, 1}, {100, 5}};
+    printf("\nstray light swings by -> 0.20 um found, size, false counts in 60 s\n");
+    for (int i = 0; i < 7; i++) {
+        signal_t s;
+        signal_init(&s, 300 + (uint64_t)i);
+        s.hum_na = t[i].na;
+        s.hum_hz = t[i].hz;
+        s.um = 0.20;
+        s.per_cm3 = 300;
+        run_t r = run(&s, 10);
+        double found = r.conc * 10 / (double)r.made;
+        signal_init(&s, 400 + (uint64_t)i);
+        s.hum_na = t[i].na;
+        s.hum_hz = t[i].hz;
+        run_t clean = run(&s, 60);
+        printf("%3.0f nA at %3.0f Hz  %3.0f%%  %.3f um  %u\n", t[i].na, t[i].hz, 100 * found, r.mean_um, clean.counted);
+        CHECK(found > 0.95 && found < 1.02, "%.2f found", found);
+        CHECK_NEAR(r.mean_um, 0.2, 0.05);
+        CHECK(clean.counted <= 1, "%u false", clean.counted);
+    }
+}
+
 static void crowded(void)
 {
     static const double conc[] = {1, 100, 600, 2000, 5000};
@@ -336,7 +396,7 @@ static void raw(void)
 int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*f)(void); } part[] = {
-        {"sizes", sizes}, {"wrong_table", wrong_table}, {"small", small}, {"quiet", quiet}, {"crowded", crowded}, {"speeds", speeds},
+        {"sizes", sizes}, {"wrong_table", wrong_table}, {"small", small}, {"quiet", quiet}, {"swings", swings}, {"still", still}, {"crowded", crowded}, {"speeds", speeds},
         {"spikes", spikes}, {"jumps", jumps}, {"relearn", relearn}, {"raw", raw},
     };
     int ran = 0;
