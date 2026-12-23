@@ -18,7 +18,7 @@ through the USB-C port, from a computer, a charger or an ordinary power bank.
 | Size accuracy | within 10% for ordinary outdoor particles |
 | Two sizes told apart | if one is 1.4 times the other |
 | Concentration | 3% of the particles missed at 1,000 per cm³, 10% at 2,900 per cm³ |
-| Sample | 1 cm³ a second, inside 1.75 cm³ a second of filtered air |
+| Sample | 1 cm³ a second, inside 2 cm³ a second of filtered air |
 | Laser | red, 658 nm. 54 mW reach the air |
 | Also measures | temperature, humidity and air pressure |
 | Data | counts by size, and on request the signal of every particle, over USB-C |
