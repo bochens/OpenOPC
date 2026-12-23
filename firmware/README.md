@@ -206,7 +206,8 @@ their edges. No class is narrower than two sizes that the
 [sizing test](../checks/sizing/SIZING.md) can tell apart 90% right. That is why they are fine
 at some sizes and wide at others.
 
-**Outside air.** `air_c` and `humidity` come from a Sensirion SHT45 on a cable, plugged into J9. It hangs
+**Outside air.** `air_c` and `humidity` come from a sensor on a cable, plugged into J9: a Sensirion SHT30 or an
+SHT4x. The program finds out by itself which one it is. The sensor hangs
 outside, because the box is warmer than the air. `pressure_hpa` and `board_c` come from the
 sensor on the main board, and `flow_c` from the flow sensor. Without the outside sensor
 the counter works on, `air_c` and `humidity` are `null`, and every result says
