@@ -147,9 +147,8 @@ remain.
 **Concentration.** Counts are divided by the measured air volume and by the
 share of time in which the detector was free to see a new particle.
 
-**Steady light.** The current is trimmed slowly, by
-0.2 mA per second at most, so that its reading stays at the stored value. This
-makes up for the laser getting weaker as it warms or ages. It doesn't need to
+**Steady light.** The current is trimmed slowly, by 0.2 mA per second at most, so
+that the reading of the monitor photodiode stays at the stored value. This makes up for the laser getting weaker as it warms or ages. It doesn't need to
 know the true power. The reading also falls when dust settles on the trap glass,
 and more current would then be wrong. So the trim adds at most 10 mA, and never
 passes the current limit or the highest current at which you stored a reading.
