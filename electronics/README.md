@@ -41,7 +41,7 @@ instantly.**
 - With the power off, measure from the end of R47 nearest the LASER plug to
   ground. That end is LASER_ARM. It should read 1 kΩ. Near 0 Ω means a wrong
   spot or a short. If it is 2 kΩ, R18 or R47 is missing or badly soldered. Do not use the board.
-- The MONITOR socket (J12) is for an optional second BPW34 that watches the
+- The MONITOR socket (J12) is for the second BPW34, which watches the
   laser. Cathode to pin 1, anode to pin 3. Pin 2 is empty.
 - TRAP and COVER FRONT use 2-pin JST PH plugs (2 mm). COVER REAR (2-pin) and
   MONITOR (3-pin) use JST GH plugs (1.25 mm), so neither fits a wrong switch
