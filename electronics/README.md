@@ -3,7 +3,10 @@
 > **Do not build or order main board r5 or older.** Breaking one part at a time
 > in simulation showed two faults in r5 that can leave the laser on with a cover
 > open. This folder holds r6, which fixes them. Nothing has been built yet.
-> **Don't order r6 yet either:** its laser safety check isn't finished.
+> r6 passed the laser safety check on paper only. No independent specialist has
+> checked it. Before any laser is connected, do the tests in section 5 of
+> [SAFETY.md](../SAFETY.md). Any change to the laser page, its tracks or its plugs
+> needs a new check.
 
 Two boards, drawn in KiCad 9. Both pass KiCad's rule checks. Neither has been
 built or tested.
@@ -62,6 +65,16 @@ closed and with each switch open.
   3.3 V, or its two wires are crushed together. The laser's own supply wire
   touching 5 V or 3.3 V does the same. Route the switch cables and the laser cable
   away from the others.
+- 97 of the single faults go unnoticed by the microcontroller and by the resistor
+  test. A second fault on top of one of those was also simulated, 87,882 runs in
+  all. 109 pairs leave more than 5 mA with a switch open. 93 of them need U6 stuck
+  on, or a bridge from its output to BOOT0, plus a second fault in the driver. The
+  other 16 start with a shorted resistor of the switch line (R19, R41 or R42). The
+  second fault is then a bridge, a microcontroller pin stuck high, or a short of
+  R49. All of them are in `analysis/laser_fault_pairs.txt`. The builder's test on
+  the "5V LAS" pad finds a stuck U6, so repeat it after any repair.
+- The pin of U8 that reports the current can reach 4.7 V if a part breaks. R32
+  then limits the current into the microcontroller to about 1.4 mA.
 - The part models are simple. They show logic and current, not heat or damage.
 
 ## Before building
@@ -76,6 +89,10 @@ closed and with each switch open.
   diode.
 - Solder a 100 nF ceramic capacitor across the pump motor's terminals, twist
   the pump wires, and keep them away from the detector cable.
+- Solder a 3.3 Ω, 1 W resistor into the pump's plus wire, away from plastic. It
+  takes over part of the heat of pump regulator U9. Without it U9 reaches a
+  calculated 130 °C in a warm room with still air, above its 125 °C limit; with it,
+  118 °C. The pump then gets up to 0.8 V less than the firmware reports.
 - Use low-current switches for the cover and the beam trap (Omron D2F-01 type). They carry about 3 mA.
 - The laser temperature sensor is a 10 kΩ (at 25 °C) NTC thermistor, 1%,
   Vishay NTCLE413E2103F520L. Its beta is 3435 K: use that in the firmware.

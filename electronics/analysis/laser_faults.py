@@ -58,7 +58,7 @@ def deck(parts,fault=None,sw=(1,1,1),jp=1,pins=None,extra='',also=None):
         if r=='bridge':
             a,b=(node(z) for z in k.split(' + ')); X.append(f'Rflt{nf} {a} {b} 0.01')
             have={n for v_,p_ in P.values() for n in p_.values()}|{'0','n_5V','n_3V3','n_3_3VA'}
-            for z in {a,b}-have: X.append(f'Vx{nf}{z} x{z} 0 {5 if any(w in z for w in ("PUMP_V","D6_K","VBUS","5V")) else 3.3}\nRx{nf}{z} x{z} {z} {1 if "PUMP_V" in z or "5V" in z else 30}')
+            for z in {a,b}-have: X.append(f'Vx{nf}{z} x{nf}{z} 0 {5 if any(w in z for w in ("PUMP_V","D6_K","VBUS","5V")) else 3.3}\nRx{nf}{z} x{nf}{z} {z} {1 if "PUMP_V" in z or "5V" in z else 30}')
         elif k.startswith('open') and len(k)>4: p[k[4:]]=f'fl{nf}_{r}'; X.append(f'Rflt{nf} fl{nf}_{r} 0 1e9')
         elif k=='open': 
             for q in list(p)[:1]: p[q]=f'fl{nf}_{r}'
@@ -97,7 +97,16 @@ def deck(parts,fault=None,sw=(1,1,1),jp=1,pins=None,extra='',also=None):
     for i,nm in enumerate(sorted(names-{'0'})): o.append(f'Rleak{i} {nm} 0 1e11')
     return '\n'.join(o+X+[extra,'.options reltol=1e-3 abstol=1e-9 vntol=1e-5 gmin=1e-11 itl4=200 method=gear','.save i(VLD) '+' '.join(f'v({n})' for n in SENSE),'.tran 20u 300m 0 200u uic','.control','run','meas tran iend avg i(VLD) from=290m to=300m','meas tran imax max i(VLD) from=4m to=300m',*[f'meas tran s{i} avg v({n}) from=290m to=300m' for i,n in enumerate(SENSE)],'.endc','.end'])
 def sim(a):
-    f=tempfile.NamedTemporaryFile('w',suffix='.cir',delete=False); f.write(deck(**a)); f.close()
+    # some broken circuits need other solver settings before they give an answer
+    return first(deck(**a))
+def first(c):
+    for x in ((),(('method=gear','method=trap'),),(('reltol=1e-3','reltol=5e-3'),('gmin=1e-11','gmin=1e-9')),(('.tran 20u 300m 0 200u uic','.tran 5u 300m 0 20u uic'),),((' 0.01\n',' 1\n'),('gmin=1e-11','gmin=1e-10 rshunt=1e9'),('.tran 20u 300m 0 200u uic','.tran 5u 300m 0 50u uic')),((' 0.01\n',' 1\n'),('reltol=1e-3 abstol=1e-9 vntol=1e-5','reltol=1e-2 abstol=1e-7 vntol=1e-4'),('method=gear','method=trap'))):
+        d=c
+        for p,q in x: d=d.replace(p,q)
+        r=once(d)
+        if r: return r
+def once(c):
+    f=tempfile.NamedTemporaryFile('w',suffix='.cir',delete=False); f.write(c); f.close()
     try: t=subprocess.run(['ngspice','-b',f.name],capture_output=True,text=True,timeout=90); t=t.stdout+t.stderr
     except subprocess.TimeoutExpired: t=''
     os.unlink(f.name); e=re.search(r'iend\s*=\s*(\S+)',t); m=re.search(r'imax\s*=\s*(\S+)',t)
@@ -171,4 +180,6 @@ if __name__=='__main__':
                 r=R[i*3+j]
                 if r and r[1]>5: bad.setdefault(frozenset((a,b)),[]).append((s,r[1]))
         print(f'\nHidden fault plus one more: {len(R)} runs, {sum(r is None for r in R)} with no answer. Pairs over 5 mA with a switch open: {len(bad)}')
+        miss=sorted({' + '.join(map(name,P[i//3])) for i,r in enumerate(R) if r is None})
+        if miss: print('  no answer: '+'; '.join(miss))
         for k,v in bad.items(): print('  '+' + '.join(map(name,k))+': '+', '.join(f'{s} {c:.0f}' for s,c in v))
