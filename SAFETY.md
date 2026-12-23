@@ -1,0 +1,211 @@
+# Laser safety checklist
+
+Work through this list yourself, in order, before you connect the laser and
+each time you change something that matters. Every section ends with a clear
+rule for when to stop.
+
+**If you can't tick an item, leave the laser unplugged.** You can still build
+and test almost everything else, with a resistor or a class 2 practice laser in
+its place.
+
+> **What this list can't do.** The design exists only as drawings, calculations
+> and simulations. Nobody has built it, and no independent laser safety
+> specialist has checked it. This list lowers the risk. It doesn't certify the
+> instrument or make it a class 1 product.
+
+## What you are dealing with
+
+The laser is a 658 nm, class 3B diode. It gives about 80 mW at 150 mA, and
+100 mW is the most it can stand. These figures assume 120 mW, to be careful.
+
+| Question | Calculated answer |
+| --- | --- |
+| Most light an eye can take in a blink (0.25 s) | about 1 mW |
+| Most light an eye can take for a long time | about 0.39 mW |
+| Distance at which the bare laser is still harmful | about 200 m |
+| Distance after the instrument's cylindrical lens | about 35 m |
+| Light up the air inlet from a white object in the beam | about 0.03 mW |
+| Light up the air inlet from a shiny object in the beam | could be most of the beam |
+
+A blink is too slow to protect you, and a mirror-like reflection is as
+dangerous as the beam. The sums are in `analysis/laser_safety.py`.
+
+## 1. Learn the basics
+
+Do at least one course before you buy the laser.
+
+| Course | Cost and access | Length |
+| --- | --- | --- |
+| [Laser Safety Awareness](https://alison.com/course/laser-safety-awareness), Alison | Free to study with a free account, with adverts. You don't need the certificate, which may cost money | 1.5 to 3 hours |
+| [Fundamentals of Laser Safety (LAS202)](https://son-training.sandia.gov/LAS202/intro.html), Sandia National Laboratories | Free. The start page opens without signing in. Written for the laboratory's own workers, so skip its internal rules | about 2 hours |
+| [NIH Laser Safety Training](https://ors.od.nih.gov/sr/dohs/Documents/laser-safety-training-slides.pdf), US National Institutes of Health | Free slides, no account. The quiz is only for NIH staff | slides |
+
+Good free reading: the [laser chapter of the OSHA Technical
+Manual](https://www.osha.gov/otm/section-3-health-hazards/chapter-6), which is
+detailed but cites old standards, and the [RP Photonics article on laser
+safety](https://www.rp-photonics.com/laser_safety.html). Links were checked in
+December 2026.
+
+- [ ] I finished one course.
+- [ ] I can explain what class 3B means, and why a reflection can blind.
+- [ ] I can explain what OD 4 means, and why eyewear must match the wavelength.
+- [ ] I know what to do after an eye exposure: laser off, then an eye doctor the
+      same day, even if my sight seems normal.
+
+**Stop if** any of these is still unclear.
+
+## 2. Check the rules where you live
+
+- [ ] I looked up my local and national rules for owning and using a class 3B
+      laser. Some places ask you to register it.
+- [ ] If I use it at work, at a school or in a shared building, I asked the
+      person responsible for safety there.
+- [ ] I will not sell it, give it away or lend it on the strength of this list.
+      In the United States, [laser product
+      rules](https://www.law.cornell.edu/cfr/text/21/1040.10) apply to
+      manufacturers, and other countries have their own.
+
+**Stop if** the rules ask for something you can't do.
+
+## 3. Eyewear and room
+
+- [ ] Everyone who will be in the room has eyewear marked OD 4 or more for
+      650 to 665 nm. The marking is on the frame or lens, and nothing is
+      scratched or cracked.
+- [ ] The room has a door I can close, and a sign on it. No children, pets or
+      visitors can walk in.
+- [ ] Shiny things near the instrument are covered or removed, and I took off my
+      rings and watch.
+- [ ] I can pull the USB plug without reaching over the instrument.
+- [ ] Another adult knows what I am doing and can get help.
+
+**Stop if** the eyewear has no marking. Sunglasses and unmarked "laser glasses"
+don't count.
+
+## 4. Housing, laser unplugged
+
+- [ ] All printed parts round the light are black. In a dark room, a bright torch
+      held against the inside of each one shows no glow.
+- [ ] The beam trap has its black glass and aluminium strip. Both are glued, and
+      nothing moves when I shake it.
+- [ ] The trap is glued into the block and I can't pull it out.
+- [ ] The aluminium plate is glued inside the cover, in line with the beam.
+- [ ] The laser and its sleeve don't slide when I pull gently.
+- [ ] Each cover switch opens before the cover has risen 1 mm, checked with a
+      meter on one switch at a time.
+- [ ] The switch cables are tied down where neither the cover nor the cooling
+      strip can crush or cut them.
+- [ ] If there is no laser monitor photodiode, there is no hole for one either.
+
+**Stop if** any part glows, moves or is missing. Nothing senses missing glass
+inside the trap, so this check is the only protection.
+
+## 5. Electronics, with a resistor in place of the laser
+
+Use a 10 ohm, 1 W resistor on J6. Every 1.0 V across it means 100 mA.
+
+- [ ] The main board is revision 4 or later, and R40 and R44 are empty.
+- [ ] With the power off, LASER_ARM to ground measures 1 kohm. If it is 2 kohm,
+      R18 or R47 is missing.
+- [ ] With JP1 fitted and the `interlock_test` program from `firmware/` loaded,
+      every line of this table is right:
+
+| Test | Voltage across the resistor |
+| --- | --- |
+| Both cover switches pressed, trap switch closed | 1.4 to 1.5 V. If it is 0 V, the rest proves nothing |
+| Only cover switch 1 pressed | 0 V |
+| Only cover switch 2 pressed | 0 V |
+| Neither pressed | 0 V |
+| Both pressed, trap switch unplugged | 0 V |
+| Neither pressed, BOOT held while you tap RESET | 0 V |
+
+- [ ] With JP1 removed and both switches pressed, the resistor shows 0.71 V or
+      less.
+- [ ] The normal firmware is loaded again. With `laser test 100 resistor`, opening
+      each switch stops the current, and closing it doesn't bring it back.
+- [ ] After unplugging and plugging in USB, the current stays at zero until I send
+      a new command.
+- [ ] JP1 is off again.
+
+**Stop if** any line is wrong, even once. Find the cause and start this section
+again.
+
+## 6. First light, low power
+
+JP1 stays off, which limits the laser to 71 mA, typically about 6 mW.
+
+- [ ] Sections 1 to 5 are done, and nothing has changed since.
+- [ ] I lined up the optics with a class 2 practice laser that I measured at
+      under 1 mW, not with the real one.
+- [ ] Everyone puts eyewear on before the USB cable goes in.
+- [ ] I plug in USB with the cover off and send no laser command. The firmware has
+      to see both cover switches open once. Then I fit the cover and all four
+      screws.
+- [ ] I start at 40 mA and go up in steps of 10 mA, to 71 mA at most.
+- [ ] At each step, in a dark room, I search for leaks with a bare BPW34
+      photodiode on a microamp meter: the inlet, the USB opening, the joint round
+      the cover, the wall in line with the beam, and the air slots underneath.
+- [ ] No reading rises by more than 3 uA over the reading with the laser off.
+- [ ] I repeated the search after any part in the light path was changed, for
+      example after a focusing camera was taken out.
+
+**Stop if** a reading rises by more than 3 uA, if you see red light anywhere, or
+if the stray light reading jumps. Switch off, unplug, then look for the cause.
+
+**Never work with the real beam in the open.** Focus the laser with a filtered
+camera inside the closed box. If that doesn't work, stop there. Opening the beam
+needs a controlled laser area and someone trained to run it.
+
+## 7. Full power
+
+- [ ] Section 6 passed with every part in its final place.
+- [ ] USB was unplugged while I fitted JP1.
+- [ ] I go up in 10 mA steps to 130 mA, and repeat the leak search at each step.
+- [ ] I leave the firmware limit at 130 mA. Raising it needs a measurement of the
+      open beam, which this list doesn't cover.
+- [ ] After one hour the wall in line with the beam isn't warm. With USB
+      unplugged and the cover off, no plastic has melted or changed colour.
+- [ ] I measured every place from section 6 with a laser power meter that is in
+      calibration, reads down to 0.01 mW at 658 nm and has a sensor at least
+      7 mm wide.
+- [ ] Every reading is below 0.2 mW. That is about half the long-exposure limit,
+      to leave room for error.
+
+**Stop if** any reading is 0.2 mW or more.
+
+**No calibrated meter?** Then keep your eyewear on whenever the USB cable is
+plugged in, and let nobody else near the instrument without it. The BPW34 is a
+rough check and doesn't replace this measurement.
+
+## 8. Every time you use it
+
+- [ ] I unplug USB before I lift the cover. The switches are a backup. If the
+      part that cuts the power failed closed, they couldn't turn the laser off.
+- [ ] The one exception is when the firmware asks me to open the cover to test its
+      switches. Then the laser is off, and I wear eyewear.
+- [ ] I never tape or hold down a cover switch with the laser connected.
+- [ ] I never look down the air inlet or put anything into it while USB is
+      plugged in.
+- [ ] I unplug the laser cable (J6), with the power off, before I use the BOOT
+      button.
+- [ ] I keep it where children and visitors can't open it.
+
+Repeat sections 4 to 7 once a year, and after a fall, a repair, or a new laser,
+switch, cable, cover or firmware version.
+
+## What you can't confirm by yourself
+
+Be honest with yourself about these. Passing the list doesn't settle them.
+
+- **Hidden faults on the board.** All three switches act on one shared line and
+  one power switch. The response to broken parts was only simulated.
+- **The real strength of your eyewear.** You rely on the maker's marking.
+- **The laser class of the finished box.** Class 1 needs tests set by a standard,
+  including tests with faults.
+- **Ageing.** Nobody knows how the glue, plastic and trap hold up over years.
+- **The limits themselves.** The eye limits here are the commonly published ones.
+  They weren't checked against the current edition of the standard.
+
+A second person with laser experience will often see what you missed, so ask one
+if you can. If other people will use the instrument, or you want to run it in
+public, at work or at a school, have a laser safety specialist check it first.

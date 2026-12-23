@@ -11,4 +11,4 @@ Everything needed to build version 1. Nothing has been bought or fitted yet.
 
 Prices are in US dollars without shipping or tax, read between October and December 2026.
 "Checked" means the price was read on a shop page. "Estimate" means it was not.
-The laser can injure eyes. Do not switch it on before a qualified person has checked the design.
+The laser can injure eyes. Work through the [laser safety checklist](../SAFETY.md) before you connect it.

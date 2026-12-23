@@ -169,7 +169,7 @@ The cap fits with the instrument's cover closed, and the cable can leave through
 direct beam can destroy a camera, so a second 12.5 mm trap glass (Edmund 36-272) is glued in the round seat in front of it.
 The focus dial pushes onto the laser's lens. One mark is 8 degrees. Fix it with a dot of glue and leave it on, because a loose dial could fall into the beam. Turn it only with the laser out of the block and unplugged. It needs at least 2 mm of lens to grip.
 
-Do any step with the laser on only in a way that someone qualified in laser safety has approved.
+Before any step with the laser on, work through the [laser safety checklist](../../SAFETY.md).
 
 ## Keeping particles
 
@@ -217,8 +217,8 @@ Keep the pump wires twisted and at least 20 mm from the detector cable.
 ## Safety
 
 The laser is class 3B and can injure an eye instantly. The housing and cover switch are meant to keep
-the light inside, but nobody has tested them. Have someone qualified in laser safety check the
-design before the laser is switched on.
+the light inside, but nobody has tested them. Work through the
+[laser safety checklist](../../SAFETY.md) before the laser is connected.
 
 Two cover switches at opposite walls are meant to turn the laser off, wired in series in its enable line, so that one stuck
 switch does not leave it on with the cover off. The Omron D2F-L lever can trip anywhere in a 3 mm range, so each switch must be set by hand (step 7).
