@@ -3,6 +3,7 @@
 Flat faces are exact. Curved faces are off by at most TOL mm.
 """
 import hashlib
+import json
 import pathlib
 import os
 
@@ -87,9 +88,26 @@ def cache_folder():
     return d
 
 
+def read_stl(path):
+    """Binary STL file: corners of each triangle, welded."""
+    raw = np.fromfile(path, np.uint8)[84:].reshape(-1, 50)
+    v = raw[:, 12:48].copy().view("<f4").reshape(-1, 3).astype(float)
+    return weld(v, np.arange(len(v)).reshape(-1, 3), 1e-4)
+
+
 def bodies(path, tol=TOL):
-    """{name: [(vertices, triangles) of each solid]} for an assembly. Kept in your own cache folder, since it is slow."""
+    """{name: [(vertices, triangles) of each solid]} for a STEP assembly, or for a folder with one STL file per part.
+    plans/<file>.names.json, if there is one, gives parts the names that the plan uses."""
     path = pathlib.Path(path)
+    if path.is_dir():
+        return {f.stem: [read_stl(f)] for f in sorted(path.glob("*.stl"))}
+    names = pathlib.Path(__file__).parent / "plans" / f"{path.stem}.names.json"
+    short = json.loads(names.read_text()) if names.exists() else {}
+    return {short.get(n, n): b for n, b in step_bodies(path, tol).items()}
+
+
+def step_bodies(path, tol):
+    """The same for a STEP file, with its own names. Kept in your own cache folder, since it is slow."""
     key = hashlib.sha256(path.read_bytes() + f"3 {tol}".encode()).hexdigest()[:16]
     keep = cache_folder() / f"mesh_{key}.npz"
     if keep.exists():

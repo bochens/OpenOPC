@@ -28,18 +28,21 @@ def at(deg):
     return math.cos(math.radians(deg)), math.sin(math.radians(deg)), 0
 
 
-def plain(name, sees):
-    return dict(name=name, sees=sees, stray_traced_w=OTHERS, amps=PLAIN, cin=8e-12, **AMP)
+RING = put("ring's share past the trap tube and chip", {"green": 0.42, "red": 0.40, "violet": 0.37}, "calculated", "ray trace of the drawn lenses and parts, trio/analysis/ray_trace.py")
+SIDE = put("side sensors' share past the spacer tube", 0.89, "calculated", "ray trace of the drawn lenses and parts, trio/analysis/ray_trace.py")
+
+
+def plain(name, sees, amps=PLAIN):
+    return dict(name=name, sees=sees, stray_traced_w=OTHERS, amps=amps, cin=8e-12, **AMP)
 
 
 ins.detectors = [
     dict(name="violet lens", sees=cone((0, -1, 0), 50, LENS), gain=GAIN, excess=GAIN**0.3, stray_traced_w=VIOLET, amps={"violet": put("violet filter passes", 0.79, "data sheet", "filter") * QE * 405 / 1239.8}, cin=16e-12, **AMP),
-    plain("ring", cone((1, 0, 0), 18, LENS * 0.6, 12)),
-    plain("45 degrees", cone(at(45), 13.3, LENS)),
-    plain("90 degrees", cone(at(90), 13.3, LENS)),
-    plain("135 degrees", cone(at(135), 13.3, LENS)),
-    plain("tilted", cone((0, math.cos(math.radians(35)), -math.sin(math.radians(35))), 13.3, LENS))]
-put("ring's share after the trap's shadow", 0.6, "drawn", "20% lost at the top and at the bottom")
+    plain("ring", cone((1, 0, 0), 18, LENS * RING["green"], 12), {c: PLAIN[c] * RING[c] / RING["green"] for c in PLAIN}),
+    plain("45 degrees", cone(at(45), 13.3, LENS * SIDE)),
+    plain("90 degrees", cone(at(90), 13.3, LENS * SIDE)),
+    plain("135 degrees", cone(at(135), 13.3, LENS * SIDE)),
+    plain("tilted", cone((0, math.cos(math.radians(35)), -math.sin(math.radians(35))), 13.3, LENS * SIDE))]
 put("extra noise from gain", "gain to the power 0.3", "assumed", "maker's figure for red, used for violet")
 ins.find = put("finding filter", "matched", "assumed", "digital filter shaped like the flash, not written yet")
 ins.sample_hz = put("samples per second", 3e6, "drawn", "converter", "1/s")

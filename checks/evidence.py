@@ -14,6 +14,10 @@ ME = "Independent tester"
 def version(path):
     """Which file was tested: its git commit if it is tracked and unchanged, and always its checksum."""
     path = pathlib.Path(path).resolve()
+    if path.is_dir():
+        files = sorted(path.glob("*.stl"))
+        sha = hashlib.sha256(b"".join(f.name.encode() + f.read_bytes() for f in files)).hexdigest()[:12]
+        return f"{len(files)} parts as STL, sha256 of all {sha}"
     sha = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
     r = subprocess.run(["git", "log", "-1", "--format=%h", "--", path.name], cwd=path.parent, capture_output=True, text=True)
     return f"{path.name}, commit {r.stdout.strip() or 'none'}, sha256 {sha}"
