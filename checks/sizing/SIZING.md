@@ -70,7 +70,12 @@ Steady stray light also uses up part of each amplifier's range. The result says 
 | Size error | 1,500 equal particles at random places in the air stream, with noise | outdoor particles: the middle result is within 20% at every tested size in the range |
 | Sizes told apart | smallest ratio between two sphere sizes that can be sorted 90% right | 1.6 or less, so that neighbouring size classes stay separate |
 | Dense air | flashes in random order, with overlaps, at 100 to 10,000 particles per cm3 | at most 10% missed at 1,000 per cm3 |
-| Known mixtures | made-up clean, city, smoky and dusty air, from flash to size classes | the count above 0.3 um is within 20% |
+| Known mixtures | made-up clean, city, smoky and dusty air, from flash to size classes | the count from the smallest required size up is within 20% |
+
+**How a size is read.** One signal: from its average height for outdoor particles. Several signals: every size and index that could give
+them is weighed, and the average size is taken. An instrument can set `fit_from`: below that size only one signal is used, because the
+index can't be known from one signal and guessing it makes small particles look too large. Set it only as the instrument's own counting
+code does.
 
 The other particle types are reported next to these results and do not decide pass or fail. The mixture test uses a simple counting
 rule in Python. Where an instrument's firmware exists, its own code is also run (`../end_to_end.py` for Light).

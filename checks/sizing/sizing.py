@@ -169,10 +169,14 @@ class TableSizer:
 
 
 class FitSizer:
-    """Several signals. Finds every size and index that could give them, and takes the average size."""
+    """Several signals. Finds every size and index that could give them, and takes the average size.
+
+    Below the instrument's fit_from the size is read from one signal, as TableSizer does: with only one signal above the
+    noise the index is unknown, and the average over all of them comes out too large."""
     FLOOR = 0.08                                       # each signal is trusted to 8% at best
 
     def __init__(self, op, chans, outdoor):
+        self.one, self.fit_from = TableSizer(op, chans, outdoor), op.ins.fit_from
         self.d = np.geomspace(0.06, 14, 260)
         n, k = np.meshgrid(np.arange(1.37, 1.64, 0.02), (0, 0.005, 0.05))       # outdoor particles fall between two steps
         m = (n + 1j * k).ravel()
@@ -182,6 +186,7 @@ class FitSizer:
 
     def __call__(self, heights, noise, full):
         out = np.zeros(len(heights))
+        one = self.one(heights, noise, full)
         ld = np.repeat(np.log(self.d), self.model.shape[1] // len(self.d)).astype(np.float32)
         for a in range(0, len(heights), 500):
             h = np.minimum(heights[a:a + 500], full)
@@ -191,7 +196,7 @@ class FitSizer:
             chi = (y**2 * w).sum(1)[:, None] - 2 * (y * w) @ self.model + w @ self.model**2
             p = np.exp(-(chi - chi.min(1)[:, None]) / 2)
             out[a:a + 500] = np.exp((p @ ld) / p.sum(1))
-        return out
+        return np.where(one < self.fit_from, one, out)
 
 
 # ---- the tests ----------------------------------------------------------------------------------------
@@ -343,10 +348,12 @@ def test(ins, quick=False):
         x = np.array(list(o["dense"].values()))
         o["dense_10pct_per_cm3"] = float(np.interp(0.1, x, [100, 1000, 3000, 10000])) if x[-1] > 0.1 else None
         o["mixture"] = {}
+        edges = [ins.claimed[0], *(e for e in C.CLASSES if e > ins.claimed[0])]
+        o["classes"] = edges
         for a, (groups, kind) in C.AIR.items():
             vol = {"clean room": 3000.0, "smoke": 4.0}.get(a, 30.0)
             d, got = r.air(groups, kind, vol)
-            t, g = counts(d, (*C.CLASSES, 99)), counts(got, (*C.CLASSES, 99))
+            t, g = counts(d, (*edges, 99)), counts(got, (*edges, 99))
             o["mixture"][a] = dict(true=t.tolist(), reported=g.tolist(), total=float(g.sum() / t.sum() - 1),
                                    random=float(1 / math.sqrt(max(t.sum(), 1))))
     out["verdict"] = verdict(out)
@@ -398,7 +405,7 @@ def show(o, ins):
             print(f"    {k:20s} " + "  ".join(f"{d}:{p(v and v[0])} ({p(v and v[1]).strip()} to {p(v and v[2]).strip()})" for d, v in row.items()))
         print("  two sizes told apart from this ratio: " + ", ".join(f"{d} um {v:.2f}" if v else f"{d} um -" for d, v in c["apart"].items()))
         print("  missed in dense air: " + ", ".join(f"{n}/cm3 {100 * v:.1f}%" for n, v in c["dense"].items()))
-        print("  known mixtures, reported against true from 0.3 um up")
+        print(f"  known mixtures, reported against true from {o['claimed'][0]} um up")
         for a, m in c["mixture"].items():
             print(f"    {a:24s} all {100 * m['total']:+4.0f}% (chance {100 * m['random']:.0f}%)   per class " + " ".join(f"{g}/{t}" for g, t in zip(m["reported"], m["true"])))
     print(f"\nPass or fail, expected case, required {o['claimed'][0]} to {o['claimed'][1]} um")

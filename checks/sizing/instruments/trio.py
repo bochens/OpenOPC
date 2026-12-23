@@ -60,3 +60,4 @@ if not CHEAP:
 ins.find = put("finding filter", "matched", "assumed", "digital filter shaped like the flash, not written yet")
 ins.sample_hz = put("samples per second", 3e6, "drawn", "converter", "1/s")
 ins.size_rule, ins.size_channel = "fit", 0
+ins.fit_from = put("size from all signals starts at, by the violet lens alone", 0.18, "drawn", "trio/firmware/flashes.c", "um")
