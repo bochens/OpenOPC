@@ -1,0 +1,13 @@
+partdown 2
+part "Back plate (tool)" {
+  material "6061-T6"
+  color "#8d9299"
+  made by saw
+  // 2 mm aluminium. Whatever gets past the camera ends here.
+  sketch plate_plan on xy(-20.0) { b = rect(2.0, 40.0, center: [19.02, 0.0]) }
+  plate = extrude(plate_plan, 40.0)
+  frame holes_at = place(origin: [20.02, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  sketch holes_plan on holes_at { b = repeat(circle(d: 3.4), at: [[-16.3, -16.3], [-16.3, 16.3], [16.3, -16.3], [16.3, 16.3]]) }
+  holes = cut(holes_plan, depth: 3)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

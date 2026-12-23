@@ -1,0 +1,22 @@
+partdown 2
+part "Switch gauge (tool)" {
+  material "PETG" (density: 0.00127 g/mm3)
+  color "#f0b92e"
+  made by print(walls: 5, infill: 60)
+  // Stand it on the top tray beside a switch. SHUT is the height of the closed cover, OPEN is 1 mm higher.
+  sketch column_plan on xy(0) { b = rect(8, 5.2, center: [-4.0, 0.0]) }
+  column = extrude(column_plan, 65.5)
+  sketch foot_a_plan on xy(0) { b = rect(8, 10, center: [-4.0, 0.0]) }
+  foot_a = extrude(foot_a_plan, 5)
+  sketch foot_b_plan on xy(60.5) { b = rect(8, 10, center: [-4.0, 0.0]) }
+  foot_b = extrude(foot_b_plan, 5.0)
+  sketch lip_plan on xy(29.75) { b = rect(14.5, 5.2, center: [6.25, 0.0]) }
+  lip = extrude(lip_plan, 5.0)
+  frame shut_at = place(origin: [-2.2, -2.6, 6.5], z: [0, -1, 0], x: [0, 0, 1])
+  sketch shut_plan on shut_at { t = text("SHUT", height: 4, font: bold, at: [0, 0]) }
+  shut_text = cut(shut_plan, depth: 0.6)
+  frame open_at = place(origin: [-2.2, -2.6, 44.5], z: [0, -1, 0], x: [0, 0, 1])
+  sketch open_plan on open_at { t = text("OPEN", height: 4, font: bold, at: [0, 0]) }
+  open_text = cut(open_plan, depth: 0.6)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

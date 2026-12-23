@@ -32,7 +32,7 @@ OUT["tilt"] = np.array([0, -18.5, -26.4]) / np.hypot(18.5, 26.4)
 WIDE = ["wide_tube", "wide_lens", "wide_ring1", "wide_ring2", "wide_ring3", "violet_filter", "focus_lens", "wide_press"]
 CORE = ["block", "trap_tube", "trap_mirror", "monitor_frame", "monitor_white", "monitor", *few("monitor_screw", 2), "outlet",
         *[p for a in ANGLES for p in (*STACK[a], f"sensor{a}", *[f"sensor_screw_{a}{k}" for k in (1, 2)])],
-        *WIDE, "wide_cap", *few("cap_screw", 4), "sensorwide", *few("sensor_screw_wide", 2), "nozzle", "oring", *few("nozzle_screw", 4),
+        *WIDE, "wide_cap", *few("cap_screw", 4), "sensorwide", "focus_washers", *few("sensor_screw_wide", 2), "nozzle", "oring", *few("nozzle_screw", 4),
         "needle_holder", "needle", "needle_sleeve", "inlet_tube", *few("arm_screw", 4), *few("tray_screw", 4), *ARM, *TRAY]
 
 # In the reverse of building it: the box first, then the optical core that came out of it
@@ -53,7 +53,7 @@ STEPS = [
     ("nozzle screws", few("nozzle_screw", 4), [(Z, 20)], Z, ["block"]),
     ("nozzle with its O-ring", ["nozzle", "oring"], [(Z, 45)], None, []),
     ("violet sensor screws", few("sensor_screw_wide", 2), [(Y, 15)], Y, ["wide_cap", "block"]),
-    ("violet sensor", ["sensorwide"], [(Y, 15)], None, []),
+    ("violet sensor and its washers", ["sensorwide", "focus_washers"], [(Y, 15)], None, []),
     ("cap screws of the violet lens tube", few("cap_screw", 4), [(Y, 20)], Y, ["block"]),
     ("cap of the violet lens tube", ["wide_cap"], [(Y, 15)], None, []),
     ("violet lens tube", WIDE, [(Y, 40)], None, []),
