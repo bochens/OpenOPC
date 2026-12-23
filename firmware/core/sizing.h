@@ -3,16 +3,21 @@
 #define OPC_SIZING_H
 #include "detector.h"
 
-/* Analog chain, from the board drawings (detector r3, main board r6). */
 #define ADC_FULL 4095.0f
 #define ADC_VREF 3.3f
+
+/* OpenOPC Light. Other instruments use this code too: their build includes
+ * their own design.h before every file. */
+#ifndef OPC_DESIGN_H
+/* Analog chain, from the board drawings (detector r3, main board r6). */
 #define AMP_V_PER_NA 0.000499f             /* 499 kOhm */
 #define REST_V 1.0f                        /* detector output in the dark */
 #define HIGH_GAIN 16.0f                    /* 1 + 15k / 1k */
+#define BINS 10
+#define RESPONSE_POINTS 83                 /* in response_table.c */
+#endif
 #define LO_NA_PER_COUNT (ADC_VREF / ADC_FULL / AMP_V_PER_NA)
 #define HI_NA_PER_COUNT (LO_NA_PER_COUNT / HIGH_GAIN)
-
-#define BINS 10
 
 /* The same light means a larger particle in outdoor air than it does for a
  * calibration sphere, because polystyrene bends light more. So each kind of
@@ -20,7 +25,6 @@
 typedef enum { PARTICLES_SPHERES, PARTICLES_AIR, PARTICLE_KINDS } particles_t;
 
 /* Calculated response, made by tools/make_response_table.py */
-#define RESPONSE_POINTS 83
 typedef struct { const char *name; float na[RESPONSE_POINTS]; } response_t;
 extern const float response_um[RESPONSE_POINTS];
 extern const response_t response_tables[PARTICLE_KINDS];
