@@ -18,6 +18,7 @@ ins.lasers = [dict(name=n, nm=nm, power_w=put(f"{n} power at the air", p, "calcu
               for n, nm, p, t, z in (("green", 520, 0.025, 18.0, 0.0), ("red", 658, 0.045, 20.0, 0.2), ("violet", 405, 0.120, 15.0, 0.4))]
 PLAIN = put("plain photodiode, A/W", {"green": 0.33, "red": 0.44, "violet": 0.20}, "data sheet", "S5971 graph; violet read off roughly")
 LENS = put("side lenses pass", 0.92, "data sheet", "coated lens pair")
+WIDE = put("violet lens pair passes, traced", 0.79, "calculated", "ray trace of the two violet lenses with their curves, one of them estimated")
 CHEAP = os.environ.get("VIOLET") == "plain"
 GAIN = 1 if CHEAP else put("violet detector gain", 10, "drawn", "set by its supply")
 QE = 0.17 * 1239.8 / 405 if CHEAP else put("violet electrons per photon", 0.51, "data sheet", "S12053-10 graph at 405 nm")
@@ -48,7 +49,7 @@ def plain(name, sees, ohm, farad=0.3e-12, amps=PLAIN):
 
 
 ins.detectors = [
-    dict(name="violet lens", sees=cone((0, -1, 0), 50, LENS), gain=GAIN, excess=GAIN**0.12, stray_traced_w=VIOLET, amps={"violet": put("violet filter passes", 0.79, "data sheet", "filter") * QE * 405 / 1239.8}, cin=8e-12 if CHEAP else 16e-12, **amp("violet lens", 1e6 if CHEAP else 200e3, 0.3e-12)),
+    dict(name="violet lens", sees=cone((0, -1, 0), 50, WIDE), gain=GAIN, excess=GAIN**0.12, stray_traced_w=VIOLET, amps={"violet": put("violet filter passes", 0.79, "data sheet", "filter") * QE * 405 / 1239.8}, cin=8e-12 if CHEAP else 16e-12, **amp("violet lens", 1e6 if CHEAP else 200e3, 0.3e-12)),
     plain("ring", cone((1, 0, 0), 18, LENS * RING["green"], 12), 75e3, 0.8e-12, {c: PLAIN[c] * RING[c] / RING["green"] for c in PLAIN}),
     plain("45 degrees", cone(at(45), 13.3, LENS * SIDE), 200e3),
     plain("90 degrees", cone(at(90), 13.3, LENS * SIDE), 499e3),
