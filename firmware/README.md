@@ -85,9 +85,14 @@ refused.
 
 Before the laser may go above 71 mA you must say whether the photodiode at the
 beam trap is fitted: `set monitor 1` if it is, `set monitor 2` if not. If it is,
-run `laser on 71`, then `laser monitor store`, and go up in steps of 10 mA with
-a store at each step, up to 130 mA. Let the laser warm up for 10 minutes before
-the last few. Then `laser off`, `set laser_ma 120` and `save`.
+store its signal on the way up, together with section 7 of `SAFETY.md`:
+
+1. With the laser off, `set hold_light 0`, so that nothing trims the current.
+2. `laser on 71`. Search for leaking light. Only when that has passed, send
+   `laser monitor store`.
+3. Do the same in steps of 10 mA, up to 130 mA. Let the laser warm up for
+   10 minutes before the last few.
+4. `laser off`, `set hold_light 1`, `set laser_ma 120`, `save`.
 
 Why 120 and not 130: the firmware then has 10 mA of room to keep the light
 steady (see [How it works](#how-it-works)). The calculated size table is for

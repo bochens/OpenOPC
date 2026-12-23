@@ -483,6 +483,7 @@ static void trap_steps(void)
     static const int ma[] = {71, 80, 90, 100, 110, 120, 130, 140, 150};
     fresh();
     command("set monitor 1");
+    command("set hold_light 0");
     command("laser limit 150 85");
     rule.limit = 150;
     for (int i = 0; i < 9; i++) {
@@ -493,6 +494,8 @@ static void trap_steps(void)
     }
     command("laser off");
     sim_run(100);
+    command("set hold_light 1");
+    command("set laser_ma 120");
     command("save");
     sim_reset(6); /* all points survive a power-up */
     sim.quiet_signal = true;
