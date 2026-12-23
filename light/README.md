@@ -5,7 +5,9 @@ a flow sensor holds the flow, and a sleeve of filtered air keeps the sample in t
 a filter or a dryer in front. The box is 17.7 x 8.8 x 9 cm. The numbers on this
 page are calculated from the design.
 
-<img src="images/closed.png" width="560" alt="The closed instrument, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall on its feet, next to a soda can">
+<a href="https://claude.ai/artifact/DCKbmPZxLrd1c6Av4wA1UN"><img src="images/closed.png" width="560" alt="The closed instrument, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall on its feet, next to a soda can"></a>
+
+**[Open the 3D model of Light](https://claude.ai/artifact/DCKbmPZxLrd1c6Av4wA1UN)**
 
 Air goes in through the small funnel on top. A hose fitting can take its place when you want to connect tubing. Power comes in
 through the USB-C port, from a charger or a power bank. A light in the front window shows steady blue while it measures and blinks yellow if something is wrong.

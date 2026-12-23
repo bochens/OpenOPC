@@ -5,7 +5,9 @@ violet, 0.2 mm apart, in fast air. Trio measures a particle in two ways: by how 
 takes from the first laser to the last. Heavy or large particles lag behind the air, so from about 0.5 µm up the flight time gives a second,
 independent size. The scatter also holds clues about what the particle is made of. The numbers on this page come from calculation and simulation.
 
-![Computer rendering of the closed black box with the inlet on top and a laser warning on the front](images/closed.png)
+[![Computer rendering of the closed black box with the inlet on top and a laser warning on the front](images/closed.png)](https://claude.ai/artifact/YYovkTvBVShBkPWUU4fkpD)
+
+**[Open the 3D model of Trio](https://claude.ai/artifact/YYovkTvBVShBkPWUU4fkpD)**
 
 | | |
 | --- | --- |
