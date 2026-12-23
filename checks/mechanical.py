@@ -15,6 +15,7 @@ each result, with pictures and moving parts, to the test evidence folder.
 import argparse
 import importlib
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -359,9 +360,15 @@ def strong(plan, parts, bad, out):
         print(f"  FAIL {n}: not in the drawing")
     jobs = []
     for x in loads:
-        mesh = parts[x["part"]].to_mesh()
+        solid = parts[x["part"]]
+        for n in x.get("glued", []):                        # screwed on, taken as one piece
+            solid = solid + parts[n]
+        if x.get("crop"):                                  # a fine cut of one corner, held where the plan says
+            lo, hi = np.array(x["crop"], float)
+            solid = solid ^ type(solid).cube((hi - lo).tolist()).translate(lo.tolist())
+        mesh = solid.to_mesh()
         jobs.append(((np.array(mesh.vert_properties)[:, :3], np.array(mesh.tri_verts)), x, plan.PRINTED[x["part"]][0]))
-    with Pool(3) as pool:
+    with Pool(int(os.environ.get("WORKERS", 3))) as pool:          # a large part needs about 5 GB
         done = pool.map(bend, jobs, chunksize=1)
     for load, (nodes, cubes, move, mises, u, top, at, mat) in zip(loads, done):
         name, n = load["name"], load["part"]

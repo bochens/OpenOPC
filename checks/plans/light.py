@@ -85,6 +85,7 @@ KEEP_AFTER = "optics block and what is on it"        # after this step, go on wi
 
 # printed parts: how they are made, and which way is up on the printer
 PRINTED = {
+    "Pump deck": ("FDM", (0, 0, 1)),
     "Optics block": ("FDM", (-1, 0, 0)), "Base": ("FDM", (0, 0, 1)), "Cover": ("FDM", (0, 0, -1)),
     "Mirror cell": ("FDM", (0, -1, 0)), "Lens tube": ("FDM", (-1, 0, 0)), "Laser sleeve": ("FDM", (1, 0, 0)),
     "Beam trap": ("FDM", (-1, 0, 0)), "Inlet funnel": ("TPU", (0, 0, -1)), "Focus wheel": ("SLA", (1, 0, 0)),
@@ -107,17 +108,27 @@ FITS = [
 MID = [((-91, -7, -41), (-77, 7, -38)), ((23, -7, -41), (37, 7, -38))]          # two more feet under the block's own feet
 RIM = [((-116, -36, -38.5), (62, 54, -36))]
 FEET = [((-108, 36, -41), (-93, 50, -38)), ((40, 36, -41), (54, 50, -38)), ((-108, -32, -41), (-93, -18, -38)), ((40, -32, -41), (54, -18, -38))]
+PUMPS = 65                                             # N, 100 times the weight of both pumps with what moves along
+PUMP_CORNER, PUMP_FLOOR = ((0, 13, -42), (63, 55, 20)), [((0, 13, -41.1), (63, 55, -40.4))]
 LOADS = [
     dict(name="Thumb, 50 N on the top", part="Cover", grid=1.0, held=RIM, push=[(((-70, 0, 42), (-55, 15, 45.1)), (0, 0, -50))], limit=2.0, look=(1, 1, -0.6)),
     dict(name="Thumb, 50 N on the front", part="Cover", grid=1.0, held=RIM, push=[(((-60, -35.1, 0), (-45, -32, 15)), (0, 50, 0))], limit=2.0, look=(1, 1, -0.6)),
     dict(name="Thumb, 50 N on the back", part="Cover", grid=1.0, held=RIM, push=[(((-60, 50, 0), (-45, 53.1, 15)), (0, -50, 0))], limit=2.0, look=(1, -1, -0.6)),
-    dict(name="Base dropped flat, carrying block and pump", part="Base", grid=1.0, held=FEET + MID, g=(0, 0, -100), limit=1.5, look=(1, 1, -0.6),
-         push=[(((-89, -22, -38.1), (-79, 22, -37.9)), (0, 0, -115)), (((36, -22, -38.1), (46, 22, -37.9)), (0, 0, -115)), (((18, 27, -38.1), (52, 45, -37.9)), (0, 0, -40))]),
+    dict(name="Base dropped flat, carrying block and pumps", part="Base", grid=1.0, held=FEET + MID, g=(0, 0, -100), limit=1.5, look=(1, 1, -0.6),
+         push=[(((-89, -22, -38.1), (-79, 22, -37.9)), (0, 0, -115)), (((36, -22, -38.1), (46, 22, -37.9)), (0, 0, -115)), (((14, 27, -38.1), (51, 45, -35.9)), (0, 0, -80))]),
+    # the pumps hang in soft foam, so in a drop they run into their stops
+    *[dict(name=f"Dropped on the {side}: both pumps against the wall", part="Base", grid=0.5, crop=PUMP_CORNER, glued=["Pump deck"], held=PUMP_FLOOR + behind, limit=1.0, look=(1, -1, 0.6),
+           push=[(((x, y0, z - 3), (x + 4, y1, z + 3)), (0, f, 0)) for x in xs for z in (-20, 3)])
+      for side, xs, y0, y1, f, behind in (("front", (27,), 22.4, 23.1, -PUMPS / 2, []), ("back", (12, 27), 48.1, 48.8, PUMPS / 4, [((10, 49.4, -35), (45, 50, 17))]))],      # the cover stands 0.2 mm behind the back wall
+    dict(name="Dropped on the left end: both pumps against their post", part="Base", grid=0.5, crop=PUMP_CORNER, held=PUMP_FLOOR, push=[(((9.2, 32.5, -28), (9.8, 38.5, -23.5)), (-PUMPS, 0, 0))], limit=1.0, look=(1, -1, 0.6)),
+    dict(name="Dropped on the right end: both pumps against their post", part="Base", grid=0.5, crop=PUMP_CORNER, held=PUMP_FLOOR, push=[(((52.2, 32.5, -28), (52.8, 38.5, -23.5)), (PUMPS, 0, 0))], limit=1.0, look=(1, -1, 0.6)),
+    dict(name="Dropped upside down: both pumps against the deck", part="Pump deck", grid=0.5, held=[((x - 3, y - 3, 16), (x + 3, y + 3, 17.8)) for x, y in ((27.5, 20), (50, 23.7), (50, 47))],
+         push=[(((14, 27, 16), (20, 44, 17.8)), (0, 0, PUMPS / 2)), (((37, 32, 16), (47, 39, 17.8)), (0, 0, PUMPS / 2))], limit=1.0, look=(1, -1, 0.6)),
 ]
-LOAD_NOTES = ["The optics block with its parts weighs 230 g and the pump 40 g"]
+LOAD_NOTES = ["The optics block with its parts weighs 230 g and the two pumps 65 g"]
 
 # For shaking.py. Materials by name, first match wins. Positions and lengths in mm, light along x, air along z, mirror toward +y.
-MATERIALS = [("Concave mirror", "glass"), ("Mirror seal|Corner O-rings", "rubber"), (r"cable|wire|hose$|hose #|[Hh]ose \w+ to|Short hose|Outlet hose|Pump hose|O-ring #|Cable tie|not a part|Micro-SD|temperature|slot pad|chips|capacitors", "skip"),
+MATERIALS = [("Concave mirror", "glass"), ("Mirror seal|Corner O-rings", "rubber"), (r"cable|wire|hose$|hose #|[Hh]ose \w+ to|Short hose|Outlet hose|Pump hose|O-ring #|Cable tie|not a part|Micro-SD|temperature|slot pad|chips|capacitors|foam|Pump (tie|link|spacer)", "skip"),
              ("foot", "rubber"), ("O-ring|seal", "rubber"), ("funnel", "tpu"), ("manifold|bottle|nozzle|elbow|Focus wheel|fitting", "resin"),
-             ("cooling|Metal", "aluminium"), ("glass|lens, ", "glass"), ("[Ss]crew|plunger|steel", "steel"), ("Laser module", "brass"),
-             ("[Bb]oard|photodiode", "board"), ("switch|sensor|filter|Flow tube", "plastic"), ("pump", "skip"), (".*", "petg")]
+             ("cooling|Metal", "aluminium"), ("glass|lens, ", "glass"), ("[Ss]crew|plunger|[Ss]teel", "steel"), ("Laser module", "brass"),
+             ("[Bb]oard|photodiode", "board"), ("switch|sensor|filter|Flow tube", "plastic"), ("Rotary vane pump", "skip"), (".*", "petg")]

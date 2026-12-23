@@ -70,28 +70,32 @@ KEEP_AFTER = "optical core, straight up"
 # ALU parts are milled from 6061-T6. The cover may also be printed for indoor use, so it is tested as a print too
 PRINTED = {
     "cover": ("ALU", (0, 0, -1)), "top_tray": ("FDM", (0, 0, 1)), "collar": ("FDM", (0, 0, -1)), "rain_hat": ("FDM", (0, 0, -1)),
-    "base": ("ALU", (0, 0, 1)), "block": ("ALU", (0, 0, 1)), "laser_arm": ("ALU", (0, 0, 1)), "board_frame": ("ALU", (0, -1, 0)), "pump_strap": ("ALU", (1, 0, 0)),
+    "base": ("ALU", (0, 0, 1)), "block": ("ALU", (0, 0, 1)), "laser_arm": ("ALU", (0, 0, 1)), "board_frame": ("ALU", (0, -1, 0)), "pump_cradle": ("ALU", (0, 0, 1)), "heat_bridge": ("ALU", (0, 0, 1)),
 }
 
 FITS = []          # the design's own test grows every part by its worst error and looks at all pairs, which covers more
 
 # (part, what holds it, what pushes where in N, acceleration in g, most it may bend in mm)
-RIM = [((-143.1, -49.1, -45), (41.1, 55.1, -43.5))]
-STAND = [((x - 6, y - 6, -49.1), (x + 6, y + 6, -48.6)) for x in (-122, 20) for y in (-31, 42)]
+RIM = [((-179.1, -61.1, -45), (51.1, 69.1, -43.5))]
+STAND = [((x - 6, y - 6, -49.1), (x + 6, y + 6, -48.6)) for x in (-158, 30) for y in (-43, 56)]
+FLOOR = lambda x, y, r: ((x - r, y - r, -45.4), (x + r, y + r, -44.6))
+PUMP_G, CRADLE_G = 130, 18
 LOADS = [
-    dict(name="Thumb, 50 N on the top of the cover", part="cover", grid=1.0, held=RIM, push=[(((-58, -4, 51.4), (-43, 11, 52.1)), (0, 0, -50))], limit=2.0, look=(1, 1, -0.6)),
-    dict(name="Thumb, 50 N on the front of the cover", part="cover", grid=1.0, held=RIM, push=[(((-58, -49.1, 0), (-43, -48.4, 15)), (0, 50, 0))], limit=2.0, look=(1, 1, -0.6)),
+    dict(name="Thumb, 50 N on the top of the cover", part="cover", grid=1.0, held=RIM, push=[(((-88, -4, 51.4), (-73, 11, 52.1)), (0, 0, -50))], limit=2.0, look=(1, 1, -0.6)),
+    dict(name="Thumb, 50 N on the front of the cover", part="cover", grid=1.0, held=RIM, push=[(((-71, -61.1, 0), (-56, -60.4, 15)), (0, 50, 0))], limit=2.0, look=(1, 1, -0.6)),
     dict(name="Base dropped flat, carrying everything", part="base", grid=1.0, held=STAND, g=(0, 0, -100), limit=1.5, look=(1, 1, -0.6),
          push=[(((-25.5, -18.5, -23.9), (-18.5, -11.5, -23.0)), (0, 0, -210)), (((-25.5, 11.5, -31.4), (-18.5, 18.5, -30.5)), (0, 0, -210)),
-               (((14.5, -19.5, -23.9), (21.5, -12.5, -23.0)), (0, 0, -210)), (((-103, -2, -45.4), (-50, 24.6, -44.6)), (0, 0, -100)),
-               (((-98, 37, -47), (-3, 43, -44.4)), (0, 0, -130))]),
+               (((14.5, -19.5, -23.9), (21.5, -12.5, -23.0)), (0, 0, -210)), (((-71, -54, -45.4), (-41, -28, -44.6)), (0, 0, -PUMP_G - CRADLE_G)),
+               *[(FLOOR(x, 54, 5), (0, 0, -27)) for x in (-92, -72, -50, -29, -9)], *[(FLOOR(x, y, 4), (0, 0, -25)) for x, y in ((-168, -40), (-168, -22), (-153, -31))]]),
+    dict(name="Pump cradle, dropped flat", part="pump_cradle", grid=0.5, held=[((-71.1, -54.1, -45.1), (-40.9, -27.9, -44.9))], push=[(((-71, -46, -38.3), (-41, -36, -37.5)), (0, 0, -PUMP_G))], limit=0.2, look=(1, 1, 0.8)),
+    dict(name="Pump cradle, dropped on the side: the pump leans on its edge", part="pump_cradle", grid=0.5, held=[((-69, -44, -45.1), (-63, -38, -44.9)), ((-49, -44, -45.1), (-43, -38, -44.9))],
+         push=[(((-71, -31.5, -36.5), (-41, -28.5, -32.5)), (0, PUMP_G, -110))], limit=0.2, look=(1, 1, 0.8)),
 ]
-LOAD_NOTES = ["The optical core weighs 0.63 kg, the pump 0.1 kg and the board with its plate 0.13 kg, from the drawn volumes",
-              "The cover has to be metal: a printed one reaches 13.9 of 12.5 MPa when a thumb presses its front", "The rubber feet are taken as rigid, which makes the drop harder"]
+LOAD_NOTES = ["The optical core weighs 0.63 kg, the pump 0.13 kg (maker's figure) and the board with its plate 0.13 kg", "The rubber feet are taken as rigid, which makes the drop harder"]
 
 # For shaking.py. Materials by name, first match wins.
-MATERIALS = [("not a part|^cable|^hose|^tube_|glue|focus_tape|tape|flow_coil|coil_sleeve|tee_|white|data_seal", "skip"), ("^pump", "skip"), ("foot", "rubber"),
-             ("gasket", "foam"), ("putty|heat_pad", "putty"), ("press|seal|oring|sleeve_", "rubber"), ("aim_ball", "nylon"), ("needle_sleeve", "plastic"),
+MATERIALS = [("not a part|^cable|^hose|^tube_|glue|focus_tape|tape|flow_coil|coil_sleeve|tee_|white|data_seal", "skip"), ("^pump(_clip|_pad|_heat_pad|_tie|_washer|_screw|_nut|$)|loom", "skip"), ("foot", "rubber"),
+             ("gasket", "foam"), ("putty|heat_pad", "putty"), ("^main_(board|chips|metal|plugs|dark|cap|res)|^sensor", "board"), ("passage", "steel"), ("panel|lamp|plug$|elbow|main_switch|filter_", "plastic"), ("press|seal|oring|sleeve_", "rubber"), ("aim_ball", "nylon"), ("needle_sleeve", "plastic"),
              ("wide_lens|focus_lens|sheet_lens|width_lens|mirror|filter$|front|rear|violet_filter", "glass"), ("^laser_(green|red|violet)|^lens_|gap|ring[123]|barb_chamber|power_socket|spacer", "brass"),
              ("focus_ring", "resin"), ("top_tray|collar|rain_hat", "petg"), ("flow_sensor|filter_|socket|plug|switch", "plastic"), ("board$|sensor|^monitor$", "board"),
              ("screw|nut|diode|needle$|nozzle|outlet|inlet_tube|barb|vent|aim_|trap_tube", "steel"), (".*", "aluminium")]
