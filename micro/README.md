@@ -26,6 +26,9 @@ about 0.3 µm up to coarse dust, in a box a little over half the volume of OpenO
 | Power and data | locking 6-way JST GH socket at the front: 5 V, ground, serial out, serial in, trigger out, ground |
 | USB-C | on the right side, for setting up and updates |
 
+If the counter hangs under a panel, the panel hides its warnings. Put this on your panel beside the inlet:
+**"Laser below. Put nothing in this slot and do not look into it."**
+
 The fan has little pressure to spare, about 70 Pa beyond what the slot needs at best. Use short, wide hose
 on the outlet, and don't connect the inlet to a pressurised line.
 
