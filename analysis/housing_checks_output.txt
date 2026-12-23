@@ -18,16 +18,19 @@
 3. Heat
    box air above the room, usual, about 2 W         7 K
    box air above the room, pump at full load, 4 W   14 K
-   laser holder above the box air, 130 mA                      16 K in plastic, 9 K with the cooling strip
-   laser holder above the box air, 150 mA, high-voltage diode  23 K in plastic, 13 K with the cooling strip
+   laser holder above the box air, 130 mA                      16 K in plastic, 6 K with the cooling strip
+   laser holder above the box air, 150 mA, high-voltage diode  23 K in plastic, 9 K with the cooling strip
 
 4. Drift of the optical line
    20 K warmer: mirror distance grows 17 um, lens to jet 59 um
    top 5 K warmer than bottom: line moves 28 um up or down at the jet
 
 5. Print tolerances: share of mirror light on the photodiode, 200 random layouts
-   printed as is, 0.25 mm spread      perfect 84%, typical 81%, worst 1 in 20 36%
-   after centring the cell, 0.1 mm    perfect 84%, typical 84%, worst 1 in 20 79%
+   printed as is, 0.25 mm spread                   perfect 84%, typical 81%, worst 1 in 20 36%
+   after setting the cell with its screws, 0.1 mm  perfect 84%, typical 85%, worst 1 in 20 80%
+   one turn of the left-right or up-down screw moves the ball's centre 0.23 mm; the gap allows about +-0.23 mm
+   ball's centre off to one side:  0.0 mm 84%, 0.1 mm 84%, 0.2 mm 81%, 0.3 mm 69%, 0.5 mm 35%
+   mirror too near or too far:     -0.50 mm 80%, -0.25 mm 84%, +0.00 mm 84%, +0.25 mm 84%, +0.50 mm 80%
 
 6. Throat in front of the photodiode
    aligned                      light kept 84.0% without, 84.0% with the throat

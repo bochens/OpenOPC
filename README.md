@@ -16,7 +16,7 @@ the concentration. A built-in flow meter measures that volume.
 
 ## What it looks like
 
-These pictures are computer renderings of the 3D model of version 1, not photos.
+These pictures are computer renderings of the 3D model of version 1, called OpenOPC Light, not photos.
 Nothing has been built yet.
 
 <img src="docs/images/closed.png" width="560" alt="The closed instrument, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall on its feet, next to a soda can">
@@ -25,7 +25,8 @@ The box is about 18 x 9 x 9 cm, shown next to an ordinary 355 ml soda can. Air g
 
 ![Inside the instrument, seen from behind, with the main parts labelled](docs/images/inside.png)
 
-With the cover off, seen from behind. The soft air tubes and the wires are not drawn.
+With the cover off, seen from behind. Three screws with springs aim the curved mirror. The laser is focused by
+turning a small wheel inside the optics block. The soft air tubes and the wires are not drawn.
 
 ![Cut through the optics block, seen from above, showing the light path](docs/images/light-path.png)
 

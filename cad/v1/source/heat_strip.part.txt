@@ -3,12 +3,15 @@ part "Laser cooling strip" {
   material "Aluminium" (density: 0.0027 g/mm3)
   color "#c4c8cc"
   made by saw
-  // One piece of 1 mm sheet, bent once. The tongue lies along the bottom of the laser holder and carries its heat to the upright plate.
+  // One piece of 2 mm sheet, bent once, with an inside radius of 3 mm. The tongue lies along the bottom of the laser holder and carries its heat to the upright plate.
   // The origin is the laser's front face, like the sleeve. It touches the laser diode's case, which is circuit ground, so it must touch no other metal.
   // Round off the edges and cover them, and the wire hole, with tape or heat-shrink. Glue it in only after the lens is locked.
-  sketch tongue_plan on xy(-7.05) { tongue = polygon([[-42, -3.5], [-8, -3.5], [-8, 3.5], [-42, 3.5]]) }
-  tongue = extrude(tongue_plan, 1)
-  sketch plate_plan on yz(-43) { plate = rect(26, 46, center: [2, 15.95], corner: 2) - circle(d: 9) }
-  plate = extrude(plate_plan, 1)
+  sketch tongue_plan on xy(-8.05) { tongue = polygon([[-41.5, -3.5], [-8, -3.5], [-8, 3.5], [-41.5, 3.5]]) }
+  tongue = extrude(tongue_plan, 2)
+  sketch plate_plan on yz(-43.5) { plate = rect(58, 66, center: [13, 5], corner: 3) - circle(d: 9) }
+  plate = extrude(plate_plan, 2)
+  // Lower front corner cut away. The tongue is bent up out of it, and the cable of the rear cover switch passes there, on J10.
+  sketch corner_plan on yz(-41.5) { corner = rect(26, 30, center: [-9, -23.05]) }
+  corner_room = cut(corner_plan, depth: 2)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

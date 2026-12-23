@@ -16,8 +16,10 @@ The origin is the point where the air jet crosses the laser sheet.
 | --- | --- |
 | Mirror vertex | Y = +14.3 (Edmund 43-464, 25 dia, 20 radius) |
 | Photodiode sensitive surface | X = 0, Y = -17, Z = 0, facing +Y |
-| Laser module | 12 dia x 40 (guess, generic holder), on the X axis, X = -101 to -61 |
-| Cylindrical lens, flat face | X = -47.4 (50 focal length) |
+| Laser module | 12 dia x 30, on the X axis, X = -96 to -61 with its pins |
+| Cylindrical lens, flat face | X = -49.2 (50 focal length), leaning 1.5 degrees about Z |
+| Focus slot, over the laser's lens | X = -59.4 to -57, Y = -6 to 6, in the top of the optics block. A post in the cover closes it |
+| Laser monitor photodiode | X = 32, Y = 0, Z = 10 to 13, on top of the optics block |
 | Laser polarisation | along Z, so the diode's slow axis is along Z |
 
 The photodiode is at 17 rather than 15. Ray tracing gives the same signal, but at 17 it loses much less
@@ -92,7 +94,7 @@ Centres in instrument X, Z.
 | J6 laser | -94.8 | 13.8 | JST PH, over the top edge |
 | J11 TRAP | -34.0 | 3.7 | JST PH, toward +Y |
 | J10 COVER REAR | -90.5 | 4.8 | JST GH, 2-pin, toward +Y |
-| J12 MONITOR (optional) | -33.2 | -6.0 | JST GH, 3-pin, toward +Y. BPW34 cathode to pin 1, anode to pin 3 |
+| J12 MONITOR | -33.2 | -6.0 | JST GH, 3-pin, toward +Y. BPW34 cathode to pin 1, anode to pin 3 |
 | J1 USB-C | -111 edge | -5 | out through the left wall |
 
 The headers and the Qwiic plug along the bottom edge are for the bench only. Leave them empty when the box is closed.

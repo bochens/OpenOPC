@@ -22,6 +22,9 @@ part "Cover" {
   // Tab that presses the cover switch only when the cover is fully down.
   sketch tab_plan on xy(top_z - 2.5) { tab = rect(10, 4, center: [-86, 42]) }
   tab = extrude(tab_plan, 7.45, down: true)
+  // Post that presses a soft black pad over the focus slot in the optics block. So the slot is always shut when the cover is on.
+  sketch pad_post_plan on xy(top_z - 2.5) { pad_post = rect(10, 20, center: [-58.2, 0], corner: 2) }
+  pad_post = extrude(pad_post_plan, top_z - 17.5, down: true)
   // Shallow seat for the metal plate, in line with the laser.
   sketch plate_seat_plan on yz(59) { seat = rect(30.4, 30.4) }
   plate_seat = cut(plate_seat_plan, depth: 2)
@@ -38,7 +41,10 @@ part "Cover" {
     line_b = text("Disconnect power before opening", height: 3.6, font: sans, at: [-105, -23])
   }
   warning_text = cut(warn_plan, depth: 0.6)
-  sketch name_plan on xy(top_z) { name = text("OpenOPC", height: 9, font: bold, at: [-104, -24]) }
+  sketch name_plan on xy(top_z) {
+    name = text("OpenOPC", height: 9, font: bold, at: [-104, -13.5])
+    model = text("Light", height: 7, font: sans, at: [-104, -25])
+  }
   name_text = cut(name_plan, depth: 0.6)
   sketch flow_plan on xy(top_z) { label = text("AIR IN", height: 3.6, font: bold, at: [0, -19.5], align: center)
     line_b = text("PUT NOTHING IN THIS TUBE", height: 3.6, font: bold, at: [0, -26], align: center) }

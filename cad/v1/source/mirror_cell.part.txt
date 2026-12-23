@@ -5,21 +5,42 @@ part "Mirror cell" {
   // why: print in black. Orange or pale plastic lets red laser light through.
   made by print(walls: 5, infill: 40)
   or made by machine, material "6061-T6"
-  // The origin is the mirror's vertex. The seat face is 6.3 in front of it.
-  sketch plate_plan on xz(6.3) { outline = rect(40, 40, corner: 5) }
-  plate = extrude(plate_plan, 4, down: true)
-  sketch cup_plan on xz(6.3) { cup = circle(d: 33) }
-  cup = extrude(cup_plan, 13.8, down: true)
+  // It floats 0.8 mm off the block. A spring behind each of its three screws pushes it out against the screw head, so each screw moves its own corner in or out.
+  // The mirror is part of a ball, so tilting the cell by 1 degree works like a sideways shift of 0.25 mm. That replaces sliding it by hand.
+  // The origin is the mirror's vertex. The front of the cell is 5.5 in front of it.
+  // Front layer, with a pocket for each spring.
+  sketch front_plan on xz(5.5) { outline = rect(40, 40, corner: 5) - repeat(circle(d: 5.4), at: [[-15.5, 15.5], [15.5, 15.5], [15.5, -15.5]]) }
+  front = extrude(front_plan, 5.2, down: true)
+  // Floor that the springs push on from one side and the screw heads hold from the other.
+  sketch plate_plan on xz(0.3) { outline = rect(40, 40, corner: 5) - repeat(circle(d: 3.6), at: [[-15.5, 15.5], [15.5, 15.5], [15.5, -15.5]]) }
+  plate = extrude(plate_plan, 3, down: true)
+  // The screw heads sit in deep pockets, so the cell prints flat on its back.
+  sketch cup_plan on xz(-2.7) { cup = rect(40, 40, corner: 5) - repeat(circle(d: 6.6), at: [[-15.5, 15.5], [15.5, 15.5], [15.5, -15.5]]) }
+  cup = extrude(cup_plan, 4.8, down: true)
+  // The rim still overlaps the block by 0.6 mm at the widest gap allowed, so light never has a straight way out.
+  // Rim that reaches into the block. It keeps the cell in the middle and stops light at the gap.
+  sketch rim_plan on xz(7.5) { rim = circle(d: 27) }
+  rim = extrude(rim_plan, 3, down: true)
   // Pocket centres the mirror. The mirror's back rests on the inner edge of the shoulder, which sets the distance from the jet.
-  sketch pocket_plan on xz(6.3) { pocket = circle(d: 25.4) }
-  pocket = cut(pocket_plan, depth: 6.33)
+  sketch pocket_plan on xz(7.5) { pocket = circle(d: 25.4) }
+  pocket = cut(pocket_plan, depth: 7.53)
   // Room for the bulge on the back of the mirror.
-  sketch relief_plan on xz(6.3) { relief = circle(d: 21) }
-  relief = cut(relief_plan, depth: 11)
-  // Holes are 1 mm oversize so the cell can slide and centre the light.
-  holes = hole(plate.end, at: grid(center: [0, 0], count: [2, 2], step: [31, 31]), d: 4)
-  soft = chamfer(edges(cup.end, cup.sides), 1.5)
-  frame heads = axis(holes, at: plate.end)
-  frame print_bed = place(plate.start, at: [0, 0])
+  sketch relief_plan on xz(7.5) { relief = circle(d: 21) }
+  relief = cut(relief_plan, depth: 12.2)
+  // Names of the three corners.
+  sketch names_plan on cup.end {
+    fixed_corner = text("FIXED", height: 3, font: bold, at: [14, 8], align: center)
+    left_right = text("L - R", height: 3, font: bold, at: [-15, 8], align: center)
+    up_down = text("U - D", height: 3, font: bold, at: [14.5, -11], align: center)
+  }
+  names_text = cut(names_plan, depth: 0.5)
+  color names_text "#f3efe6"
+  frame fixed_head = place(origin: [15.5, 2.7, 15.5], z: [0, 1, 0], x: [1, 0, 0])
+  frame left_right_head = place(origin: [-15.5, 2.7, 15.5], z: [0, 1, 0], x: [1, 0, 0])
+  frame up_down_head = place(origin: [15.5, 2.7, -15.5], z: [0, 1, 0], x: [1, 0, 0])
+  frame fixed_spring = place(origin: [15.5, -0.3, 15.5], z: [0, -1, 0], x: [1, 0, 0])
+  frame left_right_spring = place(origin: [-15.5, -0.3, 15.5], z: [0, -1, 0], x: [1, 0, 0])
+  frame up_down_spring = place(origin: [15.5, -0.3, -15.5], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(cup.end, at: [0, 0])
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

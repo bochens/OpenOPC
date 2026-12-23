@@ -1,4 +1,4 @@
-{"v":1,"createdOnFiles":{"v":1,"at":"2026-12-22T23:28:00Z"},"title":"OpenOPC particle counter v1","units":"engineering","up":"z","couldInjure":true,"suggest":[
+{"v":1,"createdOnFiles":{"v":1,"at":"2026-12-22T23:28:00Z"},"title":"OpenOPC Light","units":"engineering","up":"z","couldInjure":true,"suggest":[
  {"title":"Try it","about":"Fly particles through the light"},
  {"title":"Build it","about":"Print, buy and assemble the parts"},
  {"title":"Trace light","about":"Estimate light lost to misalignment"}]}
