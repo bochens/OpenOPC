@@ -24,11 +24,17 @@ The laser is a 658 nm, class 3B diode. It gives about 80 mW at 150 mA, and
 | Most light an eye can take for a long time | about 0.38 mW |
 | Distance at which the bare laser is still harmful | about 200 m |
 | Distance after the instrument's cylindrical lens | about 35 m |
-| Light up the air inlet from a white object in the beam | about 0.03 mW |
+| Light up the air inlet from a white object in the beam | up to 0.5 mW, for about 0.1 s |
 | Light up the air inlet from a shiny object in the beam | could be most of the beam |
 
 A blink is too slow to protect you, and a mirror-like reflection is as
-dangerous as the beam. The sums are in `light/analysis/laser_safety.py`.
+dangerous as the beam. The sums are in `laser_safety.py` and `inlet_light.py` in
+`light/analysis`.
+
+Something white in the beam, such as a bit of fluff, can send more light up the
+inlet than an eye can take for a long time. The firmware turns the laser off about
+0.1 s after the stray light jumps. This was tested only in simulation, so don't
+look into the inlet.
 
 ## 1. Learn the basics
 
