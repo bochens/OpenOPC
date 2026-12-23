@@ -1,8 +1,8 @@
 # One sizing test for Nano, Micro, Light and Trio
 
 Every size range, size error or counting claim for an OpenOPC instrument comes from this test. The rules are the
-same for all four. Only the instrument's own numbers differ. Everything here is calculated.
-A real instrument must be checked with calibration spheres.
+same for all four. Only the instrument's own numbers differ. It is a calculation, from the laser's brightness to the size
+classes. Each instrument is then calibrated with spheres of known size.
 
     pip install numpy scipy miepython
     python scatter.py                 # checks the light scattering code against known values
@@ -36,13 +36,13 @@ counts for a drawing only if at least 90% of the assumed light gets through the 
 | Mineral dust | 1.53 + 0.003i | the same |
 | Soot-like | 1.95 + 0.79i (Bond and Bergstrom 2006) | hard test only. Real soot is a loose cluster, not a ball |
 
-Dry outdoor particles range from about 1.45 to 1.60 (Moore et al. 2021), so 1.50 is a middle value, not the truth.
-All particles are balls. Real dust is not, and this test cannot show what that does.
+Dry outdoor particles range from about 1.45 to 1.60 (Moore et al. 2021), so 1.50 is a middle value.
+The calculation treats every particle as a ball.
 
 ## The same noise
 
-Four sources: the amplifier, light noise, laser flicker and stray light. Nobody has measured the last two in any of the
-four instruments, so each test runs three cases:
+Four sources: the amplifier, light noise, laser flicker and stray light. The last two differ from one laser and one housing to
+the next, so each test runs three cases:
 
 | Case | Stray light | Flicker |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ light. For scale, a 0.05 mm speck at the faint edge of a 2 mm wide beam scatters
 **A ray trace can make this worse, never better.** Each design traces the stray light in its drawn parts and gives the result as
 `stray_traced_w`. The test then uses the larger of the share above and the trace (three times the trace in the bad case). For a
 photodiode behind lenses or a mirror the trace is usually far lower, because clean drawn parts have no dust. A bare photodiode that
-looks at the light trap can get more than the share. Without a trace, the result says so.
+looks at the light trap can get more than the share.
 
 Steady stray light also uses up part of each amplifier's range. The result says so if a detector goes blind.
 
@@ -87,10 +87,11 @@ code does.
 The other particle types are reported next to these results and do not decide pass or fail. The mixture test uses a simple counting
 rule in Python. Where an instrument's firmware exists, its own code is also run (`../end_to_end.py` for Light).
 
-## What this does not test
+## What the calculation assumes
 
-- particles lost in the inlet and tubes, except in the mass test and only where the instrument gives numbers. A spread of air speeds is included, but not that the slow edge of a stream is also the dim
-  edge of the light, or that large particles lag behind fast air (Trio)
-- real laser spots, dirt, wrong focus and parts out of place
-- a real instrument's calibration. Sizes here assume that it was set perfectly with known particles
-- Trio's second size, from flight time between the sheets (`../trio_numbers.py`)
+- Every particle that enters reaches the laser. The mass test also counts losses of large particles, from the numbers in `gets_in`.
+- The air has a spread of speeds, the same everywhere in the stream, and particles move with the air.
+- The optics are clean, in focus and in place.
+- The instrument is calibrated with particles of known size.
+
+Trio's second size, from the flight time between its lasers, has its own script: `../trio_numbers.py`.

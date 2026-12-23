@@ -1,6 +1,6 @@
 # Independent checks
 
-Tests that try to prove a design wrong before anyone builds it. They read the drawn parts (STEP),
+Tests that try to prove a design wrong. They read the drawn parts (STEP),
 the circuits (KiCad netlists) and the firmware's own C code, not the numbers that the design notes
 state. They calculate and simulate.
 
