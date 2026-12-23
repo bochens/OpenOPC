@@ -10,9 +10,6 @@
 "+3.3VA + LASER_TEMP": [
 "F.Cu: C15.1-via"
 ],
-"+3.3VA + Net-(D4-A)": [
-"F.Cu: D4.2-track"
-],
 "+3V3 + COVER_MID": [
 "F.Cu: R49.2-track",
 "In2.Cu: via-plane"
@@ -36,7 +33,8 @@
 "In2.Cu: via-plane"
 ],
 "+3V3 + LOOP_OK": [
-"In2.Cu: via-plane"
+"F.Cu: R10.1-track",
+"F.Cu: via-track"
 ],
 "+3V3 + Net-(JP1-B)": [
 "In2.Cu: JP1.2-plane",
@@ -76,6 +74,10 @@
 "+5V + Net-(JP1-B)": [
 "F.Cu: FB2.1-via",
 "F.Cu: track-via"
+],
+"+5V + Net-(Q1-D)": [
+"F.Cu: track-track",
+"F.Cu: via-track"
 ],
 "+5V + Net-(U7A-+)": [
 "F.Cu: R21.2-track",
@@ -176,12 +178,8 @@
 "COVER_MID + LASER_EN": [
 "F.Cu: via-track"
 ],
-"COVER_MID + SD_CS": [
-"B.Cu: via-via",
-"F.Cu: track-via",
-"F.Cu: via-via",
-"In1.Cu: via-via",
-"In2.Cu: via-via"
+"COVER_MID + SD_OUT": [
+"F.Cu: track-via"
 ],
 "COVER_OK + FAN_EN": [
 "F.Cu: U4.31-U4.32",
@@ -213,6 +211,7 @@
 "F.Cu: track-track"
 ],
 "COVER_OK + SD_CS": [
+"B.Cu: track-track",
 "B.Cu: track-via"
 ],
 "COVER_OK + UART_RX": [
@@ -278,12 +277,10 @@
 "F.Cu: R62.2-plane"
 ],
 "GND + LOOP_OK": [
-"B.Cu: track-plane",
-"B.Cu: via-plane",
+"F.Cu: C48.2-track",
+"F.Cu: J15.11-track",
 "F.Cu: R52.2-plane",
-"F.Cu: track-plane",
-"F.Cu: via-plane",
-"In1.Cu: via-plane"
+"F.Cu: track-plane"
 ],
 "GND + LOOP_OUT": [
 "B.Cu: track-plane",
@@ -417,6 +414,7 @@
 "F.Cu: U6.4-plane"
 ],
 "I2C_SDA + LOOP_OK": [
+"F.Cu: R10.2-track",
 "F.Cu: U4.43-U4.44",
 "F.Cu: U4.43-track",
 "F.Cu: U4.44-track"
@@ -531,18 +529,15 @@
 "F.Cu: U4.18-track",
 "F.Cu: U4.18-via"
 ],
-"LOOP_OK + NRST": [
-"F.Cu: via-track"
-],
 "LOOP_OK + SD_IN": [
 "F.Cu: U4.42-U4.43",
 "F.Cu: U4.42-track",
 "F.Cu: U4.43-track",
-"F.Cu: track-track",
-"F.Cu: via-track"
+"F.Cu: track-track"
 ],
 "LOOP_OK + SD_OUT": [
-"F.Cu: J15.7-via"
+"F.Cu: R56.2-track",
+"F.Cu: track-via"
 ],
 "Net-(C30-Pad1) + Net-(Q3-G)": [
 "F.Cu: C30.1-via"
