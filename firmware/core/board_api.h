@@ -2,6 +2,7 @@
  * real thing and by tests/sim_board.c for the simulated instrument. */
 #ifndef OPC_BOARD_API_H
 #define OPC_BOARD_API_H
+#include "clock.h"
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -34,6 +35,14 @@ int board_write_room(void);
  * it can hold up the processor for some 25 ms. */
 bool board_cover_needed(void);
 bool board_store_cover_needed(bool needed);
+
+/* False if this start was a restart, for example by the watchdog. */
+bool board_power_up(void);
+
+/* The battery-backed clock. Reading fails if it was never set, lost its
+ * battery or has no crystal; writing fails without a crystal. */
+bool board_clock_read(date_t *d);
+bool board_clock_write(const date_t *d);
 
 const void *board_stored_config(void);
 bool board_store_config(const void *data, uint32_t len);

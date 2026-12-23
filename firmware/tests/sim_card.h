@@ -18,7 +18,8 @@ typedef struct {
 } sim_card_t;
 extern sim_card_t sim_card;
 
-/* mbr: with a partition table, as cards are sold. free_clusters: 0 = all */
+/* mbr: with a partition table, as cards are sold. free_clusters: 0 = all,
+ * -1 = no format at all */
 void sim_card_format(bool mbr, int free_clusters);
 void sim_card_plug(void);        /* out and in again */
 /* Reads file OPCnnnnn.TXT without FatFs. Returns its length, -1 if none. */

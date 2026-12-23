@@ -2,11 +2,13 @@
 
 The program for the main board (revision 6, STM32G474CE) with detector board
 revision 3. It finds the pulses, sizes and counts them, holds the air flow and
-controls the laser.
+controls the laser. From main board revision 7 on it also saves the results on a
+memory card, with date and time, so that no computer is needed.
 
-It compiles, and it passes its tests on a computer with simulated signals, which come from the
-calculated design. Go through [the list below](#what-only-the-real-board-can-show) before connecting a
-laser. The code does not replace the cover switches or the hardware current limit.
+So far it is tested on a computer, with signals calculated from the design. On a
+new board, go through [this list](#what-only-the-real-board-can-show) before you
+connect a laser. The code does not replace the cover switches or the hardware
+current limit.
 
 ## Try it without a board
 
@@ -15,11 +17,12 @@ You need CMake and a C compiler, and Python with `pyserial` for the last step.
 ```sh
 cd firmware
 cmake -B build/host && cmake --build build/host
-ctest --test-dir build/host -j4          # all tests, about 20 seconds
+ctest --test-dir build/host -j4          # all tests, about 30 seconds
 build/host/simulate 300                  # a simulated counter in 300 particles/cm3 (Linux, macOS)
 ```
 
-`simulate` prints the name of a serial port. In a second terminal:
+`simulate` prints the name of a serial port. A file name after the 300 also gives it a
+memory card, saved as an image in that file. In a second terminal:
 
 ```sh
 python tools/openopc.py --port NAME send set monitor 2
@@ -70,6 +73,7 @@ answer is one line of JSON. `help` prints the list.
 | `pump on`, `pump off` | |
 | `pulses off`, `list`, `raw` | Send every pulse; `raw` adds its samples |
 | `burst` | 8192 samples in a row, 8 ms |
+| `time SECONDS` | Set the clock, in seconds since 1970 (`date +%s`) |
 | `get`, `set NAME VALUE`, `save`, `defaults` | Settings. `save` keeps them after power-off |
 
 Each time the cover stops the laser, the program checks that both cover switches
@@ -107,6 +111,46 @@ belong to the old diode.
 
 `tools/openopc.py` saves results, pulses and bursts as CSV files.
 
+## Without a computer
+
+This needs main board revision 7, with its card slot and clock battery. Revision 6
+has neither. There the program works as before and says `"card":"none"`.
+
+**Memory card.** Put a card in the slot (FAT32, up to 32 GB). Every result and
+every message then also goes into a file on it, `OPC00001.TXT` and so on, a new
+file after each power-up. Data reach the card every 10 s, so a power cut costs
+about 10 s at most. Pulses are not saved: they need USB. A card that is missing, full or broken never stops the
+measurement. The program says so and looks for a card again every 10 s; after a
+full card it needs a new power-up. A result is about 1 KB, so one every 10 s
+makes 8 MB a day. A file holds 4 GB at most.
+
+To make tables of the files, one row for each result:
+
+```sh
+python tools/openopc.py table OPC00001.TXT OPC00002.TXT
+```
+
+**Clock.** Set it once, with the battery fitted: `python tools/openopc.py clock`.
+`log` sets it too. The battery then keeps it going while the power is off.
+Every result and message carries the time twice: as `utc`, and as `unix_s`, the
+seconds since 1970. This is always UTC, also in the dates of the files. Expect it
+to drift by up to a minute or two in a month. If the clock was never set or its
+battery is empty, both stay blank, and the results warn "clock not set".
+
+**Starting by itself.** With `set autostart 1` and `save`, the counter starts to
+measure 5 s after the power comes on. **This switches the laser on without a
+command**, so it is off by default. Set it only after section 7 of `SAFETY.md` has
+passed. The program refuses it until the trap photodiode's signal has been stored
+as described above. All checks still apply. After a stop or a fault it does not
+try again, and neither after the watchdog has reset the chip, because then
+something was wrong. `stop` within the first 5 s holds it back. Use it with USB
+power only: a weak battery that sags and recovers looks like a new power-up each
+time, and the laser would keep coming back.
+
+**Lights.** Blue: it is counting. Yellow, blinking: something is wrong. Without a computer
+that is all you see, so yellow also blinks when the card is full or stopped working,
+and with `autostart` when there is no card or the clock is not set.
+
 ## How it works
 
 **Pulses.** Both detector channels are read a million times a second. The
@@ -118,9 +162,9 @@ separately and not sized.
 
 **Smallest size.** The threshold follows the measured noise, down to `min_na`
 (0.2 nA). `smallest_um` in every result is the size at which about half of the
-particles are found. Particles between that and 0.3 µm are counted in `below`.
-They are not in `per_cm3`, which starts at the first size class, 0.3 µm. A
-warning appears when noise hides particles above 0.3 µm, and another when many
+particles are found, 0.18 µm in the simulation. The size classes and `per_cm3` start at
+0.2 µm; anything smaller is counted in `below`. A
+warning appears when noise hides particles above 0.2 µm, and another when many
 pulses are rejected as too short to be particles.
 
 **Size.** The height is compared with a calculated table made from
@@ -134,7 +178,7 @@ strongly it bends light. So there are two tables, and `particles` picks one:
 | `0` | polystyrene spheres, 1.59 | checking the sizes with calibration spheres |
 
 Every result names its table in `size_table`. With the table for spheres,
-ordinary particles look too small, and city air is counted 15 to 44% too low.
+ordinary particles look too small, and city air is counted 5 to 22% too low.
 `size_scale` belongs to the instrument and holds for both tables.
 
 No table fits all air, because the counter can't see what a particle is made of.
@@ -165,7 +209,7 @@ above 4.2 V, and another when full voltage (4.7 V) is no longer enough.
 steady level and keeps the channel near its lower end.
 
 **Laser.** It is off after power-up and after every stop, and only a new command
-brings it back. Before each start the program checks that the enable line is
+brings it back (or `autostart`, [see above](#without-a-computer)). Before each start the program checks that the enable line is
 really low, and that no cover switch is remembered as stuck. The current then
 rises in 5 mA steps, and the measured current has to follow. While on, it
 switches off if a cover opens, the current is wrong, the laser is below 0 or
@@ -176,7 +220,7 @@ chip if the program hangs for 250 ms.
 | Folder | Content |
 | --- | --- |
 | `core/` | Everything that doesn't touch the chip: pulses, sizes, flow, laser rules, commands |
-| `board/` | Pins, converters, USB. A new board should need changes only here |
+| `board/` | Pins, converters, USB, card, clock. A new board should need changes only here |
 | `bench/` | A separate program that tries to defeat the cover switches, for use with a resistor only |
 | `tests/` | Tests and the simulated instrument |
 | `tools/` | Program for the computer, and the maker of the size table |
@@ -186,24 +230,25 @@ chip if the program hangs for 250 ms.
 These numbers show that the code does what it should with the calculated
 signals (noise 0.23 nA, pulses of 5.2 nA at 0.3 µm). They are not measurements.
 
-- Of single-size particles from 0.3 to 10 µm, 99.7 to 100.3% were found, with
-  the median size within 1%. At 0.3 µm about half fall below the first size
+- Of single-size particles from 0.2 to 10 µm, 99.6 to 100.3% were found, with
+  the median size within 1% (3% at 0.2 µm). At 0.2 µm some fall below the first size
   class, because that is its edge.
 - The table for outdoor air was tried on made-up city air whose particles have
-  another refractive index. The error in the count above 0.3 µm:
+  another refractive index. The error in the count above 0.2 µm:
 
   | Particles | Table for outdoor air (1.50) | Table for spheres (1.59) |
   | --- | --- | --- |
-  | very moist, 1.40 | -39% | -58% |
-  | moist, 1.45 | -22% | -44% |
-  | 1.50 | -1% | -30% |
-  | dry, 1.53 | +11% | -21% |
-  | dry, 1.55 | +19% | -15% |
-  | pure soot, 1.75 + 0.5i | +65%, sizes wrong | +6%, sizes wrong |
+  | very moist, 1.40 | -16% | -31% |
+  | moist, 1.45 | -6% | -22% |
+  | 1.50 | +5% | -13% |
+  | dry, 1.53 | +10% | -8% |
+  | dry, 1.55 | +13% | -5% |
+  | pure soot, 1.75 + 0.5i | +52%, sizes wrong | +33%, sizes wrong |
 
   Published values for dry outdoor particles are mostly
   [1.49 to 1.55](https://doi.org/10.5194/amt-14-4517-2021). Moist particles have
-  taken up water (1.33) and lie lower.
+  taken up water (1.33) and lie lower. The sum hides larger errors in single classes: of the
+  moist particles above 0.3 µm, about a fifth is missing.
 - Smallest size, with the calculated noise: 91% of 0.18 µm calibration spheres
   are found, and 33% of outdoor particles of that size. At 0.20 µm all are found.
   Laser flicker and stray light will decide this on the real instrument.
@@ -214,7 +259,13 @@ signals (noise 0.23 nA, pulses of 5.2 nA at 0.3 µm). They are not measurements.
 - The laser stopped in every simulated fault: covers, a stuck switch, wrong
   current, heat, stray light, missing trap glass, lost samples. In 2 simulated
   hours of random commands and faults it never came on without a new command.
-- The program takes 80 KB of the 124 KB set aside for it and 89 of 96 KB of
+- Simulated memory cards: none, a slow one, an old one, a full one, one without a
+  format, one that hangs and one pulled out while counting. No pulse was lost and
+  the laser stayed on. `stop` works at once, also while a slow card is busy. The file system passes a check with `fsck.fat`.
+- The compiled program, run byte for byte on an emulated processor
+  (`tests/emulate.py`, [output](tests/emulate_output.txt)), starts, sets the clock,
+  measures, writes its file and stops when the cover opens. USB is not part of that.
+- The program takes 92 KB of the 124 KB set aside for it and 98 of 128 KB of
   main memory.
 
 ## What only the real board can show
@@ -265,14 +316,18 @@ Do these in order. Steps 1 to 6 need no laser.
    can't read, and the code that handles this has never run.
 9. **USB speed.** `pulses raw` in room air: the warnings "pulses lost" and "USB
    too slow" should not appear, and `results_lost` must stay 0.
-10. **With the laser**, only after working through `SAFETY.md`:
+10. **Card and clock** (revision 7). `status` must show `"card":"ready"`. Measure for an
+    hour with a card, then read its file on a computer. Pull a card out while it
+    counts. Set the clock, unplug USB for a day, and compare. Cut the power many times
+    while it writes, and check the card on a computer.
+11. **With the laser**, only after working through `SAFETY.md`:
     stray light and its flicker, the beam trap photodiode, whether `light` stays
     within 1% of 1 while the laser warms up, the pulse width (about 18 µs
     expected), and then sizes with calibration spheres to set `size_scale`.
     Send `set particles 0` before measuring the spheres, and `set particles 1`
     and `save` afterwards.
 
-Until steps 7 and 10 are done, every result carries the warnings "flow not
+Until steps 7 and 11 are done, every result carries the warnings "flow not
 calibrated" and "size not calibrated". The USB id 1209:0001 is meant for
 testing only and has to be replaced before anyone sells or hands out boards.
 
@@ -284,4 +339,5 @@ Downloaded by the build, not stored here:
 | --- | --- | --- |
 | [TinyUSB](https://github.com/hathach/tinyusb) | 0.18.0 | MIT |
 | [ST device files for the STM32G4](https://github.com/STMicroelectronics/cmsis_device_g4) | 1.2.5 | Apache 2.0 |
+| [FatFs](https://github.com/STMicroelectronics/stm32-mw-fatfs), files on the card | R0.16 | FatFs licence, BSD-like |
 | [Arm CMSIS 6](https://github.com/ARM-software/CMSIS_6) | 6.1.0 | Apache 2.0 |

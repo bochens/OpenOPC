@@ -6,7 +6,8 @@ MEMORY
   /* 128 KB less two pages of 2 KB, which hold the state of the cover
    * switches and the settings (board.c) */
   FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 124K
-  RAM   (xrw) : ORIGIN = 0x20000000, LENGTH = 96K
+  /* 96 KB, followed by the 32 KB of "CCM" memory, which also answers here */
+  RAM   (xrw) : ORIGIN = 0x20000000, LENGTH = 128K
 }
 _estack = ORIGIN(RAM) + LENGTH(RAM);
 SECTIONS

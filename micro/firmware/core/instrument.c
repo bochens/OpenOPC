@@ -366,7 +366,16 @@ static void drain_pulses(uint64_t end)
     }
 }
 
-void instrument_drain(void) { drain_pulses(UINT64_MAX); }
+/* Also called while the memory card is busy. The laser waits only 0.5 s for
+ * the reading of its jumper. */
+void instrument_drain(void)
+{
+    if (s.want_jp1 && !s.jp1_fresh) {
+        s.jp1_v = board_read_jp1_v();
+        s.jp1_fresh = true;
+    }
+    drain_pulses(UINT64_MAX);
+}
 
 static void result_warnings(uint32_t total, float live)
 {
@@ -629,10 +638,6 @@ static void poll_burst(void)
 void instrument_poll(void)
 {
     uint32_t now = board_ms();
-    if (s.want_jp1 && !s.jp1_fresh) {
-        s.jp1_v = board_read_jp1_v();
-        s.jp1_fresh = true;
-    }
     board_port(PORT_ALL);
     poll_cover(now);
     poll_measuring(); /* before the pulses: it says where a result ends */

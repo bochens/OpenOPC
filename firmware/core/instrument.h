@@ -19,5 +19,12 @@ void instrument_samples(const uint16_t *hi, const uint16_t *lo);
 void instrument_ms(laser_in_t *in, laser_out_t *out);
 void instrument_cover_interrupt(void);
 void instrument_poll(void);
+/* The part of it that can't wait. For while the memory card is busy. */
+void instrument_drain(void);
 void instrument_command(char *line);
+/* For a command that came while the memory card was busy. A stop works at once
+ * and drops the commands before it. The answers come later, when the card is
+ * done. Only call it if there is room. */
+bool instrument_busy_room(void);
+void instrument_busy_command(const char *line);
 #endif

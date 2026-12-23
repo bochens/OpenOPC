@@ -1,9 +1,10 @@
-/* Register-level code for the STM32G474CE on main board r4.
+/* Register-level code for the STM32G474CE on main board r6 and r7.
  * Names and bits follow ST's reference manual RM0440. "ES0430" is the chip's
  * list of known faults. */
 #include "board.h"
 #include "cover_log.h"
 #include "pins.h"
+#include "sdcard.h"
 #include "sensors.h"
 #include <math.h>
 #include <string.h>
@@ -18,6 +19,8 @@ volatile uint32_t board_ticks;
 #define CONFIG_PAGE 63u
 #define COVER_ADDR (FLASH_BASE + COVER_PAGE * 2048u)
 #define CONFIG_ADDR (FLASH_BASE + CONFIG_PAGE * 2048u)
+
+static bool powered_up;
 
 /* ---- small helpers ---- */
 
@@ -107,14 +110,17 @@ static void clocks(void)
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
     DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
     delay_us(2);
-    RCC->CFGR = RCC_CFGR_SW_PLL;
+    /* Half speed for SPI2, so that it can go below 400 kHz. The timers run at
+     * twice that, so still at 170 MHz. */
+    RCC->CFGR = RCC_CFGR_SW_PLL | RCC_CFGR_PPRE1_DIV2;
 
     /* 48 MHz for USB, trimmed by the computer's 1 ms ticks */
     RCC->CRRCR |= RCC_CRRCR_HSI48ON;
     while (!(RCC->CRRCR & RCC_CRRCR_HSI48RDY))
         ;
     RCC->APB1ENR1 |= RCC_APB1ENR1_CRSEN | RCC_APB1ENR1_TIM6EN | RCC_APB1ENR1_TIM7EN |
-                     RCC_APB1ENR1_I2C1EN | RCC_APB1ENR1_USBEN;
+                     RCC_APB1ENR1_I2C1EN | RCC_APB1ENR1_USBEN |
+                     RCC_APB1ENR1_SPI2EN | RCC_APB1ENR1_RTCAPBEN;
     RCC->AHB1ENR |= RCC_AHB1ENR_DMA1EN | RCC_AHB1ENR_DMAMUX1EN;
     RCC->AHB2ENR |= RCC_AHB2ENR_ADC12EN | RCC_AHB2ENR_ADC345EN | RCC_AHB2ENR_DAC1EN |
                     RCC_AHB2ENR_DAC2EN;
@@ -137,6 +143,14 @@ static void pins(void)
     pin_mode(GPIOB, PIN_LED_A, OUT);
     pin_mode(GPIOB, PIN_LED_B, OUT);
     pin_mode(GPIOB, PIN_TRIG_OUT, OUT);
+    pin_write(GPIOB, PIN_SD_CS, true);
+    pin_mode(GPIOB, PIN_SD_CS, OUT);
+    /* a device on the header J3 shares the card's lines: keep it silent */
+    pin_write(GPIOC, PIN_EXT_CS, true);
+    pin_mode(GPIOC, PIN_EXT_CS, OUT);
+    pin_af(GPIOB, PIN_SD_CLK, 5, false);
+    pin_af(GPIOB, PIN_SD_OUT, 5, false);
+    pin_af(GPIOB, PIN_SD_IN, 5, false);
 }
 
 /* ---- converters ---- */
@@ -190,6 +204,74 @@ static void converters(void)
     delay_us(10);
 }
 
+/* ---- battery-backed clock ---- */
+
+/* The clock and its crystal keep running on the battery while the power is
+ * off. So this starts them only if they stand still. The crystal can take 2 s
+ * to start; nothing waits for it. Without one, reading and setting fail. */
+static void clock_start(void)
+{
+    PWR->CR4 &= ~PWR_CR4_VBE; /* never charge the battery: a CR1220 may burst */
+    PWR->CR1 |= PWR_CR1_DBP;  /* allow changes to the clock */
+    (void)PWR->CR1;
+    uint32_t source = RCC->BDCR & RCC_BDCR_RTCSEL;
+    if (source && source != RCC_BDCR_RTCSEL_0) { /* another program's choice */
+        RCC->BDCR = RCC_BDCR_BDRST;
+        RCC->BDCR = 0;
+    }
+    if (!(RCC->BDCR & RCC_BDCR_LSEON)) {
+        /* medium high drive, for a crystal of 7 pF and up to 70 kohm */
+        RCC->BDCR = (RCC->BDCR & ~RCC_BDCR_LSEDRV) | RCC_BDCR_LSEDRV_1;
+        RCC->BDCR |= RCC_BDCR_LSEON;
+    }
+}
+
+static uint32_t to_bcd(int v) { return (uint32_t)(v / 10 << 4 | v % 10); }
+static int from_bcd(uint32_t v) { return (int)((v >> 4 & 15) * 10 + (v & 15)); }
+
+bool board_clock_read(date_t *d)
+{
+    uint32_t time, date, again;
+    if (!(RCC->BDCR & RCC_BDCR_LSERDY) || !(RCC->BDCR & RCC_BDCR_RTCEN) ||
+        !(RTC->ICSR & RTC_ICSR_INITS)) /* set once the year is not 0 */
+        return false;
+    int tries = 5;
+    do { /* until it didn't step on in between */
+        time = RTC->TR;
+        date = RTC->DR;
+        again = RTC->TR;
+    } while (time != again && --tries);
+    d->year = 2000 + from_bcd(date >> 16 & 0xFF);
+    d->month = from_bcd(date >> 8 & 0x1F);
+    d->day = from_bcd(date & 0x3F);
+    d->hour = from_bcd(time >> 16 & 0x3F);
+    d->minute = from_bcd(time >> 8 & 0x7F);
+    d->second = from_bcd(time & 0x7F);
+    return tries > 0;
+}
+
+bool board_clock_write(const date_t *d)
+{
+    if (!(RCC->BDCR & RCC_BDCR_LSERDY))
+        return false;
+    RCC->BDCR |= RCC_BDCR_RTCSEL_0 | RCC_BDCR_RTCEN;
+    RTC->WPR = 0xCA; /* unlock */
+    RTC->WPR = 0x53;
+    RTC->ICSR |= RTC_ICSR_INIT;
+    bool ok = wait_for(&RTC->ICSR, RTC_ICSR_INITF, RTC_ICSR_INITF, 1000);
+    if (ok) {
+        RTC->PRER = 255; /* 32768 Hz / 128 / 256, in two writes as RM0440 asks */
+        RTC->PRER = 127u << RTC_PRER_PREDIV_A_Pos | 255;
+        RTC->TR = to_bcd(d->hour) << 16 | to_bcd(d->minute) << 8 | to_bcd(d->second);
+        RTC->DR = to_bcd(d->year - 2000) << 16 | (uint32_t)date_weekday(d) << RTC_DR_WDU_Pos |
+                  to_bcd(d->month) << 8 | to_bcd(d->day);
+        RTC->CR = RTC_CR_BYPSHAD; /* 24 hours; read the counters themselves */
+    }
+    RTC->ICSR &= ~RTC_ICSR_INIT;
+    RTC->WPR = 0xFF;
+    return ok;
+}
+
 static uint32_t volts_to_code(float v)
 {
     float c = v / VREF * 4095.0f;
@@ -199,12 +281,17 @@ static uint32_t volts_to_code(float v)
 void board_init(void)
 {
     /* First of all: laser off, driven rather than floating */
-    RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN | RCC_AHB2ENR_GPIOBEN;
+    RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN | RCC_AHB2ENR_GPIOBEN | RCC_AHB2ENR_GPIOCEN;
     (void)RCC->AHB2ENR;
     pin_write(GPIOA, PIN_LASER_EN, false);
     pin_mode(GPIOA, PIN_LASER_EN, OUT);
+    uint32_t why = RCC->CSR;
+    powered_up = why & RCC_CSR_BORRSTF &&
+                 !(why & (RCC_CSR_IWDGRSTF | RCC_CSR_WWDGRSTF | RCC_CSR_SFTRSTF | RCC_CSR_LPWRRSTF));
+    RCC->CSR |= RCC_CSR_RMVF;
     clocks();
     pins();
+    clock_start();
     converters();
     NVIC_SetPriorityGrouping(3); /* 16 levels, no sub-levels */
 }
@@ -297,6 +384,7 @@ slow_t board_read_slow(void)
 
 /* ---- laser, pump, lights ---- */
 
+bool board_power_up(void) { return powered_up; }
 bool cover_ok(void) { return GPIOA->IDR >> PIN_COVER_OK & 1; }
 bool cover_mid(void) { return GPIOB->IDR >> PIN_COVER_MID & 1; }
 void laser_enable(bool on) { pin_write(GPIOA, PIN_LASER_EN, on); }
@@ -441,6 +529,28 @@ bool board_read_air_cal(uint8_t a[26], uint8_t b[7])
 }
 
 bool board_read_air(uint8_t raw[8]) { return bme_read(0xF7, raw, 8); }
+
+/* ---- memory card ---- */
+
+void bus_fast(bool fast)
+{
+    SPI2->CR1 = 0;
+    SPI2->CR2 = 7u << SPI_CR2_DS_Pos | SPI_CR2_FRXTH; /* 8 bits */
+    /* 85 MHz / 8 = 10.6 MHz, or / 256 = 332 kHz */
+    SPI2->CR1 = SPI_CR1_MSTR | SPI_CR1_SSM | SPI_CR1_SSI | (fast ? 2u : 7u) << SPI_CR1_BR_Pos;
+    SPI2->CR1 |= SPI_CR1_SPE;
+}
+
+void bus_select(bool on) { pin_write(GPIOB, PIN_SD_CS, !on); }
+
+uint8_t bus_byte(uint8_t out)
+{
+    volatile uint8_t *data = (volatile uint8_t *)&SPI2->DR;
+    *data = out;
+    while (!(SPI2->SR & SPI_SR_RXNE))
+        ;
+    return *data;
+}
 
 /* ---- flash: settings, and the state of the cover switches ---- */
 

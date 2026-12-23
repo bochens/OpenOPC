@@ -1,4 +1,4 @@
-/* Pins of main board r4 (electronics/main-board/mcu.kicad_sch).
+/* Pins of main board r6 and r7 (electronics/main-board/mcu.kicad_sch).
  * A new board revision should need changes here only.
  *
  * PA0  SIG_HI       ADC1_IN1     PB0  LASER_IMON   ADC3_IN12
@@ -13,6 +13,13 @@
  * PA9  COVER_OK     input, never an output
  * PA10 PUMP_EN
  * PA11, PA12 USB    PA15 I2C_SCL I2C1, AF4
+ *
+ * From revision 7 on, unused before:
+ * PB12 SD_CS        PB13 SD_CLK  SPI2, AF5
+ * PB14 SD_OUT       SPI2, AF5, from the card
+ * PB15 SD_IN        SPI2, AF5, to the card
+ * PC13 EXT_CS       header J3
+ * PC14, PC15        crystal of the clock, 32768 Hz. VBAT: its battery
  */
 #ifndef PINS_H
 #define PINS_H
@@ -25,6 +32,11 @@
 #define PIN_LED_B 5      /* port B */
 #define PIN_TRIG_OUT 6   /* port B */
 #define PIN_COVER_MID 9  /* port B */
+#define PIN_SD_CS 12     /* port B */
+#define PIN_SD_CLK 13    /* port B */
+#define PIN_SD_OUT 14    /* port B */
+#define PIN_SD_IN 15     /* port B */
+#define PIN_EXT_CS 13    /* port C */
 
 #define CH_SIG_HI 1      /* ADC1 */
 #define CH_JP1_SENSE 3   /* ADC1 */
