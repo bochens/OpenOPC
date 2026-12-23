@@ -33,9 +33,9 @@ Calculated for ordinary outdoor particles. All four go through the [same size te
 | Laser power at the air | 2 mW | 7 mW | 54 mW | 25, 45 and 120 mW |
 | Light sensors | 1 | 1, with a curved mirror | 1, with a curved mirror | 6, at different angles |
 | **Data** | | | | |
-| Counts by size | 7 classes | 23 classes | 11 classes | a size for every particle |
+| Counts by size | 4 wide classes | 23 classes | 11 classes | a size for every particle |
 | Signal of every particle | yes | yes | yes | yes, in three colours |
-| Also measures | | temperature, humidity | temperature, humidity, air pressure | temperature, humidity, air pressure |
+| Also measures | PM10 | temperature, humidity | temperature, humidity, air pressure | temperature, humidity, air pressure |
 | Connection | USB or serial | USB-C or serial | USB-C | USB-C |
 | Data goes to | computer or host device | memory card, computer or host device | computer | computer |
 | **Box** | | | | |
@@ -59,7 +59,7 @@ A small fan pulls air through a brass nozzle with a 0.6 mm hole. A glass rod spr
 nozzle, and a photodiode on the circuit board sees the scatter. The time that a particle needs to cross the sheet tells how fast the
 air moves, so no flow meter is needed. Used air leaves on the same side, through your equipment's wall.
 
-It counts particles from 0.35 to 10 µm in seven size classes, which suits watching how dusty the air is.
+It counts particles from 0.35 to 10 µm in four wide size classes and reports PM10, which suits watching how dusty the air is.
 
 [Nano's page](nano/README.md) · [3D model](nano/cad/openopc_nano.step) · [circuit board](nano/electronics) ·
 [firmware](nano/firmware/README.md) · [parts list](nano/parts.csv)
@@ -71,7 +71,7 @@ equipment. A small fan moves the air, so it needs no pump.
 
 <img src="micro/images/closed.png" width="480" alt="The closed Micro, a flat black box with a round funnel for the air on top">
 
-![Micro's two circuit boards from above: the long main board and the small sensor board](micro/images/board.png)
+![Upright cut through Micro along the laser, showing the inlet slot, the laser sheet, the main board and the duct to the fan](micro/images/air-path.png)
 
 Air falls through a narrow slot, crosses the laser sheet and lands in a cup that leads to the fan. A curved mirror beside the air
 stream sends the scatter to a photodiode. The sensor board splits each signal into three strengths, because the largest particles scatter

@@ -3,10 +3,10 @@
 The program for the processor on Micro's main board (STM32G474CE). It counts particles and sizes them by their scatter, keeps the laser's light
 steady, and writes results to a memory card, to the host's serial lines and to USB.
 
-It is tested on simulated electronics and on an emulated processor. Go through the
-[list of checks for the real board](#what-only-the-real-board-can-show) before the laser is plugged in.
+Its tests run on simulated electronics and on an emulated processor. Go through the
+[checks on a new board](#checks-on-a-new-board) before the laser is plugged in.
 
-It is written for Micro's newer design with one curved mirror, a 10 mW laser and a sensor board with three signals.
+It fits Micro's design with one curved mirror, a 10 mW laser and a sensor board with three signals.
 
 The code that finds, sizes and reports particles is shared with [OpenOPC Light](../../firmware/). This folder holds what is
 different: the laser, the third signal, the air speed, the memory card, the size table, the commands and the pins.
@@ -52,7 +52,7 @@ and each answer a line of JSON. The answer goes back to where the command came f
 | `laser setup MA` | Laser alone at a fixed current, to find the light to store |
 | `laser store`, `laser clear` | Remember today's light, current and stray light, or forget them |
 | `laser on`, `laser off` | Hold the stored light, with all checks |
-| `laser focus MA` | JP1 off: 16 mA at most, for 30 s, to focus the laser. Only with the cover closed. Turn the focus wheel only with the power unplugged |
+| `laser focus MA` | JP1 off: 16 mA at most, for 30 s, to focus the laser. A diode that starts to shine only above 16 mA (the data sheet allows up to 20) shows nothing here: take another one. Only with the cover closed. Turn the focus wheel only with the power unplugged |
 | `laser test MA resistor` | For a 47 ohm resistor in place of the laser. Stops if it sees a laser |
 | `fan on`, `fan off` | |
 | `flow CM3_S` | While measuring: what a flow meter shows at the inlet |
@@ -76,7 +76,7 @@ After the cover was opened, the program checks that its switches really opened. 
 power cut. A new board starts out this way: open and close the cover once before the first start. A stuck
 front switch is noticed when the cover comes off, because the trap's switch stays closed. **A stuck trap switch goes unseen.** The
 photodiode at the trap should then still stop normal use, but don't rely on it: test each switch by hand, as in step 3
-[below](#what-only-the-real-board-can-show), and again whenever the trap has been out.
+[below](#checks-on-a-new-board), and again whenever the trap has been out.
 
 ## Set up a new instrument
 
@@ -87,14 +87,14 @@ the instrument has to learn its own.
 
 1. Fit JP1. The electronics then allow 35 mA at most. Send `laser setup 10`, then 2 mA more at a time. While the laser is on, a new
    `laser setup` changes the current. Once laser light has begun, `status` shows `laser_threshold_ma`, the current at which it
-   began (12 mA is typical). If there is none at 24 mA, stop: check the laser, and the photodiode at the trap.
+   began (11 mA is typical). If there is none at 24 mA, stop: check the laser, and the photodiode at the trap.
 2. Set the threshold plus 10 mA. By the diode's data sheet this gives 4 to 10 mW, usually 7.5 mW. **10 mW is the diode's limit**, so the program goes no higher
    than 10.5 mA above the threshold.
 3. Let the laser and the box warm up for ten minutes, and send `laser setup` once more with the same current. Then `laser store`, `laser off`, `save`. In normal use the program never
    sets more than this stored current. A laser that is later warmer than at this step gives less light, and the sizes are corrected for it.
 4. Switch the laser on again (`laser on`) and measure around the box and above the inlet with a laser power meter that
    reads down to 0.01 mW. **Every reading must be below 0.2 mW.** Until then, keep the glasses on.
-5. `start`, in ordinary room air. Once the results show `flash_us`, hold a flow meter to the inlet and send `flow` with its reading in cm³/s. From
+5. `start`, in ordinary room air. Once the results show `scatter_us`, hold a flow meter to the inlet and send `flow` with its reading in cm³/s. From
    then on the air is worked out from the length of the scatter signals. `save` after `stop`.
 6. With calibration spheres, send `set particles 0` and correct `size_scale` until the size is right. Then `set particles 1`,
    `set size_calibrated 1` and `save`.
@@ -164,7 +164,7 @@ These numbers show that the code does what it should with calculated signals. Th
   finds crashes and forgotten settings, not wrong assumptions about the chip. The answers are in [`tests/emulate_output.txt`](tests/emulate_output.txt).
 - The program takes 85 KB of the 124 KB set aside for it and 84 KB of 96 KB of main memory. By count of instructions, finding particles takes about 60% of the processor's time.
 
-## What only the real board can show
+## Checks on a new board
 
 **The laser is not plugged in for steps 1 to 9.** A 47 ohm, 1/4 W resistor sits in its place, between pins 1 and 3 of J6. The program
 `interlock_test.bin` in step 3 drives the laser lines on purpose and must never be loaded on a board with a laser.

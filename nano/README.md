@@ -129,12 +129,13 @@ All sizes come from the [size test](../checks/sizing/) that every OpenOPC design
 | Smallest size, half of the particles counted | 0.31 µm for ordinary outdoor particles, 0.34 µm if there is three times more stray light |
 | Size error | up to 8% for ordinary outdoor particles |
 | Overlap | 1% of the particles missed at 1000 per cm³, 3% at 3000 per cm³ |
-| Size classes, lower edges | 0.35, 0.45, 0.9, 1.6, 2.5, 4 and 6 µm |
+| Size classes | four wide ones: 0.35 to 1, 2.5, 5 and 10 µm |
+| Dust values | PM10, PM2.5 and PM1, each also as an average over one hour. [What they can and can't show](firmware/README.md#pm1-pm25-and-pm10) |
 
 ### Limits to know about
 
 - **Sizes near 0.5 µm.** Particles between 0.45 and 0.9 µm scatter nearly the same amount of light. Two sizes there must differ by a factor of
-  1.63 to be told apart, so there is one wide class from 0.45 to 0.9 µm.
+  1.63 to be told apart, so there is no class edge there.
 - **An unpolarized laser.** The stray light was traced for a polarized laser, as these diodes are. If it isn't, there is 40% more stray
   light, and in city air 22% too few particles are counted.
 - **Dark and moist particles.** Soot reads about half its size. Moist air makes particles harder to see, and up to 30% fewer

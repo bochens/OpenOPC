@@ -3,6 +3,7 @@
 #include "config.h"
 #include "fan.h"
 #include "offset.h"
+#include "pm.h"
 #include "report.h"
 #include "sizing.h"
 #include <math.h>
@@ -29,9 +30,9 @@
 #define FIND_LOSS 0.83f
 #define HI_FULL_COUNTS 3900
 #define LO_FULL_COUNTS 3950
-/* Only flashes this far above the threshold have a good length. */
+/* Only scatter signals this far above the threshold have a good length. */
 #define CLEAR 6.0f
-#define SPEED_FLASHES 30u      /* enough for the air speed of one result */
+#define SPEED_LEAST 30u      /* enough for the air speed of one result */
 
 typedef enum { M_IDLE, M_FAN, M_LASER, M_SETTLE, M_COUNT } measure_t;
 typedef enum { P_OFF, P_LIST, P_RAW } pulse_mode_t;
@@ -73,9 +74,11 @@ static struct {
     uint32_t fan_pulses, fan_ms;
     float v5;
     counts_t counts;
-    flashes_t flashes;           /* with a good length, this result */
+    mass_t mass;                 /* this result */
+    hour_t hour;
+    scatter_t scatter;           /* with a good length, this result */
     float light;                 /* share of the stored light, for the sizes */
-    float small_na;              /* flashes below this show the air speed */
+    float small_na;              /* scatter signals below this show the air speed */
     uint64_t start_samples, start_busy;
     uint32_t start_lost, start_lines_lost, results_lost;
     bool cover_stored;           /* what flash says about must_see_open */
@@ -208,7 +211,7 @@ static void event(const char *what, const char *msg)
     report_send(&rep);
 }
 
-/* Particles at the edge of the jet flash 11% weaker than average, and noise
+/* Particles at the edge of the jet scatter 11% less light than average, and noise
  * takes off some more. So all are found only this far above the threshold. */
 #define ALL_FOUND 1.3f
 
@@ -274,7 +277,8 @@ static void begin_interval(void)
     s.start_lines_lost = s.raws_lost + s.cap.lost;
     board_unlock(key);
     counts_clear(&s.counts);
-    s.flashes = (flashes_t){0};
+    s.mass = (mass_t){0};
+    s.scatter = (scatter_t){0};
 }
 
 /* Returns false if there is no room now. */
@@ -299,6 +303,17 @@ static bool list_pulse(const pulse_t *p, const raw_pulse_t *raw)
     return sent || room < 0; /* nobody listens: forget it */
 }
 
+/* PM1, PM2.5 and PM10 in ug/m3. unseen_mass stands for particles that are too
+ * small to see: they come with the smallest ones that are seen. */
+static void report_mass(const mass_t *m, const char *const name[4])
+{
+    float unseen = s.cfg.unseen_mass * m->pm1;
+    report_num(&rep, name[0], (m->pm1 + unseen) / m->cm3, 1);
+    report_num(&rep, name[1], (m->pm2_5 + unseen) / m->cm3, 1);
+    report_num(&rep, name[2], (m->pm10 + unseen) / m->cm3, 1);
+    report_num(&rep, name[3], mass_error(m), 1);
+}
+
 /* Take pulses up to ring position end. */
 static void drain_pulses(uint32_t end)
 {
@@ -307,10 +322,12 @@ static void drain_pulses(uint32_t end)
         s.pulse_out++;
         counts_add(&s.counts, &s.sizing, &p);
         float na = sizing_na(&s.sizing, &p);
+        if (!(p.flags & (PULSE_TOO_LONG | PULSE_TOO_SHORT)))
+            pm_add(&s.mass, sizing_um(&s.sizing, na), s.cfg.density);
         if (!(p.flags & (PULSE_TOO_LARGE | PULSE_TOO_SHORT)) && na < s.small_na &&
             na > CLEAR * threshold_na()) {
-            flashes_add(&s.fan.flashes, p.width_x16 / 16.0f);
-            flashes_add(&s.flashes, p.width_x16 / 16.0f);
+            scatter_add(&s.fan.scatter, p.width_x16 / 16.0f);
+            scatter_add(&s.scatter, p.width_x16 / 16.0f);
         }
         if (s.pulse_mode == P_LIST)
             s.raws_lost += !list_pulse(&p, NULL);
@@ -329,8 +346,8 @@ static void send_result(void)
 
     const counts_t *c = &s.counts;
     float seconds = (float)samples / DET_SAMPLE_HZ;
-    float width = flashes_width(&s.flashes);
-    float speed = flashes_count(&s.flashes) >= SPEED_FLASHES ? fan_speed(s.cfg.sheet_um, width) : NAN;
+    float width = scatter_width(&s.scatter);
+    float speed = scatter_count(&s.scatter) >= SPEED_LEAST ? fan_speed(s.cfg.sheet_um, width) : NAN;
     if (isnan(speed))
         speed = s.fan.speed;
     bool guessed = isnan(speed);
@@ -349,6 +366,16 @@ static void send_result(void)
     report_num(&rep, "seconds", seconds, 2);
     report_num(&rep, "per_cm3", concentration(total, volume, live), 3);
     report_num(&rep, "per_cm3_error", concentration(1, volume, live) * sqrtf((float)total), 3);
+    static const char *const now[] = {"pm1", "pm2_5", "pm10", "pm10_error"};
+    static const char *const hour[] = {"pm1_hour", "pm2_5_hour", "pm10_hour", "pm10_hour_error"};
+    mass_t sum;
+    s.mass.cm3 = volume * live;
+    hour_add(&s.hour, &s.mass, seconds);
+    report_mass(&s.mass, now);
+    float hour_s = hour_sum(&s.hour, &sum);
+    report_mass(&sum, hour);
+    report_num(&rep, "hour_minutes", hour_s / 60, 1);
+    report_num(&rep, "density", s.cfg.density, 2);
     report_text(&rep, "size_table", s.sizing.table->name);
     report_list(&rep, "edges_um", bin_edges_um, BINS + 1, 2);
     report_list(&rep, "bins_per_cm3", bins, BINS, 3);
@@ -434,6 +461,7 @@ static void poll_measuring(void)
         if (t > SETTLE_MIN_MS && s.offset.ready && !s.relearn && detector_ready(&s.det)) {
             s.v5 = board_read_5v();
             begin_interval();
+            hour_clear(&s.hour);
             enter(M_COUNT);
             event("counting", "");
         } else if (t > SETTLE_MAX_MS) {

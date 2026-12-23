@@ -210,7 +210,7 @@ The host plug with pins 7 and 8 joined must be in for all of these tests. Withou
    temperature sensor too, and check with a meter that the holder touches nothing. A diode tester shows whether your laser really has its case on pin 3. If it is on the cathode, that is less
    risky, but insulate the holder all the same.
 
-Then follow the firmware's own [list for the real board](firmware/README.md#what-only-the-real-board-can-show).
+Then follow the firmware's own [checks on a new board](firmware/README.md#checks-on-a-new-board).
 
 ### Focus and aim
 

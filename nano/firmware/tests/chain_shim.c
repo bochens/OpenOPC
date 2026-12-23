@@ -1,5 +1,6 @@
 /* Lets chain_test.py feed samples to the firmware's pulse finder and sizing. */
 #include "detector.h"
+#include "pm.h"
 #include "sizing.h"
 
 /* Returns the number of pulses. noise: the noise found, nA. */
@@ -31,4 +32,15 @@ int chain_run(const uint16_t *hi, const uint16_t *lo, int n, int kind, float *na
     }
     *noise = detector_noise(&d) * LO_NA_PER_COUNT / HIGH_GAIN;
     return count;
+}
+
+/* PM1, PM2.5 and PM10 of n particles in 1 cm3, as Nano adds them up */
+void chain_mass(const float *um, int n, float density, float *pm)
+{
+    mass_t m = {0};
+    for (int i = 0; i < n; i++)
+        pm_add(&m, um[i], density);
+    pm[0] = m.pm1;
+    pm[1] = m.pm2_5;
+    pm[2] = m.pm10;
 }
