@@ -186,6 +186,9 @@ Do these in order. Steps 1 to 6 need no laser.
 8. **Memory.** `save`, unplug, plug in, `get`. With the resistor on J6, hold one
    cover switch closed while the other opens. `laser test` must then refuse,
    also after a RESET and after unplugging USB, until both have opened.
+   Then, with nothing on J6, cut the power many times during `save`. The board
+   must start every time. A write that was cut off can leave a page the chip
+   can't read, and the code that handles this has never run.
 9. **USB speed.** `pulses raw` in room air: the warnings "pulses lost" and "USB
    too slow" should not appear, and `results_lost` must stay 0.
 10. **With the laser**, only after working through `SAFETY.md`:
