@@ -4,6 +4,17 @@
 	(property "Value" "LASER_LEADS_1x03_P1.40mm" (at 1.6 1.4 90) (layer "F.Fab") (effects (font (size 0.6 0.6) (thickness 0.1))))
 	(attr through_hole)
 	(fp_rect (start -0.75 -0.75) (end 0.75 3.55) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))
+	(fp_text user "${REFERENCE}"
+		(at 1.4 1.4 90)
+		(layer "F.Fab")
+		(uuid "f360f129-a902-4918-8343-32fd333185fd")
+		(effects
+			(font
+				(size 0.6 0.6)
+				(thickness 0.1)
+			)
+		)
+	)
 	(pad "1" thru_hole rect (at 0 0) (size 1 1) (drill 0.65) (layers "*.Cu" "*.Mask"))
 	(pad "2" thru_hole circle (at 0 1.4) (size 1 1) (drill 0.65) (layers "*.Cu" "*.Mask"))
 	(pad "3" thru_hole circle (at 0 2.8) (size 1 1) (drill 0.65) (layers "*.Cu" "*.Mask"))
