@@ -88,6 +88,8 @@ possible bridge fewer, so the list covers it too.
 - Each pump has its own resettable fuse on the board (F2, F3). If a pump's wire is
   shorted, its fuse opens and that pump stops. It resets after the power has been off.
   Don't bypass a fuse, and connect no other load to this plug.
+  Test it once with no laser connected: short one pump output on purpose. Its fuse must
+  open within a few seconds.
 - Solder a 100 nF ceramic capacitor across each pump motor's terminals and twist the
   pump wires. No series resistor is needed.
 - Keep the pump wires away from the detector cable, and at least 10 mm from the
