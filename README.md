@@ -45,7 +45,7 @@ returns as the clean air around the sample, and the rest goes through the flow m
 | Size range | 0.3 to 10 µm |
 | Sample flow | 1 cm³/s, measured to within 5% |
 | Concentration | up to about 600 particles/cm³ |
-| Parts cost, without the assembled board | about $537 for the first one |
+| Parts cost, without the assembled board | about $538 for the first one |
 
 ## What is here
 
