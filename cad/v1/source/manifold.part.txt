@@ -6,32 +6,35 @@ part "Air manifold" {
   made by print(process: "SLA")
   or made by machine, material "6061-T6"
   // Three separate channels in one print, so no loose tees are needed.
-  // Rear row, suction: two filters in, one pump port out. Front row, pressure: one pump port in, two filters out.
-  // Middle row and left column, clean: two filters in, then the flow tube, the pressure sensor and the clean-air jacket.
-  sketch body_plan on xy { outline = rect(28.5, 22.9, center: [-17.25, 35.45], corner: 2) + rect(10, 20, center: [-26.5, 27], corner: 2) }
+  // Rear, suction: from the first filter to the pump. Front, pressure: from the pump to the second filter.
+  // Middle and left, clean: from the second filter to the flow tube, the pressure sensor and the clean-air jacket.
+  sketch body_plan on xy { outline = rect(19, 22.9, center: [-12.5, 35.45], corner: 2) }
   body = extrude(body_plan, 17)
-  sketch up_plan on xy(16) {
-    suction = repeat(circle(d: 4.8), at: [[-17, 42.75], [-7.5, 42.75]])
-    pressure = repeat(circle(d: 4.8), at: [[-17, 28.25], [-7.5, 28.25]])
-    clean = repeat(circle(d: 4.8), at: [[-26.5, 42.75], [-26.5, 35.5], [-17, 35.5], [-7.5, 35.5], [-26.5, 21]])
-  }
+  // Wide barbs match the filters' 1/4 inch stubs, narrow ones the 1/8 inch tube.
+  sketch wide_plan on xy(16) { wide = repeat(circle(d: 6.2), at: [[-7.5, 42.75], [-7.5, 28.25], [-17, 35.5]]) }
+  wide_barbs = extrude(wide_plan, 9)
+  sketch up_plan on xy(16) { narrow = repeat(circle(d: 4.8), at: [[-7.5, 35.5], [-17, 42.75]]) }
   up_barbs = extrude(up_plan, 9)
   // These two line up with the pump's ports and join them through short pieces of soft tube.
   sketch pump_plan on yz(-4) { pump_barbs = repeat(circle(d: 4.8), at: [[28.25, 12], [42.75, 12]]) }
   pump_barbs = extrude(pump_plan, 7)
-  suction = cut(along: [[4, 42.75, 12], [-17, 42.75, 12]], d: 2.8)
-  pressure = cut(along: [[4, 28.25, 12], [-17, 28.25, 12]], d: 2.8)
-  clean = cut(along: [[-7.5, 35.5, 12], [-26.5, 35.5, 12]], d: 2.8)
-  clean_link = cut(along: [[-26.5, 42.75, 12], [-26.5, 21, 12]], d: 2.8)
+  // Clean air for the jacket leaves to the left, after the trim screw.
+  sketch jacket_plan on yz(-29) { jacket = circle(d: 4.8, center: [28.25, 12]) }
+  jacket_barb = extrude(jacket_plan, 8)
+  suction = cut(along: [[4, 42.75, 12], [-7.5, 42.75, 12]], d: 2.8)
+  pressure = cut(along: [[4, 28.25, 12], [-7.5, 28.25, 12]], d: 2.8)
+  clean = cut(along: [[-7.5, 35.5, 12], [-17, 35.5, 12]], d: 2.8)
+  clean_link = cut(along: [[-17, 42.75, 12], [-17, 28.25, 12]], d: 2.8)
+  jacket_link = cut(along: [[-17, 28.25, 12], [-30, 28.25, 12]], d: 2.8)
   sketch bores_plan on xy(26) {
-    bores = repeat(circle(d: 2.8), at: [[-17, 42.75], [-7.5, 42.75], [-17, 28.25], [-7.5, 28.25], [-26.5, 35.5], [-17, 35.5], [-7.5, 35.5], [-26.5, 21]])
-    sensor = circle(d: 2, center: [-26.5, 42.75])
+    wide = repeat(circle(d: 3.6), at: [[-7.5, 42.75], [-7.5, 28.25], [-17, 35.5]])
+    narrow = circle(d: 2.8, center: [-7.5, 35.5])
+    sensor = circle(d: 2, center: [-17, 42.75])
   }
   bores = cut(bores_plan, depth: 14)
   // An M3 screw from above sets how much clean air goes back round the jet.
-  trim = hole(body.top.near([-26.5, 28.25, 17]), at: [-26.5, 28.25], d: 2.6, depth: 9)
-  // One cable tie passes through this groove and holds the manifold in the base.
-  sketch tie_plan on xz(-22) { groove = rect(4.4, 2.2, center: [-12.25, 1.1]) }
-  tie_groove = cut(tie_plan, depth: 27)
+  trim = hole(body.top.near([-17, 28.25, 17]), at: [-17, 28.25], d: 2.6, depth: 9)
+  // One M3 screw from below holds the manifold in the base.
+  mount = hole(body.bottom, at: [[-12.25, -32]], d: 2.5, depth: 6.5)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

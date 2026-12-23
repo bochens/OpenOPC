@@ -4,7 +4,7 @@ part "Laser cooling strip" {
   color "#c4c8cc"
   made by saw
   // One piece of 1 mm sheet, bent once. The tongue lies along the bottom of the laser holder and carries its heat to the upright plate.
-  // The origin is the laser's front face, like the sleeve. It is at the laser's voltage, so it must touch no other metal.
+  // The origin is the laser's front face, like the sleeve. It touches the laser diode's case, which is circuit ground, so it must touch no other metal.
   // Round off the edges and cover them, and the wire hole, with tape or heat-shrink. Glue it in only after the lens is locked.
   sketch tongue_plan on xy(-7.05) { tongue = polygon([[-42, -3.5], [-8, -3.5], [-8, 3.5], [-42, 3.5]]) }
   tongue = extrude(tongue_plan, 1)

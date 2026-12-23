@@ -33,7 +33,6 @@ parts in hand. These sizes were not listed anywhere we could read, so measure th
 - SDP810 flow sensor: width and port spacing
 - Pump: where its terminals sit, and the outline of its foot
 - Laser holder: how far its lens stands out of the front
-- Filter: length with both barbs fitted (it is drawn 52 mm long; 60 mm still fits, but the tubes at the left wall then get tight)
 
 ## Printing
 
@@ -43,8 +42,7 @@ plastic lets red laser light through.
 | Part | Process | Side on the bed | Supports |
 | --- | --- | --- | --- |
 | Optics block | FDM, PETG | beam trap end, standing up, with a brim | about 1 cm2, inside the mirror opening |
-| Base, with flow tube spool, switch posts and board frame | FDM, PETG | floor | none |
-| Filter rack | FDM, PETG | flat side, opposite the filter seats | none |
+| Base, with filter stand, flow tube spool, switch posts and board frame | FDM, PETG | floor | none |
 | Cover | FDM, PETG | top | none |
 | Mirror cell | FDM, PETG | mirror side | none |
 | Lens tube, with light baffles | FDM, PETG | exit end | none |
@@ -56,15 +54,16 @@ plastic lets red laser light through.
 | Air manifold | SLA, black resin | same | from the slicer |
 
 The three resin parts carry air. Resin is airtight and smooth, and it can make the 0.5 mm wall of the tips. Flush their
-bores with clean alcohol before curing, or the eight 1 mm holes in the nozzle may block. Tap the hole on top of the manifold M3.
+bores with clean alcohol before curing, or the eight 1 mm holes in the nozzle may block. Tap the holes on top of and
+under the manifold M3.
 
 ## Assembly
 
-There are 12 printed parts, plus printed tools. Hardware:
+There are 11 printed parts, plus printed tools. Hardware:
 
 | Item | Count | Where |
 | --- | --- | --- |
-| M3 x 8 screw | 19 | mirror cell 4, nozzle 2, outlet 2, block to base 4, filter rack 2, cover 4, manifold valve 1 |
+| M3 x 8 screw | 18 | mirror cell 4, nozzle 2, outlet 2, block to base 4, cover 4, manifold 1, manifold valve 1 |
 | M3 x 5 screw | 4 | main board |
 | M2.5 x 6 screw and washer | 4 | detector board |
 | M2 x 10 screw and nut | 6 | cover switches 4, trap switch 2 |
@@ -72,7 +71,7 @@ There are 12 printed parts, plus printed tools. Hardware:
 | M3 x 10 set screw | 2 | the slanted steering screws at the back of the laser sleeve |
 | M3 x 3 set screw | 2 | in the sides of the laser sleeve, to grip the laser |
 | O-ring | 5 | 30 x 1.5 mirror cell, 15 x 1.5 detector board and lens tube, two 7 x 1.5 nozzle and outlet |
-| Heat-set insert | 22 | block 12 M3 and 4 M2.5, base 4 M3, filter rack 2 M3 |
+| Heat-set insert | 20 | block 12 M3 and 4 M2.5, base 4 M3 |
 | Black glass, 12.5 mm round x 2.85 mm (Edmund 36-272) | 1 | beam trap, in a slot 3.5 mm wide |
 | Aluminium strip, 13 x 6.8 x 1 mm | 1 | beam trap, behind the glass |
 | Aluminium plate, 30 x 30 x 1 mm | 1 | inside the cover's right wall |
@@ -98,21 +97,23 @@ Do steps 1 to 6 with no laser connected.
    their O-rings. Slide the 40 mm steel tube into the nozzle until 27.5 mm shows above it, and seal it with a drop of epoxy.
    Clamp the ground wire to the bare steel just above the nozzle.
 6. Base: fit the trap switch and the front cover switch to the front post, and the other cover switch to the rear post. Screw on the block from below, then
-   the main board. The ground wire goes to J3 pins 11 and 12. Plug the front cover switch into the COVER 1 socket (J5) and the rear one into COVER 2 (J10), never the other
+   the main board. Clamp the ring of the inlet's ground wire under the board screw nearest the detector. The front cover switch plugs into COVER FRONT (J5) and the rear one into COVER REAR (J10), never the other
    way round. The cables of the trap switch and the front cover switch share a post, so put each in its own sleeve and run them down opposite sides. With the plugs
    swapped, one crushed spot in both cables could bypass all three switches.
-7. Do all the light work now: focusing, centring and the final fit of the mirror cell (see Centring the light). Both swap the mirror cell for the camera cap, and the
+7. Set all three switches now, before any laser runs. Put a 0.5 mm feeler gauge under the cover. With a meter on each cover switch, slide it up until it
+   just clicks, then tighten it. It should open again before the cover has lifted 1 mm. The trap is already glued in, so set its switch by sliding it toward the trap's
+   ear until it just clicks, then 0.5 mm further.
+8. Do all the light work now: focusing, centring and the final fit of the mirror cell (see Centring the light). Both swap the mirror cell for the camera cap, and the
    manifold and pump cover the cell's lower screws later. After that, only the detector board and the slanted screws can still be adjusted.
-8. Filters: press two inserts into the rack's foot and lay the rack on its flat side. Set four filters in it, from the bottom up: left plate, right plate, left, right. Hold each with a cable tie
-   through its two small holes. The seats take filters 25 to 29 mm across. Fit tubes to all eight ends, then stand the rack up and screw it on from below.
-9. Pump: line its seat with 0.5 mm foam. Slide the pump in from the right under the flow tube's spool, ports first, with its foot down. Put in the manifold
-   and tie it down. Join the two ports to the manifold's two side barbs with 12 mm pieces of soft tube, then tie the pump down.
-10. Drop the coiled flow tube over its spool and tie the flow sensor on top, lying on its side with its ports to the left. Join the soft tubes as listed under Air path,
+   If you fit jumper JP1 for full laser power, do it once the cooling strip is glued in, unplugged and from above with long tweezers.
+9. Pump: solder its wires and the 100 nF capacitor on first, and line its seat with 0.5 mm foam. Feed the wires through the tunnel under the flow tube's spool, then slide the pump in from the left,
+   motor first and foot down. Lift it 3 mm to pass over the manifold's seat, then set it down and tie it.
+10. Manifold: push 12 mm pieces of soft tube onto the pump's two ports, press the manifold's side barbs into them, and fix the manifold with one screw from below.
+11. Filters: push their tubes on, press both into the stand from the back, one above the other, and hold each with a cable tie through its two small holes.
+12. Drop the coiled flow tube over its spool and tie the flow sensor on top, lying on its side with its ports to the left. Join the tubes as listed under Air path,
     then do the leak test again.
-11. Cover switches: put a 0.5 mm feeler gauge under the cover. With a meter on each switch, slide the switch up until it
-   just clicks, then tighten it. It should then open again before the cover has lifted 1 mm. Check this for both switches.
-   The trap is already glued in, so set its switch by sliding it toward the trap's ear until it just clicks, then 0.5 mm further.
-12. Lower the cover over the steel tube and push the collar on.
+13. Check all three switches once more, as in step 7, because work on the pump and tubes can knock a switch or trap a cable.
+14. Lower the cover over the steel tube and push the collar on.
 
 ### Cooling strip
 
@@ -128,30 +129,29 @@ edge cut into one of them, it could join the two wires and act like a closed swi
 
 ### Air path
 
-The manifold has nine barbs on top and two on its right side. On top, the rear and middle rows have three each. The front row has two, with the
-clean-air screw to their left, and the last barb stands alone in front of that screw.
-Two filters share the air on each side of the pump, because one alone would load the pump too much.
+The filters are United Filtration DIF-MN50, with straight 1/4 inch (6.35 mm) stubs. The longer DIF-BN50 fits the same stand, but its tubes get tight. The three wide barbs on
+the manifold and the one on the outlet elbow are for the same soft tube as the stubs, 3/16 inch bore, stretched over. The other barbs take 1/8 inch bore tube.
 
-1. The outlet elbow's two barbs, under the laser, to filters 1 and 2, the lower two in the rack.
-2. Filters 1 and 2 to the rear row, middle and right barbs (suction).
-3. Front row, middle and right barbs (pressure), to filters 3 and 4, the upper two.
-4. Filters 3 and 4 to the middle row, left and middle barbs (clean air).
-5. Middle row, right barb, to the flow tube.
-6. Rear row, left barb, to the pressure sensor. This barb has the smaller hole.
-7. The lone barb at the front to the nozzle's side barb.
+1. The outlet elbow's barb, under the laser, to the lower filter.
+2. Lower filter to the manifold's rear right barb (suction).
+3. Manifold's front right barb (pressure) to the upper filter.
+4. Upper filter to the wide barb on the left (clean air).
+5. Narrow barb in the middle of the right column to the flow tube.
+6. Narrow barb at the rear left to the pressure sensor. This barb has the smaller hole.
+7. The barb that points left to the nozzle's side barb.
 
 The pump runs in reverse: suction is its rear port as fitted, which is the port the maker marks as pressure. Swap its two wires, and check the direction with a wet finger or a thread
 before joining the filters. The M3 screw on top of the manifold sets the clean air around the sample. Wrap it in PTFE tape so it doesn't leak.
 
 There is no outside exhaust. The far end of the flow tube is open inside the box, and the filtered air, about 1 cm3/s, leaves through the slots in the floor.
-The tubes are not in the 3D model, and space round the filters is tight, so use soft tube that bends to an 8 mm radius without folding.
+The tubes are not in the 3D model, so check that none of them folds where it bends. The free space under and beside the lower filter can hold two bottles of about 10 to 15 cm3 if the pump's pulses need some smoothing.
 
 ### Laser monitor, optional
 
 A BPW34 on top of the block can watch the laser through a 3 mm hole above the trap glass. The hole is off in the files, because a real reflected beam comes up it.
 Never leave it open, and never run with it closed by putty. To fit the diode, remove `//off` from the lines in `block.part.txt`, `beam_trap.part.txt` and
 `main.asm.txt`, print both parts again, and cover the back of the diode and its lead channel with at least 1 mm of black silicone. Its body is clear,
-so red light passes round the chip. Wire its cathode to pin 1 of the MONITOR connector (J12, main board r4).
+so red light passes round the chip. Wire its cathode to pin 1 of the MONITOR connector (J12, a 3-pin JST GH) and its anode to pin 3.
 
 ### Leak test
 
@@ -212,24 +212,27 @@ Still guessed: the pressure sensor's width and port spacing, the pump's terminal
 
 ## Main board
 
-The housing is drawn for a main board of 82 x 48 mm that stands beside the laser. That board is not finished, so the model shows a plain stand-in.
-Main board r4 (90 x 60 mm) in `electronics/` does not fit this housing.
+The housing is drawn for main board r5, 82 x 48 mm, which stands beside the laser. Older boards (90 x 60 mm) do not fit. The plugs in the model are rough
+shapes. Trim the solder joints on the back of the board, because the housing's frame is only about 0.6 mm from the header pins.
 
 ## What sets the size
 
-The box is 176.5 x 94 x 86 mm without its feet and inlet.
+The box is 176.5 x 88 x 86 mm without its feet and inlet.
 
 - Length: the light path. The 50 mm lens and the laser behind it take most of it.
 - Height: the inlet nozzle above the light and the outlet below it. Shortening the nozzle would lose more particles.
-- Depth: the optics block, with the main board in front of it and the staggered filters behind. One larger filter in place of each pair could save roughly 10 mm more.
+- Depth: the optics block, with the main board in front of it and the pump and flow tube behind.
 
 ## Estimates behind the design
 
 `analysis/housing_checks.py` has the sums. They are rough, to show which problems are large.
 
-- **Pump:** at 3 cm3/s it works against about 15 mbar, and its limit for long running is 25. It should run at about a third of full speed.
+- **Pump:** at 3 cm3/s it works against about 5 mbar, and its limit for long running is 25. That leaves room for the filters to fill up. It should run at about a sixth of full speed,
+  so check that it starts and runs evenly that slowly.
 - **Pump pulses:** the maker calls the vane pump pulsation free but gives no figure. The air through the light should swing by about the same share as the air the vanes
-  move, so a 10% swing in the pump gives about 10% at the light. Measure it early. If it is over 10%, a 25 cm3 bottle in the tubes on each side of the pump should cut it to 1 to 5%.
+  move, or up to 1.4 times that near 100 pulses a second. So a 10% swing in the pump gives about 10 to 14% at the light. Measure it early. If it is over 10%, a 30 cm3 bottle in the
+  tubes on each side of the pump should cut a 10% swing to about 1 to 7%. Two that size don't fit in the box,
+  and 15 cm3 bottles do about half as much.
 - **Leaks:** a 0.1 mm gap round the lens could let in as much air as the whole sample. The silicone ring and O-ring are there to stop that.
 - **Heat:** the box air should run about 7 K above the room, and the laser about 9 K above that with its cooling strip (16 K without). In the worst case, with 4 W in the
   box and a power-hungry diode, it could reach 27 K above the room. The diode's limit is 75 C, and the firmware should turn it off at 60 C. So in that worst case the laser would
@@ -245,8 +248,8 @@ The laser is class 3B and can injure an eye instantly. The housing and cover swi
 the light inside, but nobody has tested them. Work through the
 [laser safety checklist](../../SAFETY.md) before the laser is connected.
 
-Two cover switches at opposite walls are meant to turn the laser off, wired in series in its enable line, so that one stuck
-switch does not leave it on with the cover off. The Omron D2F-L lever can trip anywhere in a 3 mm range, so each switch must be set by hand (step 11).
+Two cover switches, one at the front right and one at the rear left, are meant to turn the laser off, wired in series in its enable line, so that one stuck
+switch does not leave it on with the cover off. The Omron D2F-L lever can trip anywhere in a 3 mm range, so each switch must be set by hand (steps 7 and 13).
 This has not been built or tested.
 
 A third switch is meant to keep the laser off unless the beam trap is fully in. It senses the trap, not the glass inside it. The trap is meant to be glued in

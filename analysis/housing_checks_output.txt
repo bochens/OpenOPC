@@ -1,12 +1,12 @@
-1. Pump: 15 mbar across it with two filters on each side (limit for long running 25), 34% of full speed
+1. Pump: 5 mbar across it with one DIF-MN50 on each side (limit for long running 25), 17% of full speed
    Pulses: swing of the air through the laser, percent of its mean (sample tube alone in brackets)
    swing of the air the vanes move                  25 a second     50 a second    100 a second    200 a second
-   5%, as designed                                   5.0 ( 3.7)      4.9 ( 3.0)      4.9 ( 7.3)      4.1 ( 5.9)
-   5%, with a 25 cm3 bottle on each side             2.5 ( 2.2)      1.4 ( 0.9)      0.9 ( 1.2)      0.6 ( 0.8)
-   10%, as designed                                 10.0 ( 7.4)      9.7 ( 5.9)      9.9 (14.5)      8.2 (11.8)
-   10%, with a 25 cm3 bottle on each side            5.1 ( 4.5)      2.8 ( 1.9)      1.8 ( 2.4)      1.1 ( 1.6)
-   20%, as designed                                 20.0 (14.8)     19.5 (11.9)     19.8 (29.0)     16.4 (23.6)
-   20%, with a 25 cm3 bottle on each side           10.2 ( 8.9)      5.7 ( 3.7)      3.5 ( 4.7)      2.3 ( 3.2)
+   5%, as designed                                   5.0 ( 3.5)      5.1 ( 3.8)      6.8 (12.5)      5.2 ( 7.9)
+   5%, with a 30 cm3 bottle on each side             3.3 ( 3.8)      2.0 ( 2.2)      1.3 ( 1.9)      0.7 ( 1.0)
+   10%, as designed                                 10.0 ( 6.9)     10.2 ( 7.6)     13.6 (25.1)     10.4 (15.8)
+   10%, with a 30 cm3 bottle on each side            6.5 ( 7.5)      3.9 ( 4.4)      2.6 ( 3.8)      1.3 ( 2.0)
+   20%, as designed                                 20.1 (13.9)     20.4 (15.1)     27.2 (50.1)     20.8 (31.6)
+   20%, with a 30 cm3 bottle on each side           13.1 (15.1)      7.9 ( 8.7)      5.1 ( 7.7)      2.6 ( 4.0)
    The maker calls the pump pulsation free and gives no pulse rate, so both must be measured.
 
 2. Leaks into the light chamber, which sits about 6 Pa below room pressure

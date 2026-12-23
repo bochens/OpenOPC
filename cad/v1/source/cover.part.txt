@@ -8,10 +8,10 @@ part "Cover" {
   param top_z: length = 45 in 40..70 "Top above the beam"
   param floor_z: length = 38 in 34..60 "Beam height above the base"
   // One deep opaque cover: lifting it is the only way in, and it opens the switch.
-  sketch outer_plan on xy(-floor_z) { outline = rect(176.5, 94, center: [-26.75, 12], corner: 10) }
+  sketch outer_plan on xy(-floor_z) { outline = rect(176.5, 88, center: [-26.75, 9], corner: 10) }
   body = extrude(outer_plan, floor_z + top_z)
   soft = fillet(edges(body.top, body.sides), 5)
-  sketch inner_plan on xy(top_z - 3) { room = rect(170.5, 88, center: [-26.75, 12], corner: 7) }
+  sketch inner_plan on xy(top_z - 3) { room = rect(170.5, 82, center: [-26.75, 9], corner: 7) }
   room = cut(inner_plan, depth: floor_z + top_z - 3)
   // Opening for the air inlet.
   sketch inlet_plan on xy(top_z + 1) { inlet = circle(d: 16) }
@@ -20,7 +20,7 @@ part "Cover" {
   sketch usb_plan on yz(-110) { usb = rect(8.6, 14, center: [-23.8, -5], corner: 3) }
   usb = cut(usb_plan, depth: 8)
   // Tab that presses the cover switch only when the cover is fully down.
-  sketch tab_plan on xy(top_z - 2.5) { tab = rect(10, 4, center: [-15, 48]) }
+  sketch tab_plan on xy(top_z - 2.5) { tab = rect(10, 4, center: [-86, 42]) }
   tab = extrude(tab_plan, 7.45, down: true)
   // Shallow seat for the metal plate, in line with the laser.
   sketch plate_seat_plan on yz(59) { seat = rect(30.4, 30.4) }

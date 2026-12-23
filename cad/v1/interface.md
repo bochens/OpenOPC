@@ -43,7 +43,7 @@ light when the mirror is a few tenths of a millimetre off.
 
 | Item | Value |
 | --- | --- |
-| Outline | 82 x 48 x 1.6 (not routed yet) |
+| Outline | 82 x 48 x 1.6, corners rounded 2. This is main board r5 |
 | Plane | vertical, beside the laser, parts facing +Y (inward) |
 | Parts face | Y = -25.4. Centre X = -70, Z = -5. So X = -111 to -29, Z = -29 to 19 |
 | Mounting holes | 4 x M3 (3.2 dia) on 74 x 40, at X = -107 and -33, Z = -25 and 15 |
@@ -58,11 +58,11 @@ Seen from the parts side (looking toward -Y), +X is on the left. So the USB edge
 
 | Item | Where | Cable |
 | --- | --- | --- |
-| Flow sensor SDP810-125Pa | lying on the flow tube spool, X = 22 to 50, Y = 20 to 49, Z = 14 to 32, pins toward +X | 4-wire JST PH |
+| Flow sensor SDP810-125Pa | lying on the flow tube spool, X = 22 to 51, Y = 17 to 46, Z = 14 to 32, pins toward +X | 4-wire JST PH |
 | Pump, Thomas G 6/01-K-LCL | rear right, X = 9 to 54, Y = 25 to 46, Z = -37 to -16, terminals at the X = 54 end. Runs in reverse | 3-pin JST PH, pin 1 +, pin 2 unused, pin 3 ground |
-| Sample tube (inlet) | steel, 3.18 dia, on the Z axis, Z = 24 to 64 | one wire to circuit ground on J3 pins 11 and 12, so it cannot hold a charge. 2-pin 2.54 mm housing across the pair, about 130 long |
-| Cover switch 1 | rear wall under the lid, about X = -15, Y = 48, Z = 27 to 35. D2F size with a hinge lever, pressed when the cover is fully down | 2-wire JST PH, plugs into J10 |
-| Cover switch 2 | front post under the lid, about X = 43, Y = -19, Z = 27 to 35, above the trap switch. Same type, turned round to face the rear | 2-wire JST PH, plugs into J5 |
+| Sample tube (inlet) | steel, 3.18 dia, on the Z axis, Z = 24 to 64 | one wire to circuit ground, so it cannot hold a charge. Ring terminal under the board screw at X = -33, Z = 15, about 130 long |
+| Rear cover switch | rear wall under the lid, about X = -86, Y = 42, Z = 27 to 35. D2F size with a hinge lever, pressed when the cover is fully down | 2-wire JST GH, plugs into COVER REAR (J10) |
+| Front cover switch | front post under the lid, about X = 43, Y = -19, Z = 27 to 35, above the trap switch. Same type, turned round to face the rear | 2-wire JST PH, plugs into COVER FRONT (J5) |
 | Laser diode | rear end of the laser module, X = -101 | shared 6-wire JST PH, about 150 long |
 | Laser temperature sensor | on the laser module, X = -95 | in the same 6-wire cable |
 
@@ -70,31 +70,29 @@ The laser module sits in a printed plastic sleeve, so it is electrically insulat
 The diode's case is its cathode and the driver keeps it at ground, so a metal sleeve would also be allowed.
 Both cover switches must turn the laser off in hardware, not only in firmware. They are in series in the laser enable line, not in
 the 5 V line. Opening either one turns off the transistor that feeds the laser and also forces the current setting to zero. Do not
-break the 5 V line instead: in simulation the laser current jumped to 197 mA when the contact closed again. Switch 2 is easy to leave out: its post, cover tab and
-board connector are separate from switch 1, and the board has a 0 ohm position to bridge its connector if it is not fitted.
+break the 5 V line instead: in simulation the laser current jumped to 197 mA when the contact closed again. The front cover switch is easy to leave out: its slots, cover tab and
+board connector are separate from the rear one, and the board has a 0 ohm position to bridge its connector if it is not fitted.
 
 ## Enclosure
 
 The cover and every part near the light path must be black, opaque plastic. Orange or pale plastic lets red light out.
 
-Inside: X = -112 to 58.5, Y = -32 to 56, Z = -38 to 42. Walls 3. Outside 176.5 x 94 x 86, plus feet and the inlet on top.
+Inside: X = -112 to 58.5, Y = -32 to 50, Z = -38 to 42. Walls 3. Outside 176.5 x 88 x 86, plus feet and the inlet on top.
 
-## Main board connectors, as routed on r4
+## Main board connectors, r5
 
-These are for the old 90 x 60 board and its old place. The list for the new board comes when it is routed.
+Centres in instrument X, Z.
 
-| Connector | X | Z | Cable leaves |
+| Connector | X | Z | Type and direction |
 | --- | --- | --- | --- |
-| J8 flow sensor | 41.6 | 24.8 | over the top edge |
-| J4 detector | 27.0 | 24.8 | over the top edge |
-| J5 cover switch 1 | 14.4 | 24.8 | over the top edge |
-| J7 pump | 3.8 | 24.8 | over the top edge |
-| J6 laser | -10.7 | 24.8 | over the top edge |
-| J10 cover switch 2 | -27.6 | 17.5 | toward +Y |
-| J11 trap switch | 37.2 | 13.0 | toward +Y |
-| J12 laser monitor (optional) | 37.2 | -3.0 | toward +Y. BPW34 cathode to pin 1 |
-| J3 pins 11, 12 inlet ground | 16.8 | -19.5, -17.0 | toward +Y. Never fit the plug onto pin 10, which goes to the microcontroller |
-| J1 USB-C | 53.3 | 0 | X = 57 edge |
-| J9 Qwiic | -10.5 | -21.5 | toward +Y |
+| J4 detector | -44.3 | 13.8 | JST PH, over the top edge |
+| J8 flow sensor | -58.6 | 13.8 | JST PH, over the top edge |
+| J5 COVER FRONT | -70.0 | 13.8 | JST PH, over the top edge |
+| J7 pump | -80.4 | 13.8 | JST PH, over the top edge |
+| J6 laser | -94.8 | 13.8 | JST PH, over the top edge |
+| J11 TRAP | -34.0 | 3.7 | JST PH, toward +Y |
+| J10 COVER REAR | -90.5 | 4.8 | JST GH, 2-pin, toward +Y |
+| J12 MONITOR (optional) | -33.2 | -6.0 | JST GH, 3-pin, toward +Y. BPW34 cathode to pin 1, anode to pin 3 |
+| J1 USB-C | -111 edge | -5 | out through the left wall |
 
-The lid is at Z = 42, so cables over the top edge have about 12 to bend. The BME280 at X = -21, Z = -22 is uncovered.
+The headers and the Qwiic plug along the bottom edge are for the bench only. Leave them empty when the box is closed.

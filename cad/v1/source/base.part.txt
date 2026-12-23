@@ -9,18 +9,15 @@ part "Base" {
   let f = -floor_z
 
   // Floor plate, same outline as the cover.
-  sketch floor_plan on xy(f - 3) { outline = rect(176.5, 94, center: [-26.75, 12], corner: 10) }
+  sketch floor_plan on xy(f - 3) { outline = rect(176.5, 88, center: [-26.75, 9], corner: 10) }
   plate = extrude(floor_plan, 3)
   // Lip that locates the cover and closes the gap to light.
   sketch lip_plan on xy(f) {
-    ring = rect(169.9, 87.4, center: [-26.75, 12], corner: 6.7) - rect(165.1, 82.6, center: [-26.75, 12], corner: 4.3)
+    ring = rect(169.9, 81.4, center: [-26.75, 9], corner: 6.7) - rect(165.1, 76.6, center: [-26.75, 9], corner: 4.3)
     front_gap = rect(79.7, 20, center: [-67.25, -30.4])
     outline = ring - front_gap
   }
   lip = extrude(lip_plan, 7)
-  // Lower lip behind the pump leaves room to slide it in. It still overlaps the cover by 4 mm.
-  sketch dip_plan on xy(f + 8) { dip = rect(6, 28, center: [56, 35.5]) }
-  dip = cut(dip_plan, depth: 4)
   // Thicker places for the four cover screws.
   sketch pads_plan on xy(f) {
     left_pads = repeat(rect(9, 10), at: [[-107.2, -20], [-107.2, 8]])
@@ -44,12 +41,12 @@ part "Base" {
   board_holes = hole(bosses.end, at: [[107, -25], [33, -25], [107, 15], [33, 15]], d: 2.6)
 
   // Post for the cover switch.
-  sketch post_plan on xy(f) { post = rect(18, 4.4, center: [-15.5, 53.1]) + rect(3, 8, center: [-23, 51.5]) }
+  sketch post_plan on xy(f) { post = rect(18, 4.4, center: [-86.5, 47.1]) + rect(3, 8, center: [-94, 45.5]) }
   post = extrude(post_plan, floor_z + 35)
   // Upright slots let the switch slide, so it can be set to open as soon as the cover lifts. M2 nuts sit in the grooves behind.
-  sketch switch_slots_plan on xz(-42) { slots = repeat(slot(from: [0, 27.2], to: [0, 30.3], width: 2.2), at: [[-18.25, 0], [-11.75, 0]]) }
+  sketch switch_slots_plan on xz(-36) { slots = repeat(slot(from: [0, 27.2], to: [0, 30.3], width: 2.2), at: [[-89.25, 0], [-82.75, 0]]) }
   switch_slots = cut(switch_slots_plan, depth: 20)
-  sketch switch_nuts_plan on xz(-53.5) { nuts = repeat(rect(4.1, 7.4, center: [0, 28.75]), at: [[-18.25, 0], [-11.75, 0]]) }
+  sketch switch_nuts_plan on xz(-47.5) { nuts = repeat(rect(4.1, 7.4, center: [0, 28.75]), at: [[-89.25, 0], [-82.75, 0]]) }
   switch_nuts = cut(switch_nuts_plan, depth: 5)
 
   // One post at the front carries two switches: low down the one that senses the beam trap, and on top the second cover switch.
@@ -67,38 +64,54 @@ part "Base" {
   trap_heads = cut(trap_heads_plan, depth: 6)
 
   // Spool for the flow tube, standing over the pump. The coil drops onto its shelf and the pressure sensor lies on top.
-  sketch spool_plan on xy(f - 0.5) { spool = circle(d: 34.6, center: [37, 34.6]) }
+  sketch spool_plan on xy(f - 0.5) { spool = circle(d: 29.4, center: [37.4, 31.4]) }
   spool = extrude(spool_plan, floor_z + 14.5)
-  sketch shelf_plan on xy(-13.4) { shelf = circle(d: 38, center: [37, 34.6]) }
+  sketch shelf_plan on xy(-13.4) { shelf = circle(d: 34.2, center: [37.4, 31.4]) }
   shelf = extrude(shelf_plan, 2)
+  // Wider foot under the spool, round the pump.
+  sketch spool_foot_plan on xy(f - 0.5) { spool_foot = rect(28, 26, center: [40, 35.2]) }
+  spool_foot = extrude(spool_foot_plan, 27.1)
   // Clear the block's foot.
   sketch notch_plan on xy(f + 4.5) { notch = polygon([[33, 10], [50.3, 10], [50.3, 21.6], [33, 21.6]]) }
   notch = cut(notch_plan, depth: 4.5)
   // Tray for the pump's head, lined with 0.5 mm foam to keep vibration away from the optics.
   sketch tray_plan on xy(f - 0.5) { tray = rect(16, 26, center: [18, 35.5]) }
   tray = extrude(tray_plan, 10.5)
-  // Tunnel through both. The pump slides in from the right, ports first.
-  sketch tunnel_plan on yz(60) { tunnel = rect(22.6, 19, center: [35.5, f + 10.5]) + circle(d: 22.6, center: [35.5, f + 20]) }
-  tunnel = cut(tunnel_plan, depth: 52)
-  // A cable tie runs through this groove, under and over the pump's head.
+  // Tunnel through both, wide for the pump's head and narrow for its motor. It stops short of the lip, which must stay whole to keep light in.
+  // The pump goes in from the left, motor first, before the manifold and filters: lift it 3 over the cradle, then set it down.
+  sketch head_room_plan on yz(30) { head_room = polygon([[24.2, f + 1], [46.8, f + 1], [46.8, f + 22.5], [42.8, f + 26], [28.2, f + 26], [24.2, f + 22.5]]) }
+  head_room = cut(head_room_plan, depth: 22)
+  sketch motor_room_plan on yz(55.4) { motor_room = rect(19.6, 14, center: [35.5, f + 8]) + circle(d: 19.6, center: [35.5, f + 14.5]) }
+  motor_room = cut(motor_room_plan, depth: 26)
+  // A cable tie runs through this groove, under and over the pump's head. It ends inside the tray, so the lip stays whole.
   sketch pump_tie_plan on xz(-20) { groove = rect(5, 3.4, center: [14, f + 0.4]) }
-  pump_tie = cut(pump_tie_plan, depth: 31)
+  pump_tie = cut(pump_tie_plan, depth: 26.8)
   // A cable tie through this hole holds the sensor.
-  sketch sensor_tie_plan on xz(-15) { hole = rect(4, 2, center: [41.3, 11.2]) }
+  sketch sensor_tie_plan on xz(-15) { hole = rect(4, 2, center: [41.7, 11.2]) }
   sensor_tie = cut(sensor_tie_plan, depth: 45)
 
-  // Cradle for the air manifold, held by one cable tie.
+  // Cradle for the air manifold, held by one screw from below.
   sketch cradle_m_plan on xy(f - 0.5) {
-    walls = rect(32.9, 27.3, center: [-17.25, 35.45]) + rect(14.4, 24.4, center: [-26.5, 27]) - rect(28.9, 23.3, center: [-17.25, 35.45]) - rect(10.4, 20.4, center: [-26.5, 27])
+    walls = rect(23.4, 27.3, center: [-12.5, 35.45]) - rect(19.4, 23.3, center: [-12.5, 35.45])
   }
   manifold_cradle = extrude(cradle_m_plan, 4.9)
-  sketch tie_window_plan on xz(-20) { window = rect(5, 2.4, center: [-12.25, f + 1.2]) }
-  tie_windows = cut(tie_window_plan, depth: 30)
+
+  // Stand for the two filters, one above the other. They go in from the back, and a cable tie through the small holes holds each.
+  // The seats hold the 25.4 body by its middle, so a longer filter fits too.
+  sketch stand_plan on yz(-59) {
+    plate = rect(9.5, 78.5, center: [18.25, f + 38.75])
+    seats = repeat(polygon([[16.3, 0], [31, 25.46], [31, -25.46]]), at: [[0, 0.5], [0, 27.5]])
+    ties = repeat(rect(2, 3), at: [[18.6, -8.5], [18.6, 9.5], [18.6, 18.5], [18.6, 36.5]])
+    outline = plate - seats - ties
+  }
+  stand = extrude(stand_plan, 4)
+  sketch stand_back_plan on xy(f - 0.5) { stand_back = rect(12, 2.5, center: [-53, 14.75]) }
+  stand_back = extrude(stand_back_plan, 78.5)
 
   // Four screws come up through the floor into the optics block. Everything else is printed in or tied down.
   mount_holes = hole(plate.bottom, at: [[-84, 17], [-84, -17], [41, 17], [41, -17]], d: 3.4)
-  // Two more hold the filter rack.
-  rack_holes = hole(plate.bottom, at: [[-60.7, -22], [-60.7, -41]], d: 3.4)
+  // One more holds the air manifold.
+  manifold_hole = hole(plate.bottom, at: [[-12.25, -32]], d: 3.4)
   // Floor slots let air out toward the table, never straight toward an eye.
   sketch vent_plan on xy(f) { slots = repeat(slot(from: [0, -40], to: [0, -24], width: 2.4), at: row(from: [-50, 32], to: [-22, 32], count: 8)) }
   vents = cut(vent_plan, depth: 4)
@@ -108,10 +121,10 @@ part "Base" {
   left_holes = hole(left_side, at: [[20, f + 3.5], [-8, f + 3.5]], d: 4, depth: 7)
   right_holes = hole(right_side, at: [[-21.5, f + 3.5], [10, f + 3.5]], d: 4, depth: 7)
   // Shallow seats for four rubber feet.
-  foot_holes = hole(plate.bottom, at: grid(center: [-26.75, -12], count: [2, 2], step: [148, 74]), d: 14.2, depth: 0.8)
+  foot_holes = hole(plate.bottom, at: grid(center: [-26.75, -9], count: [2, 2], step: [148, 68]), d: 14.2, depth: 0.8)
   frame foot_seats = axis(foot_holes, at: plate.bottom)
   frame mount_seats = axis(mount_holes, at: plate.bottom)
-  frame rack_seats = axis(rack_holes, at: plate.bottom)
+  frame manifold_seat = axis(manifold_hole, at: plate.bottom)
   frame board_seats = axis(board_holes, at: bosses.end)
   frame print_bed = place(plate.bottom, at: [0, 0])
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

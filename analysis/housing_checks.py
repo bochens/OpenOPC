@@ -14,7 +14,7 @@ RHO, MU, GAMMA_P = 1.2, 1.81e-5, 1.4 * 101325
 # --- Pump pulses ------------------------------------------------------------------------------
 # Air behaves like an electrical circuit here: filters and valves resist flow, volumes store air,
 # and air in a narrow tube has inertia.
-FILTER = 1.4e3 / 3e-6 / 2      # Pa s/m3, two 25 mm filters side by side: each 1.4 kPa at 3 cm3/s
+FILTER = 10.3e3 / 141.6e-6     # Pa s/m3, DIF-MN50: maker gives 0.3 SCFM at 1.5 psi, taken as proportional
 SAMPLE, CLEAN = 1e-6, 2e-6     # m3/s
 # Thomas G 6/01-K-LCL: a straight line from 2.0 L/min at no load to nothing at 60 mbar.
 PUMP_FREE, PUMP_STALL = 2.0e-3 / 60, 6000.0
@@ -81,7 +81,7 @@ def chamber_suction():
 # --- Heat -------------------------------------------------------------------------------------
 def box_rise(watts, h_in=7.0, h_out=9.0):
     """Air temperature rise inside the closed cover, K. h counts convection and radiation, W/m2K."""
-    w, d, tall, wall, k = 0.1765, 0.094, 0.083, 0.003, 0.2
+    w, d, tall, wall, k = 0.1765, 0.088, 0.083, 0.003, 0.2
     area = 2 * w * d + 2 * (w + d) * tall
     return watts * (1 / h_in + wall / k + 1 / h_out) / area
 
@@ -108,13 +108,13 @@ def strip_path(width=7e-3, thick=1e-3, along=0.024, plate=23e-4, k=200, h=8.0):
 
 if __name__ == "__main__":
     pressure, moved, speed = pump_point()
-    print("1. Pump: %.0f mbar across it with two filters on each side (limit for long running 25), %.0f%% of full speed" % (pressure / 100, 100 * speed))
+    print("1. Pump: %.0f mbar across it with one DIF-MN50 on each side (limit for long running 25), %.0f%% of full speed" % (pressure / 100, 100 * speed))
     print("   Pulses: swing of the air through the laser, percent of its mean (sample tube alone in brackets)")
     rates = (25, 50, 100, 200)
     print("   %-44s" % "swing of the air the vanes move" + "".join("%16s" % ("%d a second" % f) for f in rates))
     for swing in (0.05, 0.1, 0.2):
-        for room in (3, 25):
-            row = "   %-44s" % ("%.0f%%, %s" % (100 * swing, "as designed" if room == 3 else "with a 25 cm3 bottle on each side"))
+        for room in (3, 30):
+            row = "   %-44s" % ("%.0f%%, %s" % (100 * swing, "as designed" if room == 3 else "with a 30 cm3 bottle on each side"))
             print(row + "".join("%9.1f (%4.1f)" % tuple(100 * x for x in ripple(f, swing * moved, room)) for f in rates))
     print("   The maker calls the pump pulsation free and gives no pulse rate, so both must be measured.")
 
