@@ -11,6 +11,7 @@ pump, flow meter, circuit boards, hoses, cables and housing.
   `main.asm.txt` holds the assembly and its adjustable distances
 - `tools/`: printed tools, and the scripts that move the adjusters and put the instrument together in the 3D model.
   Their output is in `tools/results/`
+- `hose_fitting.step`: the hose fitting with its tube, sleeve and screws, which takes the funnel's place
 - `interface.md`: dimensions shared with the circuit boards
 
 The origin is where the air jet crosses the laser light. Light travels along +X, the
@@ -55,7 +56,8 @@ plastic lets red laser light through.
 | Laser sleeve | FDM, PETG | either end | none |
 | Beam trap | FDM, PETG | cap | none |
 | Laser monitor cap | FDM, PETG, solid | flat top | none |
-| Inlet funnel | FDM, black TPU, 0.1 mm layers, solid | top | none |
+| Inlet funnel, for open air | FDM, black TPU, 0.1 mm layers, solid | top | none |
+| Hose fitting, for tubing | SLA, black resin | tilted, supports off the inner barb and the cone | from the slicer |
 | Focus wheel | SLA, black resin | flat | none |
 | Inlet nozzle | SLA, black resin | tilted, supports off the tip and O-ring groove | from the slicer |
 | Outlet elbow | SLA, black resin | same | from the slicer |
@@ -68,11 +70,11 @@ under the manifold M3. Wash the inside of the air bottle well through its open b
 
 ## Assembly
 
-There are 14 printed parts, plus printed tools. Hardware:
+There are 15 printed parts, plus printed tools. Hardware:
 
 | Item | Count | Where |
 | --- | --- | --- |
-| M3 x 8 screw | 17 | nozzle 2, outlet 2, block to base 4, cover 4, manifold 1, clean air screw on the manifold 1, and 3 for the camera cap while focusing |
+| M3 x 8 screw | 19 | nozzle 2, outlet 2, block to base 4, cover 4, hose fitting 2 (never longer ones, because the holes end in a thin floor), manifold 1, clean air screw on the manifold 1, and 3 for the camera cap while focusing |
 | M3 x 16 screw | 4 | mirror cell, to adjust it |
 | O-ring, 3 x 2 mm, rubber of 50 to 70 Shore A | 12 | stacks of three round those screws, between the cell and the block |
 | M3 x 5 screw | 4 | main board |
@@ -83,7 +85,7 @@ There are 14 printed parts, plus printed tools. Hardware:
 | M4 x 15 spring plunger with a plastic bolt (such as Ganter GN 616) | 2 | opposite the slanted screws, to push back |
 | M3 x 3 set screw | 2 | in the sides of the laser sleeve, to grip the laser |
 | O-ring | 4 | 15 x 1.5 detector board, 15 x 2 lens tube, two 8 x 1.5 nozzle and outlet |
-| Heat-set insert | 20 | block 12 M3 and 4 M2.5, base 4 M3 |
+| Heat-set insert | 22 | block 12 M3 and 4 M2.5, base 4 M3, cover 2 M3 beside the air inlet, pressed in from outside |
 | Black glass, 12.5 mm round x 2.9 mm, Schott NG9 (Edmund 16-657) | 1 | beam trap, in a slot 3.85 mm wide |
 | Aluminium strip, 13 x 6.8 x 1 mm | 1 | beam trap, behind the glass |
 | Aluminium plate, 30 x 30 x 1 mm | 1 | inside the cover's right wall |
@@ -105,6 +107,7 @@ Hoses. Cut them to these lengths:
 | same | 27 | manifold, upper right barb | flow sensor, port marked high |
 | same | 13.3 | manifold, barb that points to the front | nozzle's side barb |
 | same | 15 | manifold, lower right barb | flow tube |
+| same | 6.5 | hose fitting, barb inside | slides over the steel inlet tube |
 | Flow tube: polyurethane, 1/8 inch outside, 0.066 inch bore | 600 | the 15 mm hose | open end inside the box |
 
 The flow tube is polyurethane because a PTFE tube of this size needs a bend radius of about 17.5 mm, and the coil has 16.5 mm.
@@ -145,7 +148,8 @@ Do steps 1 to 6 with no laser connected.
 5. Mirror: the mirror may be 24.5 to 25.5 mm across and its pocket is 25.7 mm, so centre it by eye. Then glue it into its cell with three dots of silicone at its edge. Lay the two sponge rings in the block's groove. Put three
    small O-rings on each of the four 16 mm screws, in the pockets at the corners of the cell, and screw the cell to the block. Turn all four screws until the gap to the block is the same at every corner, about 1.3 mm (use a feeler gauge). While adjusting later, keep every corner between 0.8 and 1.8 mm.
    Fit the detector board, nozzle and outlet with their O-rings. The outlet's barb points to the laser end. Slide the 17.4 mm steel tube into the nozzle until 4.9 mm shows above it (use a caliper), and seal it with epoxy all the way round. Air that leaks in there goes straight into the sample.
-   Clamp the ground wire to the bare steel just above the nozzle.
+   Before the epoxy sets, wrap the bare end of the ground wire tightly twice round the steel tube just above the nozzle, and lay the wire in the groove in the nozzle's top.
+   It must not stand higher than the nozzle, or the cover presses on it. Check with a meter that the tube and the wire's ring are connected.
 6. Base: fit the trap switch and the front cover switch to the front post, and the other cover switch to the rear post, with their cables soldered on. Lower the block straight down and screw it on from below. Then fit
    the main board. Clamp the ring of the inlet's ground wire under the board screw nearest DETECTOR. The front cover switch plugs into COVER FRONT (J5) and the rear one into COVER REAR (J10), never the other
    way round. The cables of the trap switch and the front cover switch share a post, so put each in its own sleeve and tie each to its own pair of holes in the tab beside the post, one low and one high.
@@ -168,6 +172,7 @@ Do steps 1 to 6 with no laser connected.
 13. Check all three switches once more, as in step 7, because work on the pump and tubes can knock a switch or trap a cable.
 14. In a dark room, hold a bright torch against the rim of the printed funnel. If light shines through the plastic, print it again, solid or in a darker plastic. Then lower the
     cover and push the funnel into the hole on top until it snaps under the cover's wall and lies flat. It slides over the end of the steel tube.
+    To use tubing, fit the hose fitting instead (see Connecting a hose).
 15. Fit jumper JP1 for full laser power only after section 6 of the [safety checklist](../../SAFETY.md) has passed with every part in place, and
     the cooling plate is glued in. Unplug USB first, lift the cover, and use long tweezers from above. Then close the cover and go on with section 7.
 
@@ -306,8 +311,8 @@ Share of each size that gets in, by calculation:
 | 5 | 97% | 95% | 93% | 75% | 4% |
 | 10 | 98% | 95% | 91% | 63% | 0% |
 
-These numbers assume that the wind blows smoothly along a flat top. The front edge of the box can make the air swirl over the inlet,
-and that hasn't been calculated yet, so the real share in wind may be lower.
+These numbers are for smooth wind along a flat top. On the real box the wind lifts off at the front edge and swirls over the inlet,
+which could not be calculated reliably. It needs a test with a fan and smoke.
 
 - Rain falls straight into the funnel, so use the instrument under a roof or in a sheltered place.
 - Set the clean air to 1.5 to 2 cm3/s with the manifold screw.
@@ -315,18 +320,37 @@ and that hasn't been calculated yet, so the real share in wind may be lower.
   Don't use a wider bore with the funnel, because it lets more laser light out.
 - Keep the inlet facing up. In a level 3.2 mm tube, 10 cm loses about 9% at 3 um, 23% at 5 um and 74% at 10 um.
 
-**To connect a hose,** print the inlet collar (`collar.part.txt`) instead of the funnel and cut the steel tube 40 mm long, so that it sticks out by 19 mm.
-Never use the funnel and the 40 mm tube together.
-Push a soft hose of 3.2 mm bore over it, best of carbon-filled conductive silicone. Avoid PTFE and PVC, which hold charge.
-Conductive silicone gives off siloxane vapour that can coat particles, so keep it short. `light/analysis/particle_loss.py` estimates the loss where the hose narrows to the tube:
+### Connecting a hose
 
-| Size (um) | Lost with the earlier 0.84 mm needle | Lost with a hose on the steel tube |
+![The funnel and the hose fitting, from outside and cut through the middle](../images/openopc-light-inlets.png)
+
+The funnel and the hose fitting swap from outside, with the cover on.
+
+1. Unplug USB. The open hole is 16 mm wide, and a screw that falls through it could touch the electronics.
+   If one does fall in, leave USB unplugged, open the cover and take it out.
+2. Lift the funnel out with a fingernail in the hollow behind it.
+3. Push the fitting down over the steel tube, with its soft sleeve inside, and hold it with two M3 x 8 screws. Never use longer ones.
+4. Push your hose onto the 1/4 inch steel tube, or join it with a standard union for 1/4 inch tube. A soft hose of 4.8 mm (3/16 inch) bore
+   stretches over it and holds by itself. A hose of 1/4 inch bore needs a clamp.
+5. Plug USB in again only when the fitting or the funnel is fully seated.
+
+To make the fitting, cut 24 mm of 1/4 inch stainless tube with a 4.93 mm bore, deburr it and glue it into the socket with epoxy.
+Push a 6.5 mm piece of the 3 mm silicone hose onto the barb inside. All its parts are in `hose_fitting.step`.
+
+- Use black, carbon-filled conductive silicone hose. PTFE and PVC hold charge, which pulls particles to the wall. Conductive silicone gives off
+  siloxane vapour that can coat particles, so keep it short. The 1/4 inch tube sits in plastic and has no ground wire, so ground the other end of the conductive hose.
+- Never blow pressurised air into the inlet. Let a calibration source overflow through a tee, so that the hose stays at room pressure.
+- Keep the hose short and upright. Light draws only 1 cm3/s, so large particles have time to settle in it. For a long line, pull more air through it with a separate pump and sample from a tee.
+
+Share lost, by calculation (`light/analysis/particle_loss.py`):
+
+| Size (um) | In the fitting and steel tube | In each 10 cm of level hose, 4.8 mm bore |
 | --- | --- | --- |
-| 0.3 | 0.2% | 0.2% |
-| 1 | 0.3% | 0.1% |
-| 3 | 1 to 3% | under 1% |
-| 5 | 5 to 10% | 1 to 2% |
-| 10 | 21 to 38% | 5 to 10% |
+| 0.3 | 0.1% | 0.2% |
+| 1 | under 0.1% | 2% |
+| 3 | 0.2% | 13% |
+| 5 | 0.5% | 33% |
+| 10 | 1 to 3% | 95% |
 
 ## Checked so far
 
@@ -337,11 +361,11 @@ Everything here was checked in the 3D model or by calculation. Nothing was built
 | Parts overlap at the drawn position | Passed. None, with all hoses, cables and screws in place | |
 | Mirror screws, one turn in and out, 13 settings | Passed. Nearest part 0.18 mm away, screws 0.27 mm clear of their holes | `tools/mirror_motion.py` |
 | Focus wheel, one turn each way | Passed. The key swings 38 degrees and needs 30 | `tools/focus_motion.py` |
-| Laser safety, on paper | Passed for this housing. By calculation less than 1 uW comes out anywhere except up the air inlet | [safety checklist](../../SAFETY.md) |
+| Laser safety, on paper | Passed for this housing, with the funnel and with the hose fitting. By calculation less than 1 uW comes out anywhere except up the air inlet | [safety checklist](../../SAFETY.md) |
 | Laser tilted 1 degree in 8 directions | Passed. Nearest part 0.16 mm away | `tools/laser_aim_motion.py` |
 | Can the screws make up for printing errors? | 94.5% of 2000 calculated builds stay within the tested travel. The others need the mirror centred again | `light/analysis/alignment_budget.py` |
-| Put together in the order above, 33 steps | Passed. Every part has a clear path. Only the funnel's soft lip has to bend, by 0.3 mm. A straight key reaches every screw at its step | `tools/assembly_test.py` |
-| Sizes off by up to 0.2 mm for printed and 0.1 mm for bought parts | 20 of 920 close pairs could touch. Most rest on each other anyway. The sleeve, lens tube, laser and trap glass could get tight, so try them early and sand if needed | `tools/tolerance_test.py` |
+| Put together in the order above, 33 steps, or 34 with the hose fitting | Passed. Every part has a clear path. Only the funnel's soft lip has to bend, by 0.3 mm. A straight key reaches every screw at its step | `tools/assembly_test.py`, and `checks/mechanical.py light` and `light_hose` |
+| Sizes off by up to 0.2 mm for printed and 0.1 mm for bought parts | 20 of 921 close pairs could touch, and the same 20 with the hose fitting. Most rest on each other anyway. The sleeve, lens tube, laser and trap glass could get tight, so try them early and sand if needed | `tools/tolerance_test.py` |
 | Openings in the air path wider than 0.2 mm | Passed. None in the light chamber, manifold, filters, pump or hoses | 3D air calculation, not in this folder yet |
 | Pressure the pump must make | Passed. 5.1 mbar at 17% of its speed. The filters can get 5.6 times as tight before the pump reaches its limit of 25 mbar | same |
 | Air stream at the light | Passed. 0.75 mm wide, less than 0.01 mm off centre | same |
@@ -352,6 +376,8 @@ Everything here was checked in the 3D model or by calculation. Nothing was built
 | Plugs pulled with the cover off | Passed, with at least 3.7 mm of room. Cut the laser cable's tie before pulling its plug | |
 | O-rings squeezed when parts sit to one side and holes are printed 0.1 mm too large | Passed after a change. The first rings of the lens tube, nozzle and outlet would have left a gap, so they are thicker or larger now | `tools/parts_loads.py` |
 | Springs, hose bends, barbs, posts, tabs and the funnel's snap lip | Passed. The funnel goes in with about 28 N, a firm thumb. A 10 cm drop can still make the laser jump off its aiming screws and back, so check its aim after a drop | same |
+| Pull on the hose: 50 N up, or 30 N sideways | Passed for a normal print. The fitting could take 2.4 times as much and moves at most 0.7 mm. A badly printed cover could crack at these sideways loads, so don't carry the box by its hose | [pull_test.txt](tools/results/pull_test.txt) |
+| Light coming up the air inlet | Up to 0.6 mW with the funnel, with the hose fitting and no hose, or with neither, in the worst fault. The limit for a blink is 1 mW | `light/analysis/inlet_light.py` |
 | Air drawn in from wind | Passed on a flat top with the funnel: at 2 m/s it takes in 79%, 78%, 75% and 63% of 1, 3, 5 and 10 um particles. The upright tube failed with 47%, 23%, 4% and 0% | 3D air calculation, not in this folder yet |
 | Black glass in the beam trap | Passed. At most 0.03 mW of a 120 mW beam gets through. The plastic round the glass reaches about 48 C in a 25 C room, and 61 C with the pump at full load and the worst board fault. PETG starts to soften near 70 C, so with both of those at once the warmest room is about 34 C | `light/analysis/trap_heat.py` |
 | Light from the mirror that reaches the photodiode | 84% when aligned. The nozzles block the rest | `light/analysis/nozzle_shadow.py` |

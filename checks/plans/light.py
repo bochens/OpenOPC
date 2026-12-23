@@ -44,7 +44,7 @@ UP, DOWN = 2**-.5, -(2**-.5)
 STEPS = [
     ("cover screws, left", [screw(10), screw(11)], [(-X, 30)], -X, ["Base"]),
     ("cover screws, right", [screw(12), screw(13)], [(X, 30)], X, ["Base"]),
-    ("inlet funnel", ["Inlet funnel"], [(Z, 40)], None, []),
+    ("inlet funnel, whose soft lip bends past the cover", ["Inlet funnel"], [(Z, 40)], None, ["Cover"]),
     ("cover, with its plate and pad", ["Cover", "Metal plate on the cover", "Focus slot pad"], [(Z, 110)], None, []),
     ("clean air screw", [screw(32)], [(Z, 30)], Z, ["Air manifold"]),
     ("flow sensor", ["Pressure sensor SDP810"], [(Z, 60)], None, []),

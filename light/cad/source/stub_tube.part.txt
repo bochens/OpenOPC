@@ -1,0 +1,12 @@
+partdown 2
+part "Hose tube, 1/4 inch steel" {
+  material "304 stainless"
+  color "#b9c0c7"
+  // Straight steel tube, 6.35 mm outside and 4.93 mm (0.194 inch) bore, as sold in hardware shops. Glued into the hose fitting.
+  made by saw
+  param end_z: length = 51.5 in 50..56 "Lower end above the beam"
+  param length: length = 24 in 20..80 "Length"
+  sketch ring_plan on xy(end_z) { ring = circle(d: 6.35) - circle(d: 4.93) }
+  tube_body = extrude(ring_plan, length)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

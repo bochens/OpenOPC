@@ -6,7 +6,7 @@
   0.02 mm, errors up to 0.20: Concave mirror, 25 mm and Mirror cell at [10.5, 14.3, 0.0]
   0.05 mm, errors up to 0.20: Laser monitor photodiode and Optics block at [29.8, -2.1, 10.0]
   0.05 mm, errors up to 0.10: Laser cooling strip and Laser temperature sensor at [-104.5, -9.0, -6.5]
-  0.06 mm, errors up to 0.20: Inlet nozzle and Sample tube, 1/8 inch steel at [-1.6, -0.3, 25.5]
+  0.06 mm, errors up to 0.20: Inlet nozzle and Sample tube, 1/8 inch steel at [-1.6, -0.0, 34.8]
   0.07 mm, errors up to 0.20: Base and Inline filter at [-57.5, 20.4, 20.3]
   0.07 mm, errors up to 0.10: Laser cooling strip and Laser module, 658 nm at [-91.0, 0.4, -6.0]
   0.10 mm, errors up to 0.20: Base and Pressure sensor SDP810 at [36.1, 25.1, 14.0]

@@ -156,7 +156,11 @@ def steps(m):
     yield "Coiled flow tube", m.find("Flow tube"), [[0, 0, 60]], "both"
     yield "Flow sensor", m.find("Pressure sensor SDP810"), [[0, 0, 50]], "both"
     yield "Cover, with its plate", m.find("Cover") + m.find("Metal plate on the cover"), [[0, 0, 110]], "both"
-    yield "Inlet funnel", m.find("Inlet funnel"), [[0, 0, 40]], "both"
+    if any(p["name"] == "Inlet funnel" for p in m.parts):
+        yield "Inlet funnel", m.find("Inlet funnel"), [[0, 0, 40]], "both"
+    else:
+        yield "Hose fitting with its steel tube", m.find("Hose fitting") + m.find("Hose tube, 1/4 inch steel"), [[0, 0, 60]], "both"
+        yield "Hose fitting screws", screws(lambda c: abs(abs(c[0]) - 11.8) < 1 and c[2] > 42), [[0, 0, 40]], "both"
     yield "Cover screws", screws(lambda c: abs(c[2] + 34.5) < 1 and (c[0] < -105 or c[0] > 55)), "cover", "both"
 
 
@@ -224,8 +228,8 @@ def main(path, out=None):
             block = block + [p for p in parts if p not in block]
         elif where == "base" or label.startswith("Optics block") is False:
             base = base + [p for p in parts if p not in base]
-    # What can still be reached at the end, with only the cover and the funnel off?
-    late = ("Cover", "Metal plate on the cover", "Inlet funnel")
+    # What can still be reached at the end, with only the cover and the inlet part off?
+    late = ("Cover", "Metal plate on the cover", "Inlet funnel", "Hose fitting", "Hose tube, 1/4 inch steel")
     inside, open_box = [p for p in m.parts if p["name"] not in late + SOFT], []
     names = {"Aiming screw": lambda c: c[0] < -80 and c[2] > 5 and abs(c[1]) > 5, "Laser clamp screw": lambda c: c[2] > 5 and -70 < c[0] < -60}
     wanted = [(n, p) for n, test in names.items() for p in m.find("Set screw", test)]

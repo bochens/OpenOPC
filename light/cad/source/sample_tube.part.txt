@@ -2,7 +2,7 @@ partdown 2
 part "Sample tube, 1/8 inch steel" {
   material "304 stainless"
   color "#b9c0c7"
-  // Straight, grounded steel, 3.18 mm outside and 1.75 mm (0.069 inch) bore, as sold in hardware shops. Cut square and deburr. It ends under the inlet funnel. With the inlet collar, for a hose, it is 40 long instead.
+  // Straight, grounded steel, 3.18 mm outside and 1.75 mm (0.069 inch) bore, as sold in hardware shops. Cut square and deburr. It ends under the inlet funnel or inside the hose fitting.
   made by saw
   param end_z: length = 24 in 23..26 "Lower end above the beam"
   param length: length = 17.4 in 17..80 "Length"

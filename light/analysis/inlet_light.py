@@ -2,7 +2,7 @@
 
 Calculated, not measured. Random rays leave a small white surface that lies in the beam and
 faces straight up, which is the worst direction. They are followed up the nozzle and
-the steel tube and the funnel. Walls are treated as perfectly smooth, so each bounce follows the Fresnel
+the steel tube and the part above it. Walls are treated as perfectly smooth, so each bounce follows the Fresnel
 law. Real walls are rougher and let less light through. Needs numpy.
 """
 import numpy as np
@@ -13,7 +13,10 @@ FAULT = 160.0   # mW, estimate for the worst single fault on main board r6
 NOZZLE = [(2.5, 12, 0.85, 0.85, "plastic"), (12, 24, 0.85, 3.4, "plastic")]
 INLETS = {
     "short steel tube and funnel": NOZZLE + [(24, 41.6, 0.875, 0.875, "steel"), (41.6, 45.8, 0.875, 3.9, "plastic")],
-    "40 mm steel tube, for a hose": NOZZLE + [(24, 64, 0.875, 0.875, "steel")],
+    "short steel tube and hose fitting, with no hose on it": NOZZLE + [
+        (24, 41.4, 0.875, 0.875, "steel"), (41.4, 44.5, 0.875, 0.875, "plastic"),
+        (44.5, 51.5, 0.875, 2.465, "plastic"), (51.5, 75.5, 2.465, 2.465, "steel")],
+    "short steel tube alone, with neither part fitted": NOZZLE + [(24, 41.4, 0.875, 0.875, "steel")],
 }
 INDEX = {"plastic": 1.55, "steel": 2.9 + 4.0j}   # refractive index near 658 nm, rough values
 

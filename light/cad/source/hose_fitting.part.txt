@@ -1,0 +1,28 @@
+partdown 2
+part "Hose fitting" {
+  material "Black resin" (density: 0.00118 g/mm3)
+  color "#1b1c1f"
+  // why: resin printing gives the smooth cone and the thin spigot. Use black, because pale resin lets red laser light through.
+  made by print(process: "SLA")
+  // Takes the place of the inlet funnel when the air comes through a hose. It is changed from outside, with the box closed.
+  // Two M3 screws hold it to the cover, so a pull on the hose goes into the cover and not into the optics.
+  // A short piece of soft hose on the spigot inside pushes over the end of the steel inlet tube and seals there.
+  param tube_end: length = 41.4 in 41..42.5 "End of the steel inlet tube above the beam"
+  param seat_z: length = 44.6 in 40..70 "Seat in the cover above the beam"
+  param shoulder_z: length = 51.5 in 50..56 "Lower end of the 1/4 inch tube"
+  param socket: length = 8 in 6..12 "Depth of the 1/4 inch tube in the fitting"
+  sketch half on xz { half = polygon([[0, 38.6], [4.3, 38.6], [4.3, 42.3], [7.5, 42.3], [7.5, seat_z], [14.8, seat_z], [14.8, seat_z + 3.5], [6.6, seat_z + 3.5], [5.6, seat_z + 4.5], [5.6, shoulder_z + socket - 0.6], [5, shoulder_z + socket], [0, shoulder_z + socket]]) }
+  body = revolve(half, axis: y)
+  // Room for the soft hose, with the barbed spigot in its middle.
+  sketch room_half on xz { half = polygon([[0, 38], [2.9, 38], [2.9, 45.2], [1.6, 45.2], [1.6, 43.2], [1.85, 42.8], [1.6, 41.7], [0, 41.7]]) }
+  hose_room = cut(room_half, axis: y)
+  // Seat for the 1/4 inch steel tube, then a smooth cone down to the bore of the inlet tube.
+  sketch bore_half on xz { half = polygon([[0, 41], [0.875, 41], [0.875, 44.5], [2.465, shoulder_z], [3.23, shoulder_z], [3.23, shoulder_z + socket + 1], [0, shoulder_z + socket + 1]]) }
+  bore = cut(bore_half, axis: y)
+  sketch seats on xy(seat_z + 3.5) { points = repeat(circle(d: 4), at: [[-11.8, 0], [11.8, 0]]) }
+  screw_holes = cut(seats, depth: 4)
+  frame head_1 = place(origin: [-11.8, 0, seat_z + 3.5], z: [0, 0, 1], x: [1, 0, 0])
+  frame head_2 = place(origin: [11.8, 0, seat_z + 3.5], z: [0, 0, 1], x: [1, 0, 0])
+  frame hose_end = place(origin: [0, 0, 38.7], z: [1, 0, 0], x: [0, 0, 1])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -91,7 +91,8 @@ don't count.
 ## 4. Housing, laser unplugged
 
 - [ ] All printed parts round the light are black. In a dark room, a bright torch
-      held against the inside of each one shows no glow, also through the inlet funnel.
+      held against the inside of each one shows no glow, also through the inlet funnel
+      and the hose fitting.
 - [ ] The beam trap has its black glass and aluminium strip. Both are glued, and
       nothing moves when I shake it.
 - [ ] The trap is glued into the block and I can't pull it out.
@@ -268,6 +269,9 @@ rough check and doesn't replace this measurement.
 - [ ] I never tape or hold down a cover switch with the laser connected.
 - [ ] I never look down the air inlet or put anything into it while USB is
       plugged in.
+- [ ] I unplug USB before I swap the inlet funnel and the hose fitting. I plug in
+      again only when one of them is fully seated. If a screw falls in, I leave
+      USB unplugged, open the cover and take it out.
 - [ ] I unplug the laser cable (J6), with the power off, before I use the BOOT
       button.
 - [ ] I keep it where children and visitors can't open it.
