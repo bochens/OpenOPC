@@ -120,6 +120,15 @@ This holds from 0.75 to 1.3 times the design air speed.
 Everything below was tested on drawings, circuit files and code. The versions are STEP file `4f02812a7b53` and main board
 `0e5051a8` (the first digits of each file's SHA-256). The laser safety check on paper belongs to these two. Change either, and it has to be done again.
 
+![Left, a cut through the air jet coloured by speed. Right, the speed across the jet at the laser](images/airflow.png)
+
+The air in the 3D flow model, cut across the laser. The jet from the slot stays narrow until the catch cup below takes it in. The grey band holds the middle
+90% of the particles.
+
+![Share of particles that get into the inlet against their size, in still air and in wind](images/inlet.png)
+
+The funnel inlet in the same model, in still air and with wind along the top. Sizes are for particles as dense as water.
+
 | Test | Result | Main number | Script |
 | --- | --- | --- | --- |
 | Parts cut into each other, with both circuit boards from KiCad and a memory card in its slot | passed | none of 77 | [`checks/mechanical.py`](../checks/) |
