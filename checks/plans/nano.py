@@ -13,11 +13,11 @@ STEPS = [
     ("foam seal", ["Foam seal"], [(Z, 10)], None, []),
     ("lid", ["Lid"], [(Y, 20)], None, []),
     ("circuit board", ["pcb", "Board switch", "Board switch 2", "Photodiode BPW34S"], [(Y, 20)], None, []),
-    ("light path cover", ["Light path cover"], [(Y, 20)], None, []),
+    ("light path cover, with the silicone under it", ["Light path cover", "Silicone under the light path cover"], [(Y, 20)], None, []),
     ("black plate in the light trap", ["Black trap plate"], [(Y, 20)], None, []),
     ("fan and its foam", ["Fan", "Fan foam"], [(Y, 20)], None, []),
     ("laser in its holder", ["Laser in its holder"], [(Y, 20)], None, []),
-    ("glass rod", ["Glass rod"], [(Y, 20)], None, []),
+    ("glass rod, with the silicone around it", ["Glass rod", "Silicone around the glass rod"], [(Y, 20)], None, []),
     ("nozzle", ["Brass nozzle, 0.6 mm"], [(Y, 20)], None, []),
 ]
 KEEP_AFTER = ""

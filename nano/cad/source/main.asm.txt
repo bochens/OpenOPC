@@ -2,6 +2,8 @@ partdown 2
 assembly "OpenOPC Nano" {
   // The origin is where the air jet crosses the light. Light goes +X, air flows down, the circuit board is at +Y.
   use base = part("base.part")
+  use rod_seal = part("rod_seal.part")
+  use cover_seal = part("cover_seal.part")
   use trap_plate = part("trap_plate.part")
   use switch_2 = part("switch_2.part")
   use cover = part("cover.part")
@@ -32,6 +34,8 @@ assembly "OpenOPC Nano" {
   frame screw_at_4 = place(origin: [7.8, 7.6, -6.2], z: [0, 1, 0], x: [1, 0, 0])
   frame insert_at_4 = place(origin: [7.8, -4.4, -6.2], z: [0, -1, 0], x: [1, 0, 0])
   joint j_base = fixed(world, base.o, same_way: true)
+  joint j_rod_seal = fixed(world, rod_seal.o, same_way: true)
+  joint j_cover_seal = fixed(world, cover_seal.o, same_way: true)
   joint j_trap_plate = fixed(world, trap_plate.o, same_way: true)
   joint j_switch_2 = fixed(world, switch_2.o, same_way: true)
   joint j_cover = fixed(world, cover.o, same_way: true)

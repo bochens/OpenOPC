@@ -6,6 +6,7 @@ finished board. Adapted from ../../../electronics/analysis/laser_faults.py. Need
   kicad-cli sch export netlist -o nano-board.net ../nano-board.kicad_sch
   python3 laser_faults.py nano-board.net laser_bridges.json
   python3 laser_faults.py nano-board.net laser_bridges.json pairs      (every two faults together, about 10 minutes)
+  python3 laser_faults.py nano-board.net laser_bridges.json R36=3.0k   (with R36 fitted: the highest current limit allowed, 33 mA)
 Generic part models: this shows logic and currents, not fine detail or damage to parts.
 """
 import itertools
@@ -68,14 +69,15 @@ def node(name):
     return '0' if name == 'GND' else 'n_' + re.sub(r'\W', '_', name).strip('_')
 
 
-def load(path):
+def load(path, fitted):
+    """Parts and nets of the laser page. fitted: values of parts that the schematic leaves out, such as R36."""
     n = parse(open(path).read())
     parts, empty = {}, set()
     for c in every(one(n, 'components'), 'comp'):
         if 'aser' in one(one(c, 'sheetpath'), 'names')[1]:
             r = one(c, 'ref')[1]
-            parts[r] = [one(c, 'value')[1], {}]
-            if any(one(p, 'name')[1] == 'dnp' for p in every(c, 'property')):
+            parts[r] = [fitted.get(r, one(c, 'value')[1]), {}]
+            if r not in fitted and any(one(p, 'name')[1] == 'dnp' for p in every(c, 'property')):
                 empty.add(r)
     for t in every(one(n, 'nets'), 'net'):
         for q in every(t, 'node'):
@@ -207,7 +209,8 @@ def faults(parts):
 
 
 def main():
-    parts = load(sys.argv[1])
+    fitted = dict(a.split('=') for a in sys.argv[3:] if '=' in a)
+    parts = load(sys.argv[1], fitted)
     bridges = [('bridge', b) for b in json.load(open(sys.argv[2]))] if len(sys.argv) > 2 else []
     pins = [('pin', n) for n in ('COVER_OK', 'COVER_MID', 'COVER_MID2', 'LASER_IMON')] + [('pins', 'all high')]
     todo = [('none', '')] + list(faults(parts)) + bridges + pins
@@ -216,7 +219,7 @@ def main():
         got = list(ex.map(current, jobs))
     table = {f: dict(zip(ALL, got[i * len(ALL):])) for i, f in enumerate(todo)}
     show = lambda r: 'no answer' if r is None else f'{r[0]:.2f} ({r[1]:.2f})'
-    print(f'{len(parts)} parts, {len(todo) - 1} single faults, {len(bridges)} of them solder bridges or flaws between copper closer than 0.35 mm.')
+    print(f'{len(parts)} parts, {len(todo) - 1} single faults, {len(bridges)} of them solder bridges or flaws between copper closer than 0.35 mm.' + ''.join(f' {k} is {v}.' for k, v in fitted.items()))
     print('Laser current in mA: final value (highest value). The diode emits laser light above about 20 mA.\n')
     print('Nothing broken: ' + ', '.join(f'{s} {show(r)}' for s, r in table[('none', '')].items() if s in STATES))
     bad = 0

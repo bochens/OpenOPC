@@ -35,6 +35,7 @@ air through one face, has one 8-pin plug for power and data, and is held by four
 | Air moved | about 25 cm³ a second. Only about 0.35 cm³ a second goes through the light and is measured |
 | Screws | M2, up to 3.5 mm deep in the module |
 | Heat | about 1 W. The laser runs 12 °C above the air around the module, 21 °C at worst. It must stay below 60 °C |
+| Air around the module | up to 35 °C with a typical laser. In warmer air the laser gives less light, and the smallest particles are missed |
 
 Don't put a filter or fine mesh over the openings, and keep strong air streams off them.
 
@@ -84,6 +85,28 @@ Traced laser rays (red) through the drawn parts. The orange ones are cut off by 
 The routed board, 39.8 x 30.2 mm with four copper layers. The photodiode and the two lid switches go on the left side; these renders leave
 their pads bare.
 
+### Sealing the light path
+
+Air that leaks in beside the light slows the jet, so two seams need black silicone. The air calculation asks for this: a gap of only
+0.1 mm, 10 mm long, would let in a third as much air as the nozzle does.
+
+1. **Glass rod.** Put silicone into the bottom corners of its seat, press the rod in, and close both ends and the corners on top.
+   Keep the middle of the glass clean, where the light goes through.
+2. **Light path cover.** Spread a thin film, about 0.1 mm, on the ledge around the light path, set the cover on it and press it down
+   until the silicone has set. Keep the film out of the light path. The cover can be cut free later with a thin blade.
+
+### Setting the laser's brightness
+
+A laser diode needs more current when it is warm. At a fixed current, the light would fall from 5 mW to about 1 mW in a room at 35 °C.
+So the firmware has to hold the light steady with the photodiode inside the laser's own can, and the current limit on the board must
+leave room for that. The limit is set by R35 and R36:
+
+1. With R36 empty the limit is 22 mA. Closed module, room at 20 to 25 °C: raise the current slowly and note where the can's photodiode
+   starts to rise. This is the threshold, about 18 mA.
+2. Threshold plus 5 mA gives about 5 mW, and 3.5 to 6 mW over the maker's limits. Its photodiode reading is the value to hold.
+3. Fit R36 so that the limit is 6 mA above that current, and never above 33 mA: 4.3 kohm gives 30 mA, 3.0 kohm gives 33 mA.
+   Don't use a diode with a threshold above 22 mA. It can't be held steady in warm air.
+
 ## What it should measure
 
 All sizes come from the [size test](../checks/sizing/) that every OpenOPC design uses. The input is
@@ -104,6 +127,8 @@ All sizes come from the [size test](../checks/sizing/) that every OpenOPC design
 - **Sizes near 0.5 µm.** Particles between 0.45 and 0.9 µm give nearly the same flash. Two sizes there must differ by a factor of
   1.63 to be told apart, and our own limit is 1.6. **This rule fails.** It is why there is no class edge between 0.45 and
   0.9 µm.
+- **An unpolarized laser.** The stray light was traced for a polarized laser, as these diodes are. If it isn't, there is 40% more stray
+  light, and in city air 22% too few particles are counted. The limit is 20%.
 - **Dark and moist particles.** Soot reads about half its size. Moist air makes particles harder to see, and up to 30% fewer
   are counted.
 - **Rare particles.** The sample is small. With one 5 µm particle per litre, it counts one about every 50 minutes.
@@ -121,23 +146,24 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | Parts cut into each other | passed | no two parts overlap | [`checks/mechanical.py`](../checks/) |
 | Fit with printing errors | passed | every part keeps 0.16 mm or more of room | `checks/mechanical.py` |
 | Taking it apart in order, screwdriver access | passed | 10 steps, 4 of 4 screws | `checks/mechanical.py` |
-| Thumb press, 30 N on lid and base | passed | 17 of 17.5 MPa allowed, bends 0.23 mm | same script, load changed to 30 N |
-| Thumb press, 50 N, as on the other instruments | **failed** | up to 31 MPa on the floor under the fan, 17.5 allowed. Bends 0.35 mm | `checks/mechanical.py` |
-| Walls and overhangs for printing | passed | thinner than 0.4 mm: 8 mm² at most in one place, limit 15 | `checks/mechanical.py` |
+| Thumb press, 50 N on lid and base | passed | 16.5 MPa, limit 17.5 (half the resin's strength), bends 0.21 mm | `checks/mechanical.py` |
+| Walls and overhangs for printing | passed | thinner than 0.4 mm: 7 mm² at most in one place, limit 10 | `checks/mechanical.py` |
 | Board lifted or tilted: does the laser go off first? | passed | after 0.49 mm, light could get out at 1.0 mm | `analysis/board_tilt.py` |
 | Rays through the drawn parts | passed | nothing touches an edge after the slit | `analysis/light_path.py` |
-| Stray light | passed | 0.05 µW on the photodiode, none found leaving | `analysis/stray_light.py` |
+| Stray light | passed | 0.05 µW on the photodiode, 0.12 µW if the black plate is dusty, none found leaving | `analysis/stray_light.py` |
 | 200 modules with printing and gluing errors | passed | 96% of them count 95% of 0.5 µm particles | `analysis/tolerance.py` |
-| Air jet in 3D | passed | 1.2 m/s at the light, 0.6 mm wide, centred | 3D flow model, not in the repository yet |
+| Air jet in 3D | passed on the shape before the last change, now being repeated | 1.2 m/s at the light, 0.6 mm wide, centred | 3D flow model, not in the repository yet |
 | Flashes through the real counting code | passed | 0 false counts in 60 s, 99.8% at 1000 per cm³ | `analysis/counting_test.py` |
 | Sizes | 5 of 6 rules passed | telling sizes apart near 0.5 µm fails | `analysis/sizing_nano.py` |
 | Board rules, schematic against board | passed | 0 open connections. One guard outline overlap accepted | KiCad 9 |
 | Amplifier and laser driver | passed | 81° margin against ringing, no overshoot | `electronics/analysis/` |
-| One fault at a time in the laser circuit | passed | 326 faults, at most 0.42 mA with the lid or loop open | `electronics/analysis/laser_faults.py` |
-| Two faults at once | see below | 383 of 52,975 pairs leave the laser on | the same, with `pairs` |
+| One fault at a time in the laser circuit | passed | 328 faults at the highest current limit, at most 0.62 mA with the lid or loop open | `electronics/analysis/laser_faults.py` |
+| Two faults at once | see below | 389 of 53,628 pairs leave the laser on | the same, with `pairs` |
 | Heat | passed | laser 21 °C above the air around it at worst | `analysis/heat.py` |
+| Laser light in warm air | passed for a typical diode | full 5 mW up to 35 °C. A weak diode: only up to 20 °C | `analysis/laser_warmth.py` |
+| Air leaks | failed, now being repeated | two seams leaked. Black silicone is now drawn in both | 3D flow model, not in the repository yet |
 
-Two faults at once can leave the laser on with the lid open. In 67 of those pairs one of the two faults could have been there
+Two faults at once can leave the laser on with the lid open. In 66 of those pairs one of the two faults could have been there
 unnoticed. The tests for builders below look for these hidden faults one at a time.
 
 **Only real hardware can show:** the focal length of the laser's lens (the seller gives none, 4 mm is assumed), how
@@ -148,7 +174,8 @@ the used air stays out of the inlet, and how long the laser lives in warm equipm
 
 These belong to a time when the firmware exists. They are written down now because they shaped the board. **Tests 1 and 2 have
 only been simulated.** Fit a 100 ohm resistor in place of the laser, between pads 1 and 2 of J3, and use a test program that
-holds the lines LASER_EN and LASER_SET high.
+holds the lines LASER_EN and LASER_SET high. **That test program may only ever run with the resistor fitted, never with the laser,**
+because it keeps both lines high while the lid is open.
 
 1. Lid open, 10 kohm from TP9 to ground: TP9 must stay below 0.5 V. More means that the laser's 5 V supply is stuck on.
 2. Lid open, 5 V fed into TP9 through 10 ohm: the voltage across the 100 ohm resistor must stay below 0.2 V. About 2 V means that
@@ -171,6 +198,13 @@ holds the lines LASER_EN and LASER_SET high.
   laser is on. A white object in the inlet could otherwise send light up to the opening.
 - Set LASER_EN and LASER_SET low at once when the lid or the loop opens, and never raise LASER_SET while either is open.
 - Before every start, check that LASV_MON reads near zero with LASER_EN low, and that each lid switch has been seen open.
+- Hold the light steady with the photodiode in the laser's can (PWR_MON). Raise the current from zero until the stored value is reached,
+  never by a guess, and switch off when it reads 1.3 times that value. Say so when the current limit is reached first.
+- That photodiode or its wire can fail. So switch off if the current limit is reached while PWR_MON reads less than half the stored value,
+  and if PWR_MON reads near zero while the current is 3 mA or more above the diode's stored threshold.
+- Switch off when the laser current is 3 mA above the hardware limit, and never allow more than 36 mA, whatever PWR_MON says.
+- Only the builder can set the stored PWR_MON value, by a command, with the lid and the loop closed. The firmware never sets it by itself.
+- Switch the laser off above 60 °C. The processor runs about as warm as the laser holder, so its own sensor will do.
 - Get the air speed from the flash length, and hold it by adjusting the fan.
 
 The counting code is shared with OpenOPC Light and was used in the tests above. Nano's pin map, laser rules, serial
