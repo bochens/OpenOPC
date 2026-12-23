@@ -1,9 +1,9 @@
 partdown 2
 part "Detector board" {
   material "FR4" (density: 0.00185 g/mm3)
-  color "#2f8f6b"
+  color "#2f6b4f"
   bought
-  // Parts sit where the routed board has them.
+  // Without the parts on its back. They sit on it as separate pieces, placed by the routed board's own file.
   param pd_height: length = 2.5 in 1.5..6 "Photodiode surface above board"
   // The origin is the centre of the board's inner face.
   sketch board_plan on xz {
@@ -15,38 +15,6 @@ part "Detector board" {
   // Photodiode, BPW34 size.
   sketch diode_plan on xz { body = rect(5.4, 4.3) }
   diode = extrude(diode_plan, pd_height, down: true)
-  sketch chip_1_plan on xz(1.6) {
-    u2 = rect(2.9, 2.9, center: [-1.20, -11.00])
-  }
-  chip_1 = extrude(chip_1_plan, 1.45)
-  sketch chip_2_plan on xz(1.6) {
-    u1 = rect(3.9, 4.9, center: [0.00, 6.50])
-  }
-  chip_2 = extrude(chip_2_plan, 1.75)
-  sketch ph_3_plan on xz(1.6) {
-    j1 = rect(7.6, 13.9, center: [12.80, 0.00])
-  }
-  ph_3 = extrude(ph_3_plan, 6)
-  sketch small_4_plan on xz(1.6) {
-    c1 = rect(0.8, 1.6, center: [-6.70, 6.30])
-    c3 = rect(2, 1.25, center: [6.60, -12.00])
-    c4 = rect(0.8, 1.6, center: [2.70, -11.20])
-    c5 = rect(0.8, 1.6, center: [-5.00, -11.20])
-    c6 = rect(1.6, 0.8, center: [-0.60, 11.20])
-    c7 = rect(1.6, 0.8, center: [2.10, 1.70])
-    c8 = rect(1.6, 0.8, center: [4.60, -5.00])
-    fb1 = rect(1.6, 0.8, center: [6.90, -9.60])
-    r1 = rect(1.25, 2, center: [-4.80, 6.30])
-    r2 = rect(0.8, 1.6, center: [6.00, 7.40])
-    r3 = rect(0.8, 1.6, center: [6.00, 4.10])
-    r4 = rect(1.6, 0.8, center: [4.60, -3.20])
-    r5 = rect(1.6, 0.8, center: [3.50, 11.20])
-  }
-  small_4 = extrude(small_4_plan, 0.9)
-  color chip_1 "#5a5f66"
-  color chip_2 "#5a5f66"
-  color ph_3 "#ece7da"
-  color small_4 "#b9a98a"
-  color diode "#8a4b4b"
+  color diode "#2b2e33"
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

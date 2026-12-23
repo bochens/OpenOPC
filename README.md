@@ -16,11 +16,12 @@ the concentration. A built-in flow meter measures that volume.
 
 ## What it looks like
 
-These are drawings from the 3D model of version 1. Nothing has been built yet.
+These pictures are computer renderings of the 3D model of version 1, not photos.
+Nothing has been built yet.
 
-<img src="docs/images/closed.png" width="560" alt="The closed instrument: a grey box with a thin steel inlet tube on top">
+<img src="docs/images/closed.png" width="560" alt="The closed instrument, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall on its feet, next to a soda can">
 
-The box is about 18 x 12 x 9 cm. Air goes in through the steel tube on top.
+The box is about 18 x 9 x 9 cm, shown next to an ordinary 355 ml soda can. Air goes in through the steel tube on top.
 
 ![Inside the instrument, seen from behind, with the main parts labelled](docs/images/inside.png)
 
@@ -35,8 +36,9 @@ scattered light onto the photodiode.
 <img src="docs/images/air-path.png" width="700" alt="Cut through the optics block, seen from the side, showing the air path">
 
 The air path, cut upright through the jet. The laser sheet is drawn thicker than it is.
-After the first filter, the air goes through the pump and a second filter. Part of it
-returns as the clean air around the sample, and the rest goes through the flow meter.
+After the first filter, the air goes through a rotary vane pump and a second filter.
+Part of it returns as the clean air around the sample. The rest goes through the flow tube,
+which ends inside the box, and leaves through slots in the floor. The box has no exhaust pipe.
 
 ## Version 1 targets
 
