@@ -31,11 +31,11 @@ SOFT = ["Outlet hose", "Pump hose", "Flow tube hose", "Short hose", *[f"Short ho
         "Flow sensor cable", "Detector cable", "Ground wire", *["Rubber foot"], *[f"Rubber foot #{k}" for k in range(2, 7)],
         "Cable tie", "Cable tie #2", "Cable tie #3", "Cable tie #4"]
 MIRROR = ["Mirror cell", "Concave mirror, 25 mm", "Mirror seal", "Corner O-rings", "Corner O-rings #2", "Corner O-rings #3", "Corner O-rings #4"]
-DETECTOR = ["Detector board", "Detector board chips", "Detector board capacitors", "Detector board sockets", "Detector board cable plugs"]
+DETECTOR = ["Detector board", "Detector board chips", "Detector board capacitors", "Detector board sockets", "Detector board cable plugs", "O-ring #4"]
 LASER = ["Laser module, 658 nm", "Laser sleeve", "Focus wheel", "Set screw #3", "Set screw #4"]
 BLOCK = ["Optics block", *LASER, "Cylindrical lens, 50 mm", "Lens tube", "Beam trap", "Metal strip in the trap", "Black glass",
          "Laser monitor photodiode", "Monitor cap", *MIRROR, *DETECTOR, "Inlet nozzle", "Sample tube, 1/8 inch steel", "Outlet elbow",
-         "Spring plunger, M4 x 15", "Spring plunger, M4 x 15 #2", *[screw(k) for k in (2, 3, 4, 5, 20, 21, 22, 23, 28, 29, 30, 31)],
+         "Spring plunger, M4 x 15", "Spring plunger, M4 x 15 #2", "O-ring", "O-ring #2", "O-ring #3", *[screw(k) for k in (2, 3, 4, 5, 20, 21, 22, 23, 28, 29, 30, 31)],
          "Set screw", "Set screw #2", "Set screw #5", "Set screw #6", "Set screw #7"]
 UP, DOWN = 2**-.5, -(2**-.5)
 
@@ -62,9 +62,9 @@ STEPS = [
     ("block screws", [screw(k) for k in (6, 7, 8, 9)], [(-Z, 30)], -Z, ["Optics block"]),
     ("optics block and what is on it", BLOCK, [(Z, 100)], None, []),
     ("outlet screws", [screw(4), screw(5)], [(-Z, 40)], -Z, ["Optics block"]),
-    ("outlet", ["Outlet elbow"], [(-Z, 50)], None, []),
+    ("outlet", ["Outlet elbow", "O-ring #3"], [(-Z, 50)], None, []),
     ("nozzle screws", [screw(2), screw(3)], [(Z, 40)], Z, ["Optics block"]),
-    ("nozzle with its tube", ["Inlet nozzle", "Sample tube, 1/8 inch steel"], [(Z, 60)], None, []),
+    ("nozzle with its tube", ["Inlet nozzle", "Sample tube, 1/8 inch steel", "O-ring #2"], [(Z, 60)], None, []),
     ("detector screws", [screw(k) for k in (28, 29, 30, 31)], [(-Y, 30)], -Y, ["Optics block"]),
     ("detector board", DETECTOR, [(-Y, 40)], None, []),
     ("mirror cell screws", [screw(k) for k in (20, 21, 22, 23)], [(Y, 40)], Y, ["Optics block"]),
@@ -76,7 +76,7 @@ STEPS = [
     ("aiming screw, front", ["Set screw"], [((DOWN * Y + UP * Z), 25)], DOWN * Y + UP * Z, ["Optics block"]),
     ("aiming screw, back", ["Set screw #2"], [((UP * Y + UP * Z), 25)], UP * Y + UP * Z, ["Optics block"]),
     ("laser, sleeve and focus wheel", LASER, [(-X, 60)], None, []),
-    ("lens tube with lens", ["Lens tube", "Cylindrical lens, 50 mm"], [(-X, 90)], None, []),
+    ("lens tube with lens", ["Lens tube", "Cylindrical lens, 50 mm", "O-ring"], [(-X, 90)], None, []),
     ("beam trap", ["Beam trap", "Metal strip in the trap", "Black glass"], [(X, 45)], None, []),
 ]
 KEEP_AFTER = "optics block and what is on it"        # after this step, go on with these parts only

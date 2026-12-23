@@ -2,8 +2,8 @@
 
 Calculated, not measured. Rules: SIZING.md. Made by table.py.
 
-**Only Light's column is for the design in this repository.** Nano and Trio are not here yet. Micro's column is for its next
-design, with one mirror and a weaker laser, not for the one in `micro/`.
+**Only the columns for Nano and Light are for designs in this repository.** Trio's files are not here yet. Micro's column is for its
+next design, with one mirror and a weaker laser, not for the one in `micro/`.
 
 |  | Nano | Micro | Light | Trio |
 | --- | --- | --- | --- | --- |

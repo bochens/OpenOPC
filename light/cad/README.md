@@ -4,7 +4,7 @@ Full 3D model of the instrument: laser, lens, mirror, photodiode, air jet, filte
 pump, flow meter, circuit boards, hoses, cables and housing.
 
 > **Do not build or power it yet.** Nothing here has been built or measured. This housing passed our laser safety check on
-> paper, but no independent specialist has looked at the design, and the safety checklist still has to be brought in line with it.
+> paper, but no independent specialist has looked at the design. Work through the [safety checklist](../../SAFETY.md) first.
 
 - `openopc_light.step`: the whole assembly, for FreeCAD or any other CAD program
 - `source/`: the editable source, in Partdown, the text format of Claude's 3D Builds page.

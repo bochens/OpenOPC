@@ -121,8 +121,9 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | Parts cut into each other | passed | no two parts overlap | [`checks/mechanical.py`](../checks/) |
 | Fit with printing errors | passed | every part keeps 0.16 mm or more of room | `checks/mechanical.py` |
 | Taking it apart in order, screwdriver access | passed | 10 steps, 4 of 4 screws | `checks/mechanical.py` |
-| Thumb press, 30 N on lid and base | passed | 17 of 17.5 MPa allowed, bends 0.23 mm | `checks/mechanical.py` |
-| Walls and overhangs for printing | passed | thinner than 0.4 mm: 14 mm² at most, limit 15 | `checks/mechanical.py` |
+| Thumb press, 30 N on lid and base | passed | 17 of 17.5 MPa allowed, bends 0.23 mm | same script, load changed to 30 N |
+| Thumb press, 50 N, as on the other instruments | **failed** | up to 31 MPa on the floor under the fan, 17.5 allowed. Bends 0.35 mm | `checks/mechanical.py` |
+| Walls and overhangs for printing | passed | thinner than 0.4 mm: 8 mm² at most in one place, limit 15 | `checks/mechanical.py` |
 | Board lifted or tilted: does the laser go off first? | passed | after 0.49 mm, light could get out at 1.0 mm | `analysis/board_tilt.py` |
 | Rays through the drawn parts | passed | nothing touches an edge after the slit | `analysis/light_path.py` |
 | Stray light | passed | 0.05 µW on the photodiode, none found leaving | `analysis/stray_light.py` |
