@@ -1,0 +1,12 @@
+partdown 2
+part "Laser in its holder" {
+  material "360 brass"
+  color "#cfae5b"
+  bought
+  // rough: 8 x 13 mm holder with a plastic lens on an M5.5 x 0.35 thread. The lens position is a guess.
+  sketch half on xy { half = polygon([[-20.4, 0], [-21.2, 1.6], [-21.2, 2.7], [-20.4, 2.7], [-20.4, 4], [-33.4, 4], [-33.4, 0]]) }
+  body = revolve(half, axis: x)
+  sketch pins_plan on yz(-33.4) { pins = repeat(circle(d: 0.5), at: ring(center: [0, 0], d: 2, count: 3)) }
+  pins = extrude(pins_plan, 2, down: true)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

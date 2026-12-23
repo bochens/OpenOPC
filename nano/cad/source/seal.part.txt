@@ -1,0 +1,10 @@
+partdown 2
+part "Foam seal to the host" {
+  material "Foam" (density: 0.0002 g/mm3)
+  color "#26282b"
+  bought
+  // Cut from 2 mm soft closed-cell foam, drawn squeezed to 1.2 mm. The bar in the middle keeps outlet air away from the inlet.
+  sketch plan on xy(18) { seal = rect(50, 18.4, center: [-11.75, 0], corner: 1.5) - rect(20.8, 15.2, center: [-3.2, 0], corner: 2) - rect(13.2, 8, center: [-22.9, 0], corner: 2) - circle(d: 3.4, center: [-34, 0]) - circle(d: 3.4, center: [10.5, 0]) }
+  seal = extrude(plan, 1.2)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

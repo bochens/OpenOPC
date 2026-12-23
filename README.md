@@ -9,6 +9,8 @@ the concentration.
   pump and a built-in flow meter. This page is about Light.
 - **[OpenOPC Micro](micro/README.md)** is a concept with a fan instead of a pump and a
   wider size range.
+- **[OpenOPC Nano](nano/README.md)** is a concept for a 5 cm module that goes inside other
+  equipment.
 
 > **Warning: this is an unbuilt design. Do not build or power it yet.**
 >
@@ -65,6 +67,7 @@ which ends inside the box, and leaves through slots in the floor. The box has no
     output. `instrument_model.py` estimates the whole instrument and makes the pulse height
     table used by the firmware
 - `micro/`: the OpenOPC Micro concept: calculations, 3D model and parts list
+- `nano/`: the OpenOPC Nano concept: calculations, 3D model and parts list
 - `electronics/`: KiCad detector board and main board for Light, see its
   [README](electronics/README.md)
 - `firmware/`: program for Light's main board, tested only on simulated signals, see

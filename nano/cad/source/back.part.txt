@@ -1,0 +1,28 @@
+partdown 2
+part "Lid" {
+  material "PETG"
+  color "#3d4045"
+  // why: print in black, like the shell.
+  made by print(walls: 3, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  sketch plate_plan on xz(-10.5) { outline = rect(49.2, 33.7, center: [-11.75, -0.5], corner: 1) }
+  plate = extrude(plate_plan, 1.4)
+  // Spacers that press the circuit board onto the shell's lower posts.
+  sketch spacers_plan on xz(-9.5) { a = circle(d: 4.2, center: [-34, -15])
+    b = circle(d: 4.2, center: [10.5, -15]) }
+  spacers = extrude(spacers_plan, 2.35)
+  screw_holes = hole(plate.back, at: [[34, 14], [34, -15], [-10.5, 14], [-10.5, -15]], d: 2.3, countersink_d: 4)
+  sketch air_plan on plate.back { air_in = text("AIR IN", height: 2.3, font: bold, at: [0, 12.6], align: center)
+    air_out = text("AIR OUT", height: 2.3, font: bold, at: [22.8, 12.6], align: center) }
+  air_text = cut(air_plan, depth: 0.4)
+  sketch name_plan on plate.back { name = text("OpenOPC", height: 5, font: bold, at: [-7, 4.6])
+    model = text("Nano", height: 5, font: sans, at: [-7, -2.6]) }
+  name_text = cut(name_plan, depth: 0.4)
+  sketch warn_plan on plate.back { line_a = text("LASER INSIDE", height: 2.5, font: bold, at: [-7, -9])
+    line_b = text("Unplug before opening", height: 2.1, font: sans, at: [-7, -13]) }
+  warning_text = cut(warn_plan, depth: 0.4)
+  color name_text "#f3efe6"
+  color air_text "#f3efe6"
+  color warning_text "#f0b92e"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

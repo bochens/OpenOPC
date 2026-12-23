@@ -1,0 +1,17 @@
+partdown 2
+part "Inlet plug" {
+  material "Black resin" (density: 0.00118 g/mm3)
+  color "#3d4045"
+  // why: resin is airtight and smooth. The plug pulls out with the nozzle for cleaning.
+  made by print(process: "SLA")
+  or made by machine, material "6061-T6"
+  sketch half on xz { half = polygon([[1, 9.5], [4.95, 9.5], [4.95, 12.6], [4, 12.6], [4, 14.2], [4.95, 14.2], [4.95, 16.3], [6.5, 16.3], [6.5, 17.8], [2.6, 17.8], [1, 15.2]]) }
+  body = revolve(half, axis: y)
+  // Tap this hole M6. The nozzle's shoulder ends on the plug's flat end.
+  sketch thread_plan on xy(14.7) { thread_hole = circle(d: 6.02) }
+  thread_hole = cut(thread_plan, depth: 5.7)
+  // Turn two M2 screws into these holes to pull the plug out.
+  sketch pull_plan on xy(18) { pulls = repeat(circle(d: 1.6), at: [[0, 4.6], [0, -4.6]]) }
+  pulls = cut(pull_plan, depth: 3.2)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,49 @@
+1. Light: 5.0 mW from the diode, 2.8 mW in the sheet
+   sheet at the jet: 15 um thick (half brightness), 1.8 mm across (1/e2)
+   brightness at the jet's edge 81% of the middle, peak 1.5e-07 W/um2
+   lowest ray 4.2 mm past the jet: 2.0 mm below the axis
+   lowest ray 8.0 mm past the jet: 3.0 mm below the axis
+   lowest ray 12.0 mm past the jet: 4.0 mm below the axis
+
+2. Air: 0.42 cm3/s (25 cm3/min) at 1.5 m/s through a 0.6 mm hole
+   needs a pull of about 5 Pa: 2.9 in the hole's walls, 2.0 to speed the air up, 0.2 in the channel
+   fan at 2.8 V: moves 90 cm3/s, pulls 3.7 Pa, jet 1.2 m/s
+   fan at 3.3 V: moves 106 cm3/s, pulls 5.2 Pa, jet 1.5 m/s
+   fan at 5.0 V: moves 161 cm3/s, pulls 11.9 Pa, jet 2.7 m/s
+   pulse 17 us long (1/e2). Lost where the nozzle narrows: 1 um 0 to 1%, 2.5 um 2 to 5%, 5 um 10 to 21%, 10 um 38 to 59%
+
+3. Pulse height (nA) and noise
+    0.3 um  PSL    0.25   n=1.45    0.14
+    0.4 um  PSL    0.94   n=1.45    0.58
+    0.5 um  PSL    1.34   n=1.45    1.06
+    0.7 um  PSL    1.32   n=1.45    1.33
+    1.0 um  PSL    4.22   n=1.45    2.88
+    2.5 um  PSL   22.51   n=1.45   11.35
+    5.0 um  PSL   47.60   n=1.45   37.48
+   10.0 um  PSL  190.48   n=1.45  145.91
+
+4. Size where 50% / 95% are counted (threshold 6 times the noise, as in the firmware)
+   0.05 uW stray light            noise 0.040 nA  PSL 0.30 / 0.32 um   n=1.45 0.33 / 0.36 um
+   0.2 uW stray light (planned)   noise 0.055 nA  PSL 0.31 / 0.34 um   n=1.45 0.35 / 0.38 um
+   1 uW stray light               noise 0.106 nA  PSL 0.36 / 0.39 um   n=1.45 0.41 / 0.46 um
+   0.2 uW, laser at 3 mW          noise 0.055 nA  PSL 0.35 / 0.38 um   n=1.45 0.39 / 0.43 um
+
+5. Share put in the right size class, and share off by more than one class
+   PSL               0.3-0.45: 95% (0%)  0.45-0.9: 78% (0%)  0.9-1.6: 92% (0%)  1.6-2.5: 76% (0%)  2.5-4: 93% (0%)  4-6: 95% (0%)  6-10: 87% (0%)
+   n=1.45            0.3-0.45: 74% (0%)  0.45-0.9: 52% (0%)  0.9-1.6: 76% (0%)  1.6-2.5: 86% (0%)  2.5-4: 65% (0%)  4-6: 75% (0%)  6-10: 72% (0%)
+   dust, 1.55+0.002i 0.3-0.45: 96% (0%)  0.45-0.9: 75% (0%)  0.9-1.6: 94% (0%)  1.6-2.5: 78% (0%)  2.5-4: 81% (0%)  4-6: 77% (0%)  6-10: 69% (0%)
+
+6. What a small shift does: signal at 1 um, pulse length
+   jet 0.2 mm nearer the photodiode   +4%  +0%
+   jet 0.2 mm further away            -16%  +0%
+   jet 0.3 mm along the light         -14%  +2%
+   focus 0.5 mm off                   -9%  +5%
+   focus 1 mm off                     -28%  +18%
+   focus 2 mm off                     -69%  +232%
+
+7. Counting
+      10 /cm3:      4 particles a second, 0.0% lost to overlap (corrected in the firmware)
+     100 /cm3:     42 particles a second, 0.1% lost to overlap (corrected in the firmware)
+    1000 /cm3:    424 particles a second, 1.1% lost to overlap (corrected in the firmware)
+    3000 /cm3:   1272 particles a second, 3.2% lost to overlap (corrected in the firmware)
+   1 particle of 5 um per litre: one count every 2358 s

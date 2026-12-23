@@ -1,0 +1,18 @@
+partdown 2
+part "Cover switch" {
+  mass 1 g
+  color "#5d6470"
+  bought
+  designation "Omron D2F-01L"
+  // Drawn pressed by the shell's tab.
+  sketch body_plan on xz(-5.5) { body = rect(12.8, 5.8, center: [-21.8, -12.9]) }
+  body = extrude(body_plan, 6.5)
+  sketch plunger_plan on xz(0.9) { plunger = rect(1.6, 3, center: [-23.3, -12.9]) }
+  plunger = extrude(plunger_plan, 0.9)
+  sketch lever_plan on xz(1.7) { lever = rect(12, 3.4, center: [-21.4, -12.9]) }
+  lever = extrude(lever_plan, 0.3)
+  sketch hinge_plan on xz(0.9) { hinge = rect(0.8, 3.4, center: [-15.8, -12.9]) }
+  hinge = extrude(hinge_plan, 1.1)
+  color plunger "#d9584a"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

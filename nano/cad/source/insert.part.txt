@@ -1,0 +1,11 @@
+partdown 2
+part "Threaded insert M2" {
+  material "360 brass"
+  color "#cfae5b"
+  bought
+  designation "M2 x 4 mm heat-set insert, 3.2 mm pocket"
+  // Drawn at the pocket's size. The knurls outside are a little wider and melt into the plastic.
+  sketch plan on xy(-4) { ring = circle(d: 3.2) - circle(d: 1.7) }
+  ring = extrude(plan, 4)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

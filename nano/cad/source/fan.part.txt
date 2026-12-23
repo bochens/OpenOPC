@@ -1,0 +1,17 @@
+partdown 2
+part "Fan 17 x 17 x 8 mm, 5 V" {
+  mass 3.5 g
+  color "#3a3d42"
+  bought
+  designation "Sunon MF17080V1-1000U-A99"
+  // It lies above the laser and blows up, out of the air face.
+  sketch frame_plan on xy(7.6) { ring = rect(17, 17, center: [-22.8, 0], corner: 1.5) - circle(d: 15.6, center: [-22.8, 0]) }
+  housing = extrude(frame_plan, 8)
+  sketch hub_plan on xy(14.6) { hub = circle(d: 8, center: [-22.8, 0]) + rect(16, 1, center: [-22.8, 0]) + rect(1, 16, center: [-22.8, 0]) }
+  hub = extrude(hub_plan, 1)
+  sketch rotor_plan on xy(8.1) { rotor = circle(d: 8.4, center: [-22.8, 0]) + rect(14.6, 1, center: [-22.8, 0]) + rect(1, 14.6, center: [-22.8, 0]) }
+  rotor = extrude(rotor_plan, 5.8)
+  sketch shaft_plan on xy(13.5) { shaft = circle(d: 2, center: [-22.8, 0]) }
+  shaft = extrude(shaft_plan, 1.5)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
