@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461398.97025463
+2461398.991875
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461398.97025463
+2461398.991875
   9
 $TDUUPDATE
  40
@@ -553,7 +553,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-98
+9A
   9
 $SURFTAB1
  70
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{60B18723-8A32-4C5A-9AD5-4C1CFF81C631}
+{7E5FF215-6ED7-4EBB-A6FE-146AC18F4A91}
   9
 $VERSIONGUID
   2
-{AD1C2319-DC93-4F68-995E-7AE25683A6B2}
+{55191599-8F76-4A99-BFBF-B1C9D45076C4}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -3137,7 +3137,7 @@ ACAD
   0
 APPID
   5
-95
+97
 330
 3
 100
@@ -3151,7 +3151,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-96
+98
 330
 3
 100
@@ -5385,7 +5385,7 @@ CUT
 100
 AcDbCircle
  10
--37.2
+-35.6
  20
 1.6
  30
@@ -5401,19 +5401,19 @@ CIRCLE
 100
 AcDbEntity
   8
-CUT
+MODULE
 100
 AcDbCircle
  10
-17.0
+-35.6
  20
 1.6
  30
 0.0
  40
-1.7
+3.1
   0
-LWPOLYLINE
+CIRCLE
   5
 90
 330
@@ -5421,31 +5421,19 @@ LWPOLYLINE
 100
 AcDbEntity
   8
-MODULE
+CUT
 100
-AcDbPolyline
- 90
-4
- 70
-1
+AcDbCircle
  10
--31.4
+15.4
  20
--4.4
- 10
-11.2
- 20
--4.4
- 10
-11.2
- 20
-7.6
- 10
--31.4
- 20
-7.6
+1.6
+ 30
+0.0
+ 40
+1.7
   0
-LWPOLYLINE
+CIRCLE
   5
 91
 330
@@ -5455,31 +5443,83 @@ AcDbEntity
   8
 MODULE
 100
+AcDbCircle
+ 10
+15.4
+ 20
+1.6
+ 30
+0.0
+ 40
+3.1
+  0
+LWPOLYLINE
+  5
+92
+330
+17
+100
+AcDbEntity
+  8
+MODULE
+100
 AcDbPolyline
  90
 4
  70
 1
  10
--41.8
+-31.4
  20
--7.4
+-4.4
  10
-21.6
+11.2
  20
--7.4
+-4.4
  10
-21.6
+11.2
  20
-6.2
+7.6
  10
--41.8
+-31.4
  20
-6.2
+7.6
+  0
+LWPOLYLINE
+  5
+93
+330
+17
+100
+AcDbEntity
+  8
+MODULE
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+-40.2
+ 20
+-4.4
+ 10
+20.0
+ 20
+-4.4
+ 10
+20.0
+ 20
+7.6
+ 10
+-40.2
+ 20
+7.6
   0
 LINE
   5
-92
+94
 330
 17
 100
@@ -5503,7 +5543,7 @@ AcDbLine
   0
 LINE
   5
-93
+95
 330
 17
 100
@@ -5527,7 +5567,7 @@ AcDbLine
   0
 TEXT
   5
-94
+96
 330
 17
 100
@@ -5537,19 +5577,19 @@ MODULE
 100
 AcDbText
  10
--41.8
+-40.2
  20
--11.0
+-8.0
  30
 0.0
  40
 1.2
   1
-Seen from outside, lid side at the top. Cross: middle of the nozzle. mm. Cut only the red lines. The two 3.4 mm holes take the screws of the wall bracket.
+Seen from outside, lid side at the top. Cross: middle of the nozzle. mm. Cut only the red lines. The two 3.4 mm holes are countersunk to 6.2 mm from outside.
  11
--41.8
+-40.2
  21
--11.0
+-8.0
  31
 0.0
 100
@@ -6645,7 +6685,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-97
+99
   0
 DICTIONARYVAR
   5
@@ -6657,7 +6697,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T23:17:10.057370+00:00
+1.4.5 @ 2026-12-23T23:48:18.823487+00:00
   0
 VISUALSTYLE
   5
@@ -13211,7 +13251,7 @@ strokes_ogs.tif
   0
 DICTIONARYVAR
   5
-97
+99
 330
 2D
 100
@@ -13219,7 +13259,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-23T23:17:10.062549+00:00
+1.4.5 @ 2026-12-23T23:48:18.833501+00:00
   0
 ENDSEC
   0
