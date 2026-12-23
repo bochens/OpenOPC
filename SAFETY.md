@@ -104,7 +104,18 @@ don't count.
       sleeve and run down opposite sides of their post.
 - [ ] The switch cables are tied down where neither the cover nor the cooling
       strip can crush or cut them.
-- [ ] If there is no laser monitor photodiode, there is no hole for one either.
+- [ ] The laser monitor photodiode is glued over its hole. At least 1 mm of black
+      silicone covers its back and its lead channel, 3 mm past every edge. The
+      light that comes up this hole is a real beam. If I left the photodiode out,
+      I printed the block and beam trap from `cad/v1/source/no_monitor` instead,
+      which have no hole.
+- [ ] The black pad is glued to the post inside the cover. I drew round the
+      focus slot with a wet felt pen, closed the cover and opened it again, and
+      the ink on the pad goes all the way round the slot.
+- [ ] The mirror cell sits on its black sponge ring. The gap to the block is
+      between 0.3 and 1.3 mm at all three screws.
+- [ ] The edges of the cooling strip are covered, and it touches no other metal.
+      I can tick this later if the strip isn't in yet.
 
 **Stop if** any part glows, moves or is missing. Nothing senses missing glass
 inside the trap, so this check is the only protection.
@@ -174,6 +185,10 @@ JP1 stays off, which limits the laser to 71 mA, typically about 6 mW.
       example after a focusing camera was taken out.
 - [ ] If I focused the laser before the pump, filters and tubes went in, I repeated
       the switch and cable checks from section 4 and this leak search afterwards.
+- [ ] I turn the laser's lens only with USB unplugged. Before I close the cover, the
+      hex key is out of the focus slot, nothing has fallen in, and the black pad
+      is still on its post.
+- [ ] When the mirror is set, its three screw heads are locked with nail varnish.
 
 **Stop if** a reading rises by more than 3 uA, if you see red light anywhere, or
 if the stray light reading jumps. Switch off, unplug, then look for the cause.
@@ -185,10 +200,11 @@ needs a controlled laser area and someone trained to run it.
 ## 7. Full power
 
 - [ ] Section 6 passed with every part in its final place.
-- [ ] USB was unplugged while I fitted JP1.
+- [ ] The cooling strip is glued in, and USB was unplugged while I fitted JP1.
 - [ ] I told the firmware whether the laser monitor photodiode is fitted, because
-      it refuses more than 71 mA until it knows. Without one, I typed
-      `set monitor 2` and then `save`, with the laser off.
+      it refuses more than 71 mA until it knows. Only if I printed the parts
+      without the hole, I typed `set monitor 2` and then `save`, with the laser
+      off. I never use this to get past a photodiode that doesn't work.
 - [ ] With one, I typed `set monitor 1`, `set hold_light 0` and then `save`, with
       the laser off. The second command stops the firmware from changing the
       current by itself during these tests.
