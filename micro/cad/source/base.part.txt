@@ -41,13 +41,13 @@ part "Base" {
   board_holes = hole(bosses.end, at: [[-25, 31], [49, 31], [-25, 71], [49, 71]], d: 2.6, depth: 5)
   // Baffle behind the air outlet, so there is no straight way out for light.
   sketch baffle_plan on xy(f) { baffle = rect(9.4, 1.8, center: [12.3, -21.4]) }
-  baffle = extrude(baffle_plan, 13.4)
-  // Gap in the lip for the host socket and the air outlet.
+  baffle = extrude(baffle_plan, 14.4)
+  // Lower lip at the host socket and the air outlet. It still overlaps the cover by 4.3 mm.
   sketch gap_plan on xy(f + 7) { gap = rect(25.4, 3, center: [20.3, -26.5]) }
-  gap = cut(gap_plan, depth: 7)
+  gap = cut(gap_plan, depth: 2.7)
   // Stand-offs for the host socket's small board.
   sketch port_boss_plan on xy(f) { port_bosses = repeat(circle(d: 4.6), at: [[20.2, -17.4], [29.8, -17.4]]) }
-  port_bosses = extrude(port_boss_plan, 3.4)
+  port_bosses = extrude(port_boss_plan, 4.5)
   port_holes = hole(port_bosses.end, at: [[20.2, -17.4], [29.8, -17.4]], d: 1.7, depth: 5)
   frame left_side = place(origin: [-37.6, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
   frame right_side = place(origin: [54.6, 0, 0], z: [1, 0, 0], x: [0, 1, 0])

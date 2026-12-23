@@ -7,7 +7,7 @@ part "Inlet slot" {
   param slot_x: length = 5 in 3..8 "Slot length along the beam"
   param slot_z: length = 0.8 in 0.6..1.2 "Slot width"
   param tip: length = 2.5 in 2.3..4 "Tip above the beam"
-  param top: length = 42 in 30..45 "Top above the beam"
+  param top: length = 46 in 30..50 "Top above the beam"
   sketch flange_plan on xy(16) { flange = rect(34, 19.9, center: [2.5, -1.95], corner: 2) }
   flange = extrude(flange_plan, 3)
   sketch stem_plan on xy(9) { stem = circle(d: 14) }
@@ -17,7 +17,7 @@ part "Inlet slot" {
   sketch tip_high on xy(9.2) { tip_edge = rect(12, 8, corner: 3.5) }
   tip_cone = loft([tip_low, tip_high])
   soft_top = fillet(edges(stem.end, stem.sides), 2)
-  // The stem goes up through a 16 mm hole in a panel up to 6 mm thick. The collar seals against the panel from below.
+  // The stem goes up through a 16 mm hole in a panel up to 5 mm thick. The collar seals against the panel from below.
   // One straight slot from top to tip. A funnel would throw large particles onto its walls.
   sketch slot_plan on xy(top + 1) { channel = rect(slot_x, slot_z, corner: 0.25) }
   channel = cut(slot_plan, depth: top + 1)

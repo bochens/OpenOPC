@@ -6,8 +6,9 @@ Optics,Fold mirror,"Edmund 32-942, 12.5 mm, front coated",https://www.edmundopti
 Optics,Condenser lens,"Edmund 36-168, 25 mm, 20 mm focal length",,2,26.25,2,52.50,Checked,"One gathers the light, one focuses it"
 Optics,Photodiode row,"Hamamatsu S4111-16R, 16 elements",https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/ssd/s4111-16r_etc_kmpd1002e.pdf,1,40.00,1,40.00,Guess,No price found. Get a quote first
 Optics,Beam trap glass,"Edmund 36-272, absorbing glass, OD 4",https://www.edmundoptics.com/p/4-od-125mm-dia-absorptive-nd-filter/37251/,1,35.75,1,35.75,Checked,Same part as OpenOPC Light
-Optics,Aluminium pieces,Two pieces cut from 1 mm sheet,,1,4.00,1,4.00,Estimate,Laser cooling piece and beam trap strip
-Air path,Blower,"Delta BFB0405HHA-A, 5 V, 40 x 40 x 10 mm",,1,14.69,1,14.69,Checked,Needs about 69 Pa of its 140 Pa
+Optics,Laser monitor photodiode,Vishay BPW34,https://www.digikey.com/en/products/detail/vishay-semiconductor-opto-division/BPW34/1681149,1,1.37,1,1.37,Checked,Required. Shows that light reaches the beam trap
+Optics,Aluminium pieces,Cut from 1 mm sheet,,1,5.00,1,5.00,Estimate,"Laser cooling piece, beam trap strip, two 30 x 30 plates for the cover and an 11 mm disc behind the mirror"
+Air path,Blower,"Delta BFB0405HHA-A, 5 V, 40 x 40 x 10 mm",,1,14.69,1,14.69,Checked,Needs about 74 Pa of its 140 Pa
 Air path,Lens air filter,32 mm disc cut from an N95 or FFP2 mask,,1,2.00,1,2.00,Estimate,Its resistance has not been measured
 "Switches, cables and sensors",Cover and beam trap switches,"Omron D2F-01L-D3, hinge lever, solder lugs",https://www.digikey.com/en/products/detail/omron-electronics-inc-emc-div/D2F-01L-D3/1811799,3,2.60,3,7.80,Checked,Same part as OpenOPC Light
 "Switches, cables and sensors",Laser temperature sensor,"Vishay NTCLE413E2103F520L, 10k",https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/NTCLE413E2103F520L/2348990,1,1.52,1,1.52,Checked,Same part as OpenOPC Light
@@ -15,7 +16,9 @@ Air path,Lens air filter,32 mm disc cut from an N95 or FFP2 mask,,1,2.00,1,2.00,
 "Switches, cables and sensors",Host socket,6-way JST GH locking socket on a small adapter board,,1,4.00,1,4.00,Estimate,Wired to the EXPANSION header of the main board
 "Switches, cables and sensors",Hook-up wire,"26 AWG stranded, several colours",,1,5.00,1,5.00,Estimate,Same part as OpenOPC Light
 "Switches, cables and sensors",Small plugs and leads,"JST GH housings GHR-02V-S and GHR-03V-S, and two AGHGH28K305 ready-crimped leads",https://www.digikey.com/en/products/detail/jst-sales-america-inc/AGHGH28K305/6009450,1,1.40,1,1.40,Estimate,Same part as OpenOPC Light
-Screws and small hardware,Screws,"M3, M2.5, M2 and M3 set screws",,39,8.00,1,8.00,Estimate,
+Screws and small hardware,Mirror springs,"About 3.4 mm outside, 5 mm long, 2 N/mm",,3,5.00,1,5.00,Estimate,No exact part chosen yet
+Screws and small hardware,Black sponge,"Closed-cell EPDM, 2 and 3 mm thick",,1,8.00,1,8.00,Estimate,Ring under the mirror cell and pad over the focus slot
+Screws and small hardware,Screws,"M3, M2.5, M2 and M3 set screws",,41,8.00,1,8.00,Estimate,
 Screws and small hardware,Heat-set inserts M3,"Prusa M3 standard, pack of 100",https://www.prusa3d.com/product/heat-set-inserts-m3-standard-100-pcs/,15,10.99,1,10.99,Checked,A pack of 100 is far more than needed
 Screws and small hardware,"Glues, foam, tape and paint",,,1,25.00,1,25.00,Estimate,
 Printing material,"Black PETG, black TPU, black resin",,,1,12.00,1,12.00,Estimate,Material share only

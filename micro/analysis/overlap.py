@@ -7,7 +7,7 @@ known concentration, then counts the particles in two ways:
 The remaining loss grows smoothly with concentration, so one constant corrects it.
 That constant is set at 1000 particles/cm3 with 0.4 um smoke, then used for every other case.
 
-Run: python overlap.py   (about 10 seconds, needs numpy)
+Run: python overlap.py   (about half a minute, needs numpy)
 """
 import math
 from concurrent.futures import ProcessPoolExecutor

@@ -1,0 +1,10 @@
+partdown 2
+part "Metal disc behind the mirror" {
+  material "Aluminium" (density: 0.0027 g/mm3)
+  color "#c4c8cc"
+  made by saw
+  // Pressed and glued into the cell before the mirror, painted matt black. It stops the laser if the mirror is missing.
+  sketch plan on xy { disc = circle(d: 11) }
+  disc = extrude(plan, 1)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

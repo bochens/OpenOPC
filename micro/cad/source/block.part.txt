@@ -54,8 +54,11 @@ part "Optics block" {
   fold_out = cut(fold_out_plan, depth: fold)
   // Seat for the mirror's plug, square to the cut corner.
   frame corner = place(origin: [-fold - 7.1, -7.1, 0], z: [-0.70711, -0.70711, 0], x: [0.70711, -0.70711, 0])
-  sketch mirror_plan on corner { plug = circle(d: 13.2) }
+  sketch mirror_plan on corner { plug = circle(d: 13) }
   mirror_seat = cut(mirror_plan, depth: 10.1)
+  // Groove for a black sponge ring, which closes the 0.8 mm gap under the mirror cell.
+  sketch groove_plan on corner { groove = circle(d: 16.2) }
+  mirror_groove = cut(groove_plan, depth: 1)
   // Way out for the beam. It just clears the first lens.
   sketch exit_plan on yz(30) { exit = circle(d: 4) }
   beam_exit = cut(exit_plan, depth: 30)
@@ -77,11 +80,25 @@ part "Optics block" {
   sketch well_plan on xz(17) { well = rect(9, 6, center: [0, 5], corner: 1) }
   dark_well = cut(well_plan, depth: 12)
 
+  // Seat, wire groove and peep hole for the photodiode that watches the laser. It goes dark if the fold mirror is missing.
+  sketch monitor_plan on xy(13) { seat = rect(5.9, 4.8, center: [32, 0]) }
+  monitor_seat = cut(monitor_plan, depth: 3)
+  sketch monitor_lead_plan on xy(13) { lead = rect(3, 14, center: [32, -7]) }
+  monitor_lead = cut(monitor_lead_plan, depth: 1.5)
+  sketch monitor_hole_plan on xy(13) { peep = circle(d: 3, center: [32, 0]) }
+  monitor_hole = cut(monitor_hole_plan, depth: 6)
+  // Slot over the laser's lens. With both cables unplugged, a 1.5 mm hex key goes through it into the focus wheel and turns the lens.
+  // The marks beside it are 8 degrees apart. The pad on the post inside the cover closes it.
+  sketch focus_slot_plan on xy(13) { focus_slot = slot(from: [-fold - 5, 36.2], to: [-fold + 5, 36.2], width: 2.4) }
+  focus_slot = cut(focus_slot_plan, depth: 8)
+  sketch focus_marks_plan on xy(13) { marks = repeat(rect(0.5, 2), at: [[-fold - 3.66, 33.4], [-fold - 1.83, 33.4], [-fold, 33.4], [-fold + 1.83, 33.4], [-fold + 3.66, 33.4]]) }
+  focus_marks = cut(focus_marks_plan, depth: 0.5)
+
   // Heat-set insert holes.
   inlet_holes = hole(chamber.top, at: [[-10.5, -8.5], [15, -8.5]], d: 4, depth: 5.5)
   outlet_holes = hole(chamber.bottom, at: [[16, -5]], d: 4, depth: 5.5)
   detector_holes = hole(view_end, at: grid(center: [0, 0], count: [2, 2], step: [24, 24]), d: 2.1, depth: 6)
-  mirror_holes = hole(corner, at: [[0, 9.6], [0, -9.6]], d: 2.1, depth: 6)
+  mirror_holes = hole(corner, at: [[-4.5, 9.8], [6, 9.8], [0, -10.2]], d: 1.6, depth: 6)
   leg_holes = hole(legs.bottom, at: [[-fold - 8, -21], [-fold + 8, -21], [45.5, 7], [45.5, -7]], d: 4, depth: 7)
   sketch switch_slots_plan on xz(-55) { slots = repeat(slot(from: [0, 14.6], to: [0, 17.6], width: 2.2), at: [[-fold - 3.25, 0], [-fold + 3.25, 0]]) }
   switch_slots = cut(switch_slots_plan, depth: 10)

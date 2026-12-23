@@ -268,9 +268,9 @@ if __name__ == "__main__":
         assumed = n / (zone * 4.0 * 60)
         print("   air at %.0f m/s: true %.0f, from time in light %.0f, assuming 4 m/s %.0f /cm3 (%.1f%% of fits failed)" % (v, true_area, est, assumed, 100 * bad))
 
-    print("\n10. Pressure, inlet slot 40 mm tall")
+    print("\n10. Pressure, inlet slot 44 mm tall")
     for h in (SLOT_Z,):
-        visc = 12 * 1.81e-5 * 0.040 * SPEED / (h * 1e-3)**2
+        visc = 12 * 1.81e-5 * 0.044 * SPEED / (h * 1e-3)**2
         kin = 1.5 * 0.5 * 1.2 * SPEED**2
         print("   %.1f mm slot: friction %.0f Pa + getting up to speed %.0f Pa = %.0f Pa. Blower gives 140 Pa at zero flow" % (h, visc, kin, visc + kin))
     bore = math.sqrt(4 * SLOT_X * SLOT_Z / math.pi)

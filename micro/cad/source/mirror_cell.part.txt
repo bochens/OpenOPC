@@ -3,12 +3,23 @@ part "Fold mirror cell" {
   material "PETG"
   color "#3b3d41"
   made by print(walls: 5, infill: 100)
-  // The plate closes the block's corner. Its two screws and a foam ring tilt the mirror, which steers the light onto the air.
-  sketch plate_plan on xy { plate = rect(14, 25, corner: 3) }
+  // It floats 0.8 mm off the block. A spring behind each of its three screws pushes it out against the screw head,
+  // so each screw moves its own corner in or out. That steers the light onto the air.
+  // One turn of a top screw (0.4 mm) moves the light sideways, one turn of the bottom screw moves it up or down.
+  // The origin is on the block's cut corner, 0.1 outside it. +Z points away from the block.
+  sketch plate_plan on xy(0.7) { plate = rect(16.4, 25, center: [0.6, 0], corner: 2) }
   plate = extrude(plate_plan, 3)
+  // The plug overlaps the bore by 6 mm, so light has no straight way out of the gap. It fits closely, so the cell cannot tilt far.
   sketch plug_plan on xy(-6.9) { plug = circle(d: 12.7) }
-  plug = extrude(plug_plan, 7.4)
-  screw_holes = hole(plate.top, at: [[0, 9.6], [0, -9.6]], d: 2.5)
-  frame heads = axis(screw_holes, at: plate.top)
+  plug = extrude(plug_plan, 8)
+  // Seat for the metal disc. If the mirror falls out, the light still meets metal.
+  sketch disc_plan on xy(-5.8) { seat = circle(d: 11.1) }
+  disc_seat = cut(disc_plan, depth: 1.1)
+  screw_holes = hole(plate.end, at: [[-4.5, 9.8], [6, 9.8], [0, -10.2]], d: 2.3)
+  sketch spring_plan on xy(2.5) { pockets = repeat(circle(d: 3.8), at: [[-4.5, 9.8], [6, 9.8], [0, -10.2]]) }
+  spring_pockets = cut(spring_plan, depth: 1.9)
+  soft = chamfer(edges(plate.end, plate.sides), 1)
+  frame heads = axis(screw_holes, at: plate.end)
+  frame print_bed = place(plate.end, at: [0, 0])
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

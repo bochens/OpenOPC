@@ -19,15 +19,15 @@ about 0.3 µm up to coarse dust, in a box a little over half the volume of OpenO
 
 | | |
 | --- | --- |
-| Size | 99 x 114 x 68 mm. 138 mm long with the ears, 81 mm tall with the inlet, 105 mm with the wind head |
+| Size | 99 x 114 x 68 mm. 138 mm long with the ears, 85 mm tall with the inlet, 110 mm with the wind head |
 | Mounting | flat base, four slotted ears for M4 screws, hole centres 73 x 126 mm, reached from above |
-| Air in | 14 mm round stem on top. It passes through a 16 mm hole in a panel up to 6 mm thick, and a soft collar seals against the panel from below. Mount it with the inlet pointing up |
-| Wind head | for outdoor use, pushes onto the stem above the panel. Leave it off indoors |
+| Air in | 14 mm round stem on top. It passes through a 16 mm hole in a panel up to 5 mm thick, and a soft collar seals against the panel from below. Mount it with the inlet pointing up |
+| Wind head | for outdoor use, slides onto the stem, sits on the panel, and is held by one M3 set screw. Keep it on indoors too, because it also covers the slot |
 | Air out | stub at the front for soft hose with a 10 mm bore. Lead it out of the enclosure, or the same air may be drawn in again |
 | Power and data | locking 6-way JST GH socket at the front: 5 V, ground, serial out, serial in, trigger out, ground |
 | USB-C | on the right side, for setting up and updates |
 
-The fan has little pressure to spare, about 70 Pa beyond what the slot needs at best. Use short, wide hose
+The fan has little pressure to spare, about 65 Pa beyond what the slot needs at best. Use short, wide hose
 on the outlet, and don't connect the inlet to a pressurised line.
 
 The host socket is wired to the EXPANSION header of the main board. Power fed in there
@@ -68,6 +68,42 @@ If the air moves at half the speed, half as many particles arrive, but each stay
 long, so the answer stays the same. In the simulation, a true 104 particles/cm³ was read as
 106 at 2, 4 and 6 m/s.
 
+## Setting up the light
+
+Two things need adjusting: how sharp the light sheet is, and where the fold mirror sends it.
+Both are reached with the cover off, and only while **both cables are unplugged**.
+
+1. A small camera with a dark filter takes the place of the detector board and looks at the
+   crossing point through the two lenses. Its holder has not been drawn yet.
+2. Close the cover, plug in, and take a picture with the laser at its low setting.
+3. Unplug, then lift the cover. For focus, put a 1.5 mm hex key through the slot in the top of
+   the optics block and turn the wheel on the laser's lens. For aim, turn the three screws on the
+   mirror cell. One turn of a top screw moves the light by about 1.7 mm to the side, and one turn of the bottom screw by about 0.6 mm up or
+   down, so small parts of a turn are enough.
+4. Take the key out, check that the black pad is on its post inside the cover, close it, and
+   repeat from step 2.
+
+Keep the gap under the mirror cell between 0.3 and 0.9 mm all round. Wider than that, the
+sponge ring no longer closes it. Turn the focus wheel at most one full turn each way from where
+it started, because it has only 1.2 mm of room before the lens tube.
+
+Whatever holds the camera must close the lens bore as tightly as the detector board does.
+
+## What is meant to keep the light in
+
+- Three switches in series cut the laser: two for the cover and one for the beam trap.
+- A photodiode beside the beam trap watches the light arriving there. If the fold mirror or
+  its cell is missing, the trap goes dark and the laser must switch off
+  within 0.1 s and stay off until someone sends a new command. The program for this has not been written.
+  Glue the photodiode in and cover it with 1 mm of black silicone, 3 mm past its edges, before
+  the laser is ever used, because real light comes up its hole.
+- If the mirror is missing, the beam meets a metal disc behind it. If the whole cell
+  is missing, it meets a metal plate inside the cover. Another metal plate sits behind the beam trap.
+- The cover overlaps the base by 6 mm, and by 4.3 mm at the host socket and air outlet.
+- The slot in the inlet is narrow and deep, so from the crossing point it only looks at the
+  underside of the wind head's cap. **Without the wind head it looks straight up and out.**
+  Then put nothing in the slot, and never look down it while the counter has power.
+
 ## Calculated performance
 
 | | Value |
@@ -79,7 +115,7 @@ long, so the answer stays the same. In the simulation, a true 104 particles/cm³
 | Smoke, 1000 particles/cm³ above 0.3 µm | 5 to 7% of particles missed, within about 2% after correction |
 | Smoke, 4000 particles/cm³ | about 20% missed, within about 8% after correction |
 | 10 µm particles in a 2, 4 and 8 m/s wind, with the wind head | about 94%, 71% and 23% drawn in |
-| Parts for the first one, without boards | about $380 |
+| Parts for the first one, without boards | about $395 |
 
 The parts list is [parts.csv](parts.csv), with prices from December 2026. The photodiode
 row's price is a guess, because no shop price was found.
@@ -101,7 +137,7 @@ row's price is a guess, because no shop price was found.
 - **The clean air filter's resistance** is unknown, so the split between sampled and
   clean air is unknown too.
 - **Light leaks.** The housing has openings Light does not have: the slot, the air
-  outlet, the host socket, the filter port and the mirror cell. None has been checked for escaping laser light.
+  outlet, the host socket, the filter port and the mirror cell. Nobody has measured what escapes.
 - Not checked: strength, printed fits, tool access, cable routes and laser cooling. The host
   socket's shape is approximate.
 

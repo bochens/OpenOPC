@@ -23,9 +23,9 @@ part "Beam trap" {
   // Opens the lower front edge, where the wall beside the slot would be too thin to print.
   sketch entry_plan on xz(10) { entry = rect(8, 6, center: [29, -8]) }
   entry = cut(entry_plan, depth: 20)
-  // The weak glint from the glass leaves here, to the photodiode that watches the laser. Off by default, see the block.
-  //off sketch peep_plan on xy(12) { peep = circle(d: 3, center: [32, 0]) }
-  //off peep = cut(peep_plan, depth: 6)
+  // The weak glint from the glass leaves here, to the photodiode that watches the laser. 
+  sketch peep_plan on xy(12) { peep = circle(d: 3, center: [32, 0]) }
+  peep = cut(peep_plan, depth: 6)
   // Grooves give the glue something to grip.
   sketch grooves_half on xy { grooves = repeat(rect(1.5, 1, center: [0, 9.1]), at: [[42, 0], [46, 0]]) }
   grooves = cut(grooves_half, axis: x)
