@@ -55,7 +55,7 @@ outdoor particles.
 | Designed for, µm | 0.35 to 10 | 0.3 to 40 | 0.2 to 10, firmware from 0.3 so far | 0.15 to 10 |
 | Smallest particle, half of them counted, µm | 0.31 | 0.26 | 0.18 | 0.11 |
 | Flash at 0.3 µm, times the noise (more is better) | 5 | 10 | 71 | 298 |
-| Largest size error | 8% | 18% | 10% | 17% |
+| Largest size error | 8% | 18% | 10% | 4% |
 | Two sizes are told apart if one is larger by | 63% ³ | 51% | 40% | 33% |
 | **Air** | | | | |
 | Moved by | fan | fan | rotary vane pump | rotary vane pump |
