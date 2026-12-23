@@ -21,7 +21,7 @@ The laser is a 658 nm, class 3B diode. It gives about 80 mW at 150 mA, and
 | Question | Calculated answer |
 | --- | --- |
 | Most light an eye can take in a blink (0.25 s) | about 1 mW |
-| Most light an eye can take for a long time | about 0.39 mW |
+| Most light an eye can take for a long time | about 0.38 mW |
 | Distance at which the bare laser is still harmful | about 200 m |
 | Distance after the instrument's cylindrical lens | about 35 m |
 | Light up the air inlet from a white object in the beam | about 0.03 mW |
@@ -102,13 +102,19 @@ inside the trap, so this check is the only protection.
 
 ## 5. Electronics, with a resistor in place of the laser
 
-Use a 10 ohm, 1 W resistor on J6. Every 1.0 V across it means 100 mA.
+Connect a 10 ohm, 1 W resistor between pin 1 or 2 and pin 3 or 4 of J6. Leave
+pins 5 and 6 empty. Every 1.0 V across the resistor means 100 mA. Plug and unplug
+J6 only while USB is unplugged.
 
 - [ ] The main board is revision 4 or later, and R40 and R44 are empty.
-- [ ] With the power off, LASER_ARM to ground measures 1 kohm. If it is 2 kohm,
-      R18 or R47 is missing.
+- [ ] With the power off, resistor R18 measures 1 kohm from end to end. If it is
+      2 kohm, R18 or R47 is missing.
 - [ ] With JP1 fitted and the `interlock_test` program from `firmware/` loaded,
-      every line of this table is right:
+      every line of this table is right, from top to bottom. The program stops by
+      itself after 10 minutes, and then every line reads 0 V. **So a reading only
+      counts while the blue light is on without blinking.** Press RESET to run it
+      again. The BOOT line is the one exception, because the program isn't running
+      then.
 
 | Test | Voltage across the resistor |
 | --- | --- |
@@ -117,7 +123,12 @@ Use a 10 ohm, 1 W resistor on J6. Every 1.0 V across it means 100 mA.
 | Only cover switch 2 pressed | 0 V |
 | Neither pressed | 0 V |
 | Both pressed, trap switch unplugged | 0 V |
-| Neither pressed, BOOT held while you tap RESET | 0 V |
+| Neither pressed, BOOT held while you tap RESET. Tap RESET alone afterwards | 0 V |
+| Both pressed again, trap switch closed, blue light on | 1.4 to 1.5 V. If not, repeat the whole table |
+
+- [ ] In the "neither pressed" and BOOT lines, I also measured the LASER_ARM line
+      against ground. Its test point is the end of R18 that faces the board edge
+      with J6. It stays below 0.35 V.
 
 - [ ] With JP1 removed and both switches pressed, the resistor shows 0.71 V or
       less.
@@ -138,10 +149,12 @@ JP1 stays off, which limits the laser to 71 mA, typically about 6 mW.
 - [ ] I lined up the optics with a class 2 practice laser that I measured at
       under 1 mW, not with the real one.
 - [ ] Everyone puts eyewear on before the USB cable goes in.
-- [ ] I plug in USB with the cover off and send no laser command. The firmware has
-      to see both cover switches open once. Then I fit the cover and all four
-      screws.
-- [ ] I start at 40 mA and go up in steps of 10 mA, to 71 mA at most.
+- [ ] The first time, I plug in USB with the cover off and send no laser command.
+      The firmware has to see both cover switches open once. Then I fit the cover
+      and all four screws.
+- [ ] I start with `laser on 40` and go up in steps of 10 mA, to `laser on 71` at
+      most. `laser off` turns it off, and so does pulling the USB plug. `status`
+      says why it is off.
 - [ ] At each step, in a dark room, I search for leaks with a bare BPW34
       photodiode on a microamp meter: the inlet, the USB opening, the joint round
       the cover, the wall in line with the beam, and the air slots underneath.
@@ -160,7 +173,13 @@ needs a controlled laser area and someone trained to run it.
 
 - [ ] Section 6 passed with every part in its final place.
 - [ ] USB was unplugged while I fitted JP1.
-- [ ] I go up in 10 mA steps to 130 mA, and repeat the leak search at each step.
+- [ ] I told the firmware whether the optional laser monitor photodiode is fitted,
+      because it refuses more than 71 mA until it knows. Without one, I typed
+      `set monitor 2` and then `save`, with the laser off.
+- [ ] With one, I typed `set monitor 1`, then `laser monitor store` at 71 mA and
+      again after each step below. At the end I typed `laser off` and `save`.
+- [ ] I go up in 10 mA steps, with `laser on 80`, `laser on 90` and so on to
+      `laser on 130`, and repeat the leak search at each step.
 - [ ] I leave the firmware limit at 130 mA. Raising it needs a measurement of the
       open beam, which this list doesn't cover.
 - [ ] After one hour the wall in line with the beam isn't warm. With USB
