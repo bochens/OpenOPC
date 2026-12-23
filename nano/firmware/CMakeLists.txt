@@ -11,7 +11,8 @@ endif()
 # Counting is shared with OpenOPC Light. design.h replaces Light's numbers.
 set(LIGHT ${CMAKE_SOURCE_DIR}/../../firmware)
 set(SHARED ${LIGHT}/core/detector.c ${LIGHT}/core/capture.c ${LIGHT}/core/sizing.c
-  ${LIGHT}/core/offset.c ${LIGHT}/core/report.c ${LIGHT}/core/cover_log.c)
+  ${LIGHT}/core/offset.c ${LIGHT}/core/report.c ${LIGHT}/core/cover_log.c
+  ${LIGHT}/core/mass.c)
 file(GLOB CORE CONFIGURE_DEPENDS core/*.c)
 add_library(core OBJECT ${CORE} ${SHARED})
 target_include_directories(core PUBLIC core ${LIGHT}/core)
@@ -38,5 +39,5 @@ else()
   endfunction()
   parts(test_laser starting lid loop_is_free stuck_switch new_board lines current limits warmth
         misled stray focus_and_test random1 random2 random3 random4)
-  parts(test_instrument measuring room_air air warm_sizes two_ports lines memory)
+  parts(test_instrument measuring room_air air warm_sizes two_ports lines memory mass)
 endif()

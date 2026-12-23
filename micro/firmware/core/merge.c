@@ -13,7 +13,7 @@ void merge_init(merge_t *m) { m->big_rest_q = BIG_REST << 16; }
 
 void merge_run(merge_t *m, const uint16_t *lo, const uint16_t *big, uint16_t *out, int n, int lo_rest)
 {
-    /* A flash or a step can move the resting level by 2 counts / 1024 at
+    /* A scatter signal or a step can move the resting level by 2 counts / 1024 at
      * most for each look, small noise is averaged over 8 ms. */
     const int32_t most = 2 << 16;
     int32_t rest = m->big_rest_q;

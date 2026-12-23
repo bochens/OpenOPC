@@ -15,6 +15,8 @@ sim_t sim;
 char sim_log[1 << 20];
 static int log_len, port_bytes[2];
 void (*sim_hook)(void);
+void (*sim_in_card_wait)(void);
+uint32_t sim_clock;
 static int block_us;
 static int ports = PORT_ALL;
 
@@ -24,9 +26,23 @@ void board_unlock(uint32_t k) { (void)k; }
 void board_laser_kill(void) { sim.enable = sim.set_connected = false; }
 void board_light(bool on) { sim.lamp = on; }
 float board_read_5v(void) { return sim.supply_v; }
-void board_trigger(bool on) { sim.triggers += on; }
 void board_fan(bool on) { sim.fan_on = on; }
 bool board_power_up(void) { return sim.power_up; }
+
+bool board_clock_read(date_t *d)
+{
+    if (!sim.crystal || !sim_clock)
+        return false;
+    *d = date_from_unix(sim_clock);
+    return true;
+}
+
+bool board_clock_write(const date_t *d)
+{
+    if (sim.crystal)
+        sim_clock = unix_from_date(d);
+    return sim.crystal;
+}
 
 float board_read_jp1_v(void)
 {
@@ -169,12 +185,12 @@ double sim_random(void)
 #define NOISE_N (1 << 18)
 static float noise[NOISE_N];
 
-typedef struct { double t, sigma, na; } flash_t;
-static flash_t flying[128];
+typedef struct { double t, sigma, na; } signal_t;
+static signal_t flying[128];
 static int n_flying;
 static double sample, next_one, hi_low_v; /* hi_low_v: how far SIG_HI has sunk */
 
-static void add_flash(double t)
+static void add_scatter(double t)
 {
     double um = sim.um > 0 ? sim.um : 0.25 * pow(sim_random(), -1 / 2.5);
     if (sim.largest_um > 0 && um > sim.largest_um)
@@ -188,11 +204,11 @@ static void add_flash(double t)
         v = 1.0 + 2.8 * pow(sim_random(), 0.55);
     while (sim_random() * 3.8 > v);
     double y = (sim_random() - 0.5) * 0.96; /* mm from the middle of the light */
-    flash_t *f = &flying[n_flying++];
+    signal_t *f = &flying[n_flying++];
     f->t = t;
     f->sigma = 27 / 4.0 / (v * sim.wind);
     /* a particle thicker than the light keeps it lit for longer, and the
-     * sensor board makes every flash a little longer */
+     * sensor board makes every scatter signal a little longer */
     f->sigma = sqrt(f->sigma * f->sigma + pow(um / (v * sim.wind), 2) / 12 + 2.25);
     f->na = sim.mw / 8.5 * sizing_response_na(sim.kind, (float)um) * exp(-2 * y * y / 1.69) / 0.916;
 }
@@ -215,7 +231,7 @@ void sim_signal(uint16_t *hi, uint16_t *lo, uint16_t *big, int count)
         next_one = sample + 60;
     for (int i = 0; i < count; i++, sample++) {
         while (rate > 0 && next_one < sample + 60) {
-            add_flash(next_one);
+            add_scatter(next_one);
             next_one += -log(sim_random()) / rate;
         }
         double na = 0;
@@ -226,7 +242,7 @@ void sim_signal(uint16_t *hi, uint16_t *lo, uint16_t *big, int count)
             else if (x > -8)
                 na += flying[k].na * exp(-0.5 * x * x);
         }
-        /* a strong flash leaves SIG_HI low for some 10 ms */
+        /* a strong scatter signal leaves SIG_HI low for some 10 ms */
         if (na > 600 && hi_low_v < 0.005)
             hi_low_v = 0.005;
         hi_low_v *= 0.9999;
@@ -245,14 +261,14 @@ void sim_reset(uint64_t seed)
     rng = 0x9E3779B97F4A7C15ull * (seed + 1);
     sample = next_one = hi_low_v = 0;
     n_flying = 0;
-    sim.trap = sim.front = sim.rear = sim.jp1 = true;
+    sim.loop = sim.trap = sim.front = sim.rear = sim.jp1 = sim.crystal = true;
     sim.laser_c = 25;
     sim.threshold_25 = 11;
     sim.mw_per_ma = 0.75f;
     sim.glow_mw_per_ma = 0.01f;
     sim.trap_v_per_mw = 0.033f;
     sim.current_error = sim.imon_error = 1;
-    sim.ok_line = sim.mid_line = -1;
+    sim.ok_line = sim.mid_line = sim.loop_line = -1;
     sim.stray_na = 20;
     sim.supply_v = 5.02f;
     sim.fan_turns = sim.air_sensor = sim.power_up = true;
@@ -272,10 +288,11 @@ static bool stuck(int line, bool level) { return line < 0 ? level : line; }
 
 static void laser_circuit(void)
 {
-    bool arm = sim.enable && sim.trap && sim.front && sim.rear;
+    bool arm = sim.enable && sim.loop && sim.trap && sim.front && sim.rear;
     if (sim.arm && !arm) { /* COVER_OK falls: the interrupt drops LASER_EN */
+        bool loop = sim.enable && !stuck(sim.loop_line, sim.loop);
         board_laser_kill();
-        instrument_cover_interrupt();
+        instrument_cover_interrupt(loop);
     }
     sim.arm = arm;
     /* the clamp Q2 holds the setting at zero while the line is low */
@@ -298,15 +315,20 @@ static void read_pins(laser_in_t *in)
 {
     /* before the rear switch: driven through trap and front, else pulled up,
      * unless the rear switch leads to the pull-down */
-    bool mid = sim.trap && sim.front ? sim.enable : !sim.rear;
+    bool mid = sim.loop && sim.trap && sim.front ? sim.enable : !sim.rear;
+    /* after the loop. Open on both sides, the pin floats. */
+    bool loop = sim.loop ? sim.enable : !sim.trap || !sim.front ? sim_random() < 0.5 : !sim.rear;
     float r = 10 * expf(3435 * (1 / (sim.laser_c + 273.15f) - 1 / 298.15f));
     float ratio = sim.load != LOAD_LASER ? 0.999f : r / (r + 10);
+    /* the converter's own noise, about 0.7 steps */
+    float pin_noise = (float)(1.2 * (sim_random() + sim_random() + sim_random() + sim_random() - 2));
     *in = (laser_in_t){
         .cover_ok = stuck(sim.ok_line, sim.arm),
         .cover_mid = stuck(sim.mid_line, mid),
+        .loop_ok = stuck(sim.loop_line, loop),
         .current_ma = sim.current_ma * sim.imon_error + 0.03f,
         .temp_ratio = sim.ntc_ratio > 0 ? sim.ntc_ratio : ratio,
-        .monitor_v = fminf(3.3f, roundf((sim.mw * sim.trap_v_per_mw + 0.004f + 0.0005f * (float)(sim_random() - 0.5)) * 1241) / 1241),
+        .monitor_v = fminf(3.3f, fmaxf(0, roundf((sim.mw * sim.trap_v_per_mw + 0.004f) * 1241 + pin_noise)) / 1241),
     };
 }
 
@@ -315,6 +337,7 @@ static void step_ms(void)
     laser_in_t in;
     laser_out_t out;
     sim.ms++;
+    sim_clock += sim_clock && sim.ms % 1000 == 0;
     for (int i = 0; i < 2; i++)
         sim.queue[i] = sim.queue[i] > sim.rate[i] ? sim.queue[i] - sim.rate[i] : 0;
     laser_circuit();
@@ -350,6 +373,8 @@ static void step_ms(void)
 void card_wait(void)
 {
     step_ms();
+    if (sim_in_card_wait)
+        sim_in_card_wait();
     instrument_drain();
 }
 

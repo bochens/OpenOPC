@@ -88,3 +88,10 @@ LOADS = [
 ]
 LOAD_NOTES = ["The optical core weighs 0.63 kg, the pump 0.1 kg and the board with its plate 0.13 kg, from the drawn volumes",
               "The cover has to be metal: a printed one reaches 13.9 of 12.5 MPa when a thumb presses its front", "The rubber feet are taken as rigid, which makes the drop harder"]
+
+# For shaking.py. Materials by name, first match wins.
+MATERIALS = [("not a part|^cable|^hose|^tube_|glue|focus_tape|tape|flow_coil|coil_sleeve|tee_|white|data_seal", "skip"), ("^pump", "skip"), ("foot", "rubber"),
+             ("gasket", "foam"), ("putty|heat_pad", "putty"), ("press|seal|oring|sleeve_", "rubber"), ("aim_ball", "nylon"), ("needle_sleeve", "plastic"),
+             ("wide_lens|focus_lens|sheet_lens|width_lens|mirror|filter$|front|rear|violet_filter", "glass"), ("^laser_(green|red|violet)|^lens_|gap|ring[123]|barb_chamber|power_socket|spacer", "brass"),
+             ("focus_ring", "resin"), ("top_tray|collar|rain_hat", "petg"), ("flow_sensor|filter_|socket|plug|switch", "plastic"), ("board$|sensor|^monitor$", "board"),
+             ("screw|nut|diode|needle$|nozzle|outlet|inlet_tube|barb|vent|aim_|trap_tube", "steel"), (".*", "aluminium")]

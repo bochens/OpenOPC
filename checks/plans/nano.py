@@ -7,12 +7,12 @@ THREADS = ("screw", "insert", "nut")
 X, Y, Z = np.eye(3)
 SCREWS = ["Countersunk screw M2", "Countersunk screw M2 #2", "Countersunk screw M2 #3", "Countersunk screw M2 #4"]
 
-# In the reverse of building it. The board carries its switches, the connector and the photodiode.
+# In the reverse of building it. The board, as KiCad exports it, carries its switches, the connector and the photodiode.
 STEPS = [
     ("lid screws", SCREWS, [(Y, 12)], Y, []),
     ("foam seal", ["Foam seal"], [(Z, 10)], None, []),
     ("lid", ["Lid"], [(Y, 20)], None, []),
-    ("circuit board", ["pcb", "Board switch", "Board switch 2", "Photodiode BPW34S"], [(Y, 20)], None, []),
+    ("circuit board", ["pcb"], [(Y, 20)], None, []),
     ("light path cover, with its foam and silicone", ["Light path cover", "Silicone under the light path cover", "Photodiode foam"], [(Y, 20)], None, []),
     ("black plate in the light trap", ["Black trap plate"], [(Y, 20)], None, []),
     ("fan, with its foam and silicone", ["Fan", "Fan foam", "Silicone around the fan"], [(Y, 20)], None, []),
@@ -38,3 +38,7 @@ LOADS = [
 ]
 LOAD_NOTES = ["Where a peg meets the lid, the sharp inner corner makes the calculated stress grow with finer cubes. Read those two as rough",
               "The thumb presses on 10 x 10 mm", "The whole module weighs about 20 g, so a 10 cm fall pushes with about 20 N, less than the thumb"]
+
+# For shaking.py. Materials by name, first match wins.
+MATERIALS = [("Laser light|Foam seal|Photodiode foam", "skip"), ("foam", "foam"), ("Silicone", "silicone"), ("Glass rod|trap plate", "glass"), ("insert|screw", "steel"),
+             ("Brass|Laser in", "brass"), ("pcb|switch|Photodiode", "board"), ("Fan", "plastic"), (".*", "resin")]

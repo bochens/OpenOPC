@@ -14,6 +14,7 @@
 #define CHECK_MS 300u         /* the detector's level needs this to fall to dark */
 #define SWITCH_SETTLE_MS 5u
 #define ARM_MS 50u
+#define LOOP_LINE_MS 3u
 #define STEP_MA 1.0f
 #define FIRST_MA 2.0f
 #define JUMPER_AT_MA 6.0f     /* setting at which JP1 is looked at */
@@ -56,9 +57,11 @@ static const char *const reasons[] = {
     [LASER_STOPPED] = "stopped by command",
     [LASER_TIME_UP] = "time limit reached",
     [LASER_COVER_OPEN] = "cover is open",
+    [LASER_LOOP_OPEN] = "the host's loop is open: pins 7 and 8 of its plug",
+    [LASER_LOOP_LINE] = "the board can't read the host's loop: a line is broken",
     [LASER_INTERLOCK] = "a switch opened: cover or light trap",
     [LASER_SWITCH_STUCK] = "the cover switches must be seen open first: take the cover off and put it back. If this stays, a switch is stuck: replace it",
-    [LASER_LINE_STUCK] = "COVER_OK is high while the laser is disabled: wiring fault",
+    [LASER_LINE_STUCK] = "a safety line is high while the laser is disabled: wiring fault",
     [LASER_CURRENT_AT_ZERO] = "current flows with the setting at zero",
     [LASER_CURRENT_HIGH] = "current above the limit",
     [LASER_CURRENT_WRONG] = "current does not match the setting: is the laser connected?",
@@ -172,7 +175,12 @@ const char *laser_start(laser_t *l, laser_mode_t mode, float ma)
 }
 
 void laser_stop(laser_t *l) { l->stop_request = true; }
-void laser_cover_interrupt(laser_t *l) { l->cover_dropped = true; }
+void laser_cover_interrupt(laser_t *l, bool loop)
+{
+    if (!l->cover_dropped) /* later ones come from dropping LASER_EN */
+        l->loop_fell = loop;
+    l->cover_dropped = true;
+}
 
 static void go(laser_t *l, laser_state_t s)
 {
@@ -196,9 +204,21 @@ static void off(laser_t *l, laser_reason_t why)
  * so they must be seen open before the laser may start again. */
 static void off_interlock(laser_t *l)
 {
+    if (l->cover_dropped && l->loop_fell) { /* that says nothing about the switches */
+        off(l, LASER_LOOP_OPEN);
+        return;
+    }
     l->must_see_open = true;
     l->seen_open = false;
     off(l, LASER_INTERLOCK);
+}
+
+/* LOOP_OK stuck low. An opened switch would then look like the loop, so this
+ * also asks for the cover. The next start checks the line again. */
+static void off_loop_line(laser_t *l)
+{
+    off_interlock(l);
+    l->reason = LASER_LOOP_LINE;
 }
 
 static bool matches(float measured, float expected)
@@ -284,8 +304,10 @@ static laser_reason_t light_fault(laser_t *l)
         return LASER_LIGHT_WRONG;
 
     /* Light must be there once the current is well above the threshold, and at
-     * least half of the stored light once the laser is on. */
-    float least = 0;
+     * least half of the stored light once the laser is on. Before that only a
+     * missing reading counts: with no light, noise can keep the signal just
+     * below its dark reading for a long time. */
+    float least = -INFINITY;
     if (normal && l->state == LASER_ON)
         least = LEAST_LIGHT * c->light_v;
     else if (l->set_ma > LASER_THRESHOLD_MAX_MA + NO_LIGHT_MA && l->t >= STEP_MS - NO_LIGHT_MS - 10)
@@ -323,8 +345,10 @@ static laser_reason_t running_fault(laser_t *l, const laser_in_t *in)
 static void state_off(laser_t *l, const laser_in_t *in)
 {
     /* With LASER_EN low, COVER_MID is high only if the rear switch and one
-     * more are open. Taking the cover off opens front and rear. */
-    l->open_ms = in->cover_mid ? l->open_ms + 1 : 0;
+     * more are open. Taking the cover off opens front and rear. With the
+     * host's loop open, the rear switch alone would do. But then LOOP_OK is
+     * high as well, through the closed front switch. */
+    l->open_ms = in->cover_mid && !in->loop_ok ? l->open_ms + 1 : 0;
     if (l->open_ms >= OPEN_MS)
         l->seen_open = true;
     if (!l->start_request)
@@ -348,7 +372,7 @@ static void state_check(laser_t *l, const laser_in_t *in)
 {
     if (l->t < SWITCH_SETTLE_MS)
         return;
-    if (in->cover_ok) {
+    if (in->cover_ok || (in->loop_ok && !in->cover_mid)) {
         off(l, LASER_LINE_STUCK);
     } else if (l->must_see_open && !in->cover_mid) {
         off(l, LASER_SWITCH_STUCK);
@@ -359,7 +383,7 @@ static void state_check(laser_t *l, const laser_in_t *in)
     } else if (l->t >= CHECK_MS) {
         l->dark_na = in->detector_na;
         l->monitor_dark_v = in->monitor_v;
-        l->cover_dropped = false;
+        l->cover_dropped = l->loop_fell = false;
         go(l, LASER_ARM);
     }
 }
@@ -368,7 +392,12 @@ static void state_arm(laser_t *l, const laser_in_t *in)
 {
     if (l->t < SWITCH_SETTLE_MS)
         return;
-    if (interlock_open(l, in) || !in->cover_mid) {
+    if (!l->cover_dropped && !in->loop_ok) {
+        if (in->cover_ok)
+            off_loop_line(l);
+        else
+            off(l, LASER_LOOP_OPEN);
+    } else if (interlock_open(l, in) || !in->cover_mid) {
         off_interlock(l);
     } else if (!(in->current_ma < ZERO_MAX_MA)) {
         off(l, LASER_CURRENT_AT_ZERO);
@@ -556,9 +585,12 @@ void laser_tick(laser_t *l, const laser_in_t *in, laser_out_t *out)
     }
     if (l->state != LASER_OFF) {
         l->total_ms++;
+        l->loop_ms = l->state >= LASER_RAMP && in->cover_ok && !in->loop_ok ? l->loop_ms + 1 : 0;
         laser_reason_t fault = common_checks(l, in);
         if (l->state >= LASER_RAMP && interlock_open(l, in))
             off_interlock(l); /* first: it must be remembered */
+        else if (l->loop_ms >= LOOP_LINE_MS)
+            off_loop_line(l);
         else if (fault == LASER_NOT_STARTED && l->state >= LASER_RAMP)
             fault = running_fault(l, in);
         if (l->state != LASER_OFF && fault != LASER_NOT_STARTED)

@@ -6,14 +6,16 @@
 
 static volatile bool cover_fell;
 
-/* COVER_OK dropped: a switch opened. The hardware has cut the laser already;
- * this makes sure that closing it does not bring it back. */
+/* COVER_OK dropped: a switch or the host's loop opened. The hardware has cut
+ * the laser already; this makes sure that closing it does not bring it back. */
 void EXTI9_5_IRQHandler(void)
 {
+    laser_set(false, 0);
+    bool loop = board_loop_fell();
     board_laser_kill();
     EXTI->PR1 = 1u << PIN_COVER_OK;
     cover_fell = true;
-    instrument_cover_interrupt();
+    instrument_cover_interrupt(loop);
 }
 
 void TIM7_DAC_IRQHandler(void)
@@ -59,10 +61,17 @@ static void feed(void)
 /* The memory card is busy. One wait takes half a second at most, but writing
  * can need many of them, a few seconds together with a slow card. Each has its
  * own time limit, so feeding the watchdog here can't hide an endless loop. The
- * cover switches and the laser's checks run in interrupts and don't wait. */
+ * cover switches and the laser's checks run in interrupts and don't wait. Nor
+ * does a stop command. */
 void card_wait(void)
 {
     serial_poll();
+    if (instrument_busy_room()) {
+        int port;
+        char *line = serial_line(&port);
+        if (line)
+            instrument_busy_command(line, port);
+    }
     instrument_drain();
     feed();
 }

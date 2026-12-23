@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define CONFIG_MAGIC 0x4F504E32u /* change it when the struct changes */
+#define CONFIG_MAGIC 0x4F504E33u /* change it when the struct changes */
 
 typedef struct {
     uint32_t magic;
@@ -19,6 +19,8 @@ typedef struct {
     float gain_ratio;
     float threshold_sigma;
     float threshold_min_na;
+    float density;           /* of the particles, g/cm3, for PM */
+    float unseen_mass;       /* mass too small to see / PM1 that was seen */
     uint32_t size_calibrated, flow_calibrated;
     uint32_t crc;
 } config_t;

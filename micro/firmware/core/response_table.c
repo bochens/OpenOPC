@@ -1,5 +1,5 @@
 /* Made by tools/make_response_table.py from the model in checks/sizing.
- * Heights of light flashes in nA with 7.4 mW of laser light at the air (8.5 mW
+ * Heights of the scatter signals in nA with 7.4 mW of laser light at the air (8.5 mW
  * from the diode). Calculated, not measured. */
 #include "sizing.h"
 #include "air.h"

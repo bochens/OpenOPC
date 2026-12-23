@@ -101,8 +101,8 @@ static void measuring(void)
             sum += sim_value("per_cm3") / factor(um[i]);
             n += conc[i] * sim_value("flow_cm3_s") * sim_value("seconds");
         }
-        printf("%4.0f per cm3 of %.2f um: %.1f found, live %.3f, flash %.2f us, smallest %.2f um\n", conc[i],
-               um[i], sum / 4, sim_value("live"), sim_value("flash_us"), sim_value("smallest_um"));
+        printf("%4.0f per cm3 of %.2f um: %.1f found, live %.3f, scatter signal %.2f us, smallest %.2f um\n", conc[i],
+               um[i], sum / 4, sim_value("live"), sim_value("scatter_us"), sim_value("smallest_um"));
         CHECK_NEAR(sum / 4 / conc[i], 1, 3.5 / sqrt(n) + 0.03);
         CHECK_NEAR(sim_value("flow_cm3_s"), 2.69, 0.001);
         CHECK_NEAR(sim_value("light"), 1, 0.02);
@@ -164,7 +164,7 @@ static void room_air(void)
     CHECK(false_counts < 1.5, "%g false counts", false_counts);
 }
 
-/* The length of the flashes shows how much air came in. */
+/* The length of the scatter signals shows how much air came in. */
 static void air(void)
 {
     fresh(7, 300, 0.5);
@@ -198,7 +198,7 @@ static void air(void)
     sim_command("save");
     sim_reset(1);
     sim_command("get");
-    CHECK(sim_value("stored_flash_us") > 4, "%s", sim_log);
+    CHECK(sim_value("stored_scatter_us") > 4, "%s", sim_log);
     /* hardly any particles: say so, and use the stored flow */
     sim.per_cm3 = 1;
     sim.um = 0.5;
@@ -345,6 +345,73 @@ static void card_trouble(void)
     sim_run(100);
 }
 
+static int busy_line, busy_ms, busy_waits;
+
+static void type_while_busy(void)
+{
+    static const char *const lines[] = {"start", "stop", "status"};
+    busy_ms += sim.enable;
+    if (++busy_waits < 100 || busy_line == 3 || !instrument_busy_room())
+        return;
+    instrument_busy_command(lines[busy_line], PORT_USB);
+    if (busy_line == 1)
+        CHECK(!sim.enable, "laser still on after a stop");
+    busy_line++;
+}
+
+/* A stop works at once also while a slow card is being written to. */
+static void busy_stop(void)
+{
+    sim_card = (sim_card_t){.there = true, .busy_ms = 450};
+    sim_card_format(true, 0);
+    fresh(13, 300, 0.5);
+    start(5);
+    busy_line = busy_ms = busy_waits = 0;
+    sim_clear();
+    sim_in_card_wait = type_while_busy;
+    sim_run(12000);
+    sim_in_card_wait = NULL;
+    CHECK(busy_line == 3 && busy_ms < 110, "%d lines, laser on for %d ms", busy_line, busy_ms);
+    CHECK(!sim.enable && sim_saw("\"type\":\"status\"") && sim_saw("\"state\":\"idle\""), "%s", sim_log);
+    sim_run(20000);
+    CHECK(!sim.enable && !sim_saw("measurement stopped"), "%s", sim_log);
+}
+
+/* The clock keeps the time while the power is off. */
+static void clock_time(void)
+{
+    sim_clock = 0;
+    sim_card = (sim_card_t){.there = true, .busy_ms = 2};
+    sim_card_format(true, 0);
+    fresh(14, 300, 0.5);
+    start(4);
+    one_result();
+    CHECK(sim_saw("clock not set") && sim_saw("\"unix_s\":null") && sim_saw("\"utc\":\"\""), "%s", sim_log);
+    static const char *const wrong[] = {"time", "time 12", "time -1", "time 1800000000x", "time 5000000000", "time now"};
+    for (int i = 0; i < 6; i++) {
+        sim_command(wrong[i]);
+        CHECK(sim_clock == 0, "%s was taken", wrong[i]);
+    }
+    sim_command("time 1800000000");
+    one_result();
+    CHECK(!sim_saw("clock not set") && sim_saw("\"utc\":\"2027-01-15T08:00:"), "%s", sim_log);
+    /* two days without power */
+    sim_clock += 2 * 86400;
+    sim_reset(1);
+    sim_command("status");
+    CHECK(sim_saw("\"utc\":\"2027-01-17T08:00:"), "%s", sim_log);
+    /* the battery was empty, and the crystal is broken: it still measures */
+    sim_clock = 0;
+    sim_reset(1);
+    sim.crystal = false;
+    sim_clear();
+    sim_command("time 1800000000");
+    CHECK(sim_saw("the clock does not run"), "%s", sim_log);
+    start(4);
+    one_result();
+    CHECK(sim_saw("clock not set"), "%s", sim_log);
+}
+
 /* Measuring without a computer */
 static void autostart(void)
 {
@@ -389,6 +456,23 @@ static void autostart(void)
     sim_command("stop");
     sim_run(30000);
     CHECK(sim.light_ms == 0, "stop did not hold it back");
+    /* the loop is open: closing it later must not start the laser */
+    sim_reset(7);
+    sim.loop = false;
+    sim_run(20000);
+    CHECK(sim_saw("loop is open"), "%s", sim_log);
+    sim.loop = true;
+    sim_run(30000);
+    CHECK(sim.light_ms == 0, "closing the loop started it");
+    sim_command("start");
+    sim_run(15000);
+    CHECK(sim.enable, "a command should: %s", sim_log);
+    sim.loop = false;
+    sim_run(100);
+    sim.loop = true;
+    int before = sim.light_ms;
+    sim_run(30000);
+    CHECK(sim.light_ms == before && !sim.enable, "it started again by itself");
     /* no light stored */
     config_t c = good();
     c.laser.ref_ma = 0;
@@ -522,7 +606,8 @@ int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*f)(void); } part[] = {
         {"measuring", measuring}, {"room_air", room_air}, {"air", air}, {"warm_sizes", warm_sizes},
-        {"card", card}, {"card_trouble", card_trouble}, {"autostart", autostart},
+        {"card", card}, {"card_trouble", card_trouble},
+        {"busy_stop", busy_stop}, {"clock", clock_time}, {"autostart", autostart},
         {"two_ports", two_ports}, {"lines", lines}, {"memory", memory},
     };
     int ran = 0;

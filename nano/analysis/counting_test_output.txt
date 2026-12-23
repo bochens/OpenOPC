@@ -15,9 +15,9 @@
     10000 per cm3: reports 98.3% of the particles (6122 went in)
 
 4. A known mix, 0.25 to 10 um, sorted into size classes. The size table is for n = 1.50, between water-rich and dusty air
-   n = 1.45                0.3-0.45: 959->1099  0.45-0.9: 1270->915  0.9-1.6: 292->260  1.6-2.5: 338->341  2.5-4: 345->340  4-6: 116->117  6-10: 14->6
-                           all above 0.4 um 2716->2519, volume from 0.3 to 2.5 um (PM2.5 follows it) 96% of the real one
-   n = 1.50                0.3-0.45: 959->958  0.45-0.9: 1270->1104  0.9-1.6: 292->299  1.6-2.5: 338->299  2.5-4: 345->358  4-6: 116->135  6-10: 14->9
-                           all above 0.4 um 2716->2676, volume from 0.3 to 2.5 um (PM2.5 follows it) 90% of the real one
-   dust, n = 1.55 + 0.002i 0.3-0.45: 959->840  0.45-0.9: 1270->1267  0.9-1.6: 292->349  1.6-2.5: 338->284  2.5-4: 345->362  4-6: 116->115  6-10: 14->6
-                           all above 0.4 um 2716->2785, volume from 0.3 to 2.5 um (PM2.5 follows it) 89% of the real one
+   n = 1.45                0.35-1: 1958->1879  1-2.5: 580->563  2.5-5: 424->393  5-10: 51->70
+                           all above 0.4 um 2716->2519, volume from 0.3 to 2.5 um 96% of the real one
+   n = 1.50                0.35-1: 1958->1958  1-2.5: 580->543  2.5-5: 424->442  5-10: 51->60
+                           all above 0.4 um 2716->2676, volume from 0.3 to 2.5 um 90% of the real one
+   dust, n = 1.55 + 0.002i 0.35-1: 1958->2041  1-2.5: 580->576  2.5-5: 424->429  5-10: 51->54
+                           all above 0.4 um 2716->2785, volume from 0.3 to 2.5 um 89% of the real one

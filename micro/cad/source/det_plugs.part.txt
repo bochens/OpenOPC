@@ -1,0 +1,8 @@
+partdown 2
+part "Detector board socket" {
+  color "#ece7da"
+  bought
+  // Shapes and places from the routed board's own KiCad file.
+  body = import("board_det_plugs.step")
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

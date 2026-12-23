@@ -17,6 +17,8 @@ const config_item_t config_items[] = {
     {"gain_ratio", AT(gain_ratio), false, 12, 20},
     {"sigma", AT(threshold_sigma), false, 4, 20},
     {"min_na", AT(threshold_min_na), false, 0.02f, 20},
+    {"density", AT(density), false, 0.5f, 5},
+    {"unseen_mass", AT(unseen_mass), false, 0, 5},
     {"size_calibrated", AT(size_calibrated), true, 0, 1},
     {"flow_calibrated", AT(flow_calibrated), true, 0, 1},
 };
@@ -65,6 +67,7 @@ void config_defaults(config_t *c)
     c->gain_ratio = 16;
     c->threshold_sigma = 6;
     c->threshold_min_na = 0.05f;
+    c->density = 1.65f; /* usual for dry outdoor particles */
 }
 
 static uint32_t crc32(const void *data, uint32_t n)

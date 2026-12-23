@@ -17,8 +17,8 @@ typedef struct {
     float gain_ratio;
     float threshold_sigma;
     float threshold_min_na;
-    float flow_cm3_s;        /* sampled air, when flashes last flash_us */
-    float flash_us;          /* 0: not measured with a flow meter yet */
+    float flow_cm3_s;        /* sampled air, when scatter signals last scatter_us */
+    float scatter_us;          /* 0: not measured with a flow meter yet */
     uint32_t size_calibrated;
     uint32_t crc;
 } config_t;

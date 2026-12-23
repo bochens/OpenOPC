@@ -6,6 +6,9 @@ Needs numpy, miepython and sizedistmerge, like nano/analysis/nano_model.py, whic
 
 The curves are forced to rise with size, which a size table needs. Between 0.45 and 0.9 um the real signal hardly
 rises, so sizes in there mean little. That is why there is no class edge between them.
+
+Large particles overshoot in the jet and cross the light faster than the air. Their pulses are shorter, and the
+amplifier keeps less of a short pulse, so that is part of the curves too.
 """
 import pathlib
 import sys
@@ -15,15 +18,32 @@ import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "analysis"))
 import nano_model as nm  # noqa: E402
 
-EDGES = (0.35, 0.45, 0.9, 1.6, 2.5, 4, 6, 10)
-AMPLIFIER = 0.949        # share of a 19 us pulse's height that the first amplifier keeps (electronics/analysis/signal_chain.py)
-# In the order of particles_t in firmware/core/sizing.h: refractive index, name shown in the results
-TABLES = ((nm.PSL, "polystyrene spheres, index 1.59"), (1.50 + 0j, "outdoor air, index 1.50"))
+EDGES = (0.35, 1, 2.5, 5, 10)
+# Share of a pulse's height that the first amplifier keeps, against the particle's speed in m/s (tests/chain_test.py)
+KEPT = ([0.7, 0.9, 1.1, 1.3, 1.5, 1.7, 1.9], [0.995, 0.973, 0.949, 0.923, 0.895, 0.867, 0.839])
+FASTER = ([1, 2.5, 5, 10], [1, 1.04, 1.17, 1.54])    # than the air, against aerodynamic size in um (3D flow model)
+# In the order of particles_t in firmware/core/sizing.h: refractive index, density in g/cm3, name shown in the results
+TABLES = ((nm.PSL, 1.05, "polystyrene spheres, index 1.59"), (1.50 + 0j, 1.65, "outdoor air, index 1.50"))
 
-fine = np.geomspace(0.2, 12, 159)
-model = nm.Nano()
+
+class Amplified(nm.Nano):
+    """The optics, and what the amplifier keeps of the signal of a particle with this density"""
+    density = 1
+
+    def signal(self, d, index):
+        speed = self.speed * np.interp(d * np.sqrt(self.density), *FASTER)
+        return super().signal(d, index) * np.interp(speed, *KEPT)
+
+
+def curve(index, density):
+    model.density = density
+    return nm.smooth_curve(model, fine, index)
+
+
+fine = np.geomspace(0.2, 18, 159)
+model = Amplified()
 rise = 1 + 1e-4 * np.arange(len(fine))       # a flat part still needs one size for each height
-curves = [(nm.smooth_curve(model, fine, index) * rise)[::2] * AMPLIFIER for index, _ in TABLES]
+curves = [(curve(index, density) * rise)[::2] for index, density, _ in TABLES]
 um = fine[::2]
 
 
@@ -44,7 +64,7 @@ print('#include "sizing.h"\n')
 print("const float response_um[RESPONSE_POINTS] = {\n%s\n};" % rows(um))
 print('_Static_assert(RESPONSE_POINTS == %d, "RESPONSE_POINTS");\n' % len(um))
 print("const response_t response_tables[PARTICLE_KINDS] = {")
-for (_, name), na in zip(TABLES, curves):
+for (_, _, name), na in zip(TABLES, curves):
     printed = [float("%.6g" % v) for v in na]
     assert all(a < b for a, b in zip(printed, printed[1:])), name + " does not always rise"
     print('    {"%s", {\n%s\n    }},' % (name, rows(na)))

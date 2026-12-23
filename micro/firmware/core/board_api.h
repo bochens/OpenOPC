@@ -2,6 +2,7 @@
  * real board, and by tests/sim_board.c in the tests. */
 #ifndef BOARD_API_H
 #define BOARD_API_H
+#include "clock.h"
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -33,8 +34,12 @@ bool board_power_up(void);
 
 void board_fan(bool on);
 void board_light(bool on);
-void board_trigger(bool on);           /* TRIG_OUT on the host plug */
 bool board_read_air(uint8_t raw[6]);  /* SHT40. Asks for the next reading too */
+
+/* The battery-backed clock. False if it was never set, lost its battery, or
+ * its crystal does not run. */
+bool board_clock_read(date_t *d);
+bool board_clock_write(const date_t *d);
 
 /* These take between 3 and 30 us and are called from the main loop. */
 float board_read_5v(void);

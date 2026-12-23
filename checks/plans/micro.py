@@ -14,13 +14,15 @@ def n(name, k):
 
 
 SOFT = ["Laser cable", "Sensor cable", "Laser monitor cable", "Fan cable"]
+MAIN = ["Main board", *[f"Main board {k}" for k in ("capacitors", "chips and resistors", "sockets", "USB socket, card socket and clock battery", "jumper")]]
+SENSOR = ["Detector board", *[f"Detector board {k}" for k in ("capacitors", "chips and resistors", "socket", "photodiode")]]
 MIRROR = ["Mirror lid", "Foam ring behind the mirror", "Curved mirror, 25 mm", n(L, 1), n(L, 2)]
 LASER = ["Laser holder with diode and lens", "Laser sleeve", "Focus wheel"]
 TRAP = ["Beam trap", "Metal plate in the trap", "Black glass", "Switch pad on the trap"]
 FAN = ["Blower, 5 V", "Fan gasket", "Fan outlet seal"]
 DUCT = ["Catch cup and fan duct", "Silicone bead"]
 BLOCK = ["Optics block", *MIRROR, *LASER, *TRAP, *FAN, *DUCT, "Inlet slot", "Clean air filter", "Filter cap", "Laser monitor photodiode",
-         "Silicone over the laser monitor", "Cylindrical lens, 40 mm", "Spring", "Spring cap", "Detector board", "Photodiode gasket",
+         "Silicone over the laser monitor", "Cylindrical lens, 40 mm", "Spring", "Spring cap", *SENSOR, "Photodiode gasket",
          *[n(S, k) for k in range(1, 7)], *[n(N, k) for k in (1, 2, 3)]]
 
 # In the reverse of building it: (what, parts that move together, [(direction, mm), ...], driver direction or None, parts it may cut)
@@ -28,14 +30,15 @@ STEPS = [
     ("cover screw, front", [n(L, 11)], [(-Y, 30)], -Y, [n(T, 1)]),
     ("cover screws, back", [n(L, 12), n(L, 13)], [(Y, 30)], Y, [n(T, 2), n(T, 3)]),
     ("cover, with its plate and pads", ["Cover", "Metal plate on the cover", "Switch pads in the cover"], [(Z, 60)], None, []),
+    ("memory card, pulled out of its socket", ["Memory card"], [(-Y, 40)], None, []),
     ("main board screws", [n(L, k) for k in (3, 4, 5, 6, 7)], [(Z, 30)], Z, ["Optics block", "Base"]),
-    ("main board with its switches and pad", ["Main board", "Cover switch", "Cover switch #2", "Trap switch", "Pad under the board"], [(Z, 60)], None, []),
+    ("main board with its switches and pad", [*MAIN, "Cover switch", "Cover switch #2", "Trap switch", "Pad under the board"], [(Z, 60)], None, []),
     ("block screws, from below", [n(L, k) for k in (8, 9, 10)], [(-Z, 30)], -Z, ["Optics block"]),
     ("optics block and what is on it", BLOCK, [(Z, 70)], None, []),
     ("fan with its seals", FAN, [(-Y, 40)], None, []),
     ("catch cup and duct", DUCT, [(-Z, 40)], None, []),
     ("sensor board screws", [n(S, k) for k in (3, 4, 5, 6)], [(Y, 30)], Y, ["Optics block"]),
-    ("sensor board and gasket", ["Detector board", "Photodiode gasket"], [(Y, 30)], None, []),
+    ("sensor board and gasket", [*SENSOR, "Photodiode gasket"], [(Y, 30)], None, []),
     ("inlet screws", [n(S, 1), n(S, 2)], [(Z, 30)], Z, ["Optics block"]),
     ("inlet slot", ["Inlet slot"], [(Z, 40)], None, []),
     ("mirror lid screws", [n(L, 1), n(L, 2)], [(-Y, 30)], -Y, ["Optics block"]),
@@ -80,3 +83,7 @@ LOADS = [
          push=[(((-61, -4.6, -14.9), (-53.3, 4.6, -13.9)), (0, 0, -35)), (((-45, -4.6, -14.9), (-38.3, 4.6, -13.9)), (0, 0, -35)), (((14.3, -4.6, -14.9), (22.9, 4.6, -13.9)), (0, 0, -35))]),
 ]
 LOAD_NOTES = ["The optics block with its parts is taken as 105 g", "The base stands on its three panel screws"]
+
+# For shaking.py. Materials by name, first match wins.
+MATERIALS = [("[Cc]able|Silicone|Spring$|Switch pad|Pad under|gasket|seal|Metal plate", "skip"), ("[Ff]oam", "foam"), ("Curved mirror|Black glass|Cylindrical", "glass"),
+             ("insert|screw$|screw #|Spring cap", "steel"), ("Laser holder", "brass"), ("[Bb]oard|photodiode", "board"), ("Blower|switch|filter", "plastic"), (".*", "resin")]

@@ -40,6 +40,8 @@ for lab, sq in (("drawn", 1 - GAP / 1.5), ("tightest build", 1 - (GAP - ERR) / 1
 f = (1.5 - GAP + ERR) / (1 / ARM + 1 / (pad(.4) / .6)); print("  the trap's arm gives way too, so its switch pad pushes with %.1f N at most" % f)
 g = (1.5 - GAP + ERR) / (1 / ARM + 1 / (2 * pad(.4) / .6)); show("walls", "The same with rubber twice as stiff", 8.2 * g / 5, "MPa", "at most 12.5, PETG", 8.2 * g / 5 <= 12.5)
 show("walls", "Trap arm under its switch pad, tightest build", 8.2 * f / 5, "MPa", "at most 12.5, PETG", 8.2 * f / 5 <= 12.5)
+pin_ = f / 3 * 2.9 / (0.9 * 0.4**2 / 6); print("  the three bent pins of the trap switch alone would carry that at %.0f MPa, too close to the yield of brass" % pin_)
+s = f / (2 * math.pi * 1.0**2); show("walls", "Epoxy in the two 2 mm holes of the trap switch, same push", s, "MPa", "at most 5, epoxy on a board", s <= 5)
 s = 20 * 8.6 / (math.pi / 32 * (5.6**4 - 2.1**4) / 5.6); show("walls", "One board post taking a whole 20 N push on the USB plug", s, "MPa", "at most 12.5, PETG", s <= 12.5)
 s = bend(10, 28, 40, 1.6); show("walls", "Main board, 10 N sideways on the USB plug", s, "MPa", "at most 60, chip capacitors", s <= 60)
 tau = 4.4 * math.pi * 2.5 * 6.0; show("walls", "Pull that strips a 2.5 mm screw from the plastic", tau, "N", "at least 100", tau >= 100)

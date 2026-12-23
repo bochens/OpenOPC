@@ -84,7 +84,7 @@ bool config_load(config_t *c, const void *stored)
     bool ok = c->magic == CONFIG_MAGIC && c->crc == crc32(c, offsetof(config_t, crc));
     ok = ok && laser_cfg_ok(&c->laser);
     ok = ok && c->flow_cm3_s >= AIR_MIN_CM3_S && c->flow_cm3_s <= AIR_MAX_CM3_S &&
-         c->flash_us >= 0 && c->flash_us < 40;
+         c->scatter_us >= 0 && c->scatter_us < 40;
     for (int i = 0; ok && i < config_item_count; i++) {
         float v = config_get(c, &config_items[i]);
         ok = v >= config_items[i].min && v <= config_items[i].max;

@@ -1,5 +1,5 @@
 /* Holds the air speed by adjusting the fan. There is no flow sensor: a particle
- * crosses a sheet of light of known thickness, so the length of its flash
+ * crosses a sheet of light of known thickness, so the length of its scatter signal
  * gives its speed. */
 #ifndef OPC_FAN_H
 #define OPC_FAN_H
@@ -15,30 +15,30 @@
  * than the air, so only smaller ones show the air speed. */
 #define SPEED_TO_UM 1.5f
 
-/* Lengths of flashes. Very long ones are kept apart: a few are two particles
+/* Lengths of scatter signals. Very long ones are kept apart: a few are two particles
  * at once, but if most are long, the air is slow. */
 #define LONG_US 40.0f
-typedef struct { float sum[2]; uint32_t n[2]; } flashes_t;
-/* One flash: its area divided by its height, in us */
-void flashes_add(flashes_t *f, float width_us);
-uint32_t flashes_count(const flashes_t *f);
-float flashes_width(const flashes_t *f);  /* average, NAN if none */
+typedef struct { float sum[2]; uint32_t n[2]; } scatter_t;
+/* One scatter signal: its area divided by its height, in us */
+void scatter_add(scatter_t *f, float width_us);
+uint32_t scatter_count(const scatter_t *f);
+float scatter_width(const scatter_t *f);  /* average, NAN if none */
 
 typedef struct {
     float sheet_um;               /* thickness of the light, 1/e2 */
     float target;                 /* air speed, m/s */
     float volts;                  /* for the fan */
-    float speed;                  /* m/s, NAN until enough flashes were seen */
+    float speed;                  /* m/s, NAN until enough scatter signals were seen */
     float age_s;                  /* since that was measured */
-    flashes_t flashes;            /* being collected */
+    scatter_t scatter;            /* being collected */
     float time_s;
 } fan_t;
 
-/* volts: where to start, until the flashes give the speed */
+/* volts: where to start, until the scatter signals give the speed */
 void fan_init(fan_t *f, float sheet_um, float target, float volts);
 /* Call every 0.1 s while the laser is on and particles are counted. */
 void fan_tick(fan_t *f, float dt);
-/* Air speed from the average area / height of the flashes, in us */
+/* Air speed from the average area / height of the scatter signals, in us */
 float fan_speed(float sheet_um, float width_us);
 bool fan_weak(const fan_t *f);    /* full voltage, and still too slow */
 #endif
