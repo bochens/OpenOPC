@@ -22,6 +22,9 @@ where it comes from: **drawn, calculated, data sheet, assumed** or **measured**.
 
 Change nothing in `common.py`, `scatter.py` or `sizing.py` for one instrument. If a rule is wrong, change it for all.
 
+The shapes that a detector sees are simple ones, not the drawing. So run `python ../particle_light.py` on the drawing too. A result
+counts for a drawing only if at least 90% of the assumed light gets through the drawn parts.
+
 ## The same particles
 
 | Particle | Refractive index | Used for |

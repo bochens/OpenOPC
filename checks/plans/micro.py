@@ -4,7 +4,7 @@ import numpy as np
 STEP_FILE = "micro/cad/openopc_micro.step"
 SKIP = []
 THREADS = ("screw", "insert")
-GIVE = ("gasket", "seal", "Foam", "Silicone", "pad", "Clean air filter")      # soft parts that are meant to be squeezed
+GIVE = ("gasket", "seal", "Foam", "Silicone", "pad", "Pad", "Clean air filter")      # soft parts that are meant to be squeezed
 S, L, N, T = "Socket head screw", "Low head screw", "Nylon set screw", "Threaded insert"
 X, Y, Z = np.eye(3)
 
@@ -27,9 +27,9 @@ BLOCK = ["Optics block", *MIRROR, *LASER, *TRAP, *FAN, *DUCT, "Inlet slot", "Cle
 STEPS = [
     ("cover screw, front", [n(L, 11)], [(-Y, 30)], -Y, [n(T, 1)]),
     ("cover screws, back", [n(L, 12), n(L, 13)], [(Y, 30)], Y, [n(T, 2), n(T, 3)]),
-    ("cover, with its plate and pads", ["Cover", "Metal plate on the cover", "Focus slot pad", "Switch pads in the cover"], [(Z, 60)], None, []),
+    ("cover, with its plate and pads", ["Cover", "Metal plate on the cover", "Switch pads in the cover"], [(Z, 60)], None, []),
     ("main board screws", [n(L, k) for k in (3, 4, 5, 6, 7)], [(Z, 30)], Z, ["Optics block", "Base"]),
-    ("main board with its switches", ["Main board", "Cover switch", "Cover switch #2", "Trap switch"], [(Z, 60)], None, []),
+    ("main board with its switches and pad", ["Main board", "Cover switch", "Cover switch #2", "Trap switch", "Pad under the board"], [(Z, 60)], None, []),
     ("block screws, from below", [n(L, k) for k in (8, 9, 10)], [(-Z, 30)], -Z, ["Optics block"]),
     ("optics block and what is on it", BLOCK, [(Z, 70)], None, []),
     ("fan with its seals", FAN, [(-Y, 40)], None, []),
@@ -75,6 +75,7 @@ LOADS = [
     dict(name="Thumb, 50 N on the top", part="Cover", grid=0.8, held=RIM, push=[(((-32, -14, 24.5), (-17, 1, 27.1)), (0, 0, -50))], limit=2.0, look=(1, 1, -0.6)),
     dict(name="Thumb, 50 N on the front", part="Cover", grid=0.8, held=RIM, push=[(((-20, -28.2, 0), (-5, -25.6, 15)), (0, 50, 0))], limit=2.0, look=(1, 1, -0.6)),
     dict(name="Thumb, 50 N on the back", part="Cover", grid=0.8, held=RIM, push=[(((-20, 12.4, 0), (-5, 15, 15)), (0, -50, 0))], limit=2.0, look=(1, -1, -0.6)),
+    dict(name="Rubber switch pad on the trap's arm, tightest build, 6 N", part="Beam trap", grid=0.4, held=[((14.5, -7, -7), (23.7, 7, 5))], push=[(((24.6, -7.2, 18.4), (25.3, -0.8, 21.8)), (6, 0, 0))], limit=0.6, look=(-1, 0.8, -0.4)),
     dict(name="Base dropped flat, carrying the block", part="Base", grid=0.8, held=FEET, g=(0, 0, -100), limit=1.5, look=(1, 1, -0.6),
          push=[(((-61, -4.6, -14.9), (-53.3, 4.6, -13.9)), (0, 0, -35)), (((-45, -4.6, -14.9), (-38.3, 4.6, -13.9)), (0, 0, -35)), (((14.3, -4.6, -14.9), (22.9, 4.6, -13.9)), (0, 0, -35))]),
 ]

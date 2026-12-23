@@ -66,7 +66,7 @@ def sees(d, at):
 
 
 RF = 1e6
-ins.detectors = [dict(name="photodiode", sees=sees, stray_traced_w=put("stray light, traced", 2.1e-9, "calculated", "ray trace of the drawn parts, dusty lens, glass and mirror", "W"),
+ins.detectors = [dict(name="photodiode", sees=sees, stray_traced_w=put("stray light, traced", 3.8e-9, "calculated", "ray trace of the drawn parts, dusty lens, glass and mirror", "W"),
                       amps={"red": put("photodiode", 0.41, "data sheet", "BPW34 curve at 660 nm", "A/W")},
                       rf=put("feedback resistor", RF, "drawn", "schematic", "ohm"),
                       cf=put("feedback capacitor", 1.5e-12, "drawn", "1 pF and 0.5 pF of board", "F"),
