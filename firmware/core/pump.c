@@ -2,20 +2,22 @@
 #include <math.h>
 #include <string.h>
 
-/* U9 with R35 to R38: more PUMP_SET volts give fewer pump volts. */
-#define FB_V 0.55f
+/* U9 with R35 to R38 on main board r8: more PUMP_SET volts give fewer pump volts.
+ * Boards r6 and r7 come out within 0.01 V of this. */
+#define FB_V 0.6f
 #define R35 56.0f
-#define R36 8.66f
+#define R36 9.76f
 #define R37_38 49.2f
 #define CLIMB_RATE 1.5f      /* V/s above start_v, while nothing moves */
 #define GAIN 0.7f            /* V/s per cm3/s of error */
 #define MAX_RATE 1.0f        /* V/s */
 #define FIRST_FLOW 0.1f      /* cm3/s. Air moves, so the pump turns */
 #define MIN_FLOW 0.2f        /* cm3/s. Below this the pump counts as stuck */
+#define TOO_HARD_S 5.0f
 
 void pump_init(pump_t *p) { memset(p, 0, sizeof *p); p->volts = PUMP_MIN_V; p->turned_v = NAN; }
 
-void pump_start(pump_t *p, float target, float start_v)
+void pump_start(pump_t *p, float target, float start_v, float normal_v)
 {
     p->target = target;
     if (p->state != PUMP_OFF)
@@ -23,6 +25,7 @@ void pump_start(pump_t *p, float target, float start_v)
     pump_init(p);
     p->target = target;
     p->start_v = start_v;
+    p->normal_v = normal_v;
     p->state = PUMP_SETTLE;
 }
 
@@ -84,6 +87,12 @@ void pump_tick(pump_t *p, float flow, float dt, pump_out_t *out)
         p->good_s = fabsf(flow - p->target) < 0.05f * p->target ? p->good_s + dt : 0;
         p->weak_s = p->volts >= PUMP_MAX_V && flow < 0.95f * p->target ? p->weak_s + dt : 0;
         p->high_s = p->volts >= PUMP_HIGH_V ? p->high_s + dt : 0;
+        p->rose_s = p->normal_v > 0 && p->volts > p->normal_v + PUMP_RISE_V ? p->rose_s + dt : 0;
+        /* The other pump may have failed, or its fuse has opened. */
+        if (p->weak_s >= TOO_HARD_S)
+            fail(p, PUMP_OVERLOAD);
+        else if (p->rose_s >= TOO_HARD_S)
+            fail(p, PUMP_ROSE);
         break;
     }
     out->enable = !settling && (p->state == PUMP_STARTING || p->state == PUMP_RUNNING);
@@ -92,13 +101,14 @@ void pump_tick(pump_t *p, float flow, float dt, pump_out_t *out)
 }
 
 bool pump_steady(const pump_t *p) { return p->state == PUMP_RUNNING && p->good_s >= 3.0f; }
-bool pump_weak(const pump_t *p) { return p->state == PUMP_RUNNING && p->weak_s >= 5.0f; }
-
-bool pump_high(const pump_t *p) { return p->state == PUMP_RUNNING && p->high_s >= 5.0f; }
+bool pump_high(const pump_t *p) { return p->state == PUMP_RUNNING && p->high_s >= TOO_HARD_S; }
 
 const char *pump_fault_text(pump_fault_t f)
 {
     static const char *const t[] = {"none", "no flow", "flow sensor not answering",
-                                    "5 V supply too weak to start the pump"};
+                                    "5 V supply too weak to start the pump",
+                                    "full speed is not enough: check filters, hoses and both pumps' wires",
+                                    "needs far more voltage than stored: check both pumps' wires, "
+                                    "filters and hoses"};
     return t[f];
 }

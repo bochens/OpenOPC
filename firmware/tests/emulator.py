@@ -346,6 +346,72 @@ class Clock:
         return None
 
 
+class OutsideSensor:
+    """The Sensirion sensor outside the box, bit by bit on two wires: PF0 data, PF1 clock"""
+    PORT, DATA, CLOCK = 0x48001400, 1, 2
+
+    def __init__(self, temp_c=12.0, humidity=60.0):
+        words = [round((temp_c + 45) / 175 * 65535), round((humidity + 6) / 125 * 65535)]
+        self.answer = b"".join(w.to_bytes(2, "big") + bytes([crc(w.to_bytes(2, "big"), 8, 0x31, 255)]) for w in words)
+        self.fitted, self.measured, self.readings = True, None, 0
+        self.lines, self.low, self.bits, self.state = 3, False, [], ""
+        self.last_edge, self.shortest = 0, 1e9
+
+    def level(self, chip):
+        """Both wires. The chip may only ever pull them low."""
+        r = chip.r
+        out = 0
+        for pin in (0, 1):
+            driven = r(self.PORT) >> 2 * pin & 3 == 1
+            assert not driven or r(self.PORT + 4) >> pin & 1, "a wire of the outside sensor is driven high"
+            out |= (not driven or r(self.PORT + 0x14) >> pin & 1) << pin
+        return out & ~(self.low and self.fitted)
+
+    def write(self, chip, a, v):
+        if a == self.PORT + 0x18:
+            chip.reg[a - 4] = (chip.r(a - 4) | v & 0xFFFF) & ~(v >> 16)
+            self.step(chip)
+
+    def step(self, chip):
+        old, new = self.lines, self.level(chip)
+        self.lines = new
+        if (old ^ new) & self.CLOCK:
+            self.shortest = min(self.shortest, (chip.cycles - self.last_edge) / MHZ)
+            self.last_edge = chip.cycles
+            (self.rise if new & self.CLOCK else self.fall)(chip, new & self.DATA)
+        elif new & self.CLOCK and old != new:                  # start or stop
+            self.state, self.bits = ("" if new & self.DATA else "address"), []
+
+    def rise(self, chip, data):
+        if self.state:
+            self.bits.append(data)
+
+    def fall(self, chip, _):
+        n = len(self.bits)
+        if self.state == "send":
+            if n == 9:
+                if self.bits[8] or self.at == 5:
+                    self.readings += self.at == 5
+                    self.state, self.low, self.measured = "", False, None
+                    self.lines = self.level(chip)
+                    return
+                self.at, self.bits, n = self.at + 1, [], 0
+            self.low = n < 8 and not self.answer[self.at] >> 7 - n & 1
+        elif self.state:
+            byte = int("".join(map(str, self.bits[:8])) or "0", 2)
+            if n == 8:
+                ready = self.measured is not None and chip.cycles - self.measured > 8300 * MHZ
+                self.low = byte == 0x88 or byte == 0x89 and ready if self.state == "address" else byte == 0xFD
+            elif n == 9:
+                ok, self.low, self.bits = self.low, False, []
+                if self.state == "command" and ok:
+                    self.measured = chip.cycles
+                self.state = "" if not ok or self.state == "command" else "send" if byte & 1 else "command"
+                if self.state == "send":
+                    self.at, self.low = 0, not self.answer[0] >> 7
+        self.lines = self.level(chip)
+
+
 class Card:
     """A memory card on SPI, formatted as FAT32"""
 

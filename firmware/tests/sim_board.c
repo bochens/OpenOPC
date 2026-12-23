@@ -4,6 +4,7 @@
 #include "instrument.h"
 #include "sdcard.h"
 #include "sensors.h"
+#include "sim_wire.h"
 #include "sizing.h"
 #include <math.h>
 #include <stdio.h>
@@ -26,7 +27,18 @@ uint32_t board_lock(void) { return 0; }
 void board_unlock(uint32_t k) { (void)k; }
 void board_laser_kill(void) { sim.enable = false; }
 void board_base_set(uint16_t code) { sim.signal.base_code = code; }
-void board_leds(bool a, bool b) { sim.leds = a | b << 1; }
+void board_leds(bool blue, bool yellow)
+{
+    static int was;
+    int on = blue | yellow << 1;
+    for (int i = 0; i < 2; i++) {
+        if (on >> i & 1)
+            sim.lit_ms[i] = sim.ms;
+        sim.blinks[i] += (on & ~was) >> i & 1;
+    }
+    was = on;
+    sim.leds = (sim.lit_ms[0] && sim.ms - sim.lit_ms[0] < 1000) | (sim.lit_ms[1] && sim.ms - sim.lit_ms[1] < 1000) << 1;
+}
 float board_read_5v(void) { return sim.supply_v - (sim.pump_on ? sim.pump_ma / 1000 : 0); }
 
 void board_pump(bool on, float set_v)
@@ -34,7 +46,7 @@ void board_pump(bool on, float set_v)
     sim.pump_on = on;
     if (set_v > 3.1f)
         set_v = 3.1f;
-    sim.pump_v = on ? 0.55f + 56 * (0.55f / 8.66f - (set_v - 0.55f) / 49.2f) : 0;
+    sim.pump_v = on ? 0.6f + 56 * (0.6f / 9.76f - (set_v - 0.6f) / 49.2f) : 0;
 }
 
 /* Voltage across R43 */
@@ -63,7 +75,7 @@ bool board_read_flow(uint8_t raw[9])
     if (!sim.flow_sensor)
         return false;
     /* 1006.5 hPa and 25 C, see the air sensor below */
-    float dp = (FLOW_R1_DEFAULT * sim.flow + 0.328f * sim.flow * sim.flow) * 1006.5f / 966;
+    float dp = (FLOW_R1_DEFAULT * sim.flow + FLOW_R2_DEFAULT * sim.flow * sim.flow) * 1006.5f / 966;
     put_word(raw, (int)lroundf(dp * 240));
     put_word(raw + 3, 25 * 200);
     put_word(raw + 6, 240);
@@ -201,6 +213,7 @@ void sim_reset(uint64_t seed)
     block_us = 0;
     sim_clear();
     sim_card_plug();
+    sim_wire_reset();
     instrument_init();
 }
 

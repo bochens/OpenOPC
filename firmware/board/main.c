@@ -1,4 +1,4 @@
-/* The firmware for main board r6 and r7. */
+/* The firmware for main boards r6 to r9. */
 #include "board.h"
 #include "instrument.h"
 #include "pins.h"

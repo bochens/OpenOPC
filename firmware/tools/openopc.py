@@ -5,6 +5,7 @@
   openopc.py send status              send one command and print the answer
   openopc.py log DIR                  measure until Ctrl+C, save the results
   openopc.py log DIR --pulses raw     also save every pulse with its samples
+  openopc.py zero [MINUTES]           zero test, with a particle filter on the inlet (10 minutes)
   openopc.py burst FILE.csv           save 8192 samples in a row
   openopc.py clock                    set the counter's clock to this computer's time
   openopc.py table OPC00001.TXT ...   turn files from the memory card into tables:
@@ -167,6 +168,30 @@ def log(port, folder, pulses):
     print("Saved as %s-*%s" % (path, ", %d damaged lines skipped" % broken if broken else ""))
 
 
+def zero(port, minutes):
+    set_clock(port)
+    port.write(b"zero %g\n" % minutes)
+    try:
+        for line in lines(port):
+            try:
+                report = json.loads(line or "")
+            except ValueError:
+                continue
+            if report.get("type") == "zero":
+                print(line)
+                print("%s: %d false counts in %.0f s, %d allowed. Flow %.2f cm3/s" % (
+                    "PASS" if report["pass"] else "FAIL", report["false_counts"], report["seconds"],
+                    report["allowed_counts"], report["flow_cm3_s"] or 0))
+                return
+            if report.get("type") in ("event", "error"):
+                print(line)
+                if report["type"] == "error" or report.get("what") == "measurement stopped":
+                    return
+    finally:
+        port.write(b"stop\n")
+        port.flush()
+
+
 def burst(port, name):
     samples = {}
     port.write(b"burst\n")
@@ -202,6 +227,8 @@ def main():
     a.add_argument("--pulses", choices=("off", "list", "raw"), default="off")
     a = sub.add_parser("burst")
     a.add_argument("file")
+    a = sub.add_parser("zero")
+    a.add_argument("minutes", nargs="?", type=float, default=10)
     sub.add_parser("clock")
     a = sub.add_parser("table")
     a.add_argument("files", nargs="+")
@@ -215,6 +242,8 @@ def main():
     elif args.do == "clock":
         set_clock(port)
         send(port, "", 1)
+    elif args.do == "zero":
+        zero(port, args.minutes)
     elif args.do == "log":
         log(port, args.folder, args.pulses)
     else:

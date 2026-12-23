@@ -4,13 +4,14 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define CONFIG_MAGIC 0x4F504336u /* change it when the struct changes */
+#define CONFIG_MAGIC 0x4F504337u /* change it when the struct changes */
 
 typedef struct {
     uint32_t magic;
     float flow_target;       /* cm3/s */
     float flow_r1, flow_r2;  /* see sensors.h */
     float pump_start_v;      /* the pump should turn at this voltage */
+    float pump_normal_v;     /* see pump.h. 0 = not stored */
     float interval_s;        /* time per result */
     float laser_ma;          /* current used for measuring */
     float laser_limit_ma;
