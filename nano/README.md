@@ -28,8 +28,9 @@ hold the module, the wall and the divider together. The ears stop on the wall, w
    - Not down. In still air the large particles fall away from the openings, and nothing above 7 µm gets in.
    - Facing up, all of them get in, but so do settling dust and drops.
 3. **Foam.** Stick the 2 mm foam seal on the module. Its middle bar keeps the used air away from the inlet.
-4. **Bracket.** Screw [`wall_bracket.stl`](cad/print/wall_bracket.stl) to the flat side with four M2 x 6 countersunk screws. Longer ones can
-   crack the base. Push an M3 nut into the pocket of each ear.
+4. **Bracket.** Screw [`wall_bracket.stl`](cad/print/wall_bracket.stl) to the flat side with four M2 x 6 countersunk screws,
+   never longer: M2 x 8 can crack the base. Do this before the module has power, and keep its lid closed while you mount it. Push an M3 nut into
+   the pocket of each ear.
 5. **Divider.** Hold the printed divider against the outside of your wall, with OUT over the opening for the used air. It keeps the used
    air out of the inlet.
    - Nothing within 100 mm in front: [`divider_open.stl`](cad/print/divider_open.stl), 10 mm tall. Less than 1% of the sample is then used air,
@@ -127,7 +128,9 @@ the drawing, and finds a way in as soon as one of them is left out.
    window. The circuit board squeezes it to about 0.5 mm.
 
 Let all the silicone set before the circuit board goes in. Cut away anything that stands above the edge beside the lower switch. Then push
-down the small tilting lever of both lid switches with a toothpick: each must spring back by itself. A glued switch no longer turns the laser off.
+down the small tilting lever of both lid switches with a toothpick: each must spring back by itself. Do the same once
+more after fitting the circuit board. A switch that sticks no longer turns the laser off. Print the base from the present
+[`base.stl`](cad/print/base.stl): in a base from an older file, the pocket of one switch is too small and can jam it.
 
 ### Setting the laser's brightness
 
