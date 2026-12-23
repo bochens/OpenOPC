@@ -19,6 +19,22 @@ models have no bodies for the JST PH and USB-C connectors.
 laser safety specialist has checked it. The laser is class 3B and can injure an eye
 instantly.**
 
+## Using these circuits on another board
+
+Each instrument has its own main board, but they share circuits. The pages
+`laser.kicad_sch`, `power.kicad_sch`, `mcu.kicad_sch` and `air.kicad_sch` in
+`main-board/` can be copied.
+
+- Copy the laser page whole and keep its reference numbers. It holds the driver,
+  the current limit, the switch chain and the power switch, and they depend on
+  each other. It suits only a laser that runs from 5 V at 150 mA or less, with its
+  cathode joined to the case.
+- Then run `check_block.py` on the two netlists. It must say "identical". It also
+  lists where the page meets the rest of the board. Nothing there may be able to
+  drive COVER_OK, COVER_MID or LASER_ARM.
+- It compares drawings only. The new board's layout, plugs and firmware still need
+  their own laser safety check.
+
 ## Before building
 
 - Solder the photodiode by hand on the back of the detector board. Fill its
