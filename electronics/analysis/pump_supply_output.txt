@@ -1,0 +1,60 @@
+Both pumps run at the same setting, J7 pins 1 and 2
+
+Normal, 2.2 V at each pump
+   set 2.3 V, output 2.3 V, 0.40 A, U9 loses 0.08 W, 0.20 A from 5 V
+   fuse F2: 0.20 A holds at 20 C, holds at 50 C, holds at 70 C
+   fuse F3: 0.20 A holds at 20 C, holds at 50 C, holds at 70 C
+High, 3.5 V at each pump
+   set 3.6 V, output 3.6 V, 0.46 A, U9 loses 0.09 W, 0.35 A from 5 V
+   fuse F2: 0.23 A holds at 20 C, holds at 50 C, holds at 70 C
+   fuse F3: 0.23 A holds at 20 C, holds at 50 C, holds at 70 C
+Highest setting
+   set 4.7 V, output 4.7 V, 0.46 A, U9 loses 0.09 W, 0.45 A from 5 V
+   fuse F2: 0.23 A holds at 20 C, holds at 50 C, holds at 70 C
+   fuse F3: 0.23 A holds at 20 C, holds at 50 C, holds at 70 C
+Both start at the 2.0 V setting, 4 ohm windings
+   set 2.0 V, output 2.0 V, 0.89 A, U9 loses 0.16 W, 0.40 A from 5 V
+   fuse F2: 0.44 A holds at 20 C, may open at 50 C, may open at 70 C
+   fuse F3: 0.44 A holds at 20 C, may open at 50 C, may open at 70 C
+Both start at the 2.0 V setting, 6 ohm windings
+   set 2.0 V, output 2.0 V, 0.62 A, U9 loses 0.11 W, 0.27 A from 5 V
+   fuse F2: 0.31 A holds at 20 C, holds at 50 C, may open at 70 C
+   fuse F3: 0.31 A holds at 20 C, holds at 50 C, may open at 70 C
+Both start at the 2.0 V setting, 10 ohm windings
+   set 2.0 V, output 2.0 V, 0.38 A, U9 loses 0.07 W, 0.17 A from 5 V
+   fuse F2: 0.19 A holds at 20 C, holds at 50 C, holds at 70 C
+   fuse F3: 0.19 A holds at 20 C, holds at 50 C, holds at 70 C
+Both stuck at the highest setting, 4 ohm windings
+   set 4.7 V, output 4.5 V, 2.00 A, U9 loses 0.57 W, 1.95 A from 5 V
+   fuse F2: 1.00 A opens at 20 C, opens at 50 C, opens at 70 C
+   fuse F3: 1.00 A opens at 20 C, opens at 50 C, opens at 70 C
+Both stuck at the highest setting, 6 ohm windings
+   set 4.7 V, output 4.7 V, 1.45 A, U9 loses 0.35 W, 1.45 A from 5 V
+   fuse F2: 0.72 A may open at 20 C, may open at 50 C, opens at 70 C
+   fuse F3: 0.72 A may open at 20 C, may open at 50 C, opens at 70 C
+Both stuck at the highest setting, 10 ohm windings
+   set 4.7 V, output 4.7 V, 0.90 A, U9 loses 0.18 W, 0.88 A from 5 V
+   fuse F2: 0.45 A holds at 20 C, may open at 50 C, may open at 70 C
+   fuse F3: 0.45 A holds at 20 C, may open at 50 C, may open at 70 C
+One stuck at the normal setting, 4 ohm
+   set 2.3 V, output 2.3 V, 0.71 A, U9 loses 0.13 W, 0.36 A from 5 V
+   fuse F2: 0.51 A may open at 20 C, may open at 50 C, may open at 70 C
+   fuse F3: 0.20 A holds at 20 C, holds at 50 C, holds at 70 C
+One wire shorted at the normal setting, fuse at 0.15 ohm
+   set 2.3 V, output 0.3 V, 2.00 A, U9 loses 0.44 W, 0.23 A from 5 V
+   fuse F2: 1.80 A opens at 20 C, opens at 50 C, opens at 70 C
+   fuse F3: 0.20 A holds at 20 C, holds at 50 C, holds at 70 C
+One wire shorted at the normal setting, fuse at 0.85 ohm
+   set 2.3 V, output 1.5 V, 2.00 A, U9 loses 0.48 W, 0.75 A from 5 V
+   fuse F2: 1.80 A opens at 20 C, opens at 50 C, opens at 70 C
+   fuse F3: 0.20 A holds at 20 C, holds at 50 C, holds at 70 C
+One wire shorted at the highest setting, fuse at 0.85 ohm
+   set 4.7 V, output 1.5 V, 2.00 A, U9 loses 0.48 W, 0.74 A from 5 V
+   fuse F2: 1.77 A opens at 20 C, opens at 50 C, opens at 70 C
+   fuse F3: 0.23 A holds at 20 C, holds at 50 C, holds at 70 C
+One pump unplugged
+   set 2.3 V, output 2.3 V, 0.20 A, U9 loses 0.05 W, 0.10 A from 5 V
+   fuse F2: 0.00 A unplugged
+   fuse F3: 0.20 A holds at 20 C, holds at 50 C, holds at 70 C
+
+Setting range: PUMP_SET 0.0 V gives 4.73 V, PUMP_SET 1.6 V gives 2.85 V, PUMP_SET 3.1 V gives 1.20 V, PUMP_SET 3.3 V gives 0.97 V
