@@ -1,0 +1,76 @@
+* OpenOPC Nano laser driver: soft start, step and interlock check (generic parts)
+* Run: ngspice -b laser_driver.cir
+.model PFET PMOS(LEVEL=1 VTO=-0.9 KP=12 LAMBDA=0.02 CGSO=0 CGDO=0)
+.model NFET NMOS(LEVEL=1 VTO=1.2 KP=0.25)
+* red laser diode: 2.2 V at 27 mA (typical 7 mW diode, laser threshold 20 mA)
+.model LD D(IS=1e-17 N=2.35 RS=5 CJO=50p)
+* two-pole 10 MHz op amp, output clamped to its supply
+.subckt OP p n o vp
+B1 0 x I=1e-3*tanh((V(p)-V(n))*31.4)
+R1 x 0 1e9
+C1 x 0 500p
+Bc x2 0 V=min(max(V(x),0),V(vp))
+Dhi x hx DI
+Bh hx 0 V=V(vp)
+Dlo 0 x DI
+.model DI D(IS=1e-9 N=0.1)
+Ro x2 o 100
+Co o 0 5p
+.ends
+* switched supply: on at 1 ms with a 1.8 ms ramp (CT = 1 nF), lid opens at 60 ms, closes at 70 ms
+* firmware leaves the set point at full scale throughout, the worst case
+Vsup v5x 0 PWL(0 0 1m 0 2.8m 5 60m 5 60.5m 0 70m 0 71.8m 5 200m 5)
+* supply filter R27, C32. The ripple of the switched supply is left out
+Rfl v5x v5l 1
+Cfl v5l 0 20u
+* DAC full scale at 4 ms (3.3 V), the worst case firmware can ask for
+Vdac dac 0 3.3
+R1 dac set 20k
+R2 set 0 10k
+C1 set 0 4.7u
+* clamp: holds the set point at zero while the enable line (through the host loop and the lid switch) is low
+Ven en 0 PWL(0 0 1m 0 1.001m 3 60m 3 60.001m 0 70m 0 70.001m 3 200m 3)
+Vio io 0 3.3
+Rpc io enn 100k
+M3 enn en 0 0 NFET
+Rcl set cl 100
+M4 cl enn 0 0 NFET
+* stage A: set current, drop across Ra below the supply
+XA set sa ga v5l OP
+Rga ga gan 100
+M1 ref gan sa 0 NFET
+Cna ga sa 100p
+* R35, with R36 empty. R36 adds 33.3 / (extra mA) kohm in parallel
+.param rset=1500
+Rb sa 0 {rset}
+Ra v5l ref 100
+Ca v5l ref 100n
+* stage B: P-channel pass device, 3.3 ohm sense (R40)
+XB ref nb gb v5l OP
+Rgb gb gp 100
+Rpu gp v5l 10k
+Cb gb nb 1n
+Rfb src nb 1k
+Rs v5l src 3.3
+M2 lds gp src src PFET
+* R43 limits the current if the pass device fails
+R43 lds ld 68
+Cgs gp src 630p
+Cgd gp lds 80p
+D1 ld 0 LD
+C2 ld 0 100n
+.tran 5u 200m 0 5u
+.control
+foreach r 1500 1268 1083
+  alterparam rset=$r
+  reset
+  run
+  let il = (v(v5l)-v(src))/3.3
+  echo "R35 with R36 in parallel: $r ohm"
+  meas tran i_steady avg il from=190m to=200m
+  meas tran i_max_first max il from=0 to=59.9m
+  meas tran i_while_open max il from=61m to=69.9m
+  meas tran i_max_reclose max il from=70m to=200m
+end
+.endc
+.end

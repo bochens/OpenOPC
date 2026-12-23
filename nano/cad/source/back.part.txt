@@ -1,28 +1,33 @@
 partdown 2
 part "Lid" {
-  material "PETG"
+  material "Black resin" (density: 0.00118 g/mm3)
   color "#3d4045"
-  // why: print in black, like the shell.
-  made by print(walls: 3, infill: 40)
+  made by print(process: "SLA")
   or made by print(process: "SLS"), material "PA12"
-  sketch plate_plan on xz(-10.5) { outline = rect(49.2, 33.7, center: [-11.75, -0.5], corner: 1) }
-  plate = extrude(plate_plan, 1.4)
-  // Spacers that press the circuit board onto the shell's lower posts.
-  sketch spacers_plan on xz(-9.5) { a = circle(d: 4.2, center: [-34, -15])
-    b = circle(d: 4.2, center: [10.5, -15]) }
-  spacers = extrude(spacers_plan, 2.35)
-  screw_holes = hole(plate.back, at: [[34, 14], [34, -15], [-10.5, 14], [-10.5, -15]], d: 2.3, countersink_d: 4)
-  sketch air_plan on plate.back { air_in = text("AIR IN", height: 2.3, font: bold, at: [0, 12.6], align: center)
-    air_out = text("AIR OUT", height: 2.3, font: bold, at: [22.8, 12.6], align: center) }
-  air_text = cut(air_plan, depth: 0.4)
-  sketch name_plan on plate.back { name = text("OpenOPC", height: 5, font: bold, at: [-7, 4.6])
-    model = text("Nano", height: 5, font: sans, at: [-7, -2.6]) }
-  name_text = cut(name_plan, depth: 0.4)
-  sketch warn_plan on plate.back { line_a = text("LASER INSIDE", height: 2.5, font: bold, at: [-7, -9])
-    line_b = text("Unplug before opening", height: 2.1, font: sans, at: [-7, -13]) }
-  warning_text = cut(warn_plan, depth: 0.4)
+  sketch plate_plan on xz(-7.6) { outline = rect(39.9, 30.3, center: [-10.1, 6.9], corner: 0.7) }
+  plate = extrude(plate_plan, 1)
+  // Spacers press the circuit board onto the posts of the base.
+  sketch spacers_plan on xz(-6.7) { spacers = repeat(circle(d: 4.2), at: [[-28, 20], [-28, -6.2], [7.8, 20], [7.8, -6.2]]) }
+  spacers = extrude(spacers_plan, 1.85)
+  // Pillars in free spots of the circuit board, so a thumb can't bend the lid onto its parts.
+  sketch pillars_plan on xz(-6.7) { pillar_a = circle(d: 2.2, center: [-14.4, 16.5])
+    pillar_b = circle(d: 2, center: [-4.7, 5.1])
+    pillar_c = circle(d: 1.8, center: [-20.7, 2.9])
+    pillar_d = circle(d: 2.2, center: [8.4, 7.5])
+    pillar_e = circle(d: 1.9, center: [-25.4, 6.3]) }
+  pillars = extrude(pillars_plan, 1.75)
+  pillar_feet = fillet(edges(pillars, plate), 0.45)
+  spacer_feet = fillet(edges(spacers, plate), 0.6)
+  screw_holes = hole(plate.back, at: [[28, 20], [28, -6.2], [-7.8, 20], [-7.8, -6.2]], d: 2.3, countersink_d: 4)
+  sketch name_plan on plate.back { name = text("OpenOPC", height: 4.2, font: bold, at: [-4, 8.6])
+    model = text("Nano", height: 4.2, font: sans, at: [-4, 2.6])
+    air_in = text("IN", height: 2, font: bold, at: [0, 17.6], align: center)
+    air_out = text("OUT", height: 2, font: bold, at: [17, 17.6], align: center) }
+  name_text = cut(name_plan, depth: 0.25)
+  sketch warn_plan on plate.back { line_a = text("LASER INSIDE", height: 2.8, font: bold, at: [-4, -2.3])
+    line_b = text("Unplug to open", height: 2.4, font: bold, at: [-4, -6.2]) }
+  warning_text = cut(warn_plan, depth: 0.25)
   color name_text "#f3efe6"
-  color air_text "#f3efe6"
   color warning_text "#f0b92e"
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

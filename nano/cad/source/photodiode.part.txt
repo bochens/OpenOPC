@@ -1,12 +1,15 @@
 partdown 2
-part "Photodiode BPW34" {
-  mass 0.2 g
+part "Photodiode BPW34S" {
+  mass 0.1 g
   color "#2b2e33"
   bought
-  sketch body_plan on xz(-5.5) { body = rect(4.3, 5.4, center: [2.2, 0]) }
-  body = extrude(body_plan, 2.9)
-  sketch chip_plan on xz(-2.6) { chip = rect(2.74, 2.74, center: [2.2, 0]) }
-  chip = extrude(chip_plan, 0.05)
+  designation "Osram BPW 34 S"
+  sketch body_plan on xz(-3.8) { body = rect(4, 4.5, center: [2.2, -0.475]) }
+  body = extrude(body_plan, 1.2)
+  sketch legs_plan on xz(-3.8) { legs = rect(1.5, 7, center: [2.2, -0.475]) }
+  legs = extrude(legs_plan, 0.25)
+  sketch chip_plan on xz(-2.6) { chip = rect(2.65, 2.65, center: [2.2, 0]) }
+  chip = extrude(chip_plan, 0.03)
   color chip "#a9742f"
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

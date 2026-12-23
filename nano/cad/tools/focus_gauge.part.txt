@@ -1,0 +1,27 @@
+partdown 2
+part "Focus gauge (tool)" {
+  material "Black resin" (density: 0.00118 g/mm3)
+  color "#565d66"
+  // Holds the laser's holder and a bare camera where the light would meet if the module had no glass rod. Print in black.
+  // Use it only with the laser fed through two 200 ohm resistors in series from 5 V, about 8 mA. That is too little for laser light.
+  made by print(process: "SLA")
+  or made by print(process: "SLS"), material "PA12"
+  param chip_depth: length = 2.5 in 0.5..4 "Camera's front rim to its chip, lens taken off. Measure it"
+  param head_size: length = 8.6 in 6..9.5 "Camera head, across. Measure it"
+  param front_to_chip: length = 15.8 in 14..19 "Front of the laser's holder to the chip: 1 mm less than to the air jet, because the glass rod, which is not here, moves the focus 1 mm away"
+  // The origin is on the chip. The laser is at -X.
+  sketch body_plan on yz(-front_to_chip - 10) { outline = rect(13, 13, corner: 2) }
+  body = extrude(body_plan, front_to_chip + 16)
+  // The laser's holder goes in from this end until its front rim touches the ledge.
+  sketch seat_plan on yz(-front_to_chip) { seat = circle(d: 6.15) }
+  seat = cut(seat_plan, depth: 11)
+  sketch tunnel_plan on yz(1) { tunnel = circle(d: 5.2) }
+  tunnel = cut(tunnel_plan, depth: front_to_chip + 2)
+  // The bare camera goes in from the other end until its rim touches the ledge.
+  sketch pocket_plan on yz(7) { pocket = rect(head_size + 0.2, head_size + 0.2) }
+  pocket = cut(pocket_plan, depth: 7 + chip_depth)
+  // Its flat cable leaves here. Close the slot and the back with black putty.
+  sketch cable_plan on xy(7) { cable = rect(6, head_size - 1, center: [4, 0]) }
+  cable = cut(cable_plan, depth: 3.5)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,17 @@
+One error at a time, at its limit: signal at 1 um, pulse length
+   jet towards / away from photodiode      +8%   +0%    -15%   +0%
+   jet along the light                    -11%   +2%     +6%   -0%
+   beam above / below the rod's middle     -9%   +0%    -10%   +0%
+   rod along the light                     +6%   +0%     -6%   +0%
+   focus                                  -17%  +10%    -16%   +6%
+   photodiode along the light              +3%   +0%     -4%   +0%
+   photodiode along the air                -1%   +0%     -1%   +0%
+
+200 modules with all errors at once
+                                             worst 5%%   middle   best 5%%    as drawn
+   signal of a 1 um bead (nA)                   2.25     2.89     3.62       3.30
+   spread of the signal across the jet (%)      23.9     14.7      6.0       11.9
+   pulse length (us)                            20.8     19.0     18.6       18.7
+   half of the latex beads counted at (um)      0.35     0.33     0.31
+   95% counted, n = 1.45, at (um)               0.46     0.40     0.37
+   modules that count 95% of 0.5 um particles (n = 1.45): 96%

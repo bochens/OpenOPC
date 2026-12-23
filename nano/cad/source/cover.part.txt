@@ -1,0 +1,35 @@
+partdown 2
+part "Light path cover" {
+  material "Black resin" (density: 0.00118 g/mm3)
+  color "#565d66"
+  // why: closes all the slots of the light path. Its teeth form the upper edges of the slit and the light stop.
+  made by print(process: "SLA")
+  or made by print(process: "SLS"), material "PA12"
+  sketch plate_plan on xz(-3.6) { a = rect(31.4, 7.8, center: [-11.3, 0])
+    b = rect(5.6, 6.8, center: [7.1, -0.5])
+    c = rect(9, 11, center: [0, 8.9]) }
+  plate = extrude(plate_plan, 1.4)
+  sketch slit_plan on xz(-2.2) { slit = rect(0.6, 0.7, center: [-16, 0]) }
+  slit_tooth = extrude(slit_plan, 1.1)
+  sketch tunnel_plan on xz(-2.2) { tunnel = rect(8.4, 1.7, center: [-11.1, 0]) }
+  tunnel_tooth = extrude(tunnel_plan, 0.9)
+  sketch rod_plan on xz(-2.2) { rod = rect(2.7, 4, center: [-5, 0]) }
+  rod_tooth = extrude(rod_plan, 0.6)
+  sketch stop_plan on xz(-2.2) { stop = rect(0.6, 0.6, center: [-2.85, 0]) }
+  stop_tooth = extrude(stop_plan, 1.8)
+  sketch laser_plan on yz(-16.7) { laser = circle(d: 6.1) }
+  laser_seat = cut(laser_plan, depth: 12)
+  sketch nozzle_plan on xz(-2) { nozzle = rect(7.1, 11.25, center: [0, 9.13]) }
+  nozzle_seat = cut(nozzle_plan, depth: 1.05)
+  // Room for the solder tails of the plug.
+  sketch tails_plan on xz(-3.1) { tails = rect(1, 13, center: [4.4, 10]) }
+  tails = cut(tails_plan, depth: 1)
+  sketch trap_plan on xz(-2) { trap = polygon([[5.1, -3.1], [9.4, -3.1], [9.4, -0.6], [9.58, 0.55], [6.75, 2.24], [6, 1.5], [5.1, 1.6]]) }
+  trap = cut(trap_plan, depth: 1)
+  // Window for the photodiode, and room for its legs.
+  sketch window_plan on xz(-2) { window = rect(4.2, 4.7, center: [2.2, -0.475]) }
+  window = cut(window_plan, depth: 2)
+  sketch legs_plan on xz(-3.05) { legs = rect(2.4, 7.9, center: [2.2, -0.475]) }
+  legs = cut(legs_plan, depth: 1)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

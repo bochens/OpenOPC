@@ -4,7 +4,7 @@ part "Laser light" {
   color "#ff4a3d"
   bought
   // Not a real part. It shows where the light goes after the glass rod.
-  sketch plan on xy(-0.15) { sheet = polygon([[-3.4, 0.25], [-3.4, -0.25], [-2.6, -0.1], [0, -0.9], [10.6, -3.4], [8.2, 2.7], [0, 0.9], [-2.6, 0.1]]) }
+  sketch plan on xy(-0.15) { sheet = polygon([[-3.4, 0.25], [-3.4, -0.25], [-2.6, -0.1], [0, -0.6], [8, -2.2], [8, 2.2], [0, 0.6], [-2.6, 0.1]]) }
   sheet = extrude(plan, 0.3)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

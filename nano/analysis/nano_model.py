@@ -23,21 +23,21 @@ LAM = 0.655e-3                     # mm. The scattering functions use 0.658 um, 
 # ---- laser: ADL-65075TL, 7 mW diode run at 5 mW --------------------------------------------
 POWER = 5.0                        # mW out of the diode
 SLOW, FAST = 9.0, 28.0             # degrees, full width at half maximum
-FOCAL, LENS_R = 4.0, 1.7           # mm, plastic lens of the holder (assumed, not on the listing), and half length of the slit
-THROW = 22.0                       # mm, lens to jet
+FOCAL, LENS_R = 4.0, 1.1           # mm, plastic lens of the holder (assumed, not on the listing), and half length of the slit
+THROW = 18.0                       # mm, lens to jet
 SLIT = 0.45                        # mm, half width of the slit in front of the lens, along y
 ROD_X, ROD_R, ROD_N = -5.0, 1.5, 1.513   # glass rod: centre, radius, index (soda-lime glass)
 HOLE_X, HOLE = -2.8, 0.40          # mm, light stop where the rod's fan is narrowest: position, half height
 LOSS = 0.92 * 0.92 * 0.92          # plastic lens, two rod faces, dust (assumed)
-# ---- photodiode: VBPW34S on the circuit board -----------------------------------------------
-PD_Z, PD_HALF = 3.0, 1.37          # mm, jet to chip, half side of 7.5 mm2
+# ---- photodiode: BPW 34 S, flat type, on the circuit board -----------------------------------
+PD_Z, PD_HALF = 3.2, 1.325         # mm, jet to chip, half side of the 2.65 x 2.65 mm chip
 PD_X = 2.2                         # mm, chip centre along the laser, + is away from the laser
 PD_CAP = 40.0                      # pF, at 1 V reverse bias (between 70 at 0 V and 25 at 3 V)
-AMP = dict(rf=2.0e6, cf=0.5e-12)   # 2 Mohm, 0.5 pF: 160 kHz
+AMP = dict(rf=4.02e6, cf=0.5e-12)  # 4.02 Mohm, 0.5 pF: 80 kHz
 # ---- air ------------------------------------------------------------------------------------
 JET_R = 0.30                       # mm, radius of the hole of a 0.6 mm 3D printer nozzle
-SPEED = 1.5                        # m/s in the jet, what the fan gives at about 3.3 V
-TIP_GAP = 1.5                      # mm, beam to each tip
+SPEED = 1.1                        # m/s in the jet, what the fan gives at about 3.4 V
+TIP_GAP = 1.5                      # mm, beam to the nozzle's tip
 
 
 def slow_axis(x, y, throw=THROW, slit=SLIT):
@@ -53,14 +53,14 @@ def slow_axis(x, y, throw=THROW, slit=SLIT):
     return abs(e)**2
 
 
-def fast_rays(throw=THROW, n=200_001, rod_x=ROD_X, hole=HOLE, hole_x=HOLE_X):
-    """Rays in the x-z plane after the rod: height at the rod's exit x, slope, weight, exit x."""
+def fast_rays(throw=THROW, n=200_001, rod_x=ROD_X, hole=HOLE, hole_x=HOLE_X, off=0.0):
+    """Rays in the x-z plane after the rod: height at the rod's exit x, slope, weight, exit x. off: beam above the rod's centre."""
     s = 1 / (1 / FOCAL - 1 / throw)
     w = s * math.tan(math.radians(0.8493 * FAST))
     h = np.linspace(-LENS_R, LENS_R, n)
     p = np.exp(-2 * (h / w)**2) * math.sqrt(2 / math.pi) / w * (h[1] - h[0])
     d = np.stack([np.full(n, throw), -h]) / np.hypot(throw, h)
-    pos = np.stack([np.full(n, -throw - rod_x), h])        # rod centre at 0
+    pos = np.stack([np.full(n, -throw - rod_x), h + off])  # rod centre at 0
     ok = np.ones(n, bool)
     for eta, sign in ((1 / ROD_N, -1), (ROD_N, 1)):
         b = (pos * d).sum(0)
@@ -95,26 +95,25 @@ def jet_points(radius):
     return np.array(pts)
 
 
-def sees(src, side=-1):
-    """Directions from src that reach the photodiode past the two tips."""
-    t = (side * PD_Z - src[2]) / np.where(DIRS[:, 2] * side > 1e-6, DIRS[:, 2], np.nan)
+def sees(src, side=-1, moved=(0, 0, 0)):
+    """Directions from src that reach the photodiode past the nozzle."""
+    t = (side * PD_Z + moved[2] - src[2]) / np.where(DIRS[:, 2] * side > 1e-6, DIRS[:, 2], np.nan)
     q = src + t[:, None] * DIRS
-    ok = (abs(q[:, 0] - PD_X) < PD_HALF) & (abs(q[:, 1]) < PD_HALF)
+    ok = (abs(q[:, 0] - PD_X - moved[0]) < PD_HALF) & (abs(q[:, 1] - moved[1]) < PD_HALF)
     for k in np.linspace(0, 1, 80):
         w = src + k * (q - src)
         rad = np.hypot(w[:, 0], w[:, 2])
-        # inlet: the nozzle's flat tip, then its cone up to the 6 mm hexagon. Outlet: a printed tube
+        # inlet: the nozzle's flat tip, then its cone up to the 6 mm hexagon. The outlet is flush
         ok &= ~((w[:, 1] < -TIP_GAP) & (rad < np.minimum(0.5 - 1.2 * (w[:, 1] + TIP_GAP), 3.4)))
-        ok &= ~((w[:, 1] > TIP_GAP) & (rad < 1.3))
     return ok
 
 
 class Nano:
     def __init__(self, power=POWER, jet=JET_R, speed=SPEED, throw=THROW, slit=SLIT, diodes=1, rod_x=ROD_X,
-                 shift=(0, 0, 0), defocus=0.0):
+                 shift=(0, 0, 0), defocus=0.0, off=0.0, chip=(0, 0, 0)):
         self.pts, self.speed, self.jet = jet_points(jet) + np.array(shift, float), speed, jet
         self.y = np.linspace(-0.12, 0.12, 961)
-        rays = fast_rays(throw, rod_x=rod_x)
+        rays = fast_rays(throw, rod_x=rod_x, off=off)
         self.rays = rays
         self.light, self.fwhm = [], []
         for x, _, z in self.pts:
@@ -124,7 +123,7 @@ class Nano:
             self.light.append(iy.max() * fast_axis(rays, x, z))
         self.light = np.array(self.light) * power * 1e-3 * LOSS * 1e-6          # W/um2
         self.fwhm = np.array(self.fwhm)
-        self.mask = np.array([sees(p) for p in self.pts], float)
+        self.mask = np.array([sees(p, moved=chip) for p in self.pts], float)
         if diodes == 2:
             self.mask += np.array([sees(p, 1) for p in self.pts], float)
         self.flow = math.pi * jet**2 * speed                                    # cm3/s (mm2 x m/s)
@@ -177,28 +176,31 @@ def cone_loss(d, m, channel=2.0, half_angle=59.0):
     return tuple(1 / (1 + (k * x)**-1.24) for k in (1, 2))
 
 
-# ---- fan: Sunon MF17080V1, 17 x 17 x 8 mm, with the openings drawn in nano/cad ----------------
-FAN_PA, FAN_FLOW = 69.7, 425.0     # at 5 V: pressure with no flow (Pa), flow with no resistance (cm3/s)
-SLOTS, EXHAUST = 60.0, 37.0        # mm2: air slots beside the inlet, fan outlet
+# ---- fan: BA1804L05X, 18 x 18 x 4 mm blower, with the openings drawn in nano/cad -----------------
+FAN_PA, FAN_FLOW, FAN_V = 58.8, 100.0, 5.0   # data sheet: pressure with no flow (Pa), flow with no resistance (cm3/s), volts
+SLOT = 5.7                           # mm2, slot that lets extra air in beside the inlet
+# From a 3D flow run through the drawn passages, fan moving 25 cm3/s: 4.7 Pa of pull on the light chamber, 17 Pa in all.
+# Most of the rest is lost in the 1 mm gap under the fan. The run is good to about 20%.
+RUN_FLOW, RUN_PULL, RUN_REST = 25.0, 4.7, 12.3
 
 
 def pull(speed, jet=JET_R):
-    """Pressure in Pa that moves the sample at this speed: hole walls, speeding up, channel walls."""
+    """Pressure in Pa that moves the sample at this speed: hole walls, speeding up, channels."""
     q = math.pi * jet**2 * speed * 1e-6
     pipe = lambda bore, length: 128 * 1.81e-5 * length * 1e-3 * q / (math.pi * (bore * 1e-3)**4)
-    return pipe(2 * jet, 1.2), 1.5 * 0.6 * speed**2, pipe(2, 11)
+    # 1.2 mm hole, 11 mm nozzle bore, 2.4 mm outlet channel, 8 mm passage under the light path (1 x 4.5 mm)
+    return pipe(2 * jet, 1.2), 1.5 * 0.6 * speed**2, 2 * (pipe(2, 11) + pipe(1.8, 2.4) + pipe(1.55, 8))   # 2: bends, fits the 3D run
 
 
-def fan_point(volts, slots=SLOTS):
+def fan_point(volts, slot=SLOT):
     """Fan flow (cm3/s), pull on the sample (Pa) and jet speed (m/s). Straight-line fan curve (assumed)."""
-    drop = lambda q, area: 0.6 * (q / (0.6 * area))**2                      # Pa, sharp-edged opening
-    r = volts / 5
+    r = volts / FAN_V
     lo, hi = 0.0, FAN_FLOW * r
     for _ in range(60):
         q = (lo + hi) / 2
-        fan = FAN_PA * r * r * (1 - q / (FAN_FLOW * r))
-        lo, hi = (q, hi) if fan > drop(q, slots) + drop(q, EXHAUST) else (lo, q)
-    suck = drop(q, slots)
+        k = (q / RUN_FLOW)**2
+        lo, hi = (q, hi) if FAN_PA * r * r * (1 - q / (FAN_FLOW * r)) > k * (RUN_PULL * (SLOT / slot)**2 + RUN_REST) else (lo, q)
+    suck = k * RUN_PULL * (SLOT / slot)**2
     a, b = 0.0, 20.0
     for _ in range(60):
         v = (a + b) / 2
@@ -222,7 +224,7 @@ def main():
     print("\n2. Air: %.2f cm3/s (%.0f cm3/min) at %.1f m/s through a %.1f mm hole" % (m.flow, 60 * m.flow, m.speed, 2 * m.jet))
     print("   needs a pull of about %.0f Pa: %.1f in the hole's walls, %.1f to speed the air up, %.1f in the channel"
           % ((sum(pull(m.speed)),) + pull(m.speed)))
-    for volts in (2.8, 3.3, 5.0):
+    for volts in (2.0, 2.5, 3.0, 3.4, 4.0, 4.4):
         print("   fan at %.1f V: moves %.0f cm3/s, pulls %.1f Pa, jet %.1f m/s" % ((volts,) + fan_point(volts)))
     print("   pulse %.0f us long (1/e2). Lost where the nozzle narrows: " % m.width
           + ", ".join("%g um %.0f to %.0f%%" % ((d,) + tuple(100 * v for v in cone_loss(d, m))) for d in (1, 2.5, 5, 10)))
@@ -230,8 +232,8 @@ def main():
     for d in (0.3, 0.4, 0.5, 0.7, 1.0, 2.5, 5.0, 10.0):
         print("   %4.1f um  PSL %7.2f   n=1.45 %7.2f" % (d, m.signal(d).mean(), m.signal(d, 1.45 + 0j).mean()))
     print("\n4. Size where 50% / 95% are counted (threshold 6 times the noise, as in the firmware)")
-    for label, stray, power in (("0.05 uW stray light", 0.05, POWER), ("0.2 uW stray light (planned)", 0.2, POWER),
-                                ("1 uW stray light", 1.0, POWER), ("0.2 uW, laser at 3 mW", 0.2, 3.0)):
+    for label, stray, power in (("0.07 uW stray light (traced)", 0.07, POWER), ("0.2 uW stray light", 0.2, POWER),
+                                ("1 uW stray light", 1.0, POWER), ("0.07 uW, laser at 3 mW", 0.07, 3.0)):
         k = Nano(power=power)
         n = k.noise(stray)
         print("   %-30s noise %.3f nA  PSL %.2f / %.2f um   n=1.45 %.2f / %.2f um"
@@ -256,7 +258,7 @@ def main():
     print("\n7. Counting")
     for c in (10, 100, 1000, 3000):
         rate = c * m.flow
-        print("   %5d /cm3: %6.0f particles a second, %.1f%% lost to overlap (corrected in the firmware)"
+        print("   %5d /cm3: %6.0f particles a second, %.1f%% lost to overlap (can be corrected in firmware)"
               % (c, rate, 100 * (1 - math.exp(-rate * 1.5 * m.width * 1e-6))))
     print("   1 particle of 5 um per litre: one count every %.0f s" % (1000 / m.flow))
 
