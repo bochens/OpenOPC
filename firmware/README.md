@@ -1,6 +1,6 @@
 # Firmware
 
-The program for the main board (revision 5, STM32G474CE) with detector board
+The program for the main board (revision 6, STM32G474CE) with detector board
 revision 3. It finds the pulses, sizes and counts them, holds the air flow and
 controls the laser.
 
@@ -115,8 +115,30 @@ height comes from the high-gain channel, or from the low-gain one when the
 first is full. Pulses too short or too long to be a particle are counted
 separately and not sized.
 
-**Size.** The height is compared with the calculated table made from
-`light/analysis/pulse_height_table.csv`, times `size_scale`.
+**Smallest size.** The threshold follows the measured noise, down to `min_na`
+(0.2 nA). `smallest_um` in every result is the size at which about half of the
+particles are found. Particles between that and 0.3 µm are counted in `below`.
+They are not in `per_cm3`, which starts at the first size class, 0.3 µm. A
+warning appears when noise hides particles above 0.3 µm, and another when many
+pulses are rejected as too short to be particles.
+
+**Size.** The height is compared with a calculated table made from
+`light/analysis/pulse_height_table.csv`, times `size_scale`. How bright a
+particle is depends on its size and also on its refractive index, which says how
+strongly it bends light. So there are two tables, and `particles` picks one:
+
+| `set particles` | Table | Use it for |
+| --- | --- | --- |
+| `1` (default) | refractive index 1.50 | ordinary outdoor and room air |
+| `0` | polystyrene spheres, 1.59 | checking the sizes with calibration spheres |
+
+Every result names its table in `size_table`. With the table for spheres,
+ordinary particles look too small, and city air is counted 15 to 44% too low.
+`size_scale` belongs to the instrument and holds for both tables.
+
+No table fits all air, because the counter can't see what a particle is made of.
+[What the simulation shows](#what-the-simulation-shows) lists the errors that
+remain.
 
 **Concentration.** Counts are divided by the measured air volume and by the
 share of time in which the detector was free to see a new particle.
@@ -167,14 +189,32 @@ signals (noise 0.23 nA, pulses of 5.2 nA at 0.3 µm). They are not measurements.
 - Of single-size particles from 0.3 to 10 µm, 99.7 to 100.3% were found, with
   the median size within 1%. At 0.3 µm about half fall below the first size
   class, because that is its edge.
-- No false counts in 60 s of filtered air, in each of 7 cases with more stray
+- The table for outdoor air was tried on made-up city air whose particles have
+  another refractive index. The error in the count above 0.3 µm:
+
+  | Particles | Table for outdoor air (1.50) | Table for spheres (1.59) |
+  | --- | --- | --- |
+  | very moist, 1.40 | -39% | -58% |
+  | moist, 1.45 | -22% | -44% |
+  | 1.50 | -1% | -30% |
+  | dry, 1.53 | +11% | -21% |
+  | dry, 1.55 | +19% | -15% |
+  | pure soot, 1.75 + 0.5i | +65%, sizes wrong | +6%, sizes wrong |
+
+  Published values for dry outdoor particles are mostly
+  [1.49 to 1.55](https://doi.org/10.5194/amt-14-4517-2021). Moist particles have
+  taken up water (1.33) and lie lower.
+- Smallest size, with the calculated noise: 91% of 0.18 µm calibration spheres
+  are found, and 33% of outdoor particles of that size. At 0.20 µm all are found.
+  Laser flicker and stray light will decide this on the real instrument.
+- One false count in 2 hours of filtered air, spread over 7 cases with more stray
   light, laser flicker, 100 Hz hum or amplifier noise.
 - Of 595 particles/cm³ it reports 594, of 5020 it reports 4924.
 - 538 of 538 electrical spikes were rejected.
 - The laser stopped in every simulated fault: covers, a stuck switch, wrong
   current, heat, stray light, missing trap glass, lost samples. In 2 simulated
   hours of random commands and faults it never came on without a new command.
-- The program takes 79 KB of the 124 KB set aside for it and 88 of 96 KB of
+- The program takes 80 KB of the 124 KB set aside for it and 89 of 96 KB of
   main memory.
 
 ## What only the real board can show
@@ -229,6 +269,8 @@ Do these in order. Steps 1 to 6 need no laser.
     stray light and its flicker, the beam trap photodiode, whether `light` stays
     within 1% of 1 while the laser warms up, the pulse width (about 18 µs
     expected), and then sizes with calibration spheres to set `size_scale`.
+    Send `set particles 0` before measuring the spheres, and `set particles 1`
+    and `save` afterwards.
 
 Until steps 7 and 10 are done, every result carries the warnings "flow not
 calibrated" and "size not calibrated". The USB id 1209:0001 is meant for

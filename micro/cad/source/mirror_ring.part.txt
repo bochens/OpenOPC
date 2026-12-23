@@ -1,0 +1,11 @@
+partdown 2
+part "Sponge ring" {
+  bought
+  mass 0.1 g
+  color "#22262b"
+  designation "Black closed-cell EPDM sponge, 2 mm thick, cut 16 / 13.2"
+  // Drawn squeezed into the groove round the mirror's bore.
+  sketch plan on xy { ring = circle(d: 16) - circle(d: 13.2) }
+  ring = extrude(plan, 1.8)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

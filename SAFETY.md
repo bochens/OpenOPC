@@ -24,11 +24,17 @@ The laser is a 658 nm, class 3B diode. It gives about 80 mW at 150 mA, and
 | Most light an eye can take for a long time | about 0.38 mW |
 | Distance at which the bare laser is still harmful | about 200 m |
 | Distance after the instrument's cylindrical lens | about 35 m |
-| Light up the air inlet from a white object in the beam | about 0.03 mW |
+| Light up the air inlet from a white object in the beam | up to 0.5 mW, for about 0.1 s |
 | Light up the air inlet from a shiny object in the beam | could be most of the beam |
 
 A blink is too slow to protect you, and a mirror-like reflection is as
-dangerous as the beam. The sums are in `light/analysis/laser_safety.py`.
+dangerous as the beam. The sums are in `laser_safety.py` and `inlet_light.py` in
+`light/analysis`.
+
+Something white in the beam, such as a bit of fluff, can send more light up the
+inlet than an eye can take for a long time. The firmware turns the laser off about
+0.1 s after the stray light jumps. This was tested only in simulation, so don't
+look into the inlet.
 
 ## 1. Learn the basics
 
@@ -104,6 +110,10 @@ don't count.
       sleeve and run down opposite sides of their post.
 - [ ] The switch cables are tied down where neither the cover nor the cooling
       strip can crush or cut them.
+- [ ] The laser cable (J6) has its own sleeve. It is tied down away from the switch
+      cables and from every wire that carries 5 V or 3.3 V. If a bare spot touched
+      one of those, the switches couldn't turn the laser off. The switch cables
+      stay away from those wires too.
 - [ ] The laser monitor photodiode is glued over its hole. At least 1 mm of black
       silicone covers its back and its lead channel, 3 mm past every edge. The
       light that comes up this hole is a real beam. If I left the photodiode out,
@@ -126,8 +136,12 @@ Connect a 10 ohm, 1 W resistor between pin 1 or 2 and pin 3 or 4 of J6. Leave
 pins 5 and 6 empty. Every 1.0 V across the resistor means 100 mA. Plug and unplug
 J6 only while USB is unplugged.
 
-- [ ] The main board is revision 5, and R40 and R44 are empty. Revisions 1 to 3
-      are unsafe, and revision 4 doesn't fit the housing.
+- [ ] The main board is revision 6 or later, and R40 and R44 are empty. Revision 6
+      passed a check of its drawings and a fault simulation. No one has built it
+      yet, so the tests below matter. On revisions 1 to 5, a single fault can keep
+      the laser on with a cover switch open (see `electronics/README.md`). Never
+      connect a laser to them, and don't order them. If you already have a revision
+      5, use it only for tests without a laser.
 - [ ] With the power off, resistor R18 measures 1 kohm from end to end. If it is
       2 kohm, R18 or R47 is missing.
 - [ ] With JP1 fitted and the `interlock_test` program from `firmware/` loaded,
@@ -151,7 +165,12 @@ J6 only while USB is unplugged.
       against ground. Its test point is the end of R47 nearest the board edge with
       J6. It stays below 0.35 V. With both cover switches pressed it reads about
       3 V. If it reads 0 V then too, I am touching the wrong end.
-
+- [ ] In the "neither pressed" line, the red light D4 is dark. I then held a 10 kohm
+      resistor between the round pad marked "5V LAS" and ground, and the pad
+      measured below 0.5 V. Any ring round a screw hole is ground. With all three
+      switches closed, the pad reads about 4.8 V. This finds a power switch that is
+      stuck on, which no other line here can show. Without the resistor, a good
+      board can read about 1 V for minutes.
 - [ ] With JP1 removed and both switches pressed, the resistor shows 0.71 V or
       less.
 - [ ] The normal firmware is loaded again. With `laser test 100 resistor`, opening
@@ -254,7 +273,9 @@ switch, cable, cover or firmware version.
 Be honest with yourself about these. Passing the list doesn't settle them.
 
 - **Hidden faults on the board.** All three switches act on one shared line and
-  one power switch. The response to broken parts was only simulated.
+  one power switch. The response to broken parts was only simulated. No single
+  fault on the revision 6 board left the laser on with a switch open, but some pairs
+  of faults did, and a damaged cable can. That is why section 5 is repeated.
 - **The real strength of your eyewear.** You rely on the maker's marking.
 - **The laser class of the finished box.** Class 1 needs tests set by a standard,
   including tests with faults.

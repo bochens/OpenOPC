@@ -1,0 +1,11 @@
+partdown 2
+part "Focus slot pad" {
+  bought
+  mass 0.1 g
+  color "#22262b"
+  designation "Black closed-cell EPDM sponge, 10 x 20 x 3, self-adhesive"
+  // Glued to the post inside the cover. Drawn squeezed to 2 mm.
+  sketch pad_plan on xy { pad = rect(10, 20, corner: 2) }
+  pad = extrude(pad_plan, 2)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

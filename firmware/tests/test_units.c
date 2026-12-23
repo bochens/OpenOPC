@@ -71,13 +71,21 @@ static void sensors(void)
 
 static void sizing(void)
 {
-    sizing_t z;
-    sizing_init(&z, 0.5f, 16);
-    for (float um = 0.21f; um < 11; um *= 1.07f)
-        CHECK_NEAR(sizing_um(&z, 0.5f * sizing_response_na(um)) / um, 1, 1e-3);
-    for (int i = 0; i < BINS; i++)
-        CHECK(sizing_bin(&z, 1.0001f * z.edge_na[i]) == i, "bin %d", i);
-    CHECK(sizing_bin(&z, 0) == -1 && sizing_bin(&z, 1e6f) == BINS, "ends");
+    for (int k = 0; k < PARTICLE_KINDS; k++) {
+        particles_t kind = (particles_t)k;
+        sizing_t z;
+        sizing_init(&z, kind, 0.5f, 16);
+        for (float um = 0.11f; um < 11; um *= 1.07f)
+            CHECK_NEAR(sizing_um(&z, 0.5f * sizing_response_na(kind, um)) / um, 1, 1e-3);
+        for (int i = 0; i < BINS; i++)
+            CHECK(sizing_bin(&z, 1.0001f * z.edge_na[i]) == i, "bin %d", i);
+        CHECK(sizing_bin(&z, 0) == -1 && sizing_bin(&z, 1e6f) == BINS, "ends");
+    }
+    /* Outdoor particles reflect less light than spheres of the same small size. */
+    for (float um = 0.25f; um < 0.8f; um += 0.05f) {
+        float r = sizing_response_na(PARTICLES_AIR, um) / sizing_response_na(PARTICLES_SPHERES, um);
+        CHECK(r > 0.6f && r < 0.9f, "%g um: %g", (double)um, (double)r);
+    }
     CHECK_NEAR(concentration(600, 10, 0.98f), 61.22, 0.01);
     CHECK(isnan(concentration(1, 0, 1)), "no air");
 }
@@ -110,6 +118,9 @@ static void settings(void)
     CHECK(!config_load(&b, blank) && b.laser_limit_ma == 130, "blank flash");
     CHECK(config_set(&b, config_find("laser_ma"), 131) != NULL, "above limit accepted");
     CHECK(config_set(&b, config_find("flow"), NAN) != NULL, "nan accepted");
+    CHECK(b.particles == PARTICLES_AIR, "default table %u", b.particles);
+    CHECK(config_set(&b, config_find("particles"), PARTICLE_KINDS) != NULL, "no such table");
+    CHECK(!config_set(&b, config_find("particles"), 0) && b.particles == 0, "table not set");
 }
 
 /* A pump with an uncertain strength must reach the flow without running away. */

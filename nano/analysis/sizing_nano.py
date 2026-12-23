@@ -15,7 +15,7 @@ CHIP_X = put("photodiode centre downstream along the laser", float(os.environ.ge
 CHIP_Y = put("air to photodiode chip", float(os.environ.get("CHIP_Y", 3.2)), "drawn", "package front at 2.6 mm; 0.6 mm to the chip is assumed, the data sheet does not give it", "mm")
 WX = CHIP_X
 
-ins.speed = put("air speed", 1.1, "calculated", "fan curve at 2.9 V, set by the firmware from the pulse length", "m/s")
+ins.speed = put("air speed", 1.1, "calculated", "the 3D flow calculation gives 1.2 at 3.5 V on the fan; the firmware sets it from the pulse length", "m/s")
 ins.flow = put("sampled air", 0.31, "calculated", "hole area times speed", "cm3/s")
 ins.stream_mm = put("air stream", 0.6, "data sheet", "3D printer nozzle", "mm")
 ins.lasers = [dict(name="red", nm=655,

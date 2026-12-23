@@ -29,30 +29,36 @@ part "Cover" {
   left_holes = hole(left_screws, at: [[-68, 3 - floor_z], [-38, 3 - floor_z]], d: 3.4, depth: 4)
   right_holes = hole(right_screws, at: [[-20, 3 - floor_z], [20, 3 - floor_z]], d: 3.4, depth: 4)
   // Opening for the host cable's locking plug.
-  sketch host_plan on xz(32) { host = rect(12.6, 6.6, center: [25, -25.9], corner: 1) }
+  sketch host_plan on xz(32) { host = rect(12.6, 6.6, center: [25, -24.8], corner: 1) }
   host = cut(host_plan, depth: 6)
   // Air outlet, a stub for soft hose with a 10 mm bore.
-  sketch stub_plan on xz(30) { stub = circle(d: 10.4, center: [12.3, -25]) }
+  sketch stub_plan on xz(30) { stub = circle(d: 10.4, center: [12.3, -24]) }
   stub = extrude(stub_plan, 11)
-  sketch bore_plan on xz(42) { bore = circle(d: 7, center: [12.3, -25]) }
+  sketch bore_plan on xz(42) { bore = circle(d: 7, center: [12.3, -24]) }
   bore = cut(bore_plan, depth: 16)
   sketch port_text_plan on xz(31) {
     air_out = text("AIR OUT", height: 2.6, font: bold, at: [12.3, -17.2], align: center)
     host_text = text("5 V + DATA", height: 2.6, font: bold, at: [32.6, -17.2], align: center) }
   port_text = cut(port_text_plan, depth: 0.6)
-  // Warning is on the top, the side that stays in view once the counter is built into something.
-  sketch warn_plan on xy(top_z) {
-    line_a = text("CLASS 3B LASER INSIDE", height: 4.4, font: bold, at: [-31, 34])
-    line_b = text("Disconnect power before opening", height: 3.2, font: sans, at: [-31, 26])
+  // Laser warning on the front, low on the left, like the other instruments.
+  frame front = place(origin: [0, -31, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch warn_plan on front {
+    line_a = text("CLASS 3B LASER INSIDE", height: 4.4, font: bold, at: [-33, 8])
+    line_b = text("Unplug both cables before opening", height: 3, font: sans, at: [-33, 1])
   }
   warning_text = cut(warn_plan, depth: 0.6)
-  sketch name_plan on xy(top_z) { name = text("OpenOPC", height: 8, font: bold, at: [-31, 62])
-    model = text("MICRO", height: 4.4, font: bold, at: [-30.6, 53]) }
+  // Post that presses a soft black pad over the focus slot in the optics block, so the slot is always shut when the cover is on.
+  sketch pad_post_plan on xy(top_z - 2.5) { pad_post = rect(20, 10, center: [-22, 36.2], corner: 2) }
+  pad_post = extrude(pad_post_plan, 11.5, down: true)
+  sketch name_plan on xy(top_z) {
+    name = text("OpenOPC", height: 9, font: bold, at: [-31, 63])
+    model = text("Micro", height: 7, font: sans, at: [-31, 50])
+  }
   name_text = cut(name_plan, depth: 0.6)
   sketch flow_plan on xy(top_z) { label = text("AIR IN", height: 3.6, font: bold, at: [0, -16.6], align: center)
     line_b = text("PUT NOTHING IN THIS SLOT", height: 2.6, font: bold, at: [0, -22.4], align: center) }
   flow_text = cut(flow_plan, depth: 0.6)
-  color warning_text "#ffd45c"
+  color warning_text "#f0b92e"
   color name_text "#f3efe6"
   color flow_text "#f3efe6"
   color port_text "#f3efe6"

@@ -10,6 +10,11 @@ about 0.3 µm up to coarse dust, in a box a little over half the volume of OpenO
 > - It uses the same 100 mW class 3B laser as OpenOPC Light, which can injure an eye
 >   instantly. The [safety checklist](../SAFETY.md) was written for Light. It does not
 >   cover this housing yet.
+> - It failed its laser safety check. If something white falls into the beam, about 1 mW of
+>   laser light could come up the air slot. That is more than an eye can safely take.
+> - The housing doesn't go together as drawn. A check of the 3D model found that one screw
+>   runs into the optics block where there is no hole, and that the blower, the main board
+>   and the cover each cut into the base. A smaller design is being drawn to replace this one.
 > - The detector board it needs has not been designed. The main board in the model is
 >   Light's, shown to check that it fits. It would need changes.
 
@@ -21,10 +26,13 @@ about 0.3 µm up to coarse dust, in a box a little over half the volume of OpenO
 | --- | --- |
 | Size | 99 x 114 x 68 mm. 138 mm long with the ears, 81 mm tall with the inlet |
 | Mounting | flat base, four slotted ears for M4 screws, hole centres 73 x 126 mm, reached from above |
-| Air in | 14 mm round stem on top. It passes through a 16 mm hole in a panel up to 6 mm thick, and a soft collar seals against the panel from below. Mount it with the inlet pointing up |
+| Air in | 14 mm round stem on top. It passes through a 16 mm hole in a panel up to 5 mm thick, and a soft collar seals against the panel from below. Mount it with the inlet pointing up |
 | Air out | stub at the front for soft hose with a 10 mm bore. Lead it out of the enclosure, or the same air may be drawn in again |
 | Power and data | locking 6-way JST GH socket at the front: 5 V, ground, serial out, serial in, trigger out, ground |
 | USB-C | on the right side, for setting up and updates |
+
+If the counter hangs under a panel, the panel hides its warnings. Put this on your panel beside the inlet:
+**"Laser below. Put nothing in this slot and do not look into it."**
 
 The fan has little pressure to spare, about 70 Pa beyond what the slot needs at best. Use short, wide hose
 on the outlet, and don't connect the inlet to a pressurised line.
@@ -67,6 +75,41 @@ If the air moves at half the speed, half as many particles arrive, but each stay
 long, so the answer stays the same. In the simulation, a true 104 particles/cm³ was read as
 106 at 2, 4 and 6 m/s.
 
+## Setting up the light
+
+Two things need adjusting: how sharp the light sheet is, and where the fold mirror sends it.
+Both are reached with the cover off, and only while **both cables are unplugged**.
+
+1. A small camera with a dark filter takes the place of the detector board and looks at the
+   crossing point through the two lenses. Its holder has not been drawn yet.
+2. Close the cover, plug in, and take a picture with the laser at its low setting.
+3. Unplug, then lift the cover. For focus, put a 1.5 mm hex key through the slot in the top of
+   the optics block and turn the wheel on the laser's lens. For aim, turn the three screws on the
+   mirror cell. One turn of a top screw moves the light by about 1.7 mm to the side, and one turn of the bottom screw by about 0.6 mm up or
+   down, so small parts of a turn are enough.
+4. Take the key out, check that the black pad is on its post inside the cover, close it, and
+   repeat from step 2.
+
+Keep the gap under the mirror cell between 0.3 and 0.9 mm all round. Wider than that, the
+sponge ring no longer closes it. Turn the focus wheel at most one full turn each way from where
+it started, because it has only 1.2 mm of room before the lens tube.
+
+Whatever holds the camera must close the lens bore as tightly as the detector board does.
+
+## What is meant to keep the light in
+
+- Three switches in series cut the laser: two for the cover and one for the beam trap.
+- A photodiode beside the beam trap watches the light arriving there. If the fold mirror or
+  its cell is missing, the trap goes dark and the laser must switch off
+  within 0.1 s and stay off until someone sends a new command. The program for this has not been written.
+  Glue the photodiode in and cover it with 1 mm of black silicone, 3 mm past its edges, before
+  the laser is ever used, because real light comes up its hole.
+- If the mirror is missing, the beam meets a metal disc behind it. If the whole cell
+  is missing, it meets a metal plate inside the cover. Another metal plate sits behind the beam trap.
+- The cover overlaps the base by 6 mm, and by 4.3 mm at the host socket and air outlet.
+- The slot in the inlet is narrow and deep, but from the crossing point it looks straight up and
+  out. Put nothing in it, and never look down it while the counter has power.
+
 ## Calculated performance
 
 | | Value |
@@ -75,18 +118,22 @@ long, so the answer stays the same. In the simulation, a true 104 particles/cm³
 | Largest particle the light can measure | about 40 µm |
 | Largest particle drawn in properly, still air | about 33 µm for water-like particles, 20 µm for mineral dust |
 | Air through the light | 0.96 L/min for large particles, 0.28 L/min for small ones |
-| Pulses that overlap at 100, 300 and 1000 particles/cm³ | 2%, 6% and 18% |
-| Parts for the first one, without boards | about $380 |
+| Smoke, 1000 particles/cm³ above 0.3 µm | 5 to 7% of particles missed, within about 2% after correction |
+| Smoke, 4000 particles/cm³ | about 20% missed, within about 8% after correction |
+| 10 µm particles in wind | about half drawn in at 2 m/s, almost none at 4 m/s |
+| Parts for the first one, without boards | about $395 |
 
 The parts list is [parts.csv](parts.csv), with prices from December 2026. The photodiode
 row's price is a guess, because no shop price was found.
 
 ## Known weak points
 
-- **Wind.** The bare slot loses large particles in a crosswind. In a 2 m/s wind it draws in about half
-  of the 10 µm particles, and at 4 m/s almost none. Outdoors it needs an inlet head that
-  shields the slot. That has not been designed.
-- **Thick smoke.** Above about 300 particles/cm³, pulses overlap often enough to need a correction.
+- **Wind.** The slot draws in about half of the 10 µm particles in a 2 m/s wind and almost none at
+  4 m/s. In still air this is not a problem. Outdoors, large particles will be undercounted.
+- **Thick smoke.** Flashes overlap. The program has to split them and correct for the rest,
+  as `analysis/overlap.py` does. That runs on a computer so far, not on the instrument. Overlap also
+  makes some particles look too large: about 6% of them at 1000 particles/cm³ and over
+  20% at 4000.
 - **Dark dust.** Particles that absorb light look smaller than they are: about 20% smaller at
   10 µm and 45% at 30 µm for the lightly absorbing dust in the model.
 - **Stray light and laser flicker** decide whether 0.3 µm is reachable. The first lens
@@ -94,7 +141,7 @@ row's price is a guess, because no shop price was found.
 - **The clean air filter's resistance** is unknown, so the split between sampled and
   clean air is unknown too.
 - **Light leaks.** The housing has openings Light does not have: the slot, the air
-  outlet, the host socket, the filter port and the mirror cell. None has been checked for escaping laser light.
+  outlet, the host socket, the filter port and the mirror cell. Nobody has measured what escapes.
 - Not checked: strength, printed fits, tool access, cable routes and laser cooling. The host
   socket's shape is approximate.
 
@@ -102,6 +149,8 @@ row's price is a guess, because no shop price was found.
 
 - `analysis/model.py`: optics, noise, counting and airflow. It needs only Python and numpy.
   Its results are in `model_output.txt` and `pulse_height_table.csv`
+- `analysis/overlap.py`: simulated smoke, and how well overlapping flashes can be split.
+  Its results are in `overlap_output.txt`
 - `cad/openopc_micro.step`: the whole assembly, for any CAD program
 - `cad/source/`: the editable source, in Partdown, the text format of Claude's 3D Builds
   page. To open it, also copy the `board_main_*` files from `light/cad/source/`

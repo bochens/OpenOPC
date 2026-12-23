@@ -8,7 +8,6 @@ Steady temperature rise where the beam lands (large block, uniform spot)
   trap spot on PETG, glass missing: 279.2 K
   trap spot on black glass: 50.8 K
   trap spot on aluminium: 0.4 K
-White object in the beam, light up the inlet: 34 uW
 Cover-switch line if the sense pin drives 3.3 V with the cover open (R18 = 1k)
   R19 = 1k: 1.65 V (supply switch is on above 1.0 V, off below 0.35 V)
   R19 = 100k: 0.03 V (supply switch is on above 1.0 V, off below 0.35 V)

@@ -6,43 +6,44 @@
 #define HEIGHT_KEPT 0.97f
 
 /* Straight lines between table points on log-log axes. */
-float sizing_response_na(float um)
+float sizing_response_na(particles_t kind, float um)
 {
-    const response_point_t *t = response_table;
+    const float *d = response_um, *na = response_tables[kind].na;
     int i = 1;
-    while (i < response_points - 1 && um > t[i].um)
+    while (i < RESPONSE_POINTS - 1 && um > d[i])
         i++;
-    float f = logf(um / t[i - 1].um) / logf(t[i].um / t[i - 1].um);
-    return t[i - 1].na * powf(t[i].na / t[i - 1].na, f);
+    float f = logf(um / d[i - 1]) / logf(d[i] / d[i - 1]);
+    return na[i - 1] * powf(na[i] / na[i - 1], f);
 }
 
 float sizing_um(const sizing_t *s, float na)
 {
-    const response_point_t *t = response_table;
-    int last = response_points - 1;
+    const float *d = response_um, *t = s->table->na;
+    int last = RESPONSE_POINTS - 1;
     na /= s->scale;
-    if (na <= t[0].na)
-        return t[0].um;
-    if (na >= t[last].na)
-        return t[last].um;
+    if (na <= t[0])
+        return d[0];
+    if (na >= t[last])
+        return d[last];
     int lo = 0, hi = last;
     while (hi - lo > 1) {
         int mid = (lo + hi) / 2;
-        if (na >= t[mid].na)
+        if (na >= t[mid])
             lo = mid;
         else
             hi = mid;
     }
-    float f = logf(na / t[lo].na) / logf(t[hi].na / t[lo].na);
-    return t[lo].um * powf(t[hi].um / t[lo].um, f);
+    float f = logf(na / t[lo]) / logf(t[hi] / t[lo]);
+    return d[lo] * powf(d[hi] / d[lo], f);
 }
 
-void sizing_init(sizing_t *s, float scale, float gain_ratio)
+void sizing_init(sizing_t *s, particles_t kind, float scale, float gain_ratio)
 {
+    s->table = &response_tables[kind];
     s->scale = scale;
     s->gain_ratio = gain_ratio;
     for (int i = 0; i <= BINS; i++)
-        s->edge_na[i] = scale * sizing_response_na(bin_edges_um[i]);
+        s->edge_na[i] = scale * sizing_response_na(kind, bin_edges_um[i]);
 }
 
 float sizing_na(const sizing_t *s, const pulse_t *p)

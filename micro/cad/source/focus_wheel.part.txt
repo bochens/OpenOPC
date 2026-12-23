@@ -1,0 +1,38 @@
+partdown 2
+part "Focus wheel" {
+  material "Black resin" (density: 0.00118 g/mm3)
+  color "#3b3d41"
+  made by print(process: "SLA")
+  // Glued onto the M9 lens at the front of the laser. A 1.5 mm hex key through the slot in the block turns it, so the laser can stay in the block.
+  // rough: needs at least 2 mm of lens standing out of the holder. The origin is the holder's front face.
+  sketch disc_plan on yz(0.8) { disc = circle(d: 17.2) - circle(d: 9.1) }
+  disc = extrude(disc_plan, 4)
+  // Twelve holes, 30 degrees apart. The slot lets the key swing about 42 degrees, so there is always a hole in reach.
+  frame at_0 = place(origin: [2.8, 0.0000, 8.6000], z: [0, 0.00000, 1.00000], x: [1, 0, 0])
+  key_0 = hole(at_0, at: [[0, 0]], d: 1.8, depth: 3)
+  frame at_1 = place(origin: [2.8, 4.3000, 7.4478], z: [0, 0.50000, 0.86603], x: [1, 0, 0])
+  key_1 = hole(at_1, at: [[0, 0]], d: 1.8, depth: 3)
+  frame at_2 = place(origin: [2.8, 7.4478, 4.3000], z: [0, 0.86603, 0.50000], x: [1, 0, 0])
+  key_2 = hole(at_2, at: [[0, 0]], d: 1.8, depth: 3)
+  frame at_3 = place(origin: [2.8, 8.6000, 0.0000], z: [0, 1.00000, 0.00000], x: [1, 0, 0])
+  key_3 = hole(at_3, at: [[0, 0]], d: 1.8, depth: 3)
+  frame at_4 = place(origin: [2.8, 7.4478, -4.3000], z: [0, 0.86603, -0.50000], x: [1, 0, 0])
+  key_4 = hole(at_4, at: [[0, 0]], d: 1.8, depth: 3)
+  frame at_5 = place(origin: [2.8, 4.3000, -7.4478], z: [0, 0.50000, -0.86603], x: [1, 0, 0])
+  key_5 = hole(at_5, at: [[0, 0]], d: 1.8, depth: 3)
+  frame at_6 = place(origin: [2.8, 0.0000, -8.6000], z: [0, 0.00000, -1.00000], x: [1, 0, 0])
+  key_6 = hole(at_6, at: [[0, 0]], d: 1.8, depth: 3)
+  frame at_7 = place(origin: [2.8, -4.3000, -7.4478], z: [0, -0.50000, -0.86603], x: [1, 0, 0])
+  key_7 = hole(at_7, at: [[0, 0]], d: 1.8, depth: 3)
+  frame at_8 = place(origin: [2.8, -7.4478, -4.3000], z: [0, -0.86603, -0.50000], x: [1, 0, 0])
+  key_8 = hole(at_8, at: [[0, 0]], d: 1.8, depth: 3)
+  frame at_9 = place(origin: [2.8, -8.6000, -0.0000], z: [0, -1.00000, -0.00000], x: [1, 0, 0])
+  key_9 = hole(at_9, at: [[0, 0]], d: 1.8, depth: 3)
+  frame at_10 = place(origin: [2.8, -7.4478, 4.3000], z: [0, -0.86603, 0.50000], x: [1, 0, 0])
+  key_10 = hole(at_10, at: [[0, 0]], d: 1.8, depth: 3)
+  frame at_11 = place(origin: [2.8, -4.3000, 7.4478], z: [0, -0.50000, 0.86603], x: [1, 0, 0])
+  key_11 = hole(at_11, at: [[0, 0]], d: 1.8, depth: 3)
+  soft = chamfer(edges(disc.end, disc.sides), 0.4)
+  frame print_bed = place(disc.start, at: [0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
