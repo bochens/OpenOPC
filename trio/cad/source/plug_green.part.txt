@@ -1,0 +1,12 @@
+partdown 2
+part "Closing screw" {
+  material "304 stainless"
+  color "#2a2c2f"
+  bought
+  designation "ISO 4026 M6 x 4, black steel; drawn at the size of its tapping drill"
+  // Closes the drilled hole, so no laser light gets out of the side.
+  frame plug_at = place(origin: [-76.5, 24.9, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch plug_plan on plug_at { outline = circle(d: 4.98) }
+  plug = extrude(plug_plan, 4)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

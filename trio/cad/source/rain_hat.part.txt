@@ -1,0 +1,16 @@
+partdown 2
+part "Rain hat" {
+  material "PETG"
+  color "#1c1e21"
+  made by print(walls: 4, infill: 25)
+  // Air rises through a gap only 0.9 mm wide, fast enough to carry 10 um particles up, then goes down the tube. The gap also keeps insects out. Pull the hat off to clean it.
+  sketch dome_half on xz { wall = polygon([[0, 70], [2.9, 70], [2.9, 61.5], [4.2, 61.5], [4.2, 67], [11, 67], [11, 62], [12.5, 62], [12.5, 69.5], [10, 72], [0, 72]]) }
+  dome = revolve(dome_half, axis: y)
+  sketch rib0_plan on xy(62.5) { rib = stroke([[0.000, 2.020], [0.000, 3.200]], width: 0.9) }
+  rib0 = extrude(rib0_plan, 5)
+  sketch rib1_plan on xy(62.5) { rib = stroke([[-1.749, -1.010], [-2.771, -1.600]], width: 0.9) }
+  rib1 = extrude(rib1_plan, 5)
+  sketch rib2_plan on xy(62.5) { rib = stroke([[1.749, -1.010], [2.771, -1.600]], width: 0.9) }
+  rib2 = extrude(rib2_plan, 5)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

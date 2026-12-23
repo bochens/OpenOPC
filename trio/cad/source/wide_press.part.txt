@@ -1,0 +1,10 @@
+partdown 2
+part "Rubber ring" {
+  material "FKM"
+  color "#20242b"
+  bought
+  designation "O-ring 9.5 x 1.5 mm, drawn squeezed; presses the lenses home"
+  sketch r_half on xz { wall = polygon([[4.62, 30.42], [6.27, 30.42], [6.27, 31.47], [4.62, 31.47]]) }
+  r = revolve(r_half, axis: y)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

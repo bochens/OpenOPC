@@ -1,0 +1,10 @@
+partdown 2
+part "Nozzle seal" {
+  material "FKM"
+  color "#20242b"
+  bought
+  designation "O-ring 13.4 x 1.3 mm, drawn squeezed"
+  sketch s on xz { r = rect(1.01, 1.31, center: [7.475, 8.9], corner: 0.35) }
+  ring = revolve(s, axis: y)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

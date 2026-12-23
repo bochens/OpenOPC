@@ -1,0 +1,16 @@
+partdown 2
+part "Cap screw" {
+  material "304 stainless"
+  color "#c9ced4"
+  bought
+  designation "ISO 4762 M{d} x {length}"
+  param d: length = 2 "Thread"
+  param length: length = 8 "Length"
+  sketch shank_plan on xy(-length) { rod = circle(d: d) }
+  shank = extrude(shank_plan, length)
+  sketch head_plan on xy(0) { head = circle(d: d * 1.8) }
+  head = extrude(head_plan, d)
+  sketch hex on xy(d) { key = ngon(6, across: d * 0.75) }
+  socket = cut(hex, depth: d * 0.5)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

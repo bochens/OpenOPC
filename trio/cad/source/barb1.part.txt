@@ -1,0 +1,12 @@
+partdown 2
+part "Clean air barb" {
+  material "304 stainless"
+  color "#8b939d"
+  bought
+  designation "3 mm steel tube, 2 mm bore, with a PTFE bush and 11.5 mm of 20 gauge steel tube (0.60 mm bore) inside, glued in"
+  // Its narrow bore holds back the clean air, about 155 Pa at 1.7 cm3/s. Without it no air would choose the needle.
+  frame tube_at = place(origin: [-4.6359, -1.873, 25], z: [-0.927184, -0.374607, 0], x: [0, 0, 1])
+  sketch tube_plan on tube_at { outline = circle(d: 2.9) - circle(d: 0.603) }
+  tube = extrude(tube_plan, 12.5)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,15 @@
+partdown 2
+part "Hose, jet filter to pump" {
+  material "Silicone rubber" (density: 0.00115 g/mm3)
+  color "#565c64"
+  bought
+  designation "Silicone tube, 4 mm bore, 8 mm outside"
+  hose = tube(along: spline([[-105.2, -18.2, -29.4], [-114.223, -17.961, -28.758], [-122.054, -14.448, -26.568], [-124.832, -6.5, -23.95], [-120.752, 1.145, -22.297], [-112.35, 4.0, -22.0]]), d: 8, wall: 2.0)
+  frame cuff0_at = place(origin: [-105.5, -18.2, -29.4], z: [1, 0, 0], x: [0, 0, 1])
+  sketch cuff0_plan on cuff0_at { outline = circle(d: 9.43) - circle(d: 6.5) }
+  cuff0 = extrude(cuff0_plan, 5.8)
+  frame cuff1_at = place(origin: [-112.65, 4.0, -22.0], z: [1, 0, 0], x: [0, 0, 1])
+  sketch cuff1_plan on cuff1_at { outline = circle(d: 8.08) - circle(d: 4.25) }
+  cuff1 = extrude(cuff1_plan, 5.8)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,12 @@
+partdown 2
+part "Spacer tube" {
+  material "360 brass"
+  color "#cfae5b"
+  bought
+  designation "Brass tube, 6 mm outside, cut to length, black inside"
+  param low: length = 13.5
+  param high: length = 17
+  sketch half on xz { ring = polygon([[2.65, low], [3, low], [3, high], [2.65, high]]) }
+  ring = revolve(half, axis: y)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

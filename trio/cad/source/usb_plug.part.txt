@@ -1,0 +1,10 @@
+partdown 2
+part "Right-angle USB plug" {
+  material "Nylon" (density: 0.00114 g/mm3)
+  color "#161616"
+  bought
+  designation "Micro-USB plug, right angle"
+  sketch body_plan on xy(29.0) { outline = rect(9.950000000000003, 8.0, center: [-114.525, 39.0], corner: 1) }
+  body = extrude(body_plan, 11.0)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

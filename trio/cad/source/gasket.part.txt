@@ -1,0 +1,10 @@
+partdown 2
+part "Cover seal" {
+  material "Silicone rubber" (density: 0.0005 g/mm3)
+  color "#161616"
+  bought
+  designation "Silicone foam cord, 2 mm, drawn squeezed"
+  sketch p on xy(-44.98) { ring = rect(183.2, 103.2, center: [-51.0, 3.0], corner: 9.6) - rect(178.8, 98.8, center: [-51.0, 3.0], corner: 7.4) }
+  ring = extrude(p, 0.96)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

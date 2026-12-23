@@ -1,0 +1,17 @@
+partdown 2
+part "Vane pump, 12 V" {
+  material "Aluminium" (density: 0.00242 g/mm3)
+  color "#c4c8cc"
+  bought
+  designation "Thomas G 12/01 EB (50096), 55 x 29 x 26 mm"
+  // rough: port places are a guess; no drawing found.
+  sketch body_plan on xy(-41.4) { outline = rect(55, 29.0, center: [-76.5, 11.3], corner: 2) }
+  body = extrude(body_plan, 26.0)
+  frame port0_at = place(origin: [-103.9, 4, -22.0], z: [-1, 0, 0], x: [0, 1, 0])
+  sketch port0_plan on port0_at { outline = circle(d: 4) - circle(d: 2.4) }
+  port0 = extrude(port0_plan, 8)
+  frame port1_at = place(origin: [-103.9, 18, -22.0], z: [-1, 0, 0], x: [0, 1, 0])
+  sketch port1_plan on port1_at { outline = circle(d: 4) - circle(d: 2.4) }
+  port1 = extrude(port1_plan, 8)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

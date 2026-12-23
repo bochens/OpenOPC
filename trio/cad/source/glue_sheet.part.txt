@@ -1,0 +1,12 @@
+partdown 2
+part "UV glue" {
+  material "Epoxy" (density: 0.0012 g/mm3)
+  color "#d8e6c8"
+  bought
+  designation "Clear UV-curing optical adhesive"
+  // Seals the last lens into the laser arm, so no air comes in along the beams.
+  frame ring_at = place(origin: [-51.7, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  sketch ring_plan on ring_at { outline = circle(d: 12.592) - circle(d: 12.508) }
+  ring = extrude(ring_plan, 0.9)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

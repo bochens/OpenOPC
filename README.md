@@ -8,7 +8,7 @@ the concentration.
 ![The four OpenOPC instruments side by side at the same scale, next to a soda can. From left to right: Nano, Micro, Light and Trio](images/lineup.png)
 
 The four designs at the same scale, from Nano to Trio. These are computer renderings. None of them has been built yet,
-and the shapes and sizes may still change. Trio is being redesigned and Nano has become smaller, so the picture shows earlier housings of both.
+and the shapes and sizes may still change. The picture shows earlier housings of Trio and Nano.
 
 - **OpenOPC Light** is the first instrument and the most complete design. It uses a small
   pump and a built-in flow meter. This page is about Light.
@@ -16,8 +16,9 @@ and the shapes and sizes may still change. Trio is being redesigned and Nano has
   wider size range.
 - **[OpenOPC Nano](nano/README.md)** is a module of 4.3 x 3.3 x 1.2 cm that goes inside other equipment.
   It has a routed board, but no firmware of its own yet.
-- **OpenOPC Trio** is an early design with three lasers in a row. It is meant to size particles by their
-  flashes and by how long they take to pass from laser to laser. Its files are not here yet.
+- **[OpenOPC Trio](trio/README.md)** has three lasers in a row. It is meant to size particles by their
+  flashes and by how long they take to pass from laser to laser. It has a full 3D model, but its board is not finished
+  and it has no firmware.
 
 > **Warning: this is an unbuilt design. Do not build or power it yet.**
 >
@@ -75,6 +76,7 @@ which ends inside the box, and leaves through slots in the floor. The box has no
     table used by the firmware
 - `micro/`: the OpenOPC Micro concept: calculations, 3D model and parts list
 - `nano/`: OpenOPC Nano: 3D model, board, calculations and parts list
+- `trio/`: OpenOPC Trio: 3D model, calculations and parts list
 - `electronics/`: KiCad detector board and main board for Light, see its
   [README](electronics/README.md)
 - `checks/`: independent tests of the drawings, circuits and firmware, see

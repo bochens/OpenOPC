@@ -1,0 +1,14 @@
+partdown 2
+part "Sheet lens" {
+  material "N-BK7 glass" (density: 0.00251 g/mm3)
+  color "#a9cfe0"
+  bought
+  designation "Edmund 48-354, cylinder lens, f 50 mm, 12.5 mm"
+  // Makes all three beams thin, up and down. Glued in all round, so it also seals the measuring chamber.
+  frame back = place(origin: [-51.79, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  sketch disc_plan on back { disc = circle(d: 12.5) }
+  body = extrude(disc_plan, 1.89)
+  sketch off_plan on xz { off = path([-50.7022, -6.4], line([-48.9000, -6.4]), line([-48.9000, 6.4]), line([-50.7022, 6.4]), arc([-50.7022, -6.4], radius: 25.93, way: cw), line([-50.7022, -6.4])) }
+  curve = cut(off_plan, from: 7, depth: 14)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

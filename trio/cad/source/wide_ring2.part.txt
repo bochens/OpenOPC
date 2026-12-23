@@ -1,0 +1,10 @@
+partdown 2
+part "Spacer ring" {
+  material "360 brass"
+  color "#cfae5b"
+  made by saw
+  designation "Brass tube 1/2 inch, 0.36 mm wall, sawn to 5.5 mm"
+  sketch r_half on xz { wall = polygon([[5.995, 15.22], [6.35, 15.22], [6.35, 20.7], [5.995, 20.7]]) }
+  r = revolve(r_half, axis: y)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

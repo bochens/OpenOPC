@@ -1,0 +1,18 @@
+partdown 2
+part "Trap tube" {
+  material "304 stainless"
+  color "#3a3d40"
+  made by hand then coat
+  designation "14 gauge extra-thin-wall steel tube, 2.1 mm outside, 1.8 mm bore, painted black inside"
+  // The top is filed at 45 degrees and closed by the silicon chip. All three beams come in through the slot.
+  sketch tube_plan on xy(-32.2) { outline = circle(d: 2.1, center: [5.4, 0]) }
+  tube = extrude(tube_plan, 33.260000000000005)
+  sketch h on xy(3) { bore = circle(d: 1.8, center: [5.4, 0]) }
+  bore = cut(h, depth: 36)
+  sketch end_plan on xz { waste = polygon([[3.9, 1.5], [6.9, -1.5], [6.9, 1.5]]) }
+  slant = cut(end_plan)
+  frame face = place(origin: [4, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  sketch slot_plan on face { slot = rect(1.5, 0.9, corner: 0.2) }
+  slot = cut(slot_plan, from: 0, depth: 1.1)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
