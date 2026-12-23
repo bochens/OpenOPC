@@ -1,0 +1,10 @@
+partdown 2
+part "Clean air filter" {
+  material "Electret felt" (density: 0.0001 g/mm3)
+  color "#e9e9e4"
+  made by cut
+  // One layer cut from a disposable N95 or FFP2 mask.
+  sketch plan on xz { disc = circle(d: 31, center: [8, 3]) }
+  disc = extrude(plan, 0.6)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

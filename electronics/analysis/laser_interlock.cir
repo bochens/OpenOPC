@@ -1,8 +1,8 @@
 * OpenOPC laser interlock: can a microcontroller pin defeat a cover switch?
 * Run: ngspice -b laser_interlock.cir
 * Models the enable line only. LASER_EN (PA8), COVER_OK (PA9) and COVER_MID
-* (PB9) are all driven to 3.3 V, the worst case. The load switch U6 (TPS22917)
-* is off for certain below 0.35 V and on for certain above 1.0 V.
+* (PB9) are all driven to 3.3 V, the worst case. The load switch U6 (TPS2553)
+* is off for certain below 0.66 V and on for certain above 1.1 V.
 * The beam trap switch and cover switch 1 sit in the same part of the line, so
 * opening either one gives the same result here ("switch 1").
 * Case 1: all three pins driven to 3.3 V, the worst fault.
@@ -18,7 +18,7 @@ R17 en a 100
 Rsw1 a mid {rsw1}
 Rsw2 mid arm {rsw2}
 R41 md mid 100k
-R42 io mid 100k
+R42 io mid 102k
 R19 ok arm 100k
 * R18 and R47, 2k each. rpair = 2k shows what happens when one of them breaks.
 R18 arm 0 {rpair}

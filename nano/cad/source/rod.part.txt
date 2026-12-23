@@ -1,0 +1,10 @@
+partdown 2
+part "Glass rod" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#a9cfe0"
+  bought
+  // Cut from a 3 mm glass stirring rod. It spreads the light into a sheet.
+  sketch plan on xy(-2.15) { rod = circle(d: 3, center: [-5, 0]) }
+  rod = extrude(plan, 4.3)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

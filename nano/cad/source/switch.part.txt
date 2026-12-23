@@ -1,0 +1,14 @@
+partdown 2
+part "Board switch" {
+  mass 0.1 g
+  color "#5d6470"
+  bought
+  designation "C&K HDT0001NP"
+  // Drawn pressed by the base. It opens once the board has lifted about 0.45 mm.
+  sketch body_plan on xz(-3.8) { body = rect(2.8, 3.5, center: [-3.1, 18]) }
+  body = extrude(body_plan, 1.3)
+  sketch button_plan on xz(-2.5) { button = circle(d: 1.6, center: [-3.1, 18]) }
+  button = extrude(button_plan, 1.3)
+  color button "#d9584a"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

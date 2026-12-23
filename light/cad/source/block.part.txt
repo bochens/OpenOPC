@@ -1,0 +1,132 @@
+partdown 2
+part "Optics block" {
+  material "PETG"
+  color "#2b2d30"
+  // why: print in black. Pale plastic lets red laser light through.
+  made by print(walls: 5, infill: 40)
+  or made by machine, material "6061-T6"
+  or made by print(process: "SLS"), material "PA12"
+
+  param mirror_dist: length = 14.3 in 12..18 "Mirror to jet"
+  param pd_dist: length = 17 in 14..30 "Photodiode to jet"
+  param pd_height: length = 2.5 in 1.5..6 "Photodiode surface above its board"
+  param laser_end: length = 96 in 80..130 "Jet to laser end of block"
+  param trap_end: length = 50 in 40..70 "Jet to beam trap end of block"
+  param bore_d: length = 18.2 in 14..25 "Bore for laser, lens and baffles"
+  param port_d: length = 6 in 3..8 "Beam opening into the chamber"
+  param floor_z: length = 38 in 34..60 "Beam height above the base"
+  let mirror_face = mirror_dist - 6.3
+  let board_face = pd_dist + pd_height
+
+  // Long body that keeps laser, lens, chamber and beam trap on one line.
+  sketch spine_plan on yz(-laser_end) { outline = rect(26, 26, corner: 1) }
+  spine = extrude(spine_plan, laser_end + trap_end)
+  // Chamber where the air crosses the light.
+  sketch chamber_plan on xz(board_face) { outline = rect(40, 40, corner: 3) }
+  chamber = extrude(chamber_plan, board_face + mirror_face, down: true)
+  // Clear the long body away from the mirror cell.
+  sketch clear_plan on xy(21) { clear = polygon([[21, mirror_face], [21, mirror_face + 12], [-23.1, mirror_face + 12], [-23.1, mirror_face + 5], [-20.2, mirror_face]]) }
+  mirror_clearance = cut(clear_plan, depth: 42)
+  // Slopes under the chamber, so it prints standing on its trap end.
+  sketch slope_z_plan on xz(board_face) {
+    upper = polygon([[16, 13], [16, 20], [20, 20], [27, 13]])
+    lower = polygon([[16, -13], [16, -20], [20, -20], [27, -13]])
+  }
+  slope_z = extrude(slope_z_plan, board_face + mirror_face, down: true)
+  sketch slope_y_plan on xy(-13) { slope = polygon([[20, -13], [20, -board_face], [33 - 13 + board_face - 13, -13]]) }
+  slope_y = extrude(slope_y_plan, 26)
+  // Trim the slopes' outer corners, which would start in mid-air while printing.
+  sketch slope_trim_plan on xy(21) { trim = polygon([[20, -board_face - 0.1], [30, -board_face - 0.1], [30, -13], [33 - 13 + board_face - 13, -13]]) }
+  slope_trim = cut(slope_trim_plan, depth: 42)
+  // Two legs hold the beam above the base and leave room for the outlet below.
+  sketch legs_plan on xy(-floor_z) {
+    laser_leg = rect(16, 26, center: [12 - laser_end, 0])
+    trap_leg = rect(16, 26, center: [trap_end - 8, 0])
+  }
+  legs = extrude(legs_plan, floor_z - 8)
+  sketch tabs_plan on xy(-floor_z) {
+    laser_tab = rect(14, 42, center: [12 - laser_end, 0])
+    wing_a = polygon([[19 - laser_end, 13], [19 - laser_end, 21], [27 - laser_end, 13]])
+    wing_b = polygon([[19 - laser_end, -13], [19 - laser_end, -21], [27 - laser_end, -13]])
+  }
+  tabs = extrude(tabs_plan, 4)
+  // Brace stiffens the laser end, and holds up its leg while printing.
+  sketch brace_plan on xz(13) { brace = polygon([[19.5 - laser_end, -floor_z], [19.5 - laser_end, -12.5], [52.5 - laser_end, -12.5], [27 - laser_end, -floor_z]]) }
+  brace = extrude(brace_plan, 26, down: true)
+
+  // One straight bore carries the laser sleeve, lens cell and baffles, so they stay in line.
+  sketch laser_bore_plan on yz(-22) { bore = circle(d: bore_d) }
+  laser_bore = cut(laser_bore_plan, depth: laser_end - 22)
+  // Wider behind the sleeve's front ring, so the laser can tilt by 1 degree every way without touching.
+  sketch aim_room_plan on yz(-70.5) { aim_room = circle(d: 19.4) }
+  aim_room = cut(aim_room_plan, depth: laser_end - 70.5)
+  sketch trap_bore_plan on yz(trap_end) { bore = circle(d: bore_d) }
+  trap_bore = cut(trap_bore_plan, depth: trap_end - 28)
+  sketch trap_cone_half on xy { cone = polygon([[21.9, 0], [21.9, port_d / 2], [28.1, bore_d / 2], [28.1, 0]]) }
+  trap_cone = cut(trap_cone_half, axis: x)
+  // Small opening lets the beam in and out but stops most stray light.
+  sketch port_plan on yz(23) { port = circle(d: port_d) }
+  port = cut(port_plan, depth: 46)
+  // Chamber hollow: wide at the mirror, then a narrow throat that just clears the light cone. The throat hides the lit edges of the
+  // beam holes from the photodiode, which would add stray light.
+  sketch hollow_half on xy {
+    half = polygon([[0, mirror_face + 1], [14.4, mirror_face + 1], [14.4, 4.5], [13.5, 3.6], [13.5, -5], [10.3, -7.3], [5.4, -7.5], [4.8, -9], [3.8, -12], [3.8, -12.6], [6, -13.2], [6, -board_face - 1], [0, -board_face - 1]])
+  }
+  hollow = cut(hollow_half, axis: y)
+  // Vertical bores for the air nozzle and the outlet.
+  sketch air_plan on xy(21) { air = circle(d: 10.2) }
+  air_bores = cut(air_plan, depth: 42)
+
+  // The mirror cell stands about 1.3 mm off the block on a stack of O-rings at each corner, and a ring of soft black sponge seals the gap. A groove for an O-ring seals the detector board. A leak would spoil the flow reading.
+  sketch mirror_groove_plan on xz(2.2 - mirror_face) { groove = circle(d: 35.6) - circle(d: 30.8) }
+  mirror_groove = cut(mirror_groove_plan, depth: 2.2)
+  sketch board_groove_plan on xz(board_face) { groove = circle(d: 18.4) - circle(d: 14.4) }
+  board_groove = cut(board_groove_plan, depth: 1.1)
+
+  // Holes for M3 heat-set inserts that hold the mirror cell.
+  cell_holes = hole(chamber.near([18, mirror_face, 0]), at: grid(center: [0, 0], count: [2, 2], step: [31, 31]), d: 4, depth: 8)
+  // Holes for M2.5 inserts that hold the detector board.
+  board_holes = hole(chamber.near([18, -board_face, 0]), at: grid(center: [0, 0], count: [2, 2], step: [24, 24]), d: 3.6, depth: 5.5)
+  top_holes = hole(chamber.near([16, 5, 20]), at: [[-14.5, -5], [14.5, -5]], d: 4, depth: 5.5)
+  bottom_holes = hole(chamber.near([16, 5, -20]), at: [[-14.5, 7], [14.5, 7]], d: 4, depth: 5.5)
+  // M3 set screws lock the sleeve, the lens tube and the trap. Tap these holes M3.
+  frame clamp_top = place(origin: [0, 0, 13], z: [0, 0, 1], x: [1, 0, 0])
+  clamp_holes = hole(clamp_top, at: [[-68, 0], [-43.5, 0], [38, 0]], d: 2.5, depth: 5)
+  // Seat for a small photodiode that watches the laser. It sees the weak glint from the trap glass through a 3 mm hole.
+  // Never run the laser with this hole open: the photodiode must be glued in and its back covered with black silicone.
+  sketch monitor_plan on xy(13) { seat = rect(5.9, 4.8, center: [32, 0]) }
+  monitor_seat = cut(monitor_plan, depth: 3)
+  sketch monitor_lead_plan on xy(13) { lead = rect(3, 14, center: [32, -7]) }
+  monitor_lead = cut(monitor_lead_plan, depth: 1.5)
+  sketch monitor_hole_plan on xy(13) { peep = circle(d: 3, center: [32, 0]) }
+  monitor_hole = cut(monitor_hole_plan, depth: 6)
+  // Slot over the laser's lens. With the power unplugged, a 1.5 mm hex key goes through it into the focus wheel and turns the lens.
+  // The marks beside it are 8 degrees apart. The pad on the post inside the cover closes it.
+  sketch focus_slot_plan on xy(13) { focus_slot = slot(from: [-58.2, -5], to: [-58.2, 5], width: 3.4) }
+  focus_slot = cut(focus_slot_plan, depth: 8)
+  sketch focus_marks_plan on xy(13) { marks = repeat(rect(2, 0.5), at: [[-54.7, -3.66], [-54.7, -1.83], [-54.7, 0], [-54.7, 1.83], [-54.7, 3.66]]) }
+  focus_marks = cut(focus_marks_plan, depth: 0.5)
+  // Two slanted M3 x 10 set screws at the back of the sleeve aim the light at the air jet. A spring plunger opposite each one pushes the sleeve against it.
+  frame steer_front = place(origin: [-86, -12.12, 12.12], z: [0, -0.70711, 0.70711], x: [1, 0, 0])
+  frame steer_back = place(origin: [-86, 12.12, 12.12], z: [0, 0.70711, 0.70711], x: [1, 0, 0])
+  steer_a = hole(steer_front, at: [[0, 0]], d: 2.5, depth: 9.5)
+  steer_b = hole(steer_back, at: [[0, 0]], d: 2.5, depth: 9.5)
+  frame spring_front = place(origin: [-86, -16, -16], z: [0, -0.70711, -0.70711], x: [1, 0, 0])
+  frame spring_back = place(origin: [-86, 16, -16], z: [0, 0.70711, -0.70711], x: [1, 0, 0])
+  spring_a = hole(spring_front, at: [[0, 0]], d: 3.3, depth: 14.5)
+  spring_b = hole(spring_back, at: [[0, 0]], d: 3.3, depth: 14.5)
+  // Line on the laser end. The notch in the laser sleeve lines up with it.
+  sketch mark_plan on yz(-laser_end + 0.8) { mark = rect(0.8, 2.4, center: [0, 12]) }
+  mark = cut(mark_plan, depth: 2)
+  // Inserts for screws that come up through the base. At the trap end they sit in the leg itself, so the block can be lowered straight in.
+  tab_holes = hole(tabs.near([12 - laser_end, 18, 4 - floor_z]), at: [[12 - laser_end, -17], [12 - laser_end, 17]], d: 4)
+  frame leg_foot = place(origin: [trap_end - 8, 0, -floor_z], z: [0, 0, -1], x: [1, 0, 0])
+  leg_holes = hole(leg_foot, at: [[0, -8], [0, 8]], d: 4, depth: 6)
+
+  frame cell_seats = axis(cell_holes, at: chamber.near([18, mirror_face, 0]))
+  frame top_seats = axis(top_holes, at: chamber.near([16, 5, 20]))
+  frame bottom_seats = axis(bottom_holes, at: chamber.near([16, 5, -20]))
+  frame tab_seats = axis(tab_holes, at: tabs.near([12 - laser_end, 18, 4 - floor_z]))
+  frame print_bed = place(origin: [trap_end, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

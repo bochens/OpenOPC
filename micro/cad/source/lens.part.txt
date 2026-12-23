@@ -1,0 +1,14 @@
+partdown 2
+part "Cylindrical lens, 50 mm" {
+  material "N-BK7" (density: 0.00251 g/mm3)
+  color "#a9cfe0"
+  bought
+  designation "Edmund Optics 46-195"
+  param radius: length = 25.93 in 15..60 "Curved face radius"
+  sketch disc_plan on yz(-1.89) { disc = circle(d: 12.5) }
+  disc = extrude(disc_plan, 1.89)
+  // Curved only up and down, so it thins the beam along the air flow and leaves its width.
+  sketch side on xz(10) { keep_in = circle(r: radius, center: [radius - 1.89, 0]) }
+  curve = cut(side, depth: 20, outside: true)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

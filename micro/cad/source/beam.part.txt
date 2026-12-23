@@ -1,0 +1,10 @@
+partdown 2
+part "Laser light" {
+  mass 0.001 g
+  color "#ff3b2f"
+  bought as "Light"
+  // Drawn for reference: the path of the light, thicker than it is.
+  sketch path_plan on xy(-0.3) { path_in_air = rect(2.1, 39, center: [-22, 19.5]) + rect(53.5, 2.1, center: [4.7, 0]) }
+  light = extrude(path_plan, 0.6)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,48 @@
+Pull-down 4.1k, fault 1, open contact (0 none, 1 host loop, 2 board switches): 0
+v(arm) = 3.144589e+00
+v(mid) = 3.145356e+00
+v(enn) = 6.788044e-05
+Pull-down 4.1k, fault 1, open contact (0 none, 1 host loop, 2 board switches): 1
+v(arm) = 1.185921e-01
+v(mid) = 1.186114e-01
+v(enn) = 3.300000e+00
+Pull-down 4.1k, fault 1, open contact (0 none, 1 host loop, 2 board switches): 2
+v(arm) = 4.050994e-02
+v(mid) = 3.299999e+00
+v(enn) = 3.300000e+00
+Pull-down 4.1k, fault 2, open contact (0 none, 1 host loop, 2 board switches): 0
+v(arm) = 4.053633e-02
+v(mid) = 4.054621e-02
+v(enn) = 3.300000e+00
+Pull-down 4.1k, fault 2, open contact (0 none, 1 host loop, 2 board switches): 1
+v(arm) = 4.052973e-02
+v(mid) = 4.053961e-02
+v(enn) = 3.300000e+00
+Pull-down 4.1k, fault 2, open contact (0 none, 1 host loop, 2 board switches): 2
+v(arm) = 2.705085e-05
+v(mid) = 3.298912e+00
+v(enn) = 3.300000e+00
+Pull-down 8.2k, fault 1, open contact (0 none, 1 host loop, 2 board switches): 0
+v(arm) = 3.220421e+00
+v(mid) = 3.220813e+00
+v(enn) = 6.533269e-05
+Pull-down 8.2k, fault 1, open contact (0 none, 1 host loop, 2 board switches): 1
+v(arm) = 2.289562e-01
+v(mid) = 2.289748e-01
+v(enn) = 3.300000e+00
+Pull-down 8.2k, fault 1, open contact (0 none, 1 host loop, 2 board switches): 2
+v(arm) = 8.003735e-02
+v(mid) = 3.299999e+00
+v(enn) = 3.300000e+00
+Pull-down 8.2k, fault 2, open contact (0 none, 1 host loop, 2 board switches): 0
+v(arm) = 8.008886e-02
+v(mid) = 8.009863e-02
+v(enn) = 3.300000e+00
+Pull-down 8.2k, fault 2, open contact (0 none, 1 host loop, 2 board switches): 1
+v(arm) = 8.007598e-02
+v(mid) = 8.008574e-02
+v(enn) = 3.300000e+00
+Pull-down 8.2k, fault 2, open contact (0 none, 1 host loop, 2 board switches): 2
+v(arm) = 5.410127e-05
+v(mid) = 3.298912e+00
+v(enn) = 3.300000e+00

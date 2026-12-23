@@ -1,0 +1,22 @@
+partdown 2
+part "Rotary vane pump" {
+  mass 30 g
+  color "#c4c8cc"
+  bought
+  designation "Thomas G 6/01-K-LCL, 50027"
+  // From the maker's drawing: 46 long with its ports, head 19.5 x 20 x 20.5, motor 17 across, ports 4.0 across, 6 long and 14.5 apart.
+  // rough: the motor's height, the terminals' place and the foot's outline are guessed.
+  // The origin is between the two ports, on the front face. Body toward -X, foot down. Run it with the shaft level.
+  sketch head_plan on yz(-19.5) { head = rect(20, 20.5, center: [0, -0.25], corner: 2) }
+  head = extrude(head_plan, 19.5)
+  sketch motor_plan on yz(-40) { motor = circle(d: 17) }
+  motor = extrude(motor_plan, 21)
+  // Seen from the front, air goes in at the right port and comes out at the left one.
+  sketch port_plan on yz(-1) { ports = repeat(circle(d: 4) - circle(d: 2.4), at: [[-7.25, 0], [7.25, 0]]) }
+  ports = extrude(port_plan, 7)
+  sketch terminal_plan on yz(-44) { terminals = repeat(rect(2, 0.5), at: [[-4, 0], [4, 0]]) }
+  terminals = extrude(terminal_plan, 4.5)
+  color head "#5d6470"
+  color ports "#5d6470"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

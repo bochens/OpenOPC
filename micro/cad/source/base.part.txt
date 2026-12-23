@@ -1,0 +1,59 @@
+partdown 2
+part "Base" {
+  material "PETG"
+  color "#3b3d41"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  param floor_z: length = 33 in 30..40 "Beam height above the base"
+  let f = -floor_z
+  // Floor plate, same outline as the cover. Thick enough to sink the screw heads, so it bolts flat onto a panel.
+  sketch floor_plan on xy(f - 6) { outline = rect(99, 114, center: [8.5, 26], corner: 10) }
+  plate = extrude(floor_plan, 6)
+  // Four slotted ears for M4 screws, reached from above with the cover on. Hole centres 73 x 126 mm.
+  sketch ears_plan on xy(f - 6) { ears = repeat(rect(15, 24, corner: 4), at: [[-28, -33], [45, -33], [-28, 85], [45, 85]]) }
+  ears = extrude(ears_plan, 4)
+  sketch ear_slots_plan on xy(f - 1) { ear_slots = repeat(slot(from: [-1.5, 0], to: [1.5, 0], width: 4.5), at: [[-28, -37], [45, -37], [-28, 89], [45, 89]]) }
+  ear_slots = cut(ear_slots_plan, depth: 6)
+  // Lip that locates the cover and closes the gap to light.
+  sketch lip_plan on xy(f) { ring = rect(92.4, 107.4, center: [8.5, 26], corner: 6.7) - rect(88.8, 103.8, center: [8.5, 26], corner: 4.9) }
+  lip = extrude(lip_plan, 6)
+  sketch pads_plan on xy(f) {
+    left_pads = repeat(rect(6, 9), at: [[-34.6, 68], [-34.6, 38]])
+    right_pads = repeat(rect(6, 9), at: [[51.6, -20], [51.6, 20]])
+  }
+  pads = extrude(pads_plan, 6)
+  // Stand-offs for the main board.
+  sketch boss_plan on xy(f) { bosses = repeat(circle(d: 7), at: [[-25, 31], [49, 31], [-25, 71], [49, 71]]) }
+  bosses = extrude(boss_plan, 3.4)
+  // Frame that holds the blower without screws. Line it with foam.
+  sketch blower_plan on xy(f) { frame_ring = rect(44, 43.4, center: [-14, -6], corner: 5) - rect(40.6, 40.6, center: [-14, -6], corner: 4) - rect(10, 30, center: [8, -10]) }
+  blower_frame = extrude(blower_plan, 5)
+  // Post for the front cover switch and, below it, the beam trap switch.
+  sketch post_plan on xy(f) { post = rect(16.2, 4.4, center: [41.1, -23.7]) + rect(3, 6, center: [34.5, -24.5]) }
+  post = extrude(post_plan, floor_z + 19)
+  sketch slots_plan on xz(30) { cover_slots = repeat(slot(from: [0, 11.2], to: [0, 14.3], width: 2.2), at: [[39.7, 0], [46.2, 0]])
+    trap_slots = repeat(slot(from: [42.2, 0], to: [45.3, 0], width: 2.2), at: [[0, -0.25], [0, 6.25]]) }
+  slots = cut(slots_plan, depth: 12)
+  sketch sink_plan on xy(f - 2.8) { sinks = repeat(circle(d: 6.4), at: [[-30, 21], [-14, 21], [45.5, -7], [45.5, 7]]) }
+  sinks = cut(sink_plan, depth: 4)
+  frame sunk = place(origin: [0, 0, f - 2.8], z: [0, 0, -1], x: [1, 0, 0])
+  mount_holes = hole(sunk, at: [[-30, -21], [-14, -21], [45.5, 7], [45.5, -7]], d: 3.4, depth: 3)
+  board_holes = hole(bosses.end, at: [[-25, 31], [49, 31], [-25, 71], [49, 71]], d: 2.6, depth: 5)
+  // Baffle behind the air outlet, so there is no straight way out for light.
+  sketch baffle_plan on xy(f) { baffle = rect(9.4, 1.8, center: [12.3, -21.4]) }
+  baffle = extrude(baffle_plan, 14.4)
+  // Lower lip at the host socket and the air outlet. It still overlaps the cover by 4.3 mm.
+  sketch gap_plan on xy(f + 7) { gap = rect(25.4, 3, center: [20.3, -26.5]) }
+  gap = cut(gap_plan, depth: 2.7)
+  // Stand-offs for the host socket's small board.
+  sketch port_boss_plan on xy(f) { port_bosses = repeat(circle(d: 4.6), at: [[20.2, -17.4], [29.8, -17.4]]) }
+  port_bosses = extrude(port_boss_plan, 4.5)
+  port_holes = hole(port_bosses.end, at: [[20.2, -17.4], [29.8, -17.4]], d: 1.7, depth: 5)
+  frame left_side = place(origin: [-37.6, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  frame right_side = place(origin: [54.6, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  left_holes = hole(left_side, at: [[-68, f + 3], [-38, f + 3]], d: 4, depth: 5.4)
+  right_holes = hole(right_side, at: [[-20, f + 3], [20, f + 3]], d: 4, depth: 5.4)
+  frame mount_seats = axis(mount_holes, at: sinks.start)
+  frame board_seats = axis(board_holes, at: bosses.end)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,193 @@
+# OpenOPC Nano
+
+A particle counter module that goes inside other equipment. It is 42.6 x 33 x 12 mm, takes in and blows out
+air through one face, has one 8-pin plug for power and data, and is held by four M2 screws.
+
+> **Warning: this is an unbuilt design. Do not build or power it yet.**
+>
+> - Nothing here has been built or tested. Every number comes from calculation or simulation.
+> - The laser diode can give 10 mW of red light, enough to injure an eye. Treat an open module as class 3B.
+>   The housing and the board were checked for laser safety on paper, by this project itself. No independent
+>   laser safety specialist has looked at them. The [safety checklist](../SAFETY.md) was written for OpenOPC Light
+>   and does not cover Nano's housing.
+> - Nano has no firmware of its own yet. The laser needs some rules in firmware to be safe (listed below), so
+>   leave the laser unpowered until they are written.
+
+![Computer rendering of the closed black module, 42.6 x 33 x 12 mm, with a foam seal around the inlet and outlet](images/module.png)
+
+## Fitting it into your equipment
+
+![Cut through the module behind a wall with two openings](images/install.png)
+
+1. Cut two openings in a wall that touches the air you want to measure. The drawing is in
+   [`cad/host_cutout.dxf`](cad/host_cutout.dxf). A side wall is best. An opening that points up collects dust and drops.
+2. Stick the 2 mm foam seal on the module. Its middle bar keeps the used air away from the inlet.
+3. Fasten the module by the four M2 inserts in its flat side, from a bracket or a board that stands at a right angle
+   to the wall. Hold it 1.2 mm from the wall, so that the foam is squeezed to a little over half its thickness.
+4. Push in the plug from the short side. Leave about 12 mm there for the plug and the bend of its cable.
+5. Put this on your wall next to the inlet: **"Laser below. Unplug before cleaning the inlet."**
+
+![Drawing of the wall openings and the screw points, in millimetres](images/mounting.png)
+
+| | |
+| --- | --- |
+| Air in and out | both on the same face, about 17 mm apart, sealed from the inside of your equipment |
+| Air moved | about 25 cm³ a second. Only about 0.35 cm³ a second goes through the light and is measured |
+| Screws | M2, up to 3.5 mm deep in the module |
+| Heat | about 1 W. The laser runs 12 °C above the air around the module, 21 °C at worst. It must stay below 60 °C |
+
+Don't put a filter or fine mesh over the openings, and keep strong air streams off them.
+
+### Plug
+
+JST GH, 8 pins, 1.25 mm apart, with a lock. The cable side is GHR-08V-S.
+
+| Pin | Name | What it does |
+| --- | --- | --- |
+| 1 | 5V | supply, 4.75 to 5.25 V. Allow 250 mA |
+| 2 | GND | ground |
+| 3 | TX | serial data out, 3.3 V |
+| 4 | RX | serial data in, 3.3 V |
+| 5 | USB D- | the same data over USB, for a computer |
+| 6 | USB D+ | |
+| 7 | LOOP OUT | join to pin 8 to allow the laser. Open means that the laser has no power |
+| 8 | LOOP IN | the other end of the loop. It is not ground |
+
+For simple use, join pins 7 and 8 in the cable. If your equipment has a door, put its switch in this loop, and the laser
+goes off when the door opens or the cable breaks. **Keep pins 7 and 8 away from everything else.** If they touch each other,
+or if pin 8 touches 3.3 or 5 V, your door switch no longer turns the laser off. The switches under the module's own lid
+still do.
+
+## How it works
+
+![The module with lid, board and light path cover taken away, main parts labelled](images/inside.png)
+
+- **Light.** A small plastic lens focuses a 5 mW red laser onto the air. A glass rod spreads the light sideways,
+  which makes a sheet about 12 µm thick. The sheet ends on a shiny black plate that mirrors what it does not
+  swallow into a corner.
+- **Air.** A small blower pulls air through a brass 3D printer nozzle with a 0.6 mm hole. The whole jet passes
+  through the light, so nearly every particle in it is lit. Most of the blower's air comes in through a slot beside the
+  nozzle. It carries away heat and used air.
+- **Flash.** A photodiode on the circuit board, 3 mm from the jet, sees the flash. It sits a little downstream,
+  because particles send more light forward.
+- **Air volume.** There is no flow meter. The sheet's thickness is known, so the length of each flash gives the speed of the
+  air. This needs one calibration against a real flow meter.
+
+![Cut along the light, with traced rays](images/light-path.png)
+
+Traced laser rays (red) through the drawn parts. The orange ones are cut off by the slit.
+
+![The parts pulled apart: base, light path cover, circuit board, lid and screws](images/exploded.png)
+
+![Both sides of the routed circuit board](images/board.png)
+
+The routed board, 39.8 x 30.2 mm with four copper layers. The photodiode and the two lid switches go on the left side; these renders leave
+their pads bare.
+
+## What it should measure
+
+All sizes come from the [size test](../checks/sizing/) that every OpenOPC design uses. The input is
+[`analysis/sizing_nano.py`](analysis/sizing_nano.py) and the full answer is in
+[`analysis/sizing_nano_output.txt`](analysis/sizing_nano_output.txt). To repeat it, run
+`python sizing.py ../../nano/analysis/sizing_nano.py` in `checks/sizing`.
+
+| | |
+| --- | --- |
+| Size range | 0.35 to 10 µm |
+| Smallest size, half of the particles counted | 0.31 µm for ordinary outdoor particles, 0.34 µm if there is three times more stray light |
+| Size error | up to 8% for ordinary outdoor particles |
+| Overlap | 1% of the particles missed at 1000 per cm³, 3% at 3000 per cm³ |
+| Size classes, lower edges | 0.35, 0.45, 0.9, 1.6, 2.5, 4 and 6 µm |
+
+### What it does badly
+
+- **Sizes near 0.5 µm.** Particles between 0.45 and 0.9 µm give nearly the same flash. Two sizes there must differ by a factor of
+  1.63 to be told apart, and our own limit is 1.6. **This rule fails.** It is why there is no class edge between 0.45 and
+  0.9 µm.
+- **Dark and moist particles.** Soot reads about half its size. Moist air makes particles harder to see, and up to 30% fewer
+  are counted.
+- **Rare particles.** The sample is small. With one 5 µm particle per litre, it counts one about every 50 minutes.
+- **Large particles.** About one in ten 10 µm particles is lost inside the nozzle in the 3D air calculation. A simpler
+  formula says up to half.
+- **Clogging.** Fibres can block a 0.6 mm hole. The flash length should show it, because the air slows down.
+- **Fog and drops** count as particles. The air is not dried.
+
+## What has been tested, and how
+
+Everything below was tested on drawings, circuit files and code. Limits and scripts are named so that you can repeat it.
+
+| Test | Result | Main number | Script |
+| --- | --- | --- | --- |
+| Parts cut into each other | passed | no two parts overlap | [`checks/mechanical.py`](../checks/) |
+| Fit with printing errors | passed | every part keeps 0.16 mm or more of room | `checks/mechanical.py` |
+| Taking it apart in order, screwdriver access | passed | 10 steps, 4 of 4 screws | `checks/mechanical.py` |
+| Thumb press, 30 N on lid and base | passed | 17 of 17.5 MPa allowed, bends 0.23 mm | `checks/mechanical.py` |
+| Walls and overhangs for printing | passed | thinner than 0.4 mm: 14 mm² at most, limit 15 | `checks/mechanical.py` |
+| Board lifted or tilted: does the laser go off first? | passed | after 0.49 mm, light could get out at 1.0 mm | `analysis/board_tilt.py` |
+| Rays through the drawn parts | passed | nothing touches an edge after the slit | `analysis/light_path.py` |
+| Stray light | passed | 0.05 µW on the photodiode, none found leaving | `analysis/stray_light.py` |
+| 200 modules with printing and gluing errors | passed | 96% of them count 95% of 0.5 µm particles | `analysis/tolerance.py` |
+| Air jet in 3D | passed | 1.2 m/s at the light, 0.6 mm wide, centred | 3D flow model, not in the repository yet |
+| Flashes through the real counting code | passed | 0 false counts in 60 s, 99.8% at 1000 per cm³ | `analysis/counting_test.py` |
+| Sizes | 5 of 6 rules passed | telling sizes apart near 0.5 µm fails | `analysis/sizing_nano.py` |
+| Board rules, schematic against board | passed | 0 open connections. One guard outline overlap accepted | KiCad 9 |
+| Amplifier and laser driver | passed | 81° margin against ringing, no overshoot | `electronics/analysis/` |
+| One fault at a time in the laser circuit | passed | 326 faults, at most 0.42 mA with the lid or loop open | `electronics/analysis/laser_faults.py` |
+| Two faults at once | see below | 383 of 52,975 pairs leave the laser on | the same, with `pairs` |
+| Heat | passed | laser 21 °C above the air around it at worst | `analysis/heat.py` |
+
+Two faults at once can leave the laser on with the lid open. In 67 of those pairs one of the two faults could have been there
+unnoticed. The tests for builders below look for these hidden faults one at a time.
+
+**Only real hardware can show:** the focal length of the laser's lens (the seller gives none, 4 mm is assumed), how
+black the prints are, the real stray light and laser flicker, the fan's pull and where exactly its openings are, whether
+the used air stays out of the inlet, and how long the laser lives in warm equipment.
+
+## Tests for builders, before the laser is fitted
+
+These belong to a time when the firmware exists. They are written down now because they shaped the board. **Tests 1 and 2 have
+only been simulated.** Fit a 100 ohm resistor in place of the laser, between pads 1 and 2 of J3, and use a test program that
+holds the lines LASER_EN and LASER_SET high.
+
+1. Lid open, 10 kohm from TP9 to ground: TP9 must stay below 0.5 V. More means that the laser's 5 V supply is stuck on.
+2. Lid open, 5 V fed into TP9 through 10 ohm: the voltage across the 100 ohm resistor must stay below 0.2 V. About 2 V means that
+   the second barrier, a transistor clamp, has failed. Take the 10 ohm wire off afterwards.
+3. Lid closed, laser line on: open each lid switch by itself, then the loop on pins 7 and 8. Each one must turn the current off.
+4. Power off: LASER_ARM to ground must read about 4.1 kohm (8.2 kohm means that R25 or R26 is missing), and R37 about 1 kohm.
+5. **Laser pins.** The text of the laser's data sheet does not give them, so measure with a diode tester and a wrist strap on. The
+   board needs the laser's anode and the monitor's cathode joined on one pin, which is also the metal case. With the red lead on that
+   pin: black on the laser's cathode reads about 1.6 to 2.2 V (some testers can't go that high and show nothing), and it shows
+   nothing the other way round. With the black lead on the case pin: red on the monitor's anode reads about 0.5 to 0.7 V,
+   and nothing the other way round in the dark. Any other result means that the diode must not be soldered in.
+6. **Torch test.** In a dark room, hold a bright torch behind each printed part. No light may come through.
+7. **Focus** with the printed gauge in `cad/tools/`: the laser runs at about 8 mA, too little for laser light, through two 200 ohm
+   resistors soldered into its lead and insulated. A bare camera chip sits 1 mm closer than the air jet, because the glass rod, which the gauge
+   doesn't have, moves the focus 1 mm away. Turn the lens only with the power off. It must be right to within about 40 degrees of a turn.
+
+## What the firmware must do
+
+- Turn the laser off within 0.1 s if stray light jumps or is too high, if the laser current is too high, or if it reads near zero while the
+  laser is on. A white object in the inlet could otherwise send light up to the opening.
+- Set LASER_EN and LASER_SET low at once when the lid or the loop opens, and never raise LASER_SET while either is open.
+- Before every start, check that LASV_MON reads near zero with LASER_EN low, and that each lid switch has been seen open.
+- Get the air speed from the flash length, and hold it by adjusting the fan.
+
+The counting code is shared with OpenOPC Light and was used in the tests above. Nano's pin map, laser rules, serial
+port and size table are not written yet.
+
+## Cost
+
+About $94 for one and $30 each for 100, without shipping, tax and calibration. Many of the prices are estimates, marked in
+[`parts.csv`](parts.csv) and [`electronics/board-parts.csv`](electronics/board-parts.csv). The price for one assumes that you
+solder the board yourself. Factory soldering of the smallest order adds about $150.
+
+## Files
+
+- `cad/openopc_nano.step`: the whole module. `cad/print/`: the three printed parts. `cad/tools/`: the focus gauge
+- `cad/host_cutout.dxf`: wall openings. `cad/source/`: editable source, in Partdown, the text format of Claude's 3D Builds page
+- `electronics/`: schematic and routed four-layer board for KiCad 9, 39.8 x 30.2 mm, and its simulations
+- `analysis/`: light, air, noise, heat, counting and tolerance calculations with their outputs
+- `parts.csv`: parts list
+
+Print the base, lid and light path cover in black resin. Dyed nylon is often black only on the surface, and pale plastic lets
+laser light through.

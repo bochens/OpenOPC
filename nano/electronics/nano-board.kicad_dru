@@ -1,0 +1,5 @@
+(version 1)
+# Copper that could switch the laser on keeps its distance from every live net on every layer.
+(rule laser_and_switch_line
+  (condition "(A.NetName == 'LASER_ARM' || A.NetName == 'LOOP_IN' || A.NetName == 'LOOP_MID' || A.NetName == 'SW_MID' || A.NetName == 'LASER_D' || A.NetName == 'LASER_A' || A.NetName == 'LASER_SRC') && B.NetName != 'GND' && A.NetName != B.NetName")
+  (constraint clearance (min 0.38mm)))

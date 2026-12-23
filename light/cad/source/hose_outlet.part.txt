@@ -1,0 +1,21 @@
+partdown 2
+part "Outlet hose" {
+  material "Silicone" (density: 0.00115 g/mm3)
+  color "#8f9aa3"
+  bought
+  designation "Soft silicone hose, 5 mm bore, 8 mm outside"
+  // From the outlet elbow, across the floor and up behind the lower filter. Cut it 151 mm long.
+  // The origin is the instrument's origin. No bend is tighter than 12.7 mm, measured to the middle of the hose.
+  hose = tube(along: [[-8, 0, -30], [-36.5, 0, -30], [-36.5, 28, -33], [-94, 28, -33], [-94, 31, 0.5], [-68.5, 31, 0.5]], d: 8, bend: 12.7)
+  // The ends stretch over the barbs.
+  sketch end_1_plan on yz(-19.2) { end_1 = circle(d: 8.9, center: [0, -30]) }
+  end_1 = extrude(end_1_plan, 11.2)
+  sketch end_2_plan on yz(-79) { end_2 = circle(d: 8.9, center: [31, 0.5]) }
+  end_2 = extrude(end_2_plan, 10.5)
+  bore = cut(along: [[-8, 0, -30], [-36.5, 0, -30], [-36.5, 28, -33], [-94, 28, -33], [-94, 31, 0.5], [-68.5, 31, 0.5]], d: 5, bend: 12.7)
+  sketch grip_1_plan on yz(-7.99) { grip_1 = circle(d: 6.41, center: [0, -30]) }
+  grip_1 = cut(grip_1_plan, depth: 11.21)
+  sketch grip_2_plan on yz(-68.49) { grip_2 = circle(d: 6.41, center: [31, 0.5]) }
+  grip_2 = cut(grip_2_plan, depth: 10.51)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

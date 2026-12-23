@@ -1,0 +1,10 @@
+partdown 2
+part "Black trap plate" {
+  material "Acrylic" (density: 0.00119 g/mm3)
+  color "#0b0b0d"
+  // Glossy black cast acrylic, 1 mm, cut to 3.2 x 5.9 mm. Glue it to the slope at its back.
+  made by laser
+  sketch plan on xz(3) { plate = polygon([[8.95, -0.343], [6.2, 1.25], [6.7, 2.116], [9.45, 0.523]]) }
+  plate = extrude(plan, 5.9, down: true)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

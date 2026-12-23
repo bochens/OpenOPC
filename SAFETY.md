@@ -24,11 +24,17 @@ The laser is a 658 nm, class 3B diode. It gives about 80 mW at 150 mA, and
 | Most light an eye can take for a long time | about 0.38 mW |
 | Distance at which the bare laser is still harmful | about 200 m |
 | Distance after the instrument's cylindrical lens | about 35 m |
-| Light up the air inlet from a white object in the beam | about 0.03 mW |
+| Light up the air inlet from a white object in the beam | up to 0.5 mW, for about 0.1 s |
 | Light up the air inlet from a shiny object in the beam | could be most of the beam |
 
 A blink is too slow to protect you, and a mirror-like reflection is as
-dangerous as the beam. The sums are in `analysis/laser_safety.py`.
+dangerous as the beam. The sums are in `laser_safety.py` and `inlet_light.py` in
+`light/analysis`.
+
+Something white in the beam, such as a bit of fluff, can send more light up the
+inlet than an eye can take for a long time. The firmware turns the laser off about
+0.1 s after the stray light jumps. This was tested only in simulation, so don't
+look into the inlet.
 
 ## 1. Learn the basics
 
@@ -91,11 +97,37 @@ don't count.
 - [ ] The trap is glued into the block and I can't pull it out.
 - [ ] The aluminium plate is glued inside the cover, in line with the beam.
 - [ ] The laser and its sleeve don't slide when I pull gently.
+- [ ] The cover reaches at least 4 mm down past the lip of the base all the way
+      round, including behind the pump.
 - [ ] Each cover switch opens before the cover has risen 1 mm, checked with a
       meter on one switch at a time.
+- [ ] When I set the trap switch, it closed only as its lever met the glued trap.
+      I then moved it 0.5 mm further and tightened it.
+- [ ] The front cover switch is plugged into COVER FRONT (J5), the rear one into
+      COVER REAR (J10) and the trap switch into TRAP (J11). J10 takes a smaller
+      plug than the other two, so the rear cable can't be swapped with them.
+- [ ] The cables of the trap switch and the front cover switch each have their own
+      sleeve and run down opposite sides of their post.
 - [ ] The switch cables are tied down where neither the cover nor the cooling
       strip can crush or cut them.
-- [ ] If there is no laser monitor photodiode, there is no hole for one either.
+- [ ] The laser cable (J6) has its own sleeve. It is tied down away from the switch
+      cables and from every wire that carries 5 V or 3.3 V. If a bare spot touched
+      one of those, the switches couldn't turn the laser off. The switch cables
+      stay away from those wires too.
+- [ ] The laser monitor photodiode is glued over its hole. I filled its printed cap
+      with black silicone and pressed it on, so silicone fills the lead channel
+      and shows all the way round the cap. The light that comes up this hole is a
+      real beam, so I never run the laser without the photodiode and its cap.
+- [ ] The black pad is glued to the post inside the cover. I drew round the
+      focus slot with a wet felt pen, closed the cover and opened it again, and
+      the ink on the pad goes all the way round the slot.
+- [ ] The mirror cell sits on its black sponge ring. The gap to the block is
+      between 0.8 and 1.8 mm at all four screws.
+- [ ] The two slanted aiming screws press lightly on the laser sleeve, and I know
+      how each one is turned when the sleeve sits in the middle. Nothing stops
+      them at the end of their range, so I count the turns from there.
+- [ ] The edges of the cooling strip are covered, and it touches no other metal.
+      I can tick this later if the strip isn't in yet.
 
 **Stop if** any part glows, moves or is missing. Nothing senses missing glass
 inside the trap, so this check is the only protection.
@@ -106,7 +138,12 @@ Connect a 10 ohm, 1 W resistor between pin 1 or 2 and pin 3 or 4 of J6. Leave
 pins 5 and 6 empty. Every 1.0 V across the resistor means 100 mA. Plug and unplug
 J6 only while USB is unplugged.
 
-- [ ] The main board is revision 4 or later, and R40 and R44 are empty.
+- [ ] The main board is revision 6 or later, and R40 and R44 are empty. Revision 6
+      passed a check of its drawings and a fault simulation. No one has built it
+      yet, so the tests below matter. On revisions 1 to 5, a single fault can keep
+      the laser on with a cover switch open (see `electronics/README.md`). Never
+      connect a laser to them, and don't order them. If you already have a revision
+      5, use it only for tests without a laser.
 - [ ] With the power off, resistor R18 measures 1 kohm from end to end. If it is
       2 kohm, R18 or R47 is missing.
 - [ ] With JP1 fitted and the `interlock_test` program from `firmware/` loaded,
@@ -119,17 +156,23 @@ J6 only while USB is unplugged.
 | Test | Voltage across the resistor |
 | --- | --- |
 | Both cover switches pressed, trap switch closed | 1.4 to 1.5 V. If it is 0 V, the rest proves nothing |
-| Only cover switch 1 pressed | 0 V |
-| Only cover switch 2 pressed | 0 V |
+| Only the front cover switch pressed | 0 V |
+| Only the rear cover switch pressed | 0 V |
 | Neither pressed | 0 V |
 | Both pressed, trap switch unplugged | 0 V |
 | Neither pressed, BOOT held while you tap RESET. Tap RESET alone afterwards | 0 V |
 | Both pressed again, trap switch closed, blue light on | 1.4 to 1.5 V. If not, repeat the whole table |
 
 - [ ] In the "neither pressed" and BOOT lines, I also measured the LASER_ARM line
-      against ground. Its test point is the end of R18 that faces the board edge
-      with J6. It stays below 0.35 V.
-
+      against ground. Its test point is the end of R47 nearest the board edge with
+      J6. It stays below 0.35 V. With both cover switches pressed it reads about
+      3 V. If it reads 0 V then too, I am touching the wrong end.
+- [ ] In the "neither pressed" line, the red light D4 is dark. I then held a 10 kohm
+      resistor between the round pad marked "5V LAS" and ground, and the pad
+      measured below 0.5 V. Any ring round a screw hole is ground. With all three
+      switches closed, the pad reads about 4.8 V. This finds a power switch that is
+      stuck on, which no other line here can show. Without the resistor, a good
+      board can read about 1 V for minutes.
 - [ ] With JP1 removed and both switches pressed, the resistor shows 0.71 V or
       less.
 - [ ] The normal firmware is loaded again. With `laser test 100 resistor`, opening
@@ -161,6 +204,18 @@ JP1 stays off, which limits the laser to 71 mA, typically about 6 mW.
 - [ ] No reading rises by more than 3 uA over the reading with the laser off.
 - [ ] I repeated the search after any part in the light path was changed, for
       example after a focusing camera was taken out.
+- [ ] If I focused the laser before the pump, filters and tubes went in, I repeated
+      the switch and cable checks from section 4 and this leak search afterwards.
+- [ ] I turn the laser's lens only with USB unplugged. Before I close the cover, the
+      hex key is out of the focus slot, nothing has fallen in, and the black pad
+      is still on its post.
+- [ ] With the real laser in, I turn the aiming screws only with JP1 off, and I
+      unplug USB before every turn. I never go further than 2/3 of a turn from the
+      middle, which tilts the laser by 1 degree. Much further, and the beam misses
+      the black glass and lands on plastic inside the block, which it could melt at
+      full power.
+- [ ] When the light and the mirror are set, the two aiming screws and the mirror's
+      four screw heads are locked with nail varnish.
 
 **Stop if** a reading rises by more than 3 uA, if you see red light anywhere, or
 if the stray light reading jumps. Switch off, unplug, then look for the cause.
@@ -172,23 +227,31 @@ needs a controlled laser area and someone trained to run it.
 ## 7. Full power
 
 - [ ] Section 6 passed with every part in its final place.
-- [ ] USB was unplugged while I fitted JP1.
-- [ ] I told the firmware whether the optional laser monitor photodiode is fitted,
-      because it refuses more than 71 mA until it knows. Without one, I typed
-      `set monitor 2` and then `save`, with the laser off.
-- [ ] With one, I typed `set monitor 1`, then `laser monitor store` at 71 mA and
-      again after each step below. At the end I typed `laser off` and `save`.
-- [ ] I go up in 10 mA steps, with `laser on 80`, `laser on 90` and so on to
-      `laser on 130`, and repeat the leak search at each step.
+- [ ] The cooling strip is glued in, and USB was unplugged while I fitted JP1.
+- [ ] I typed `set monitor 1`, `set hold_light 0` and then `save`, with the laser
+      off. The first command tells the firmware that the laser monitor photodiode is
+      fitted, because it refuses more than 71 mA until it knows. The second stops
+      it from changing the current by itself during these tests. I never type
+      `set monitor 2` with a laser fitted, because that turns the monitor's check
+      off.
+- [ ] I go up from 71 mA in 10 mA steps, with `laser on 80`, `laser on 90` and so
+      on to `laser on 130`, and repeat the leak search at each step.
+- [ ] I type `laser monitor store` at 71 mA and at each step, but only after the
+      leak search there has passed. The firmware may later
+      raise the current by itself, up to the highest stored step. For the last few
+      steps I let the laser warm up for 10 minutes before I store.
 - [ ] I leave the firmware limit at 130 mA. Raising it needs a measurement of the
       open beam, which this list doesn't cover.
 - [ ] After one hour the wall in line with the beam isn't warm. With USB
       unplugged and the cover off, no plastic has melted or changed colour.
-- [ ] I measured every place from section 6 with a laser power meter that is in
-      calibration, reads down to 0.01 mW at 658 nm and has a sensor at least
-      7 mm wide.
+- [ ] I measured every place from section 6 at 130 mA with a laser power meter
+      that is in calibration, reads down to 0.01 mW at 658 nm and has a sensor at
+      least 7 mm wide. I started with the laser cold, because it is brightest then.
 - [ ] Every reading is below 0.2 mW. That is about half the long-exposure limit,
       to leave room for error.
+- [ ] I finished with `laser off`, `set hold_light 1`, `set laser_ma 120` and
+      `save`. The firmware then has 10 mA of room to keep the light steady, and
+      never goes above the 130 mA I tested.
 
 **Stop if** any reading is 0.2 mW or more.
 
@@ -217,7 +280,9 @@ switch, cable, cover or firmware version.
 Be honest with yourself about these. Passing the list doesn't settle them.
 
 - **Hidden faults on the board.** All three switches act on one shared line and
-  one power switch. The response to broken parts was only simulated.
+  one power switch. The response to broken parts was only simulated. No single
+  fault on the revision 6 board left the laser on with a switch open, but some pairs
+  of faults did, and a damaged cable can. That is why section 5 is repeated.
 - **The real strength of your eyewear.** You rely on the maker's marking.
 - **The laser class of the finished box.** Class 1 needs tests set by a standard,
   including tests with faults.

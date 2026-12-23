@@ -1,0 +1,13 @@
+partdown 2
+part "Laser cooling strip" {
+  material "Aluminium" (density: 0.0027 g/mm3)
+  color "#c4c8cc"
+  made by saw
+  // One piece of 1 mm sheet, bent once. The tongue lies under the laser holder and carries its heat to the upright plate.
+  // It touches the laser diode's case, which is circuit ground, so it must touch no other metal.
+  sketch tongue_plan on xy(-7.05) { tongue = polygon([[-39.2, -3.5], [-8, -3.5], [-8, 3.5], [-39.2, 3.5]]) }
+  tongue = extrude(tongue_plan, 1)
+  sketch plate_plan on yz(-39.2) { plate = rect(56, 30, center: [16, 6.5], corner: 2) - circle(d: 9) }
+  plate = extrude(plate_plan, 1)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

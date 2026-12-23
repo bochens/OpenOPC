@@ -1,0 +1,9 @@
+Parts near the wheel: Laser module, 658 nm, Lens tube, Optics block
+lens -0.5 mm: wheel clears Laser module, 658 nm 0.30, Optics block 0.50, Lens tube 1.70
+              key swings -22 to +16 degrees, 38 in all, and one step needs 30. Tightest 0.25 to Optics block
+Parts near the wheel: Laser module, 658 nm, Lens tube, Optics block
+lens +0.0 mm: wheel clears Optics block 0.50, Laser module, 658 nm 0.80, Lens tube 1.20
+              key swings -22 to +16 degrees, 38 in all, and one step needs 30. Tightest 0.48 to Optics block
+Parts near the wheel: Laser module, 658 nm, Lens tube, Optics block
+lens +0.5 mm: wheel clears Optics block 0.50, Lens tube 0.70, Laser module, 658 nm 1.30
+              key swings -22 to +16 degrees, 38 in all, and one step needs 30. Tightest 0.25 to Optics block

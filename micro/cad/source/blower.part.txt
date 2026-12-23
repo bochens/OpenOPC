@@ -1,0 +1,19 @@
+partdown 2
+part "Blower, 5 V" {
+  mass 12.3 g
+  color "#2f3134"
+  bought
+  designation "Delta BFB0405HHA-A"
+  // rough: 40 x 40 x 10 from the maker's page. Openings and rotor are drawn by eye. The origin is the middle of its top face.
+  sketch case_plan on xy(-10) { case = rect(40, 40, corner: 4) }
+  case = extrude(case_plan, 10)
+  sketch intake_plan on case.top { ring = circle(d: 24) }
+  intake = cut(intake_plan, depth: 8.6)
+  sketch hub_plan on xy(-9) { hub = circle(d: 13)
+    blades = spin(stroke([[6, 0], [11, 2.6]], width: 0.8), count: 17) }
+  rotor = extrude(hub_plan, 7.6)
+  color rotor "#55585d"
+  sketch outlet_plan on case.right { mouth = rect(24, 7.4, center: [-4, -5]) }
+  outlet = cut(outlet_plan, depth: 7)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

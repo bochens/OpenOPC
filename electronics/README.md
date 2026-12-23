@@ -1,14 +1,24 @@
 # Electronics
 
+> **Do not build or order main board r5 or older.** Breaking one part at a time
+> in simulation showed two faults in r5 that can leave the laser on with a cover
+> open. This folder holds r6, which fixes them. Nothing has been built yet.
+> r6 passed the laser safety check on paper only. No independent specialist has
+> checked it. Before any laser is connected, do the tests in section 5 of
+> [SAFETY.md](../SAFETY.md). Any change to the laser page, its tracks or its plugs
+> needs a new check.
+
 Two boards, drawn in KiCad 9. Both pass KiCad's rule checks. Neither has been
 built or tested.
 
 - `detector-board/`: 32 × 32 mm, 2 layers. Photodiode and amplifier.
-- `main-board/`: 90 × 60 mm, 4 layers. Microcontroller, two gain channels,
+- `main-board/`: 82 × 48 mm, 4 layers. Microcontroller, two gain channels,
   laser driver, pump supply, flow and air sensors, USB-C.
 - `analysis/`: amplifier noise and speed (`frontend.py`, needs numpy) and the
   laser simulations (`laser_driver.cir`, `laser_interlock.cir` and
   `laser_supply_ripple.cir`, run with `ngspice -b`), each with its output.
+  `laser_faults.py` breaks one part at a time in the laser circuit, and
+  `laser_bridges.py` lists the places where solder could bridge two tracks.
 - `openopc.kicad_sym`, `openopc.pretty/`: the photodiode symbol and footprints.
 
 Each board's `output/` folder holds a schematic PDF, assembly drawing, parts
@@ -18,6 +28,54 @@ models have no bodies for the JST PH and USB-C connectors.
 **The laser circuit was checked only from drawings and simulation. No independent
 laser safety specialist has checked it. The laser is class 3B and can injure an eye
 instantly.**
+
+## Using these circuits on another board
+
+Each instrument has its own main board, but they share circuits. The pages
+`laser.kicad_sch`, `power.kicad_sch`, `mcu.kicad_sch` and `air.kicad_sch` in
+`main-board/` can be copied.
+
+- Copy the laser page whole and keep its reference numbers. It holds the driver,
+  the current limit, the switch chain and the power switch, and they depend on
+  each other. It suits only a laser that runs from 5 V at 150 mA or less, with its
+  cathode joined to the case.
+- Then run `check_block.py` on the two netlists. It must say "identical". It also
+  lists where the page meets the rest of the board. Nothing there may be able to
+  drive COVER_OK, COVER_MID or LASER_ARM.
+- Run `laser_faults.py` on the new board too, with a fresh list of bridges from
+  `laser_bridges.py`, because its tracks lie differently. No fault may leave more
+  than 5 mA in the laser with a switch open.
+- It compares drawings only. The new board's layout, plugs and firmware still need
+  their own laser safety check.
+
+## What the fault test covers
+
+`laser_faults.py` reads the netlist, then opens and shorts every part on the laser
+page, bridges neighbouring pins and tracks closer than 0.35 mm, and sets each
+microcontroller pin high or low. Bridges are looked for on all four copper layers,
+filled planes included. For r6 that is 304 single faults, each with every switch
+closed and with each switch open.
+
+- With any one switch open, no single fault leaves more than 2.4 mA in the laser.
+  It needs tens of mA to lase.
+- With everything closed, the worst fault gives about 235 mA instead of 150 mA.
+  That can destroy the diode and is brighter than normal, but the switches still
+  turn it off.
+- A damaged cable can still defeat a switch: if a switch wire touches 5 V or
+  3.3 V, or its two wires are crushed together. The laser's own supply wire
+  touching 5 V or 3.3 V does the same. Route the switch cables and the laser cable
+  away from the others.
+- 97 of the single faults go unnoticed by the microcontroller and by the resistor
+  test. A second fault on top of one of those was also simulated, 87,882 runs in
+  all. 109 pairs leave more than 5 mA with a switch open. 93 of them need U6 stuck
+  on, or a bridge from its output to BOOT0, plus a second fault in the driver. The
+  other 16 start with a shorted resistor of the switch line (R19, R41 or R42). The
+  second fault is then a bridge, a microcontroller pin stuck high, or a short of
+  R49. All of them are in `analysis/laser_fault_pairs.txt`. The builder's test on
+  the "5V LAS" pad finds a stuck U6, so repeat it after any repair.
+- The pin of U8 that reports the current can reach 4.7 V if a part breaks. R32
+  then limits the current into the microcontroller to about 1.4 mA.
+- The part models are simple. They show logic and current, not heat or damage.
 
 ## Before building
 
@@ -31,6 +89,10 @@ instantly.**
   diode.
 - Solder a 100 nF ceramic capacitor across the pump motor's terminals, twist
   the pump wires, and keep them away from the detector cable.
+- Solder a 3.3 Ω, 1 W resistor into the pump's plus wire, away from plastic. It
+  takes over part of the heat of pump regulator U9. Without it U9 reaches a
+  calculated 130 °C in a warm room with still air, above its 125 °C limit; with it,
+  118 °C. The pump then gets up to 0.8 V less than the firmware reports.
 - Use low-current switches for the cover and the beam trap (Omron D2F-01 type). They carry about 3 mA.
 - The laser temperature sensor is a 10 kΩ (at 25 °C) NTC thermistor, 1%,
   Vishay NTCLE413E2103F520L. Its beta is 3435 K: use that in the firmware.
@@ -38,21 +100,36 @@ instantly.**
   the total to about 0.75 A, and a starting or stalled pump to about 1.1 A.
 - The laser is a class 3B part. Test the driver with a resistor in its place
   first, and check that opening each of the three switches stops the current.
-- With the power off, measure from LASER_ARM to ground. It should be 1 kΩ. If
-  it is 2 kΩ, R18 or R47 is missing or badly soldered. Do not use the board.
-- The MONITOR socket (J12) is for an optional second BPW34 that watches the
-  laser. Cathode to pin 1, anode to pin 2.
-- Label the cables for COVER 2, TRAP and MONITOR: all three plugs are the
-  same. A monitor photodiode wired backwards and plugged into TRAP would act
-  like a closed switch. Unplug the trap switch once, with everything else
-  connected, and check that the laser stays off.
+- With the power off, measure from the end of R47 nearest the LASER plug to
+  ground. That end is LASER_ARM. It should read 1 kΩ. Near 0 Ω means a wrong
+  spot or a short. If it is 2 kΩ, R18 or R47 is missing or badly soldered. Do not use the board.
+- The MONITOR socket (J12) is for the second BPW34, which watches the
+  laser. Cathode to pin 1, anode to pin 3. Pin 2 is empty.
+- TRAP and COVER FRONT use 2-pin JST PH plugs (2 mm). COVER REAR (2-pin) and
+  MONITOR (3-pin) use JST GH plugs (1.25 mm), so neither fits a wrong switch
+  socket. Do not change the plugs. Swapping TRAP and COVER FRONT is harmless.
+- Unplug each of the three switches in turn, with everything else connected, and
+  check that the laser stays off.
+- Ground the steel inlet tube with a ring terminal under the board screw next to
+  the DETECTOR plug. All four screw pads are ground.
+- Trim the solder joints of the DEBUG and EXPANSION headers and JP1 flush on the
+  back. Untrimmed pins clear the housing frame by only about 0.6 mm.
+- The DEBUG, EXPANSION and I2C sockets are for the bench. Plugs there may be too
+  tall for the closed box.
 
 ## Revisions
 
-This folder holds detector board r3 and main board r4.
+This folder holds detector board r3 and main board r6.
 
 - Detector r3: the output rests at 1.0 V and 1 µA of light current adds 0.5 V,
   up to 4.5 µA. Calculated noise is 0.23 nA.
+- Main r6: safer laser circuit. Same outline, screw holes, plugs and
+  microcontroller pins as r5. U8 now runs from the switched laser supply, R42
+  became two resistors (R42 and R49), and U6 is a switch that also limits the
+  current (TPS2553, 175 to 231 mA, set by R39). The tracks of the switch line and
+  of the laser stay 0.38 mm or more from other live tracks.
+- Main r5: **do not build**. Smaller board, 82 × 48 mm, and new plugs for COVER REAR and MONITOR.
+  Its circuit, part values and microcontroller pins are the same as r4.
 - Main r4: two 2 kΩ resistors (R18, R47) hold the laser off, so one broken
   resistor cannot leave it on after the cover opens.
 

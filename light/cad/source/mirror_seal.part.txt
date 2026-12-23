@@ -1,0 +1,11 @@
+partdown 2
+part "Mirror seal" {
+  bought
+  mass 0.1 g
+  color "#161616"
+  designation "Black closed-cell sponge ring, 34.8 outside, 31 inside, two layers cut from 3.2 sheet"
+  // Lies in the block's groove and keeps air and light in while the mirror cell moves. Drawn squeezed from 6.4 to 4.5. The origin is the mirror's vertex.
+  sketch ring_plan on xz(4) { ring = circle(d: 34.8) - circle(d: 31) }
+  ring = extrude(ring_plan, 4.5)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

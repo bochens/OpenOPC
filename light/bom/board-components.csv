@@ -1,0 +1,83 @@
+Board,Value,Part number,Qty,Package,References,Fit,Stock seen
+Main,10u,,5,C 0805 2012Metric,"C1, C4, C7, C27, C39",Yes,
+Main,100n,,20,C 0603 1608Metric,"C2, C8, C9, C10, C11, C13, C15, C17, C20, C24, C28, C31, C33, C34, C35, C36, C38, C40, C41, C44",Yes,
+Main,1u,,7,C 0603 1608Metric,"C3, C5, C6, C14, C16, C23, C25",Yes,
+Main,4.7u,,4,C 0805 2012Metric,"C12, C18, C29, C37",Yes,
+Main,470p C0G,,2,C 0603 1608Metric,"C19, C22",Yes,
+Main,10p C0G,,1,C 0603 1608Metric,C21,Yes,
+Main,100p,,1,C 0603 1608Metric,C30,Yes,
+Main,1n,,1,C 0603 1608Metric,C32,Yes,
+Main,22u,CL21A226MAQNNNE,2,C 0805 2012Metric,"C42, C43",Yes,"LCSC (C45783): 146,080 on 22 Dec, $0.03"
+Main,220p C0G,,1,C 0603 1608Metric,C45,Yes,
+Main,green,,1,LED 0603 1608Metric,D1,Yes,
+Main,yellow,,1,LED 0603 1608Metric,D2,Yes,
+Main,blue,,1,LED 0603 1608Metric,D3,Yes,
+Main,"red, laser on",,1,LED 0603 1608Metric,D4,Yes,
+Main,SS14,SS14,2,D SMA,"D5, D6",Yes,Not checked
+Main,1.1A hold,1206L110/16WR,1,Fuse 1206 3216Metric,F1,Yes,Not checked
+Main,600R@100MHz,BLM18KG601SN1D,3,L 0603 1608Metric,"FB1, FB2, FB3",Yes,Not checked
+Main,USB-C,TYPE-C-31-M-12,1,USB C Receptacle HRO TYPE-C-31-M-12,J1,Yes,"LCSC: 182,785 on 22 Dec, $0.10"
+Main,DEBUG,,1,PinHeader 1x06 P2.54mm Vertical,J2,Yes,
+Main,EXPANSION,,1,PinHeader 2x06 P2.54mm Vertical,J3,Yes,
+Main,DETECTOR,S5B-PH-SM4-TB,1,JST PH S5B-PH-SM4-TB 1x05-1MP P2.00mm Horizontal,J4,Yes,Not checked
+Main,COVER FRONT,S2B-PH-SM4-TB,1,JST PH S2B-PH-SM4-TB 1x02-1MP P2.00mm Horizontal,J5,Yes,Not checked
+Main,LASER,S6B-PH-SM4-TB,1,JST PH S6B-PH-SM4-TB 1x06-1MP P2.00mm Horizontal,J6,Yes,Not checked
+Main,PUMP,S3B-PH-SM4-TB,1,JST PH S3B-PH-SM4-TB 1x03-1MP P2.00mm Horizontal,J7,Yes,Not checked
+Main,FLOW SDP810,S4B-PH-SM4-TB,1,JST PH S4B-PH-SM4-TB 1x04-1MP P2.00mm Horizontal,J8,Yes,Not checked
+Main,I2C EXTRA,BM04B-SRSS-TB,1,JST SH BM04B-SRSS-TB 1x04-1MP P1.00mm Vertical,J9,Yes,Not checked
+Main,COVER REAR,BM02B-GHS-TBT,1,JST GH BM02B-GHS-TBT 1x02-1MP P1.25mm Vertical,J10,Yes,"DigiKey: 49,101 in Oct, $0.32. Mouser: 3,477. Out of stock at LCSC (C161690 and C2983872)"
+Main,TRAP SWITCH,B2B-PH-SM4-TB,1,JST PH B2B-PH-SM4-TB 1x02-1MP P2.00mm Vertical,J11,Yes,Not checked
+Main,LASER MONITOR,BM03B-GHS-TBT,1,JST GH BM03B-GHS-TBT 1x03-1MP P1.25mm Vertical,J12,Yes,"LCSC (C161691): 11,955, $0.13"
+Main,FULL POWER,,1,PinHeader 1x02 P2.54mm Vertical,JP1,Yes,
+Main,BSS138,BSS138,3,SOT-23,"Q1, Q2, Q3",Yes,Not checked
+Main,AO3401A,AO3401A,1,SOT-23,Q4,Yes,Not checked
+Main,5.1k,,2,R 0603 1608Metric,"R1, R2",Yes,
+Main,1k,,7,R 0603 1608Metric,"R3, R7, R8, R15, R20, R31, R32",Yes,
+Main,10k,,9,R 0603 1608Metric,"R4, R5, R6, R16, R22, R24, R29, R38, R46",Yes,
+Main,4.7k,,2,R 0603 1608Metric,"R9, R10",Yes,
+Main,750,,1,R 0603 1608Metric,R11,Yes,
+Main,1.8k,,1,R 0603 1608Metric,R12,Leave empty,
+Main,15k,,1,R 0603 1608Metric,R13,Yes,
+Main,100,,5,R 0603 1608Metric,"R14, R17, R23, R25, R28",Yes,
+Main,2k,,3,R 0603 1608Metric,"R18, R47, R48",Yes,
+Main,100k,,3,R 0603 1608Metric,"R19, R34, R41",Yes,
+Main,20k,,1,R 0603 1608Metric,R21,Yes,
+Main,732 1%,,1,R 0603 1608Metric,R26,Yes,
+Main,100 1%,,1,R 0603 1608Metric,R27,Yes,
+Main,1.0 1%,,1,R 0805 2012Metric,R30,Yes,
+Main,10k 1%,,1,R 0603 1608Metric,R33,Yes,
+Main,56k,,1,R 0603 1608Metric,R35,Yes,
+Main,8.66k,,1,R 0603 1608Metric,R36,Yes,
+Main,39.2k,,1,R 0603 1608Metric,R37,Yes,
+Main,133k 1%,CRCW0603133KFKEA,1,R 0603 1608Metric,R39,Yes,"RS UK: 9,350 on 23 Dec, 1.05 pounds for 50. Must be 1%, because it sets the laser supply's current limit"
+Main,0,,2,R 0603 1608Metric,"R40, R44",Leave empty,
+Main,51k,RC0603FR-0751KL,2,R 0603 1608Metric,"R42, R49",Yes,"RS UK: 1,700 on 23 Dec, 0.60 pounds for 100"
+Main,820 1%,,1,R 0603 1608Metric,R43,Yes,
+Main,1.0,,1,R 0805 2012Metric,R45,Yes,
+Main,RESET,,1,SW SPST PTS810,SW1,Yes,
+Main,BOOT,,1,SW SPST PTS810,SW2,Yes,
+Main,USBLC6-2SC6,USBLC6-2SC6,1,SOT-23-6,U1,Yes,Not checked
+Main,AP2112K-3.3,AP2112K-3.3TRG1,1,SOT-23-5,U2,Yes,"Out of stock at LCSC on 20 Dec. Use ME6211C33M5G-N (LCSC C82942), same pins"
+Main,LP5907MFX-3.3,LP5907MFX-3.3/NOPB,1,SOT-23-5,U3,Yes,"DigiKey: 172,560 in Oct, $0.66. LCSC has only 5. TPS7A2033PDBVR also fits (LCSC: 51,530)"
+Main,STM32G474CET6,STM32G474CET6,1,LQFP-48 7x7mm P0.5mm,U4,Yes,"Backorder at DigiKey, 52 week lead time. LCSC: 1,177 on 21 Dec, $15.64. CCT6 or CBT6 should fit too; check the datasheet"
+Main,TLV9062ID,TLV9062IDR,2,SOIC-8 3.9x4.9mm P1.27mm,"U5, U7",Yes,"LCSC: 154,590 on 21 Dec, $0.06. Mouser: 210. DigiKey: 73"
+Main,TPS2553DBV,TPS2553DBVR,1,SOT-23-6,U6,Yes,"Newark: 6,059 on 23 Dec, $1.59. None at Mouser or DigiKey. Do not use TPS2552 (enable is reversed) or the -1 version (it stays off after a fault)"
+Main,INA180A1,INA180A1IDBVR,1,SOT-23-5,U8,Yes,Listed in stock at authorised sellers
+Main,TLV75801PDRV,TLV75801PDRVR,1,WSON-6-1EP 2x2mm P0.65mm EP1x1.6mm,U9,Yes,"In stock at brokers only in what was checked. TLV75901PDRVR also fits (LCSC: 15,050), but lets a stalled pump draw more from USB"
+Main,BME280,BME280,1,Bosch LGA-8 2.5x2.5mm P0.65mm ClockwisePinNumbering,U10,Yes,"LCSC: 9,353, $11.72"
+Detector,2p C0G,,1,C 0603 1608Metric,C1,Yes,
+Detector,trim,,1,C 0603 1608Metric,C2,Leave empty,
+Detector,10u,,1,C 0805 2012Metric,C3,Yes,
+Detector,1u,,3,C 0603 1608Metric,"C4, C5, C7",Yes,
+Detector,100n,,2,C 0603 1608Metric,"C6, C8",Yes,
+Detector,BPW34,BPW34,1,PD BPW34 FDS100,D1,"By hand, on the back","DigiKey: 4,604 in Oct, $1.37"
+Detector,600R@100MHz,BLM18KG601SN1D,1,L 0603 1608Metric,FB1,Yes,Not checked
+Detector,MAIN,S5B-PH-SM4-TB,1,JST PH S5B-PH-SM4-TB 1x05-1MP P2.00mm Horizontal,J1,Yes,Not checked
+Detector,499k 1%,,1,R 0805 2012Metric,R1,Yes,
+Detector,100k,,1,R 0603 1608Metric,R2,Yes,
+Detector,43.2k,,1,R 0603 1608Metric,R3,Yes,
+Detector,0,,1,R 0603 1608Metric,R4,Yes,
+Detector,49.9,,1,R 0603 1608Metric,R5,Yes,
+Detector,OPA365AID,OPA365AIDR,1,SOIC-8 3.9x4.9mm P1.27mm,U1,Yes,"DigiKey: 5,904, $2.96"
+Detector,LP5907MFX-3.3,LP5907MFX-3.3/NOPB,1,SOT-23-5,U2,Yes,"DigiKey: 172,560 in Oct, $0.66. LCSC has only 5. TPS7A2033PDBVR also fits (LCSC: 51,530)"
+Main,Jumper cap for JP1,,1,2.54 mm,JP1,Yes,

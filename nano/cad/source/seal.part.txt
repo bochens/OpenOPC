@@ -1,0 +1,9 @@
+partdown 2
+part "Foam seal" {
+  material "Foam" (density: 0.0002 g/mm3)
+  color "#17181a"
+  // 2 mm closed-cell foam, drawn squeezed to 1.2 mm between the module and the host's wall.
+  sketch plan on xy(23.4) { ring = rect(40.2, 10.4, center: [-10.1, 1.5], corner: 1) - rect(14, 6.6, center: [-17.8, 1.2], corner: 0.6) - rect(12, 7.6, center: [-2.9, 0.3], corner: 0.6) }
+  ring = extrude(plan, 1.2)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

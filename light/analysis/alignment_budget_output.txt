@@ -1,0 +1,7 @@
+Mirror: 2000 instruments with random errors
+  turns needed on both pairs together: middle 1.1, 95% need under 2.1, most 2.9
+  within the tested travel of 2 turns: 94.5%
+  light on the photodiode before adjusting: middle 74%, worst 5% get under 33%
+  light on the photodiode after adjusting: middle 84%, worst 5% get under 78%
+Laser: printing errors use up to 0.38 degrees sideways and 0.52 up or down of the 1.0 degrees
+  so the laser's light may lean by up to 0.5 degrees from its holder. The seller doesn't state this, so measure it.

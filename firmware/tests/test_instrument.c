@@ -21,8 +21,14 @@ static void fresh(uint64_t seed, double per_cm3)
 static void measuring(void)
 {
     static const double conc[] = {20, 600};
+    static const char *const table[] = {"\"size_table\":\"outdoor air, index 1.50\"",
+                                        "\"size_table\":\"polystyrene spheres, index 1.59\""};
     for (int i = 0; i < 2; i++) {
         fresh((uint64_t)i, conc[i]);
+        if (i == 1) {
+            sim_command("set particles 0"); /* the first round uses the default */
+            sim.signal.kind = PARTICLES_SPHERES;
+        }
         sim_command("start");
         sim_run(22000);
         CHECK(sim_saw("counting"), "%s", sim_log);
@@ -40,12 +46,41 @@ static void measuring(void)
         CHECK_NEAR(sim_value("pressure_hpa"), 1006.5, 0.1);
         CHECK_NEAR(sim_value("laser_ma"), 130, 2);
         CHECK_NEAR(sim_value("stray_na"), 200, 10);
+        CHECK(sim_value("smallest_um") > 0.15 && sim_value("smallest_um") < 0.22 &&
+              !sim_saw("too noisy") && !sim_saw("rejected as"), "smallest %g um", sim_value("smallest_um"));
         CHECK(sim_saw("size not calibrated") && !sim_saw("supply voltage low") &&
               !sim_saw("flow off target"), "%s", sim_log);
+        CHECK(sim_saw(table[i]) && !sim_saw(table[1 - i]), "%s", sim_log);
         CHECK(!sim_saw("too long\"}"), "report did not fit");
+        sim_clear();
+        sim_command("set particles 1");
+        CHECK(sim_saw("stop first"), "table changed while counting");
+        sim_command("status");
+        CHECK(sim_saw(table[i]), "%s", sim_log);
         sim_command("stop");
         sim_run(200);
         CHECK(!sim.enable && !sim.pump_on, "still running after stop");
+    }
+}
+
+/* Noise raises the threshold by itself. The result must then say that small
+ * particles are missed, and not just show a lower count. */
+static void noisy(void)
+{
+    static const struct { double flicker, hum; const char *warning; } t[] = {
+        {0, 2, "too noisy"}, {0.03, 0, "rejected as too short"},
+    };
+    for (int i = 0; i < 2; i++) {
+        fresh(10, 100);
+        sim.signal.flicker = t[i].flicker;
+        sim.signal.hum_na = t[i].hum;
+        sim_command("start");
+        sim_run(22000);
+        sim_clear();
+        sim_run(5200);
+        printf("flicker %g, hum %g nA: smallest %.2f um, %.1f of 100 per cm3 counted\n",
+               t[i].flicker, t[i].hum, sim_value("smallest_um"), sim_value("per_cm3"));
+        CHECK(sim_saw(t[i].warning), "%s", sim_log);
     }
 }
 
@@ -181,7 +216,7 @@ static void slow_usb(void)
 int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*f)(void); } part[] = {
-        {"measuring", measuring}, {"faults", faults}, {"lines", lines}, {"slow_usb", slow_usb},
+        {"measuring", measuring}, {"noisy", noisy}, {"faults", faults}, {"lines", lines}, {"slow_usb", slow_usb},
     };
     int ran = 0;
     for (unsigned i = 0; i < sizeof part / sizeof part[0]; i++)

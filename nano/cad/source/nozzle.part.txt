@@ -1,0 +1,16 @@
+partdown 2
+part "Brass nozzle, 0.6 mm" {
+  material "360 brass"
+  color "#cfae5b"
+  bought
+  designation "MK8 3D printer nozzle, 0.6 mm"
+  // rough: cone height and hexagon size differ a little between makers. Measure yours.
+  param bore: length = 0.6 in 0.4..1 "Hole"
+  sketch half on xz { half = polygon([[0, 1.5], [0.5, 1.5], [2.5, 3.9], [2.5, 9.5], [3, 9.5], [3, 14.5], [0, 14.5]]) }
+  body = revolve(half, axis: y)
+  sketch hex_plan on xy(3.9) { hex = ngon(6, across: 6) }
+  hex = extrude(hex_plan, 5.6)
+  sketch channel_half on xz { half = polygon([[0, 1], [bore / 2, 1], [bore / 2, 2.7], [1, 3.12], [1, 15], [0, 15]]) }
+  channel = cut(channel_half, axis: y)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

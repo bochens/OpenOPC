@@ -1,0 +1,28 @@
+partdown 2
+part "Short hose" {
+  material "Silicone" (density: 0.00115 g/mm3)
+  color "#8f9aa3"
+  bought
+  // A straight piece of soft silicone hose that joins two barbs. The origin is the middle of one end, and it runs along +X.
+  // Its ends stretch over the barbs, and the drawing shows them stretched.
+  param length: length = 13 in 8..40 "Length"
+  param bore: length = 5 in 2..8 "Hose bore"
+  param outside: length = 8 in 4..12 "Hose outside"
+  param grip_1: length = 6.4 in 3..8 "Barb at the start"
+  param grip_2: length = 6.4 in 3..8 "Barb at the end"
+  param on_1: length = 6 in 3..15 "Length on the first barb"
+  param on_2: length = 6 in 3..15 "Length on the second barb"
+  sketch half on xy {
+    hose = polygon([[0, 0], [length, 0], [length, outside / 2], [0, outside / 2]])
+    end_1 = polygon([[0, 0], [on_1 + 1, 0], [on_1 + 1, sqrt(outside * outside - bore * bore + grip_1 * grip_1) / 2], [0, sqrt(outside * outside - bore * bore + grip_1 * grip_1) / 2]])
+    end_2 = polygon([[length - on_2 - 1, 0], [length, 0], [length, sqrt(outside * outside - bore * bore + grip_2 * grip_2) / 2], [length - on_2 - 1, sqrt(outside * outside - bore * bore + grip_2 * grip_2) / 2]])
+  }
+  body = revolve(half, axis: x)
+  sketch bore_plan on yz(length + 1) { bore = circle(d: bore) }
+  channel = cut(bore_plan, depth: length + 2)
+  sketch start_plan on yz(on_1) { start = circle(d: grip_1 + 0.01) }
+  start = cut(start_plan, depth: on_1 + 1)
+  sketch end_plan on yz(length + 1) { end = circle(d: grip_2 + 0.01) }
+  end = cut(end_plan, depth: on_2 + 1)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

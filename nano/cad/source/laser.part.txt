@@ -1,0 +1,17 @@
+partdown 2
+part "Laser in its holder" {
+  material "360 brass"
+  color "#cfae5b"
+  bought
+  // 6 x 10 mm holder for a 5.6 mm diode, plastic lens on an M5.5 x 0.35 thread. The lens position is a guess.
+  sketch half on xy { half = polygon([[-16.8, 0], [-17.5, 1.6], [-17.5, 2.6], [-16.8, 2.6], [-16.8, 3], [-26.8, 3], [-26.8, 0]]) }
+  body = revolve(half, axis: x)
+  // The diode's three leads, bent up into the circuit board.
+  sketch pins_plan on yz(-26.8) { pins = repeat(circle(d: 0.45), at: [[0, -1.27], [0, 1.27], [1, 0]]) }
+  pins = extrude(pins_plan, 1.6, down: true)
+  sketch up_plan on xz(0.2) { ups = repeat(circle(d: 0.45), at: [[-28.2, -1.27], [-28.2, 1.27]]) }
+  ups = extrude(up_plan, 4.9, down: true)
+  sketch mid_plan on xz(-0.8) { mid = circle(d: 0.45, center: [-28.2, 0]) }
+  mid = extrude(mid_plan, 3.7, down: true)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,50 @@
+partdown 2
+part "Mirror cell" {
+  material "PETG"
+  color "#232528"
+  // why: print in black. Orange or pale plastic lets red laser light through.
+  made by print(walls: 5, infill: 40)
+  or made by machine, material "6061-T6"
+  // It rests on O-rings at its four corners and four screws hold it down, so tightening or loosening the screws tilts the mirror. Published particle spectrometers hold their mirror the same way.
+  // The rubber also grips the cell, so it can't slide while a screw is turned. The origin is the mirror's vertex. The front of the cell is 5 in front of it.
+  // Front layer, with a pocket at each corner for three stacked O-rings.
+  sketch front_plan on xz(5) { outline = rect(40.4, 40.4, corner: 3) - repeat(circle(d: 7.6), at: [[-15.5, 15.5], [15.5, 15.5], [15.5, -15.5], [-15.5, -15.5]]) }
+  front = extrude(front_plan, 3.2, down: true)
+  // Middle layer between the O-rings and the screw heads.
+  sketch plate_plan on xz(1.8) { outline = rect(40.4, 40.4, corner: 3) - repeat(circle(d: 3.7), at: [[-15.5, 15.5], [15.5, 15.5], [15.5, -15.5], [-15.5, -15.5]]) }
+  plate = extrude(plate_plan, 4.5, down: true)
+  // The screw heads sit in deep pockets, so the cell prints flat on its back.
+  sketch cup_plan on xz(-2.7) { cup = rect(40.4, 40.4, corner: 3) - repeat(circle(d: 6.8), at: [[-15.5, 15.5], [15.5, 15.5], [15.5, -15.5], [-15.5, -15.5]]) }
+  cup = extrude(cup_plan, 4.8, down: true)
+  // Shallow groove that keeps the sponge ring in place.
+  sketch seat_plan on xz(5) { seat = circle(d: 35) - circle(d: 30.6) }
+  seat = cut(seat_plan, depth: 1)
+  // Rim that reaches 2 mm into the block with 0.7 mm of room all round, so it can tilt without touching. It stops light at the gap.
+  sketch rim_plan on xz(8.3) { rim = circle(d: 27.4) }
+  rim = extrude(rim_plan, 4, down: true)
+  // The maker allows the mirror to be 24.5 to 25.5 across, so centre it in the pocket by eye before the glue sets. The screws take out what is left. The mirror's back rests on the inner edge of the shoulder, which sets the distance from the jet.
+  sketch pocket_plan on xz(8.3) { pocket = circle(d: 25.7) }
+  pocket = cut(pocket_plan, depth: 8.33)
+  // Room for the bulge on the back of the mirror.
+  sketch relief_plan on xz(8.3) { relief = circle(d: 21) }
+  relief = cut(relief_plan, depth: 13)
+  // Numbers of the four screws, read from behind, where +X is on the left.
+  sketch names_plan on cup.end {
+    one = text("1", height: 4, font: bold, at: [-15.5, 7.5], align: center)
+    two = text("2", height: 4, font: bold, at: [15.5, 7.5], align: center)
+    three = text("3", height: 4, font: bold, at: [-15.5, -7.5], align: center)
+    four = text("4", height: 4, font: bold, at: [15.5, -7.5], align: center)
+  }
+  names_text = cut(names_plan, depth: 0.5)
+  color names_text "#f3efe6"
+  frame head_1 = place(origin: [15.5, 2.7, 15.5], z: [0, 1, 0], x: [1, 0, 0])
+  frame head_2 = place(origin: [-15.5, 2.7, 15.5], z: [0, 1, 0], x: [1, 0, 0])
+  frame head_3 = place(origin: [15.5, 2.7, -15.5], z: [0, 1, 0], x: [1, 0, 0])
+  frame head_4 = place(origin: [-15.5, 2.7, -15.5], z: [0, 1, 0], x: [1, 0, 0])
+  frame rings_1 = place(origin: [15.5, -1.8, 15.5], z: [0, -1, 0], x: [1, 0, 0])
+  frame rings_2 = place(origin: [-15.5, -1.8, 15.5], z: [0, -1, 0], x: [1, 0, 0])
+  frame rings_3 = place(origin: [15.5, -1.8, -15.5], z: [0, -1, 0], x: [1, 0, 0])
+  frame rings_4 = place(origin: [-15.5, -1.8, -15.5], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(cup.end, at: [0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

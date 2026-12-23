@@ -1,0 +1,11 @@
+partdown 2
+part "Laser temperature sensor" {
+  mass 0.1 g
+  color "#1c1c1c"
+  bought
+  designation "Vishay NTCLE413E2103F520L, 10 kohm"
+  // Glued flat on the cooling plate beside the laser, with heat-conducting epoxy. rough: bead 2.4 across and 5 long.
+  sketch bead_plan on xy(-2.5) { bead = circle(d: 2.4) }
+  bead = extrude(bead_plan, 5)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

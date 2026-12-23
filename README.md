@@ -1,9 +1,23 @@
 # OpenOPC
 
-An open source optical particle counter built from cheap, easy to find parts.
+Open source optical particle counters built from cheap, easy to find parts.
 Air is drawn through a thin sheet of laser light. Each particle makes a flash,
 the flash height gives its size, and the count divided by the air volume gives
-the concentration. A built-in flow meter measures that volume.
+the concentration.
+
+![The four OpenOPC instruments side by side at the same scale, next to a soda can. From left to right: Nano, Micro, Light and Trio](images/lineup.png)
+
+The four designs at the same scale, from Nano to Trio. These are computer renderings. None of them has been built yet,
+and the shapes and sizes may still change. Trio is being redesigned and Nano has become smaller, so the picture shows earlier housings of both.
+
+- **OpenOPC Light** is the first instrument and the most complete design. It uses a small
+  pump and a built-in flow meter. This page is about Light.
+- **[OpenOPC Micro](micro/README.md)** is a concept with a fan instead of a pump and a
+  wider size range.
+- **[OpenOPC Nano](nano/README.md)** is a module of 4.3 x 3.3 x 1.2 cm that goes inside other equipment.
+  It has a routed board, but no firmware of its own yet.
+- **OpenOPC Trio** is an early design with three lasers in a row. It is meant to size particles by their
+  flashes and by how long they take to pass from laser to laser. Its files are not here yet.
 
 > **Warning: this is an unbuilt design. Do not build or power it yet.**
 >
@@ -16,58 +30,67 @@ the concentration. A built-in flow meter measures that volume.
 
 ## What it looks like
 
-These are drawings from the 3D model of version 1. Nothing has been built yet.
+These pictures are computer renderings of the 3D model of OpenOPC Light, not photos.
+Nothing has been built yet.
 
-<img src="docs/images/closed.png" width="560" alt="The closed instrument: a grey box with a thin steel inlet tube on top">
+<img src="light/images/closed.png" width="560" alt="The closed instrument, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall on its feet, next to a soda can">
 
-The box is about 18 x 12 x 9 cm. Air goes in through the steel tube on top.
+The box is about 18 x 9 x 9 cm, shown next to an ordinary 355 ml soda can. Air goes in through the steel tube on top.
 
-![Inside the instrument, seen from behind, with the main parts labelled](docs/images/inside.png)
+![Inside the instrument, seen from behind, with the main parts labelled](light/images/inside.png)
 
-With the cover off, seen from behind. The soft air tubes and the wires are not drawn.
+With the cover off, seen from behind. Every hose and cable is drawn at its real length. Four screws aim the curved
+mirror, and two more aim the laser. The laser is focused by turning a small wheel inside the optics block.
 
-![Cut through the optics block, seen from above, showing the light path](docs/images/light-path.png)
+![Cut through the optics block, seen from above, showing the light path](light/images/light-path.png)
 
 The light path, cut level and seen from above. A lens flattens the laser beam into a
 sheet of light. When a particle crosses it, the curved mirror gathers part of the
 scattered light onto the photodiode.
 
-<img src="docs/images/air-path.png" width="700" alt="Cut through the optics block, seen from the side, showing the air path">
+<img src="light/images/air-path.png" width="700" alt="Cut through the optics block, seen from the side, showing the air path">
 
 The air path, cut upright through the jet. The laser sheet is drawn thicker than it is.
-After the first filter, the air goes through the pump and a second filter. Part of it
-returns as the clean air around the sample, and the rest goes through the flow meter.
+After the first filter, the air goes through a rotary vane pump and a second filter.
+Part of it returns as the clean air around the sample. The rest goes through the flow tube,
+which ends inside the box, and leaves through slots in the floor. The box has no exhaust pipe.
 
-## Version 1 targets
+## OpenOPC Light targets
 
 | | Target |
 | --- | --- |
-| Size range | 0.3 to 10 µm |
+| Size range | 0.3 to 10 µm, and smaller if possible. By calculation, half of ordinary outdoor particles are still counted at 0.18 µm |
 | Sample flow | 1 cm³/s, measured to within 5% |
 | Concentration | up to about 600 particles/cm³ |
-| Parts cost, without the assembled board | about $434 for the first one |
+| Parts cost, without the assembled board | about $559 for the first one |
 
 ## What is here
 
-- `analysis/`: feasibility model (light collection, signal, noise, overlap) and its output
-- `analysis/instrument_model.py`: whole-instrument estimate with the chosen parts (jet, laser sheet, noise, sizing, counting error) and the pulse height table used by the firmware
-- `cad/opc_single_collection_axis.scad`: first optical layout, in OpenSCAD
-- `cad/v1/`: 3D model of the whole version 1 instrument, as STEP and editable source
-- `electronics/`: KiCad detector board and main board, see its
+- `light/`: everything that belongs to OpenOPC Light only
+  - `cad/`: 3D model of the whole instrument, as STEP and editable source, with printing and
+    assembly steps in its [README](light/cad/README.md)
+  - `bom/`: [parts list](light/bom/README.md) with prices from December 2026
+  - `analysis/`: calculations for the light, signal, noise, air, heat and laser safety, with their
+    output. `instrument_model.py` estimates the whole instrument and makes the pulse height
+    table used by the firmware
+- `micro/`: the OpenOPC Micro concept: calculations, 3D model and parts list
+- `nano/`: OpenOPC Nano: 3D model, board, calculations and parts list
+- `electronics/`: KiCad detector board and main board for Light, see its
   [README](electronics/README.md)
-- `firmware/`: program for the main board, tested only on simulated signals, see
+- `checks/`: independent tests of the drawings, circuits and firmware, see
+  [checks/README.md](checks/README.md)
+- `firmware/`: program for Light's main board, tested only on simulated signals, see
   its [README](firmware/README.md)
-- `bom/`: parts list with prices from December 2026
 
 ### Run the model
 
-The scripts in `analysis/` need Python 3.12 or newer with numpy. The scattering
+The scripts in `light/analysis/` need Python 3.12 or newer with numpy. The scattering
 scripts, `feasibility.py` and `instrument_model.py`, also need the
 `sizedistmerge` package, and `instrument_model.py` needs miepython. Each script's
 saved output is next to it.
 
 ```sh
-python analysis/instrument_model.py   # about 1 minute
+python light/analysis/instrument_model.py   # a few minutes
 ```
 
 ## Safety

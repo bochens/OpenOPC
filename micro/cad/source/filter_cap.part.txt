@@ -1,0 +1,14 @@
+partdown 2
+part "Filter cap" {
+  material "PETG"
+  color "#3b3d41"
+  made by print(walls: 4, infill: 100)
+  // Pushes on and pinches the filter. The slots are staggered with the well behind them, so there is no straight way out for light.
+  sketch cup_plan on xz { cup = circle(d: 35.4, center: [8, 3]) }
+  cup = extrude(cup_plan, 5.5)
+  sketch hollow_plan on xz(3.5) { hollow = circle(d: 32.2, center: [8, 3]) }
+  hollow = cut(hollow_plan, depth: 4)
+  sketch slots_plan on xz(6) { slots = repeat(slot(from: [0, -7], to: [0, 7], width: 2), at: [[10.4, 3], [13.8, 3], [17.2, 3], [20.6, 3]]) }
+  slots = cut(slots_plan, depth: 6)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

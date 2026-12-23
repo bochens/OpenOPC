@@ -1,0 +1,3 @@
+Beam: 65% of the diode's light is cut by the slit, 35% reaches the light trap, 0.00% ends on an edge in between
+   highest ray under the photodiode: 1.72 mm above the axis, the photodiode starts at 2.57 mm
+Photodiode: sees 100.0% of the way to its chip clear, from 24 places in the jet. Worst spot on the chip 100%
