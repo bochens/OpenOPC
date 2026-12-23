@@ -1,0 +1,48 @@
+# Two builds from one file:
+#   tests on a computer:  cmake -B build/host && cmake --build build/host
+#   the board:            cmake -B build/board -DCMAKE_TOOLCHAIN_FILE=board/arm-gcc.cmake
+cmake_minimum_required(VERSION 3.20)
+project(openopc_firmware C ASM)
+set(CMAKE_C_STANDARD 11)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE RelWithDebInfo)
+endif()
+
+file(GLOB CORE CONFIGURE_DEPENDS core/*.c)
+add_library(core OBJECT ${CORE})
+target_include_directories(core PUBLIC core)
+target_compile_options(core PRIVATE -Wall -Wextra -Wconversion -Wno-sign-conversion)
+
+if(CMAKE_CROSSCOMPILING)
+  include(board/board.cmake)
+else()
+  enable_testing()
+  find_library(M m)
+  add_library(sim OBJECT tests/signal.c tests/sim_board.c)
+  target_include_directories(sim PUBLIC tests core)
+  add_compile_options(-Wall -Wextra)
+
+  add_executable(test_units tests/test_units.c core/config.c core/laser.c core/sensors.c
+    core/sizing.c core/response_table.c core/pump.c core/offset.c core/report.c)
+  target_include_directories(test_units PRIVATE core)
+  target_compile_options(test_units PRIVATE -fsanitize=address,undefined)
+  target_link_options(test_units PRIVATE -fsanitize=address,undefined)
+  target_link_libraries(test_units m)
+  add_test(NAME units COMMAND test_units)
+
+  # Each part is its own test, so ctest -j can run them side by side.
+  function(parts name)
+    add_executable(${name} tests/${name}.c)
+    target_link_libraries(${name} core sim m)
+    foreach(p ${ARGN})
+      add_test(NAME ${name}.${p} COMMAND ${name} ${p})
+    endforeach()
+  endfunction()
+  parts(test_detector sizes quiet crowded speeds spikes jumps relearn raw)
+  parts(test_laser starting cover stuck_switch remembered current limits jumper temperature
+        resistor stray trap_monitor trap_steps random1 random2 random3 random4)
+  parts(test_instrument measuring faults lines slow_usb)
+
+  add_executable(simulate tests/simulate.c)
+  target_link_libraries(simulate core sim m)
+endif()
