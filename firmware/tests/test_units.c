@@ -192,6 +192,9 @@ static void vane_pump(void)
                       "stick %g V gain %g start %g: %s, %d stalls", (double)stick,
                       (double)gain, (double)start, pump_fault_text(p.fault), stalls);
                 CHECK_NEAR(flow, 1, 0.02);
+                /* the voltage where it turned, seen up to 0.4 s late */
+                CHECK(p.turned_v >= stick - 0.01f && p.turned_v < stick + 0.6f,
+                      "turned at %g V, recorded %g", (double)stick, (double)p.turned_v);
             }
     printf("vane pump: highest flow while starting %.1f times the target\n", (double)worst);
     /* one that never turns: off 2 s after start_v was reached */
@@ -205,6 +208,7 @@ static void vane_pump(void)
         on += o.enable;
     }
     CHECK(on <= 31 && p.fault == PUMP_NO_FLOW, "stuck pump: on for %d ticks", on);
+    CHECK(isnan(p.turned_v), "a stuck pump turned at %g V", (double)p.turned_v);
     /* filters fill up: the early warning, then the late one */
     float flow = 0, block = 1;
     int early = -1, late = -1;

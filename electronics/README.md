@@ -79,7 +79,9 @@ This folder holds detector board r3 and main board r4.
 - Turn the laser off when its thermistor reads too hot. The case limit is
   75 °C.
 - Before turning the pump on (PUMP_EN), set PUMP_SET to its slowest speed
-  (highest voltage). Then speed up over about a second. If no flow appears
-  within 2 seconds, turn the pump off. Start the pump before the laser.
+  (highest voltage). Raise the pump voltage to its starting value in about a
+  second, then keep raising it until air flows. If there is still no flow
+  3 seconds after switching on, turn the pump off. Start the pump before the
+  laser.
 - Take the air temperature for the flow from the SDP810, not the BME280, which
   is warmed by the board.

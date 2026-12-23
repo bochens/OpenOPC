@@ -472,6 +472,8 @@ static void poll_sensors(uint32_t now)
     } else {
         s.flow = NAN;
     }
+    if (s.pump.state == PUMP_STARTING)
+        pump_supply(&s.pump, board_read_5v());
     pump_out_t po;
     pump_tick(&s.pump, s.flow, dt > 0.5f ? 0.5f : dt, &po);
     board_pump(po.enable, po.set_v);
@@ -624,6 +626,7 @@ static void send_status(void)
     }
     report_num(&rep, "flow_cm3_s", s.flow, 3);
     report_num(&rep, "pump_v", s.pump.state == PUMP_OFF ? 0 : s.pump.volts, 2);
+    report_num(&rep, "pump_turned_v", s.pump.turned_v, 2);
     report_text(&rep, "pump_fault", pump_fault_text(s.pump.fault));
     report_num(&rep, "air_c", s.flow_temp, 1);
     report_num(&rep, "board_c", s.air_temp, 1);

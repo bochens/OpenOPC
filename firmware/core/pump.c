@@ -10,9 +10,10 @@
 #define CLIMB_RATE 1.5f      /* V/s above start_v, while nothing moves */
 #define GAIN 0.7f            /* V/s per cm3/s of error */
 #define MAX_RATE 1.0f        /* V/s */
+#define FIRST_FLOW 0.1f      /* cm3/s. Air moves, so the pump turns */
 #define MIN_FLOW 0.2f        /* cm3/s. Below this the pump counts as stuck */
 
-void pump_init(pump_t *p) { memset(p, 0, sizeof *p); p->volts = PUMP_MIN_V; }
+void pump_init(pump_t *p) { memset(p, 0, sizeof *p); p->volts = PUMP_MIN_V; p->turned_v = NAN; }
 
 void pump_start(pump_t *p, float target, float start_v)
 {
@@ -29,6 +30,16 @@ void pump_stop(pump_t *p) { p->state = PUMP_OFF; p->volts = PUMP_MIN_V; }
 
 static void fail(pump_t *p, pump_fault_t f) { pump_stop(p); p->fault = f; }
 
+void pump_supply(pump_t *p, float volts)
+{
+    if (p->state != PUMP_STARTING)
+        return;
+    /* twice in a row, so that one bad reading can't stop it */
+    p->low_supply = volts < PUMP_LEAST_SUPPLY_V ? p->low_supply + 1 : 0;
+    if (p->low_supply >= 2)
+        fail(p, PUMP_WEAK_SUPPLY);
+}
+
 void pump_tick(pump_t *p, float flow, float dt, pump_out_t *out)
 {
     bool bad = isnan(flow);
@@ -44,6 +55,8 @@ void pump_tick(pump_t *p, float flow, float dt, pump_out_t *out)
         break;
     case PUMP_STARTING:
         p->t += dt;
+        if (isnan(p->turned_v) && flow >= FIRST_FLOW)
+            p->turned_v = p->volts;
         if (p->no_sensor_s >= 2.0f)
             fail(p, PUMP_NO_SENSOR);
         else if (flow >= 0.8f * p->target || (p->t >= 1.0f && flow >= MIN_FLOW))
@@ -85,6 +98,7 @@ bool pump_high(const pump_t *p) { return p->state == PUMP_RUNNING && p->high_s >
 
 const char *pump_fault_text(pump_fault_t f)
 {
-    static const char *const t[] = {"none", "no flow", "flow sensor not answering"};
+    static const char *const t[] = {"none", "no flow", "flow sensor not answering",
+                                    "5 V supply too weak to start the pump"};
     return t[f];
 }
