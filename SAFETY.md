@@ -129,9 +129,11 @@ don't count.
 - [ ] The switch cables are tied down where neither the cover nor the cooling
       strip can crush or cut them.
 - [ ] The laser cable (J6) has its own sleeve. It is tied down away from the switch
-      cables and from every wire that carries 5 V or 3.3 V. If a bare spot touched
-      one of those, the switches couldn't turn the laser off. The switch cables
-      stay away from those wires too.
+      cables and from every wire that carries 5 V, 3.3 V or pump power. If a bare
+      spot touched one of those, the switches couldn't turn the laser off. The
+      switch cables stay away from those wires too.
+- [ ] The resistors in the pump wires sit at least 10 mm from the switch, laser
+      and monitor cables. They get hot, and heat can melt a cable's insulation.
 - [ ] The laser monitor photodiode is glued over its hole. I filled its printed cap
       with black silicone and pressed it on, so silicone fills the lead channel
       and shows all the way round the cap. The light that comes up this hole is a
@@ -157,7 +159,7 @@ pins 5 and 6 empty. Every 1.0 V across the resistor means 100 mA. Plug and unplu
 J6 only while USB is unplugged.
 
 - [ ] The main board is revision 6 or later, and R40 and R44 are empty. Revisions
-      6 and 7 passed a check of their drawings and a fault simulation. The tests
+      6 to 8 passed a check of their drawings and a fault simulation. The tests
       below show whether your own board is sound. On revisions 1 to 5, a single
       fault can keep the laser on with a cover switch open (see
       `electronics/README.md`). Never connect a laser to them, and don't order
@@ -308,7 +310,7 @@ Be honest with yourself about these. Passing the list doesn't settle them.
 
 - **Hidden faults on the board.** All three switches act on one shared line and
   one power switch. The response to broken parts was only simulated. No single
-  fault on board revisions 6 and 7 left the laser on with a switch open, but some
+  fault on board revisions 6 to 8 left the laser on with a switch open, but some
   pairs of faults did, and a damaged cable can. That is why section 5 is repeated.
 - **The real strength of your eyewear.** You rely on the maker's marking.
 - **The laser class of the finished box.** Class 1 needs tests set by a standard,
