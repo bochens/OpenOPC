@@ -9,11 +9,14 @@ static capture_t cap;
 static sizing_t z;
 static counts_t c;
 
+static int table = -1;                  /* -1: the firmware's default */
+void shim_table(int kind) { table = kind; }
+
 void shim_start(float size_scale)
 {
     config_t cfg;
     config_defaults(&cfg);
-    sizing_init(&z, size_scale > 0 ? size_scale : cfg.size_scale, cfg.gain_ratio);
+    sizing_init(&z, table < 0 ? (particles_t)cfg.particles : (particles_t)table, size_scale > 0 ? size_scale : cfg.size_scale, cfg.gain_ratio);
     /* as in core/instrument.c, apply_config() */
     detector_cfg_t dc = {
         .threshold_sigma_x16 = (uint16_t)(cfg.threshold_sigma * 16),

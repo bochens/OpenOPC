@@ -9,11 +9,14 @@
 Nothing here uses the size table's own numbers, so a wrong table would show.
 """
 import argparse
+import atexit
 import ctypes
 import math
 import pathlib
+import shutil
 import subprocess
 import sys
+import tempfile
 from multiprocessing import Pool
 
 import numpy as np
@@ -33,7 +36,8 @@ ENOB_NOISE = 0.8          # counts rms, STM32G4 converter at 1 MS/s (data sheet,
 
 
 def library():
-    so = pathlib.Path("/tmp/openopc_shim.so")
+    so = pathlib.Path(tempfile.mkdtemp(prefix="openopc_")) / "shim.so"
+    atexit.register(shutil.rmtree, so.parent, True)
     src = [HERE / "shim.c", *(CORE / f"{n}.c" for n in ("detector", "sizing", "capture", "config", "response_table", "laser", "sensors"))]
     subprocess.run(["gcc", "-O2", "-shared", "-fPIC", f"-I{CORE}", *map(str, src), "-lm", "-o", so], check=True)
     lib = ctypes.CDLL(str(so))
@@ -55,8 +59,9 @@ def mix(name, rng, volume):
 
 
 def run(job):
-    name, index, table, chain, stray, flicker, seconds, seed, light = job
+    name, index, table, chain, stray, flicker, seconds, seed, light, kind = job
     lib = library_cached()
+    lib.shim_table(kind)
     rng = np.random.default_rng(seed)
     gain, noise = chain
     f = np.fft.rfftfreq(N, 1e-6)
@@ -124,20 +129,20 @@ if __name__ == "__main__":
     o = ap.parse_args()
     library()
     opt = Optics(STEP)
-    tables = {n: np.maximum(signal(opt, GRID, complex(n, -k), n=16000)[0], 1e-6)
-              for n, k in ((1.59, 0), (1.45, 0))}
-    dust = np.maximum(signal(opt, GRID, 1.53 - 0.003j, n=16000)[0], 1e-6)
+    tables = {n: np.maximum(signal(opt, GRID, complex(1.53 if n == "dust" else n, -k), n=16000)[0], 1e-6)
+              for n, k in ((1.59, 0), (1.45, 0), (1.50, 0), (1.53, 0), ("dust", 0.003))}
+    tables["soot"] = np.maximum(signal(opt, GRID, 1.95 - 0.79j, n=16000)[0], 1e-6)
     f = np.fft.rfftfreq(N, 1e-6)
     det, main = read(o.detector), read(o.main)
     chain = response(det, main, f)
     # noise above 500 kHz folds back into the band when sampled
     T = o.seconds
-    jobs = [(f"spheres {d}", "spheres", tables[1.59], chain, 4, 0, T / 2, i, 1.0) for i, d in enumerate((0.25, 0.3, 0.35, 0.5, 0.8, 1.2, 2.0, 3.0, 5.0, 8.0))]
-    jobs += [("city air", "1.45", tables[1.45], chain, 4, 0, T * 3, 20, 1.0), ("smoke", "1.45", tables[1.45], chain, 4, 0, T, 21, 1.0),
-             ("dust", "dust", dust, chain, 4, 0, T * 3, 22, 1.0), ("clean room", "1.45", tables[1.45], chain, 4, 0, T * 3, 23, 1.0),
-             ("city air", "1.59", tables[1.59], chain, 4, 0, T * 3, 24, 1.0),
-             ("city air", "1.59, 0.5 uW stray, 0.2% flicker", tables[1.59], chain, 200, 0.002, T, 25, 1.0),
-             ("city air", "1.59, laser at 120 mA, not corrected", tables[1.59], chain, 4, 0, T, 26, 0.85)]
+    jobs = [(f"spheres {d}", "spheres", tables[1.59], chain, 4, 0, T / 2, i, 1.0, 0) for i, d in enumerate((0.15, 0.17, 0.18, 0.2, 0.25, 0.3, 0.35, 0.5, 0.8, 1.2, 2.0, 3.0, 5.0, 8.0))]
+    # spheres use the table for spheres (0), air the table for outdoor particles (1), as the user would set it
+    for air, times, seed in (("city air", 3, 20), ("smoke", 1, 21), ("dust", 3, 22), ("clean room", 30, 23)):
+        for k in (("dust",) if air == "dust" else (1.50,) if air == "clean room" else (1.45, 1.50, 1.53, "soot")):
+            jobs.append((air, str(k), tables[k], chain, 4, 0, T * times, seed, 1.0, 1))
+    jobs.append(("city air", "1.50, 0.5 uW stray, 0.2% flicker", tables[1.50], chain, 200, 0.002, T, 25, 1.0, 1))
     with Pool(4) as p:
         rows = p.map(run, jobs, chunksize=1)
     lib = library_cached()

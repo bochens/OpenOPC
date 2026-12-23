@@ -37,6 +37,16 @@ GRID, SMALL = 0.5, 0.15        # mm between steps; mm3 below which surfaces only
 ERROR = {"FDM": 0.2, "SLA": 0.1, "TPU": 0.3, None: 0.0}      # mm, on a width or a hole, either way
 
 
+def not_done(test, title, what):
+    """A test with nothing to test is not a pass."""
+    print(f"  NOT DONE: {what}")
+    return test, dict(title=title, status="not-done", summary=f"Not tested yet: {what}.", numbers=[]), []
+
+
+def verdict(fails):
+    return "failed" if fails else "passed"
+
+
 def shared(a, b):
     x, y = a.bounding_box(), b.bounding_box()
     return 0.0 if any(x[i] > y[i + 3] or y[i] > x[i + 3] for i in range(3)) else (a ^ b).volume()
@@ -54,6 +64,14 @@ def driver(head, way):
     x = np.cross([0, 1, 0] if abs(way[1]) < 0.9 else [1, 0, 0], way)
     x /= np.linalg.norm(x)
     return shape.transform(np.column_stack([x, np.cross(way, x), way, c + way * half * 0.98]))
+
+
+def missing_rows(names):
+    return [evidence.number(n, "not in the drawing", "", "drawn", False) for n in names]
+
+
+def missing_text(names):
+    return " Missing from the drawing: " + ", ".join(names) + "." if names else ""
 
 
 def slug(t):
@@ -131,12 +149,17 @@ def inside_volume(parts, s, host):
 
 
 def apart(plan, parts, bad, out):
+    if not getattr(plan, "STEPS", None):
+        why = "the plan has no assembly steps"
+        return not_done("assembly-order", "Taken apart one part at a time", why), not_done("tool-access", "A straight key reaches every screw", why)
     here = dict(parts)
     rows, files, media, poses, tools = [], [], [], [], []
     for what, names, path, way, may_cut in plan.STEPS:
+        lost = [n for n in names if n not in here]
+        if lost:                                       # a part that the plan names must be there
+            rows.append((what, None, "not in the drawing: " + ", ".join(lost)))
         names = [n for n in names if n in here]
         if not names:
-            rows.append((what, None, "not in the drawing"))
             continue
         rest = {n: p for n, p in here.items() if n not in names}
         if way is not None:
@@ -216,6 +239,8 @@ def apart(plan, parts, bad, out):
         numbers=[evidence.number(what, "clear" if w == {} else first if w is None else f"stopped after {np.linalg.norm(first[0]):.1f} mm by {first[2]}", "", "clear", w == {}) for what, w, first in rows],
         media=media, assumptions=["Parts are stiff and exactly the drawn size", "Cables and soft tubes are not included unless drawn"],
         cannot_tell=["Whether fingers can hold each part", "Parts left inside at the end and not tested: " + (", ".join(left) or "none")]), files
+    if not tools:
+        return a, not_done("tool-access", "A straight key reaches every screw", "no step in the plan undoes a screw that is in the drawing")
     blocked = [t for t in tools if t[2]]
     tfiles, tmedia = [], []
     for i, (n, what, v, r, tool) in enumerate(blocked[:3]):
@@ -237,10 +262,13 @@ def apart(plan, parts, bad, out):
 
 
 def fits(plan, parts, bad, out):
-    rows, files, poses = [], [], []
+    if not getattr(plan, "FITS", None):
+        return not_done("collision-tolerance", "Sliding fits at the worst printing error", "the plan has no sliding fits")
+    rows, files, poses, lost = [], [], [], []
     for inner, outer, ways, own in plan.FITS:
         if inner not in parts or outer not in parts:
-            rows.append((inner, outer, None, 0, True))
+            lost += [n for n in (inner, outer) if n not in parts]
+            rows.append((inner, outer, None, 0, False))
             continue
         rest = shared(parts[inner], parts[outer])
         for d in ways:
@@ -275,13 +303,14 @@ def fits(plan, parts, bad, out):
     f = out / "poses.json"
     f.write_text(json.dumps(poses, indent=1))
     files.append(f)
-    tight = [r for r in rows if not r[4]]
+    lost = sorted(set(lost))
     rows = [r for r in rows if r[2] is not None]
+    tight = [r for r in rows if not r[4]]
     return "collision-tolerance", dict(
-        title="Sliding fits at the worst printing error", status="failed" if tight else "passed",
-        summary=f"{len(rows) - len(tight)} of {len(rows)} sliding fits still go together if every size is off by its worst error." + (" Too tight: " + "; ".join(f"{a} in {b}" for a, b, *_ in tight) + "." if tight else ""),
+        title="Sliding fits at the worst printing error", status=verdict(tight or lost),
+        summary=f"{len(rows) - len(tight)} of {len(rows)} sliding fits still go together if every size is off by its worst error." + (" Too tight: " + "; ".join(f"{a} in {b}" for a, b, *_ in tight) + "." if tight else "") + missing_text(lost),
         what_was_done="Each inner part was pushed sideways, both ways, until it touched its hole. The sum is the drawn room. The hole was then taken as too small and the part as too large by the printing error.",
-        numbers=[evidence.number(f"{a} in {b}, room", round(room, 2), "mm", f"at least {worst:.2f}", ok) for a, b, room, worst, ok in rows],
+        numbers=[evidence.number(f"{a} in {b}, room", round(room, 2), "mm", f"at least {worst:.2f}", ok) for a, b, room, worst, ok in rows] + missing_rows(lost),
         assumptions=["Width errors: filament prints 0.2 mm, resin prints 0.1 mm, bought parts by their maker's tolerance"],
         cannot_tell=["The real printer's error. Print one test ring first"]), files
 
@@ -297,8 +326,13 @@ def bend(job):
 
 def strong(plan, parts, bad, out):
     """Each load of the plan on its printed part: how far it bends, how hard it is stressed."""
+    if not getattr(plan, "LOADS", None):
+        return not_done("drop-and-handling", "Pressed by hand and dropped", "the plan has no loads")
     rows, files, media = [], [], []
     loads = [x for x in plan.LOADS if x["part"] in parts]
+    lost = sorted({x["part"] for x in plan.LOADS} - set(parts))
+    for n in lost:
+        print(f"  FAIL {n}: not in the drawing")
     jobs = []
     for x in loads:
         mesh = parts[x["part"]].to_mesh()
@@ -327,20 +361,23 @@ def strong(plan, parts, bad, out):
         media.append(dict(file=f.name, caption=f"{name}. Blue is unloaded, yellow a quarter of the plastic's strength, red half of it. Bending is drawn {big:.0f} times larger", from_cad=True))
     wrong = [r for r in rows if not r[5]]
     return "drop-and-handling", dict(
-        title="Pressed by hand and dropped", status="failed" if wrong else "passed",
-        summary=f"{len(rows) - len(wrong)} of {len(rows)} loads stay under half the plastic's strength." + (" Too weak or too soft: " + "; ".join(r[0] for r in wrong) + "." if wrong else ""),
+        title="Pressed by hand and dropped", status=verdict(wrong or lost),
+        summary=f"{len(rows) - len(wrong)} of {len(rows)} loads stay under half the plastic's strength." + (" Too weak or too soft: " + "; ".join(r[0] for r in wrong) + "." if wrong else "") + missing_text(lost),
         what_was_done="Each printed part was cut into small elastic bricks. The load was put on, and bending and stress were solved for the whole part. The method gives the bending of a simple beam within 2%.",
         numbers=[x for name, move, lim, top, smax, ok in rows for x in (
             evidence.number(f"{name}: bends", round(float(move), 2), "mm", f"at most {lim}", bool(move <= lim)),
-            evidence.number(f"{name}: highest stress", round(float(top), 1), "MPa", f"at most {smax}", bool(top <= smax)))],
+            evidence.number(f"{name}: highest stress", round(float(top), 1), "MPa", f"at most {smax}", bool(top <= smax)))] + missing_rows(lost),
         media=media, assumptions=["Printed solid, strength between layers 25 MPa for filament and 35 MPa for resin", "A drop counts as 100 times the part's weight, about a 10 cm fall onto a hard desk", *getattr(plan, "LOAD_NOTES", [])],
         cannot_tell=["How well the printed layers stick together", "Damage from many small knocks"]), files
 
 
 def prints(plan, parts, bad, out, path):
+    if not getattr(plan, "PRINTED", None):
+        return not_done("print-check", "Closed files, thin walls and ceilings", "the plan names no printed parts")
     rows, files, media = [], [], []
     for n, (how, up) in plan.PRINTED.items():
         if n not in parts:
+            print(f"  FAIL {n}: not in the drawing")
             rows.append((n, how, None))
             continue
         least = {"FDM": 0.8, "TPU": 0.8, "SLA": 0.4}[how]
@@ -363,6 +400,7 @@ def prints(plan, parts, bad, out, path):
         if r:
             nums += [evidence.number(f"{n}: area thinner than {r['least']} mm", round(float(r["thin"])), "mm2", "at most 15", bool(r["thin"] <= 15)),
                      evidence.number(f"{n}: near-flat ceilings that need a bridge or support", round(float(r["hang"])), "mm2")]
+    nums += missing_rows([n for n, _, r in rows if r is None])
     return "print-check", dict(
         title="Closed files, thin walls and ceilings", status="failed" if wrong else "passed",
         summary=f"{len(rows) - len(wrong)} of {len(rows)} printed parts are closed, in one piece and thick enough." + (" Look at: " + ", ".join(r[0] for r in wrong) + "." if wrong else ""),
@@ -383,7 +421,11 @@ if __name__ == "__main__":
     plan = importlib.import_module(f"plans.{o.plan}")
     path = pathlib.Path(o.step) if o.step else ROOT / plan.STEP_FILE
     parts, bad = manifolds(path)
+    lost = [n for n in plan.SKIP if n not in parts]
+    if lost:
+        print(f"note: the plan leaves out parts that are not in the drawing: {', '.join(lost)}")
     parts = {n: p for n, p in parts.items() if n not in plan.SKIP}
+    bad = [n for n in bad if n in parts]
     want = o.tests or ["collide", "apart", "fits", "print", "strong"]
     for t in want:
         print(t)
@@ -399,7 +441,9 @@ if __name__ == "__main__":
                     for f in files:
                         shutil.copy(f, d / f.name)
                     (d / "result.json").write_text(json.dumps(result, indent=1))
-                if o.file:
+                if o.file and result["status"] == "not-done":
+                    print(f"  not filed: {test}")
+                elif o.file:
                     result.update(design_version=evidence.version(path), change=o.note)
                     here = pathlib.Path(__file__).parent
                     code = [here / "mechanical.py", here / f"plans/{o.plan}.py"]

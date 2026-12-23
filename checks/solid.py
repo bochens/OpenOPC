@@ -4,7 +4,7 @@ Flat faces are exact. Curved faces are off by at most TOL mm.
 """
 import hashlib
 import pathlib
-import pickle
+import os
 
 import manifold3d as m3
 import numpy as np
@@ -58,15 +58,30 @@ def to_manifold(v, t):
     return m3.Manifold(mesh)
 
 
+def cache_folder():
+    d = pathlib.Path(os.environ.get("XDG_CACHE_HOME", pathlib.Path.home() / ".cache")) / "openopc-checks"
+    d.mkdir(parents=True, exist_ok=True, mode=0o700)
+    return d
+
+
 def bodies(path, tol=TOL):
-    """{name: (vertices, triangles per solid list)} for an assembly, cached next to /tmp."""
+    """{name: [(vertices, triangles) of each solid]} for an assembly. Kept in your own cache folder, since it is slow."""
     path = pathlib.Path(path)
     key = hashlib.sha256(path.read_bytes() + str(tol).encode()).hexdigest()[:16]
-    cache = pathlib.Path("/tmp") / f"openopc_mesh_{key}.pkl"
-    if cache.exists():
-        return pickle.loads(cache.read_bytes())
+    keep = cache_folder() / f"mesh_{key}.npz"
+    if keep.exists():
+        with np.load(keep) as z:
+            names = z["names"].tolist()
+            out = {n: [] for n in names}
+            for i, n in enumerate(z["owner"]):
+                out[names[n]].append((z[f"v{i}"], z[f"t{i}"]))
+        return out
     out = {p.name: [weld(*triangles(s, tol)) for s in (solids(p.shape) or [p.shape])] for p in load(path)}
-    cache.write_bytes(pickle.dumps(out))
+    flat = [(n, v, t) for n, name in enumerate(out) for v, t in out[name]]
+    part = keep.with_suffix(f".{os.getpid()}.npz")
+    np.savez(part, names=np.array(list(out)), owner=np.array([n for n, _, _ in flat]),
+             **{f"v{i}": v for i, (_, v, _) in enumerate(flat)}, **{f"t{i}": t for i, (_, _, t) in enumerate(flat)})
+    part.replace(keep)
     return out
 
 

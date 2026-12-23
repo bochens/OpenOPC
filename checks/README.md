@@ -8,7 +8,7 @@ state. Nothing here has been compared with a real instrument yet.
 
 ```sh
 python3 -m venv venv
-venv/bin/pip install numpy scipy matplotlib pillow cadquery-ocp trimesh manifold3d embreex miepython pyamg pytest
+venv/bin/pip install numpy scipy matplotlib pillow "cadquery-ocp<8" trimesh manifold3d embreex miepython pyamg pytest
 ```
 
 The circuit checks also need `ngspice` and a C compiler. Export a netlist with
@@ -32,6 +32,14 @@ python mechanical.py light fits --step new.step --save results
 `plans/` holds what the tests need to know about each instrument: the assembly steps, which parts
 are printed and how, and which parts slide. `findpath.py` searches for any way out for a part that
 the written step can't move.
+
+A test with nothing to test says "not done", and a part that the plan names but the drawing lacks fails by name.
+Micro's plan is still empty except for `collide`.
+
+## Size range and counting, for every instrument
+
+`sizing/` holds one sizing test with the same rules for all four. Every size range, size error or counting claim comes from it.
+See [sizing/SIZING.md](sizing/SIZING.md) and the [table of results](sizing/results/README.md).
 
 ## Light
 

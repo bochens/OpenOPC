@@ -1,0 +1,76 @@
+# One sizing test for Nano, Micro, Light and Trio
+
+Every size range, size error or counting claim for an OpenOPC instrument comes from this test. The rules are the
+same for all four. Only the instrument's own numbers differ. Everything here is calculated: nothing has been built,
+and a real instrument must be checked with calibration spheres.
+
+    pip install numpy scipy miepython
+    python scatter.py                 # checks the light scattering code against known values
+    python sizing.py light            # or nano, micro, trio, or a file of your own
+    python table.py                   # side-by-side table of the saved results
+
+## What each instrument supplies
+
+One file in `instruments/`. Copy one and change the numbers. Each number goes through `put()`, which records
+where it comes from: **drawn, calculated, data sheet, assumed** or **measured**. The result lists every assumed number.
+
+- each laser: colour, power that reaches the air, half width and half thickness of its light sheet (1/e2)
+- the air: speed, sampled flow, size of the stream that carries particles
+- each detector: which directions it sees (a cone, a bare chip or a ray trace), sensitivity, amplifier, filter and largest signal
+- how the counting code finds and measures a flash
+- the claimed smallest and largest size
+
+Change nothing in `common.py`, `scatter.py` or `sizing.py` for one instrument. If a rule is wrong, change it for all.
+
+## The same particles
+
+| Particle | Refractive index | Used for |
+| --- | --- | --- |
+| Calibration spheres | formula of Ma et al. 2003: 1.604 at 405 nm, 1.589 at 520, 1.582 at 638 and 658 | comparison with other counters |
+| Outdoor | 1.50 | the size table of every instrument, and pass or fail |
+| Sulfate-like | 1.53 | how wrong sizes get when particles differ |
+| Moist | 1.45 | the same |
+| Mineral dust | 1.53 + 0.003i | the same |
+| Soot-like | 1.95 + 0.79i (Bond and Bergstrom 2006) | hard test only. Real soot is a loose cluster, not a ball |
+
+Dry outdoor particles range from about 1.45 to 1.60 (Moore et al. 2021), so 1.50 is a middle value, not the truth.
+All particles are balls. Real dust is not, and this test cannot show what that does.
+
+## The same noise
+
+Four sources: the amplifier, light noise, laser flicker and stray light. Nobody has measured the last two in any of the
+four instruments, so each test runs three cases:
+
+| Case | Stray light | Flicker |
+| --- | --- | --- |
+| Good | 1 millionth of the laser power | -140 dB/Hz |
+| **Expected** | 10 millionths | -130 dB/Hz |
+| Bad | 100 millionths | -117 dB/Hz, or 0.1% over 500 kHz |
+
+The stray light share is what something near the beam scatters evenly in all directions. Each detector gets it in proportion
+to how much of the sphere it sees, just as it does for particle light. So a stronger laser or a wider lens also brings more stray
+light, and no design may choose its own number. For scale, a 0.05 mm speck at the faint edge of a 2 mm wide beam scatters
+roughly 10 millionths. Ray traces of clean drawn parts give far less. They may be shown beside the result, but not used in it.
+
+Steady stray light also uses up part of each amplifier's range. The result says so if a detector goes blind.
+
+## What is tested
+
+| Test | Rule | Passes if |
+| --- | --- | --- |
+| Smallest size | half of the particles are counted, and at least half at every larger size. The threshold allows one false count in 5 minutes, about 6 times the noise | outdoor particles, expected case: at or below the required size |
+| Largest size | 95 of 100 flashes stay within what the electronics can measure, on the signal used for size (Trio: on three signals) | outdoor particles: at or above the required size |
+| Size error | 1,500 equal particles at random places in the air stream, with noise | outdoor particles: the middle result is within 20% at every tested size in the range |
+| Sizes told apart | smallest ratio between two sphere sizes that can be sorted 90% right | 1.6 or less, so that neighbouring size classes stay separate |
+| Dense air | flashes in random order, with overlaps, at 100 to 10,000 particles per cm3 | at most 10% missed at 1,000 per cm3 |
+| Known mixtures | made-up clean, city, smoky and dusty air, from flash to size classes | the count above 0.3 um is within 20% |
+
+The other particle types are reported next to these results and do not decide pass or fail. The mixture test uses a simple counting
+rule in Python. Where an instrument's firmware exists, its own code is also run (`../end_to_end.py` for Light).
+
+## What this does not test
+
+- particles lost in the inlet and tubes, and an uneven air speed across the light sheet
+- real laser spots, dirt, wrong focus and parts out of place
+- a real instrument's calibration. Sizes here assume that it was set perfectly with known particles
+- Trio's second size, from flight time between the sheets (`../trio_numbers.py`)
