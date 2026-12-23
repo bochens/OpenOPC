@@ -1,6 +1,7 @@
 """Rough laser hazard numbers for OpenOPC Light. Standard library only.
 
-Calculated, not measured. They support the checklist in SAFETY.md.
+Calculated, not measured. They support the checklist in SAFETY.md. The light that can come up
+the air inlet is worked out in inlet_light.py.
 The exposure limits are the commonly published ones for a visible, continuous
 beam. They have not been checked against the current standard.
 """
@@ -57,9 +58,6 @@ for name, area_mm2, conductivity in (
 ):
     radius = math.sqrt(area_mm2 * 1e-6 / math.pi)
     print(f"  {name}: {POWER / (math.pi * radius * conductivity):.1f} K")
-
-solid_angle = math.pi * 1.08e-3**2 / 0.064**2
-print(f"White object in the beam, light up the inlet: {POWER / math.pi * solid_angle * 1e6:.0f} uW")
 
 print("Cover-switch line if the sense pin drives 3.3 V with the cover open (R18 = 1k)")
 for sense in (1e3, 100e3):
