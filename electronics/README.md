@@ -87,7 +87,13 @@ closed and with each switch open.
   takes over part of the heat of pump regulator U9. Without it U9 reaches a
   calculated 130 °C in a warm room with still air, above its 125 °C limit; with it,
   118 °C. The pump then gets up to 0.8 V less than the firmware reports.
-- Use low-current switches for the cover and the beam trap (Omron D2F-01 type). They carry about 3 mA.
+- Use low-current switches for the cover and the beam trap: Omron D2F-01L-D3, with
+  "01" in the name. They carry about 3 mA. The plain D2F-L needs at least 100 mA to
+  make reliable contact.
+- Solder each switch cable to the outer lug marked COM and to the **middle** lug
+  (NO). Leave the other outer lug (NC) empty. With COM and NC the switch works
+  backwards: the laser could run with the cover open. Check with a meter before
+  you plug it in: no connection when the lever is free, a connection when it is pressed.
 - The laser temperature sensor is a 10 kΩ (at 25 °C) NTC thermistor, 1%,
   Vishay NTCLE413E2103F520L. Its beta is 3435 K: use that in the firmware.
 - Buy a CR1220 cell that is rated to 85 °C, because the board gets to about 66 °C
