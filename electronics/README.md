@@ -1,5 +1,10 @@
 # Electronics
 
+> **Do not build or order main board r5 or older.** Breaking one part at a time
+> in simulation showed two faults in r5 that can leave the laser on with a cover
+> open. This folder holds r6, which fixes them. Nothing has been built yet.
+> **Don't order r6 yet either:** its laser safety check isn't finished.
+
 Two boards, drawn in KiCad 9. Both pass KiCad's rule checks. Neither has been
 built or tested.
 
@@ -9,6 +14,8 @@ built or tested.
 - `analysis/`: amplifier noise and speed (`frontend.py`, needs numpy) and the
   laser simulations (`laser_driver.cir`, `laser_interlock.cir` and
   `laser_supply_ripple.cir`, run with `ngspice -b`), each with its output.
+  `laser_faults.py` breaks one part at a time in the laser circuit, and
+  `laser_bridges.py` lists the places where solder could bridge two tracks.
 - `openopc.kicad_sym`, `openopc.pretty/`: the photodiode symbol and footprints.
 
 Each board's `output/` folder holds a schematic PDF, assembly drawing, parts
@@ -32,8 +39,30 @@ Each instrument has its own main board, but they share circuits. The pages
 - Then run `check_block.py` on the two netlists. It must say "identical". It also
   lists where the page meets the rest of the board. Nothing there may be able to
   drive COVER_OK, COVER_MID or LASER_ARM.
+- Run `laser_faults.py` on the new board too, with a fresh list of bridges from
+  `laser_bridges.py`, because its tracks lie differently. No fault may leave more
+  than 5 mA in the laser with a switch open.
 - It compares drawings only. The new board's layout, plugs and firmware still need
   their own laser safety check.
+
+## What the fault test covers
+
+`laser_faults.py` reads the netlist, then opens and shorts every part on the laser
+page, bridges neighbouring pins and tracks closer than 0.35 mm, and sets each
+microcontroller pin high or low. Bridges are looked for on all four copper layers,
+filled planes included. For r6 that is 304 single faults, each with every switch
+closed and with each switch open.
+
+- With any one switch open, no single fault leaves more than 2.4 mA in the laser.
+  It needs tens of mA to lase.
+- With everything closed, the worst fault gives about 235 mA instead of 150 mA.
+  That can destroy the diode and is brighter than normal, but the switches still
+  turn it off.
+- A damaged cable can still defeat a switch: if a switch wire touches 5 V or
+  3.3 V, or its two wires are crushed together. The laser's own supply wire
+  touching 5 V or 3.3 V does the same. Route the switch cables and the laser cable
+  away from the others.
+- The part models are simple. They show logic and current, not heat or damage.
 
 ## Before building
 
@@ -73,11 +102,16 @@ Each instrument has its own main board, but they share circuits. The pages
 
 ## Revisions
 
-This folder holds detector board r3 and main board r5.
+This folder holds detector board r3 and main board r6.
 
 - Detector r3: the output rests at 1.0 V and 1 µA of light current adds 0.5 V,
   up to 4.5 µA. Calculated noise is 0.23 nA.
-- Main r5: smaller board, 82 × 48 mm, and new plugs for COVER REAR and MONITOR.
+- Main r6: safer laser circuit. Same outline, screw holes, plugs and
+  microcontroller pins as r5. U8 now runs from the switched laser supply, R42
+  became two resistors (R42 and R49), and U6 is a switch that also limits the
+  current (TPS2553, 175 to 231 mA, set by R39). The tracks of the switch line and
+  of the laser stay 0.38 mm or more from other live tracks.
+- Main r5: **do not build**. Smaller board, 82 × 48 mm, and new plugs for COVER REAR and MONITOR.
   Its circuit, part values and microcontroller pins are the same as r4.
 - Main r4: two 2 kΩ resistors (R18, R47) hold the laser off, so one broken
   resistor cannot leave it on after the cover opens.
