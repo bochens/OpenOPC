@@ -67,11 +67,12 @@ closed and with each switch open.
   away from the others.
 - 97 of the single faults go unnoticed by the microcontroller and by the resistor
   test. A second fault on top of one of those was also simulated, 87,882 runs in
-  all. 109 pairs leave more than 5 mA with a switch open. 94 of them need U6 stuck
-  on, or a bridge between its output and BOOT0, plus a second fault in the driver.
-  The rest join a shorted resistor of the switch line (R19, R41 or R42) with a
-  bridge. All of them are in `laser_fault_pairs.txt`. The builder's test on the
-  "5V LAS" pad finds a stuck U6, so repeat it after any repair.
+  all. 109 pairs leave more than 5 mA with a switch open. 93 of them need U6 stuck
+  on, or a bridge from its output to BOOT0, plus a second fault in the driver. The
+  other 16 start with a shorted resistor of the switch line (R19, R41 or R42). The
+  second fault is then a bridge, a microcontroller pin stuck high, or a short of
+  R49. All of them are in `analysis/laser_fault_pairs.txt`. The builder's test on
+  the "5V LAS" pad finds a stuck U6, so repeat it after any repair.
 - The pin of U8 that reports the current can reach 4.7 V if a part breaks. R32
   then limits the current into the microcontroller to about 1.4 mA.
 - The part models are simple. They show logic and current, not heat or damage.
