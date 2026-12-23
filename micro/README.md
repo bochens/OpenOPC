@@ -16,7 +16,7 @@ and one curved mirror collects the light. The numbers on this page come from cal
 | Sample | 2.7 cm³/s by design, 2.1 to 3.3 cm³/s depending on the fan |
 | Mounting | three M3 threaded inserts in the bottom |
 | Supply | 4.75 to 5.25 V, about 0.2 A, up to 0.33 A while the memory card writes. From USB-C or the host plug |
-| Air around it | up to 44 °C, or 32 °C in the worst case, with 5.25 V, the memory card writing all the time and no moving air. The laser must stay below 60 °C and the clock battery below 85 °C |
+| Air around it | up to 44 °C, or 31 °C in the worst case, with 5.25 V, the memory card writing all the time and no moving air. The laser must stay below 60 °C and the clock battery below 85 °C |
 | Records without a computer | on a micro-SD card. The slot is inside, under the cover. A clock with its own small battery keeps the time for about half a year without power, by the data sheets |
 
 1. Cut a round hole of 16 mm in the wall above, and drill three holes of 3.4 mm in the plate below. The drawing gives the places, and
