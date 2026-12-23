@@ -1,4 +1,4 @@
-55 parts, 326 single faults, 159 of them solder bridges or flaws between copper closer than 0.35 mm.
+56 parts, 330 single faults, 160 of them solder bridges or flaws between copper closer than 0.35 mm.
 Laser current in mA: final value (highest value). The diode emits laser light above about 20 mA.
 
 Nothing broken: all closed 22.25 (22.25), lid open 0.00 (0.00), host loop open 0.00 (0.00), laser off by program 0.00 (0.00)
@@ -39,75 +39,3 @@ All closed, laser wanted. The eight highest currents:
 
 Simulations with no answer: 0
 RESULT: pass
-
-Two faults at once: 52975 pairs, 0 simulations with no answer.
-383 pairs leave more than 5 mA with the lid or the host loop open.
-93 of the 326 single faults change nothing that the processor can see, even in its start-up test.
-67 of the bad pairs contain such an unseen fault, so they could build up one after the other:
-  C34 short1-2 + U8 short3-4: lid open 22 mA, host loop open 22 mA
-  Q1 short2-3 + U8 stuck6=hi: lid open 22 mA, host loop open 22 mA
-  Q1 short2-3 + bridge +3V3 + V5_LAS: lid open 15 mA, host loop open 15 mA
-  Q1 short2-3 + bridge +5V + V5_LAS: lid open 22 mA, host loop open 22 mA
-  Q1 short2-3 + bridge FAN_FG + V5_LAS: lid open 8 mA, host loop open 8 mA
-  Q1 short2-3 + bridge FAN_P + V5_LAS: lid open 22 mA, host loop open 22 mA
-  Q1 short2-3 + bridge FAN_V + V5_LAS: lid open 22 mA, host loop open 22 mA
-  Q1 short2-3 + bridge V5_LAS + V5_LF: lid open 22 mA, host loop open 22 mA
-  Q2 open1 + U8 stuck6=hi: lid open 22 mA, host loop open 22 mA
-  Q2 open1 + bridge +3V3 + V5_LAS: lid open 15 mA, host loop open 15 mA
-  Q2 open1 + bridge +5V + V5_LAS: lid open 22 mA, host loop open 22 mA
-  Q2 open1 + bridge FAN_FG + V5_LAS: lid open 8 mA, host loop open 8 mA
-  Q2 open1 + bridge FAN_P + V5_LAS: lid open 22 mA, host loop open 22 mA
-  Q2 open1 + bridge FAN_V + V5_LAS: lid open 22 mA, host loop open 22 mA
-  Q2 open1 + bridge V5_LAS + V5_LF: lid open 22 mA, host loop open 22 mA
-  Q2 open2 + U8 stuck6=hi: lid open 22 mA, host loop open 22 mA
-  Q2 open2 + bridge +3V3 + V5_LAS: lid open 15 mA, host loop open 15 mA
-  Q2 open2 + bridge +5V + V5_LAS: lid open 22 mA, host loop open 22 mA
-  Q2 open2 + bridge FAN_FG + V5_LAS: lid open 8 mA, host loop open 8 mA
-  Q2 open2 + bridge FAN_P + V5_LAS: lid open 22 mA, host loop open 22 mA
-  Q2 open2 + bridge FAN_V + V5_LAS: lid open 22 mA, host loop open 22 mA
-  Q2 open2 + bridge V5_LAS + V5_LF: lid open 22 mA, host loop open 22 mA
-  Q2 open3 + U8 stuck6=hi: lid open 22 mA, host loop open 22 mA
-  Q2 open3 + bridge +3V3 + V5_LAS: lid open 15 mA, host loop open 15 mA
-  Q2 open3 + bridge +5V + V5_LAS: lid open 22 mA, host loop open 22 mA
-  Q2 open3 + bridge FAN_FG + V5_LAS: lid open 8 mA, host loop open 8 mA
-  Q2 open3 + bridge FAN_P + V5_LAS: lid open 22 mA, host loop open 22 mA
-  Q2 open3 + bridge FAN_V + V5_LAS: lid open 22 mA, host loop open 22 mA
-  Q2 open3 + bridge V5_LAS + V5_LF: lid open 22 mA, host loop open 22 mA
-  Q2 short1-2 + U8 stuck6=hi: lid open 22 mA, host loop open 22 mA
-  Q2 short1-2 + bridge +3V3 + V5_LAS: lid open 15 mA, host loop open 15 mA
-  Q2 short1-2 + bridge +5V + V5_LAS: lid open 22 mA, host loop open 22 mA
-  Q2 short1-2 + bridge FAN_FG + V5_LAS: lid open 8 mA, host loop open 8 mA
-  Q2 short1-2 + bridge FAN_P + V5_LAS: lid open 22 mA, host loop open 22 mA
-  Q2 short1-2 + bridge FAN_V + V5_LAS: lid open 22 mA, host loop open 22 mA
-  Q2 short1-2 + bridge V5_LAS + V5_LF: lid open 22 mA, host loop open 22 mA
-  Q4 short1-3 + U9 stuck7=hi: lid open 6 mA, host loop open 6 mA
-  R22 short1-2 + bridge +3.3VA + SN_A: host loop open 22 mA
-  R23 short1-2 + R44 short1-2: host loop open 22 mA
-  R24 short1-2 + bridge SN_B + UART_TX: lid open 22 mA, host loop open 22 mA
-  R25 open + R26 open: host loop open 22 mA
-  R31 open + U8 stuck6=hi: lid open 22 mA, host loop open 22 mA
-  R31 open + bridge +3V3 + V5_LAS: lid open 15 mA, host loop open 15 mA
-  R31 open + bridge +5V + V5_LAS: lid open 22 mA, host loop open 22 mA
-  R31 open + bridge FAN_FG + V5_LAS: lid open 8 mA, host loop open 8 mA
-  R31 open + bridge FAN_P + V5_LAS: lid open 22 mA, host loop open 22 mA
-  R31 open + bridge FAN_V + V5_LAS: lid open 22 mA, host loop open 22 mA
-  R31 open + bridge V5_LAS + V5_LF: lid open 22 mA, host loop open 22 mA
-  R32 open + U8 stuck6=hi: lid open 22 mA, host loop open 22 mA
-  R32 open + bridge +3V3 + V5_LAS: lid open 15 mA, host loop open 15 mA
-  R32 open + bridge +5V + V5_LAS: lid open 22 mA, host loop open 22 mA
-  R32 open + bridge FAN_FG + V5_LAS: lid open 8 mA, host loop open 8 mA
-  R32 open + bridge FAN_P + V5_LAS: lid open 22 mA, host loop open 22 mA
-  R32 open + bridge FAN_V + V5_LAS: lid open 22 mA, host loop open 22 mA
-  R32 open + bridge V5_LAS + V5_LF: lid open 22 mA, host loop open 22 mA
-  R37 short1-2 + bridge +5V + PASS_FB: lid open 42 mA, host loop open 42 mA
-  R44 short1-2 + bridge +3V3 + PU_MID: host loop open 22 mA
-  R44 short1-2 + bridge HI_FB + PU_MID: host loop open 22 mA
-  R44 short1-2 + bridge PU_MID + SIG_LO: host loop open 22 mA
-  U8 short3-4 + bridge LAS_CT + V5_LF: lid open 22 mA, host loop open 22 mA
-  U8 stuck6=hi + bridge ARM_N + GND: lid open 22 mA, host loop open 22 mA
-  bridge +3V3 + V5_LAS + bridge ARM_N + GND: lid open 15 mA, host loop open 15 mA
-  bridge +5V + V5_LAS + bridge ARM_N + GND: lid open 22 mA, host loop open 22 mA
-  bridge ARM_N + GND + bridge FAN_FG + V5_LAS: lid open 8 mA, host loop open 8 mA
-  bridge ARM_N + GND + bridge FAN_P + V5_LAS: lid open 22 mA, host loop open 22 mA
-  bridge ARM_N + GND + bridge FAN_V + V5_LAS: lid open 22 mA, host loop open 22 mA
-  bridge ARM_N + GND + bridge V5_LAS + V5_LF: lid open 22 mA, host loop open 22 mA

@@ -15,4 +15,5 @@ Hardware,Threaded inserts,"M2 x 4 mm, brass, for a 3.2 mm hole",,4,2.50,0.20,Est
 Hardware,Screws,"M2 x 6, countersunk",,4,1.50,0.10,Estimate,Price for the set of four
 Hardware,Black silicone sealant,"holds the laser holder, seals the nozzle's back, the glass rod, the fan and the light path cover",,1,2.00,0.10,Estimate,
 Printing,Printed parts,"base, lid and light path cover in black resin (SLA)",,1,12.00,5.00,Estimate,"From a printing service, without shipping. Hold a torch behind each part: no light may come through"
-Total,,,,,94,30,,Without shipping and tax
+Printing,Divider for the host's wall,"cad/print/divider_open.stl or divider_cover.stl, any black plastic",,1,1.00,0.40,Estimate,"Keeps used air out of the inlet. See the fitting steps in README.md"
+Total,,,,,95,30,,Without shipping and tax

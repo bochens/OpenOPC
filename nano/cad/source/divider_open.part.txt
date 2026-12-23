@@ -1,0 +1,23 @@
+partdown 2
+part "Divider, open air" {
+  material "Black resin" (density: 0.00118 g/mm3)
+  color "#232528"
+  // Goes on the outside of the host's wall, round the two openings. Keeps the used air (left) away from the inlet (right).
+  made by print(process: "SLA")
+  param tall: length = 10 in 5..60 "Height of the wall above the plate"
+  sketch plate_plan on xy(0) { plate = rect(34, 24, center: [-9.8, 1.5], corner: 2) - rect(14, 6.6, center: [-17.8, 1.2], corner: 0.6) - rect(12, 7.6, center: [-2.9, 0.3], corner: 0.6) }
+  plate = extrude(plate_plan, 1)
+  sketch fin_plan on xy(0.5) { fin = rect(1.2, 24, center: [-9.85, 1.5]) }
+  fin = extrude(fin_plan, tall + 0.5)
+  // Feet at both ends, clear of the openings, so that a knock doesn't snap the fin off.
+  sketch foot_plan on xz(-13.5) { foot_a = polygon([[-9.85, 0.5], [-13.35, 0.5], [-13.35, 1], [-10.45, 4.5], [-9.85, 4.5]])
+    foot_b = polygon([[-9.85, 0.5], [-6.35, 0.5], [-6.35, 1], [-9.25, 4.5], [-9.85, 4.5]]) }
+  foot_1 = extrude(foot_plan, 1.2)
+  sketch foot2_plan on xz(9.3) { foot_c = polygon([[-9.85, 0.5], [-13.35, 0.5], [-13.35, 1], [-10.45, 4.5], [-9.85, 4.5]])
+    foot_d = polygon([[-9.85, 0.5], [-6.35, 0.5], [-6.35, 1], [-9.25, 4.5], [-9.85, 4.5]]) }
+  foot_2 = extrude(foot2_plan, 1.2)
+  sketch words_plan on xy(1) { word_out = text("OUT", height: 3, font: bold, at: [-19.5, 7.6], align: center)
+    word_in = text("IN", height: 3, font: bold, at: [-1.4, 7.6], align: center) }
+  words = cut(words_plan, depth: 0.4)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

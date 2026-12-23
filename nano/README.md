@@ -1,8 +1,10 @@
 # OpenOPC Nano
 
-A particle counter module that goes inside other equipment. It is 42.6 x 33 x 12 mm, takes in and blows out
-air through one face, has one 8-pin plug for power and data, and is held by four M2 screws. The numbers on this page come from calculation
-and simulation.
+A dust sensor module that goes inside other equipment. It counts single particles with a laser, adds up their mass to PM10, and sorts
+them into four wide size classes. It is not made for fine sizing.
+
+It is 42.6 x 33 x 12 mm, takes in and blows out air through one face, has one 8-pin plug for power and data, and is held by four M2 screws.
+The numbers on this page come from calculation and simulation.
 
 ![Computer rendering of the closed black module, 42.6 x 33 x 12 mm, with a foam seal around the inlet and outlet](images/module.png)
 
@@ -11,12 +13,18 @@ and simulation.
 ![Cut through the module behind a wall with two openings](images/install.png)
 
 1. Cut two openings in a wall that touches the air you want to measure. The drawing is in
-   [`cad/host_cutout.dxf`](cad/host_cutout.dxf). A side wall is best. An opening that points up collects dust and drops.
+   [`cad/host_cutout.dxf`](cad/host_cutout.dxf). **Mount the module so that the openings face sideways.**
+   - Sideways, about 89% of 5 µm and 60% of 10 µm particles get in, whether the air stands still or moves slowly.
+   - Not down. In still air the large particles fall away from the openings, and nothing above 7 µm gets in.
+   - Facing up, all of them get in, but so do settling dust and drops.
 2. Stick the 2 mm foam seal on the module. Its middle bar keeps the used air away from the inlet.
-3. If anything will stand closer than 50 mm in front of the openings, such as a cover or a grille, put a divider between them.
-   It stands on your wall between the two openings, is 24 mm long across them, and reaches all the way to that cover. Without it the module
-   measures its own used air: 27% of the sample with a cover 15 mm away, 7% at 30 mm. With it, less than 0.1%.
-   In the open, a slight draught along the wall still brings back 2 to 3%.
+3. Glue the printed divider to the outside of your wall, round the two openings, with OUT over the opening for the used air. It keeps the used air
+   out of the inlet.
+   - Nothing within 100 mm in front: [`divider_open.stl`](cad/print/divider_open.stl), 10 mm tall. Less than 1% of the sample is then used air,
+     also in a slight draught.
+   - Something closer, such as a cover or a grille: [`divider_cover.stl`](cad/print/divider_cover.stl), 50 mm tall. **It must touch the cover.**
+     Stick a strip of the 2 mm foam on the inside of the cover, opposite the divider, and cut the divider so that it presses about 1 mm into the foam.
+     The lines on it are 5 mm apart, counted from your wall. A gap of 1 mm already lets up to 2.5% used air through, and without a divider it is 7 to 27%.
 4. Fasten the module by the four M2 inserts in its flat side, from a bracket or a board that stands at a right angle
    to the wall. Hold it 1.2 mm from the wall, so that the foam is squeezed to a little over half its thickness.
 5. Push in the plug from the short side. Leave about 12 mm there for the plug and the bend of its cable.
@@ -27,9 +35,9 @@ and simulation.
 | | |
 | --- | --- |
 | Air in and out | both on the same face, about 17 mm apart, sealed from the inside of your equipment |
-| Air moved | about 16 cm³ a second. Only about 0.35 cm³ a second goes through the light and is measured |
+| Air moved | about 16 cm³ a second. Only about 0.33 cm³ a second goes through the light and is measured |
 | Screws | M2, up to 3.5 mm deep in the module |
-| Heat | about 1 W. The laser runs 13 °C above the air around the module, 22 °C at worst. It must stay below 60 °C |
+| Heat | about 1 W. The laser runs 12 °C above the air around the module, 22 °C at worst. It must stay below 60 °C |
 | Air around the module | up to 35 °C with a typical laser. In warmer air the laser gives less light, and the smallest particles are missed |
 
 Don't put a filter or fine mesh over the openings, and keep strong air streams off them.
@@ -71,14 +79,14 @@ still do.
 
 ![Cut along the light, with traced rays](images/light-path.png)
 
-Traced laser rays (red) through the drawn parts. The orange ones are cut off by the slit.
+The red lines are laser rays, traced through the drawn parts. Everything on the circuit board is drawn from its KiCad file.
 
 ![The parts pulled apart: base, light path cover, circuit board, lid and screws](images/exploded.png)
 
 ![Both sides of the routed circuit board](images/board.png)
 
-The routed board, 39.8 x 30.2 mm with four copper layers. The photodiode and the two lid switches go on the left side; these renders leave
-their pads bare.
+The circuit board, 39.8 x 30.2 mm with four copper layers. Left: the side that faces the light path, with the photodiode and the two lid switches.
+Right: the side under the lid, with the processor.
 
 ### Sealing the module
 
@@ -118,31 +126,38 @@ leave room for that. The limit is set by R35 and R36:
 
 ## What it should measure
 
-All sizes come from the [size test](../checks/sizing/) that every OpenOPC design uses. The input is
-[`analysis/sizing_nano.py`](analysis/sizing_nano.py) and the full answer is in
-[`analysis/sizing_nano_output.txt`](analysis/sizing_nano_output.txt). To repeat it, run
-`python sizing.py ../../nano/analysis/sizing_nano.py` in `checks/sizing`.
+All sizes come from the [size test](../checks/sizing/) that every OpenOPC design uses. Nano's input is
+[`checks/sizing/instruments/nano.py`](../checks/sizing/instruments/nano.py), and the full answer is in
+[`checks/sizing/results/nano.txt`](../checks/sizing/results/nano.txt). To repeat it, run `python sizing.py nano` in `checks/sizing`.
 
 | | |
 | --- | --- |
-| Size range | 0.35 to 10 µm |
+| PM10 | reads 23% too low in made-up city air, 34% in dust and 43% in smoke, openings facing sideways. European rules allow 50% for a simple PM sensor. The [firmware](firmware/README.md#pm1-pm25-and-pm10) has then added back the large particles that are lost on the way in |
+| Time it needs for PM10 | in city air, chance alone moves a one-minute value by 35%, a one-hour value by 5% |
+| Size classes | 0.35 to 1, 1 to 2.5, 2.5 to 5 and 5 to 10 µm, and everything larger. 89 to 98% of ordinary outdoor particles land in the right one |
 | Smallest size, half of the particles counted | 0.31 µm for ordinary outdoor particles, 0.34 µm if there is three times more stray light |
-| Size error | up to 8% for ordinary outdoor particles |
 | Overlap | 1% of the particles missed at 1000 per cm³, 3% at 3000 per cm³ |
-| Size classes | four wide ones: 0.35 to 1, 2.5, 5 and 10 µm |
-| Dust values | PM10, PM2.5 and PM1, each also as an average over one hour. [What they can and can't show](firmware/README.md#pm1-pm25-and-pm10) |
+
+PM10 is the mass of all particles up to about 10 µm in a cubic metre of air. The sensor sees sizes, not mass, so it takes every particle for a ball
+that weighs 1.65 g/cm³. Next to a reference instrument you can correct it for your own air.
+
+The firmware also gives PM2.5 and PM1, and each value as an average over one hour.
 
 ### Limits to know about
 
-- **Sizes near 0.5 µm.** Particles between 0.45 and 0.9 µm scatter nearly the same amount of light. Two sizes there must differ by a factor of
-  1.63 to be told apart, so there is no class edge there.
-- **An unpolarized laser.** The stray light was traced for a polarized laser, as these diodes are. If it isn't, there is 40% more stray
-  light, and in city air 22% too few particles are counted.
+- **PM2.5 and PM1.** In city air it misses about half of PM2.5 and more of PM1, because most of that mass is in particles smaller than
+  0.35 µm. In dust, PM2.5 reads 12% too low. Don't rely on either in ordinary air.
+- **Fine sizing.** Particles between 0.45 and 0.9 µm scatter nearly the same amount of light, and there is only one bare photodiode and one colour.
+  Two sizes there must differ by a factor of 1.63 to be told apart. That is why the size classes are wide.
+- **An unpolarized laser.** The stray light was traced for a polarized laser, as these diodes are. If it isn't, there is up to 40% more
+  stray light, and in city air up to 22% too few particles are counted.
 - **Dark and moist particles.** Soot reads about half its size. Moist air makes particles harder to see, and up to 30% fewer
   are counted.
-- **Rare particles.** The sample is small. With one 5 µm particle per litre, it counts one about every 50 minutes.
-- **Large particles.** About one in ten 10 µm particles is lost inside the nozzle in the 3D air calculation. A simpler
-  formula says up to half.
+- **Few large particles.** Only 20 cm³ of air a minute goes through the light. With one 5 µm particle per litre, it counts about one
+  an hour. PM10 comes from few large particles, so use its average over an hour.
+- **Losing large particles.** With the openings sideways, about 11% of 5 µm and 40% of 10 µm particles fall onto the walls of the inlet. The nozzle then
+  loses 7 to 11%. Together that is 47% of 10 µm particles. The firmware adds them back when it works out PM10. Wind is not: at 2 m/s along your wall, only 62% of 10 µm particles get in even
+  without falling. These sizes are for particles as dense as water. Outdoor dust is heavier, so it is lost at sizes 1.3 times smaller.
 - **Clogging.** Fibres can block a 0.6 mm hole. The scatter signals should show it by getting longer, because the air slows down.
 - **Fog and drops** count as particles. The air is not dried.
 
@@ -164,17 +179,18 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | 200 modules with printing and gluing errors | passed | 96% of them count 95% of 0.5 µm particles | `analysis/tolerance.py` |
 | Air jet in 3D, with room air around the circuit board | passed | 1.26 m/s at the light with the fan at about 2.8 V, 0.6 mm wide, 7 µm off centre. 93% of particles up to 5 µm reach the light, 89% at 10 µm, 67% at 20 µm | 3D flow model |
 | Scatter signals through the real counting code | passed | 0 false counts in 60 s, 99.8% at 1000 per cm³ | `analysis/counting_test.py` |
-| Sizes | see [above](#what-it-should-measure) | largest error 8%, two sizes told apart from a ratio of 1.63 | `analysis/sizing_nano.py` |
+| Sizes and PM10 | passed | 7 of 7 rules. PM10 in made-up air 17 to 49% too low before the firmware's correction, limit 50% | [`checks/sizing/`](../checks/sizing/) |
+| Large particles that fall while they drift in | no limit set | openings sideways: 87 to 91% of 5 µm and 51 to 64% of 10 µm get in, in still air and in draughts up to 0.3 m/s. Facing down: none of 10 µm in still air | 3D flow model |
 | Board rules, schematic against board | passed | 0 open connections. One guard outline overlap accepted | KiCad 9 |
 | Amplifier and laser driver | passed | 81° margin against ringing, no overshoot | `electronics/analysis/` |
-| One fault at a time in the laser circuit | passed | 328 faults at the highest current limit, at most 0.62 mA with the lid or loop open | `electronics/analysis/laser_faults.py` |
-| Two faults at once | see below | 389 of 53,628 pairs leave the laser on | the same, with `pairs` |
+| One fault at a time in the laser circuit | passed | 332 faults at the highest current limit, at most 0.62 mA with the lid or loop open | `electronics/analysis/laser_faults.py` |
+| Two faults at once | see below | 396 of 54,946 pairs leave the laser on | the same, with `pairs` |
 | Heat | passed | laser 22 °C above the air around it at worst | `analysis/heat.py` |
 | Laser light in warm air | passed for a typical diode | full 5 mW up to 35 °C. A weak diode: 4.8 mW at 20 °C, 1.8 mW at 35 °C | `analysis/laser_warmth.py` |
 | Gaps in the drawing that let room air into the light chamber or the fan | passed | none wider than 0.05 mm. Without any one of the five seals there is a leak | `analysis/leaks.py` |
-| Used air that comes back to the inlet | needs the divider near a cover | without it, 27% of the sample with a cover 15 mm in front, 7% at 30 mm, 2 to 3% in a slight draught with nothing in front. 0.01% at 15 mm with the divider | the same |
+| Used air that comes back to the inlet | passed with the printed divider | limit 1%. In the open 0.8% in a draught of 0.1 m/s and 0.5% at 0.3 m/s. With a cover, divider touching it: 0.01% at 15 mm, 0.02% at 30 mm. Without a divider up to 27% | the same |
 
-Two faults at once can leave the laser on with the lid open. In 66 of those pairs one of the two faults could have been there
+Two faults at once can leave the laser on with the lid open. In 73 of those pairs one of the two faults could have been there
 unnoticed. The tests for builders below look for these hidden faults one at a time.
 
 **Measure on your own parts:** the focal length of the laser's lens (the seller gives none, 4 mm is assumed), how
@@ -184,7 +200,7 @@ black the prints are, the stray light and laser flicker, the fan's pull, whether
 
 The laser is class 3B when the module is open. General advice, courses and eyewear are in the [laser safety checklist](../SAFETY.md).
 
-These steps come from simulation. Fit a 100 ohm resistor in place of the laser, between pads 1 and 2 of J3, and load the test program
+These steps come from simulation. Fit a 100 ohm resistor in place of the laser, between pads 2 and 3 of J3, and load the test program
 `interlock_test.bin`, which [is built with the firmware](firmware/README.md#build-and-load). **It may only ever run with the resistor
 fitted, never with the laser,** because it keeps the laser lines high while the lid is open.
 
@@ -192,12 +208,14 @@ fitted, never with the laser,** because it keeps the laser lines high while the 
 2. Lid open, 5 V fed into TP9 through 10 ohm: the voltage across the 100 ohm resistor must stay below 0.2 V. About 2 V means that
    the second barrier, a transistor clamp, has failed. Take the 10 ohm wire off afterwards.
 3. Lid closed, laser line on: open each lid switch by itself, then the loop on pins 7 and 8. Each one must turn the current off.
-4. Power off: LASER_ARM to ground must read about 4.1 kohm (8.2 kohm means that R25 or R26 is missing), and R37 about 1 kohm.
-5. **Laser pins.** The text of the laser's data sheet does not give them, so measure with a diode tester and a wrist strap on. The
-   board needs the laser's anode and the monitor's cathode joined on one pin, which is also the metal case. With the red lead on that
-   pin: black on the laser's cathode reads about 1.6 to 2.2 V (some testers can't go that high and show nothing), and it shows
-   nothing the other way round. With the black lead on the case pin: red on the monitor's anode reads about 0.5 to 0.7 V,
-   and nothing the other way round in the dark. Any other result means that the diode must not be soldered in.
+4. Power off: LASER_ARM to ground must read about 4.1 kohm (8.2 kohm means that R25 or R26 is missing), R37 about 1 kohm,
+   and R54 about 10 kohm. R54 keeps a stray voltage on the brightness signal away from the laser.
+5. **Laser pins.** Lead 2 of the laser is its metal case. It joins the laser's anode and the cathode of the monitor, the small photodiode in the
+   can. Lead 1 is the laser's cathode, lead 3 the monitor's anode. On J3, lead 3 goes to pad 1, lead 2 to pad 2 in the middle, and lead 1 to pad 3.
+   The case sits at about 2.2 V, so nothing else may touch it. Check your diode with a tester before you solder it, with a wrist strap on. Red lead on
+   the case, black on lead 1: about 1.6 to 2.2 V (some testers can't go that high and show nothing), and nothing the other way round. Black lead
+   on the case, red on lead 3: about 0.5 to 0.7 V, and nothing the other way round in the dark. Any other result means that the diode must not be
+   soldered in.
 6. **Torch test.** In a dark room, hold a bright torch behind each printed part. No light may come through.
 7. **Focus** with the printed gauge in `cad/tools/`: the laser runs at about 8 mA, too little for laser light, through two 200 ohm
    resistors soldered into its lead and insulated. A bare camera chip sits 1 mm closer than the air jet, because the glass rod, which the gauge
@@ -223,13 +241,13 @@ with OpenOPC Light and was used in the tests above.
 
 ## Cost
 
-About $94 for one and $30 each for 100, without shipping, tax and calibration. Many of the prices are estimates, marked in
+About $95 for one and $30 each for 100, without shipping, tax and calibration. Many of the prices are estimates, marked in
 [`parts.csv`](parts.csv) and [`electronics/board-parts.csv`](electronics/board-parts.csv). The price for one assumes that you
 solder the board yourself. Factory soldering of the smallest order adds about $150.
 
 ## Files
 
-- `cad/openopc_nano.step`: the whole module. `cad/print/`: the three printed parts. `cad/tools/`: the focus gauge
+- `cad/openopc_nano.step`: the whole module. `cad/print/`: the three printed parts and the divider in two heights. `cad/tools/`: the focus gauge
 - `cad/host_cutout.dxf`: wall openings. `cad/source/`: editable source, in Partdown, the text format of Claude's 3D Builds page
 - `electronics/`: schematic and routed four-layer board for KiCad 9, 39.8 x 30.2 mm, and its simulations
 - `firmware/`: the program for the board, its tests, and how to set up a new module

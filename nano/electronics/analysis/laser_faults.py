@@ -23,6 +23,8 @@ MODELS = """
 .model NFET NMOS(LEVEL=1 VTO=1.2 KP=0.25)
 .model PFET PMOS(LEVEL=1 VTO=-0.9 KP=12 LAMBDA=0.02)
 .model LD D(IS=1e-17 N=2.35 RS=5)
+* The monitor photodiode in the laser can, used forwards. Low losses, so that the current comes out high rather than low.
+.model MON D(IS=1e-11 N=1.05 RS=1)
 .model SCH D(IS=1e-6 N=1.05 RS=0.05)
 .model BODY D(IS=1e-12 N=1 RS=0.1)
 .subckt OP p n o vp gn
@@ -107,9 +109,10 @@ def deck(parts, faults, state):
             have = {n for _, p in P.values() for n in p.values()} | set(SUPPLY) | {'0', 'n_LOOP_IN', 'n_LOOP_OUT'}
             for z in {a, b} - have:      # a net from another page: let it hold the worst voltage it can
                 hi = level(z)
-                extra.append(f'Vx{i}{z} x{i}{z} 0 {hi}\nRx{i}{z} x{i}{z} {z} {1 if hi == 5 else 30}')
+                ohms = 10e3 if z == 'n_V5_MON' else 1 if hi == 5 else 30      # V5_MON hangs on 5 V through R3, 10k
+                extra.append(f'Vx{i}{z} x{i}{z} 0 {hi}\nRx{i}{z} x{i}{z} {z} {ohms}')
         elif kind == 'pins':
-            pins = {n: 3.3 for n in ('LASER_EN', 'LASER_SET', 'LASER_IMON', 'COVER_OK', 'COVER_MID', 'COVER_MID2')}
+            pins = {n: 3.3 for n in ('LASER_EN', 'LASER_SET', 'LASER_IMON', 'COVER_OK', 'COVER_MID', 'COVER_MID2', 'PWR_MON')}
         elif kind == 'pin':
             pins[what] = 3.3
         elif kind != 'none':
@@ -134,7 +137,7 @@ def deck(parts, faults, state):
     o = ['* ' + ' '.join(map(' '.join, faults)), MODELS, 'V5 n_5V 0 PWL(0 0 1m 0 1.5m 5.25)', 'V33 n_3V3 0 3.3', 'V33A n_3_3VA 0 3.3',
          f'Rloop n_LOOP_OUT n_LOOP_IN {.1 if loop else 1e10}']
     ohm = {'LASER_SET': 1, **({'COVER_MID2': 40e3} if state == SELF_TEST else {})}
-    for net in ('LASER_EN', 'LASER_SET', *SENSE):
+    for net in ('LASER_EN', 'LASER_SET', 'PWR_MON', *SENSE):
         o.append(f'Vp{net} p{net} 0 PWL(0 0 3m 0 3.1m {pins[net]})\nRp{net} p{net} n_{net} {ohm.get(net, 30)}'
                  if net in pins else f'Rp{net} n_{net} 0 1e8')
     for r, (v, p) in P.items():
@@ -142,7 +145,8 @@ def deck(parts, faults, state):
         if r.startswith('SW'):
             o.append(f"R{r} {g('1')} {g('4')} {.1 if lid else 1e10}")
         elif r.startswith('J'):
-            o.append(f"D{r} {g('1')} k_ld LD\nVLD k_ld {g('2')} 0")
+            # pad 1 monitor anode, pad 2 case (laser anode and monitor cathode), pad 3 laser cathode
+            o.append(f"D{r} {g('2')} k_ld LD\nVLD k_ld {g('3')} 0\nDm{r} {g('1')} {g('2')} MON")
         elif r[0] == 'R':
             o.append(f"R{r} {g('1')} {g('2')} {max(number(v), .001)}")
         elif r[0] == 'C':
@@ -212,7 +216,7 @@ def main():
     fitted = dict(a.split('=') for a in sys.argv[3:] if '=' in a)
     parts = load(sys.argv[1], fitted)
     bridges = [('bridge', b) for b in json.load(open(sys.argv[2]))] if len(sys.argv) > 2 else []
-    pins = [('pin', n) for n in ('COVER_OK', 'COVER_MID', 'COVER_MID2', 'LASER_IMON')] + [('pins', 'all high')]
+    pins = [('pin', n) for n in ('COVER_OK', 'COVER_MID', 'COVER_MID2', 'LASER_IMON', 'PWR_MON')] + [('pins', 'all high')]
     todo = [('none', '')] + list(faults(parts)) + bridges + pins
     jobs = [(parts, (f,), s) for f in todo for s in ALL]
     with ThreadPoolExecutor(int(os.environ.get('JOBS', os.cpu_count()))) as ex:

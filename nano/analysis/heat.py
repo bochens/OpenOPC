@@ -101,7 +101,7 @@ def main():
         at = lambda n: t[kind == names.index(n)].mean()
         skin = max(t[0].max(), t[-1].max(), t[:, 0].max(), t[:, -1].max(), t[:, :, 0].max(), t[:, :, -1].max())
         print("  %-19s %.2f W: " % (label, sum(watts.values())) + ", ".join("%s +%.0f" % (n, at(n)) for n in
-              ("Laser in its holder", "Photodiode BPW34S", "U5", "U2", "U4", "Q4", "R43", "Board")) + ", hottest outside spot +%.0f" % skin)
+              ("Laser in its holder", "Photodiode D2", "U5", "U2", "U4", "Q4", "R43", "Board")) + ", hottest outside spot +%.0f" % skin)
         print("  %-19s room temperature at which the laser reaches 60 C: %.0f C" % ("", 60 - at("Laser in its holder")))
     return k, kind, names, out
 

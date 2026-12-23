@@ -3,11 +3,11 @@
 	(generator "eeschema")
 	(generator_version "9.0")
 	(uuid "06a99225-5b28-5ce3-b550-2f8f4fa088bb")
-	(paper "A4")
+	(paper "A3")
 	(title_block
 		(title "Laser driver and safety loop")
 		(date "2026-12-23")
-		(rev "1")
+		(rev "2")
 		(company "OpenOPC")
 	)
 	(lib_symbols
@@ -4015,47 +4015,69 @@
 	)
 	(wire
 		(pts
-			(xy 243.84 130.81)
-			(xy 243.84 133.35)
+			(xy 302.26 138.43)
+			(xy 302.26 140.97)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "df69a9b5-2000-539b-8306-ed3d75462da6")
+		(uuid "306bf11a-55b9-5e83-b3b6-5eba0169ec22")
 	)
 	(wire
 		(pts
-			(xy 243.84 140.97)
-			(xy 243.84 142.24)
+			(xy 302.26 148.59)
+			(xy 302.26 149.86)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "9035ee35-f090-5f95-9277-5c4a9c9eef4f")
+		(uuid "dfbc1cf0-6a71-54a5-829b-d37a4bfc17a5")
 	)
 	(wire
 		(pts
-			(xy 256.54 138.43)
-			(xy 256.54 140.97)
+			(xy 313.69 127)
+			(xy 316.23 127)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "975c87d0-3040-570e-b78a-b1a333f09c9f")
+		(uuid "82ec9648-be5f-5bc7-a94d-b3744d27d739")
 	)
 	(wire
 		(pts
-			(xy 256.54 148.59)
-			(xy 256.54 149.86)
+			(xy 323.85 127)
+			(xy 326.39 127)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "f9716e01-093e-55e4-85a3-8846180db22a")
+		(uuid "fe1684a8-6188-5103-8fe4-8fc9a3204ccd")
+	)
+	(wire
+		(pts
+			(xy 337.82 138.43)
+			(xy 337.82 140.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "be25a199-fd0b-5803-badd-547dde7c2ab5")
+	)
+	(wire
+		(pts
+			(xy 337.82 148.59)
+			(xy 337.82 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4d4e8bf7-9695-5367-9f15-091d25093bcb")
 	)
 	(text "Laser driver: constant current with a hardware limit, cut in hardware when the lid or the loop opens"
 		(exclude_from_sim no)
@@ -4124,9 +4146,9 @@
 		)
 		(uuid "78dab765-9dda-5efc-8f72-3ab28321051e")
 	)
-	(text "J3: 1 laser anode and monitor cathode (the case),\n2 laser cathode, 3 monitor anode.\nThe laser case is at about 2.2 V: do not ground it."
+	(text "R54 matters for safety: the monitor diode leads into the laser. Without R54,\n3.3 V on PWR_MON (a solder bridge, or the processor pin set high) would run\nthe laser past the lid switches. With it, 0.1 mA at most."
 		(exclude_from_sim no)
-		(at 214 186 0)
+		(at 296 108 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4134,6 +4156,17 @@
 			(justify left top)
 		)
 		(uuid "06bb7f30-7529-5676-9364-b94c1aa4aaba")
+	)
+	(text "J3, as the leads of the laser lie with the middle one towards the board:\n1 monitor anode (its lead 3), 2 case, laser anode and monitor cathode (lead 2),\n3 laser cathode (lead 1). The case is at about 2.2 V: do not ground it."
+		(exclude_from_sim no)
+		(at 296 170 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "65f2d0e6-6bfd-55ba-9419-2c9a22d3b912")
 	)
 	(global_label "LASER_EN"
 		(shape passive)
@@ -5246,7 +5279,7 @@
 		)
 		(uuid "bb334c7f-608d-52d2-af24-f38d6060bdd4")
 	)
-	(global_label "LASER_A"
+	(global_label "MON_A"
 		(shape passive)
 		(at 261.62 124.46 180)
 		(effects
@@ -5255,40 +5288,62 @@
 			)
 			(justify right)
 		)
-		(uuid "c4a5c48a-d9c9-516f-b772-e5528277dd72")
+		(uuid "38812cec-6fd6-5eda-9671-15067b5aafca")
 	)
-	(global_label "PWR_MON"
+	(global_label "LASER_A"
 		(shape passive)
-		(at 261.62 129.54 180)
+		(at 264.16 127 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right)
 		)
-		(uuid "09299351-0243-580b-8db1-cabdbd04a1f4")
+		(uuid "baf4e59c-0fa8-5697-bd5a-6fe8f2be4743")
 	)
-	(global_label "PWR_MON"
+	(global_label "MON_A"
 		(shape passive)
-		(at 243.84 130.81 90)
+		(at 302.26 138.43 90)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left)
 		)
-		(uuid "26d9e468-bf23-5876-bd62-27e7fb93d9c4")
+		(uuid "224f9008-0502-5d63-9467-6458f13358b8")
+	)
+	(global_label "MON_A"
+		(shape passive)
+		(at 313.69 127 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "d05ae8e2-04de-5e58-9d75-ab638426d047")
 	)
 	(global_label "PWR_MON"
 		(shape passive)
-		(at 256.54 138.43 90)
+		(at 326.39 127 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left)
 		)
-		(uuid "0df70e21-7abc-553d-9f2c-583881259bd6")
+		(uuid "8afe691d-7398-5bd5-8a29-cf99b154f05d")
+	)
+	(global_label "PWR_MON"
+		(shape passive)
+		(at 337.82 138.43 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "931e0244-8ee3-5cef-a2cb-70e3e7079d83")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -11017,7 +11072,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_1.27mm:PinHeader_1x03_P1.27mm_Vertical"
+		(property "Footprint" "nano:LASER_LEADS_1x03_P1.40mm"
 			(at 271.78 127 0)
 			(effects
 				(font
@@ -11073,7 +11128,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 264.16 127 270)
+		(at 261.62 129.54 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -11081,7 +11136,7 @@
 		(dnp no)
 		(uuid "ce34032e-7e9d-5eec-bc4e-12fc4c937170")
 		(property "Reference" "#PWR109"
-			(at 264.16 127 90)
+			(at 261.62 129.54 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11090,7 +11145,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 259.76 127 90)
+			(at 257.22 129.54 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11099,7 +11154,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 264.16 127 90)
+			(at 261.62 129.54 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11108,7 +11163,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 264.16 127 90)
+			(at 261.62 129.54 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11117,7 +11172,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 264.16 127 90)
+			(at 261.62 129.54 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11139,7 +11194,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 243.84 137.16 0)
+		(at 302.26 144.78 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -11147,7 +11202,7 @@
 		(dnp no)
 		(uuid "a4b7429d-e4fb-59ff-8dbb-2c4de11e1887")
 		(property "Reference" "R42"
-			(at 246.14 135.89 0)
+			(at 304.56 143.51 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11156,7 +11211,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 246.14 138.43 0)
+			(at 304.56 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11165,7 +11220,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 243.84 137.16 0)
+			(at 302.26 144.78 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11174,7 +11229,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 243.84 137.16 0)
+			(at 302.26 144.78 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11183,7 +11238,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 243.84 137.16 0)
+			(at 302.26 144.78 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11208,7 +11263,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 243.84 142.24 0)
+		(at 302.26 149.86 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -11216,7 +11271,7 @@
 		(dnp no)
 		(uuid "18a8f6b8-664d-5872-93d2-9176e0142acd")
 		(property "Reference" "#PWR110"
-			(at 243.84 142.24 0)
+			(at 302.26 149.86 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11225,7 +11280,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 243.84 146.84 0)
+			(at 302.26 154.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11233,7 +11288,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 243.84 142.24 0)
+			(at 302.26 149.86 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11242,7 +11297,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 243.84 142.24 0)
+			(at 302.26 149.86 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11251,7 +11306,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 243.84 142.24 0)
+			(at 302.26 149.86 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11272,34 +11327,32 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
-		(at 256.54 144.78 0)
+		(lib_id "Device:R")
+		(at 320.04 127 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "fdf028a8-2cd0-5f1c-b9f1-4167707d9be5")
-		(property "Reference" "C44"
-			(at 258.84 143.51 0)
+		(uuid "1a394edd-de1a-5d11-94e6-0e6e2bf69a2f")
+		(property "Reference" "R54"
+			(at 320.04 122.4 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Value" "1n"
-			(at 258.84 146.05 0)
+		(property "Value" "10k"
+			(at 320.04 124.6 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 256.54 144.78 0)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 320.04 127 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11308,7 +11361,76 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 256.54 144.78 0)
+			(at 320.04 127 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 320.04 127 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "e282faf3-434f-536f-b7e0-338621bf9bbf")
+		)
+		(pin "2"
+			(uuid "e1dadd91-e702-5799-8104-4828b512e395")
+		)
+		(instances
+			(project "nano-board"
+				(path "/268e0577-1bd7-5491-ae71-0a6d04ea2d52/75e0a2fb-b303-5a86-a5da-3b9b6136806f"
+					(reference "R54")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 337.82 144.78 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "fdf028a8-2cd0-5f1c-b9f1-4167707d9be5")
+		(property "Reference" "C44"
+			(at 340.12 143.51 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1n"
+			(at 340.12 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 337.82 144.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 337.82 144.78 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11317,7 +11439,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 256.54 144.78 0)
+			(at 337.82 144.78 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11342,7 +11464,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 256.54 149.86 0)
+		(at 337.82 149.86 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -11350,7 +11472,7 @@
 		(dnp no)
 		(uuid "56e03f5d-67f9-5104-98d5-8c69f60b8e56")
 		(property "Reference" "#PWR111"
-			(at 256.54 149.86 0)
+			(at 337.82 149.86 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11359,7 +11481,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 256.54 154.46 0)
+			(at 337.82 154.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11367,7 +11489,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 256.54 149.86 0)
+			(at 337.82 149.86 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11376,7 +11498,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 256.54 149.86 0)
+			(at 337.82 149.86 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11385,7 +11507,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 256.54 149.86 0)
+			(at 337.82 149.86 0)
 			(effects
 				(font
 					(size 1.27 1.27)
