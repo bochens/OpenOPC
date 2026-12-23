@@ -1,0 +1,11 @@
+partdown 2
+part "Trap chip" {
+  material "Silicon" (density: 0.00233 g/mm3)
+  color "#8d949c"
+  bought
+  designation "Polished silicon wafer, 0.5 mm thick, uncoated, 2.1 x 2.8 mm piece"
+  // Mirror-smooth, so it scatters very little. It swallows about 60% of the light and turns the rest down the tube.
+  sketch side on xz { chip = polygon([[4.41, 0.99], [6.39, -0.99], [6.7436, -0.6364], [4.7636, 1.3436]]) }
+  chip = extrude(side, 2.1, both: true)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,9 @@
+partdown 2
+part "Violet sensor supply, 184 V" {
+  material "PVC" (density: 0.0016 g/mm3)
+  color "#c98a2b"
+  bought
+  designation "Loom of thin wires, 35 mm"
+  run = tube(along: spline([[1.5, 38.25, 7.3], [-0.39, 37.77, 11.62], [-4.5, 36.3, 13.69], [-8.73, 34.5, 15.32], [-13.09, 32.63, 15.88], [-16.52, 31.33, 12.88], [-17.81, 32.64, 8.52], [-18.0, 36.9, 6.5]]), d: 2.4)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

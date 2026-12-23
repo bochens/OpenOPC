@@ -1,0 +1,18 @@
+partdown 2
+part "Red laser diode" {
+  material "304 stainless"
+  color "#d6b25e"
+  bought
+  designation "ML101J25, 658 nm, 5.6 mm can, as in OpenOPC Light"
+  frame ax_base = place(origin: [-87.5, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch base_half on ax_base { wall = polygon([[-12.75, 0], [-11.55, 0], [-11.55, 2.8], [-12.75, 2.8]]) }
+  base = revolve(base_half, axis: x)
+  frame ax_can = place(origin: [-87.5, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch can_half on ax_can { wall = polygon([[-11.6, 0], [-9.3, 0], [-9.3, 1.78], [-11.6, 1.78]]) }
+  can = revolve(can_half, axis: x)
+  frame legs_at = place(origin: [-100.2, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  sketch legs_plan on legs_at { legs = repeat(circle(d: 0.45), at: ring(center: [0, 0], d: 2, count: 3)) }
+  legs = extrude(legs_plan, 6.6)
+  color can "#ff4a3d"
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

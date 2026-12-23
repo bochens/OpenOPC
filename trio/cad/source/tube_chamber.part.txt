@@ -1,0 +1,9 @@
+partdown 2
+part "Pressure tube, chamber to board" {
+  material "Silicone rubber" (density: 0.00115 g/mm3)
+  color "#8a929b"
+  bought
+  designation "Silicone tube, 2 x 4 mm, 55 mm"
+  run = tube(along: spline([[-44.0, 0.0, 18.3], [-43.83, 1.2, 22.66], [-43.35, 4.54, 25.68], [-42.74, 8.95, 26.54], [-42.14, 13.42, 25.7], [-41.56, 17.95, 25.36], [-40.91, 22.47, 25.0], [-40.31, 27.0, 24.57], [-39.59, 31.5, 24.91], [-38.38, 35.79, 25.91], [-35.43, 39.14, 26.69], [-31.1, 40.4, 27.0]]), d: 4, wall: 1)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

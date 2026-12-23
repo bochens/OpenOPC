@@ -1,3 +1,3 @@
 White object in the beam, light out of the top of the inlet
-  straight up only: 0.03 mW, or 0.04 mW with the worst board fault
-  with bounces off smooth walls: 0.47 mW, or 0.63 mW with the worst board fault
+  straight up only: 0.02 mW, or 0.03 mW with the worst board fault
+  with bounces off smooth walls: 0.33 mW, or 0.44 mW with the worst board fault

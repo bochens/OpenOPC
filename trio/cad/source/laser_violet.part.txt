@@ -1,0 +1,11 @@
+partdown 2
+part "Violet laser holder" {
+  material "360 brass"
+  color "#cfae5b"
+  bought
+  designation "12 x 30 mm brass holder for a 5.6 mm laser, M9 lens thread"
+  frame ax_holder = place(origin: [-87.5, -16, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch holder_half on ax_holder { wall = polygon([[0, 4.5], [0, 5.5], [-0.5, 6], [-30, 6], [-30, 4.8], [-12.8, 4.8], [-12.8, 2.83], [-11.5, 2.83], [-11.5, 2.3], [-7.5, 2.3], [-7.5, 4.5]]) }
+  holder = revolve(holder_half, axis: x)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

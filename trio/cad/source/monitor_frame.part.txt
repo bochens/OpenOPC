@@ -1,0 +1,22 @@
+partdown 2
+part "Monitor frame (machine this)" {
+  material "6061-T6"
+  color "#26282c"
+  made by machine then coat
+  // The beams end in the drilled well. A trace of the light bounces round the corner to the monitor.
+  sketch f_plan on xy(-36) { outline = rect(12.0, 12, center: [8.6, 0.0]) }
+  f = extrude(f_plan, 4.98)
+  well = hole(f.top, at: [[5.4, 0]], d: 2.6, depth: 2.6, point: 118 deg)
+  sketch way_plan on xy(-31.02) { r = rect(5, 2.4, corner: 0.5, center: [7.2, 0]) }
+  way = cut(way_plan, depth: 1.9)
+  frame window_at = place(origin: [0, 0, -36], z: [0, 0, -1], x: [1, 0, 0])
+  sketch window_plan on window_at { holes = repeat(circle(d: 2), at: [[8.35, 0]]) }
+  window = cut(window_plan, depth: 6)
+  frame under = place(origin: [0, 0, -36], z: [0, 0, -1], x: [1, 0, 0])
+  sketch room on under { r = rect(5.7, 4.6, center: [8.35, 0]) }
+  room_cut = cut(room, depth: 1.95)
+  frame holes_at = place(origin: [0, 0, -36], z: [0, 0, -1], x: [1, 0, 0])
+  sketch holes_plan on holes_at { holes = repeat(circle(d: 2.3), at: [[12.4, 3.8], [12.4, -3.8]]) }
+  holes = cut(holes_plan, depth: 6)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

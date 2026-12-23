@@ -1,0 +1,11 @@
+partdown 2
+part "Pressure barb" {
+  material "304 stainless"
+  color "#8b939d"
+  bought
+  designation "2 mm steel tube, glued in"
+  frame tube_at = place(origin: [-3.8302, 3.2139, 25], z: [-0.766044, 0.642788, 0], x: [0, 0, 1])
+  sketch tube_plan on tube_at { outline = circle(d: 2.1) - circle(d: 1.1) }
+  tube = extrude(tube_plan, 9.5)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

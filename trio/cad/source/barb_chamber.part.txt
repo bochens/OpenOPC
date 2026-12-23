@@ -1,0 +1,16 @@
+partdown 2
+part "Chamber pressure barb" {
+  material "360 brass"
+  color "#cfae5b"
+  bought
+  designation "M5 hose barb for 2 mm tube"
+  sketch hex_plan on xy(9.02) { outline = circle(d: 6.5, center: [-44, 0]) }
+  hex = extrude(hex_plan, 2.9800000000000004)
+  sketch thread_plan on xy(6.6) { outline = circle(d: 4.1, center: [-44, 0]) }
+  thread = extrude(thread_plan, 2.5)
+  sketch tube_plan on xy(11.9) { outline = circle(d: 2.1, center: [-44, 0]) }
+  tube = extrude(tube_plan, 6.1)
+  sketch h on xy(19) { bore = circle(d: 1.2, center: [-44, 0]) }
+  bore = cut(h, depth: 14)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,12 @@
+partdown 2
+part "Chamber seal" {
+  material "FKM"
+  color "#20242b"
+  bought
+  designation "O-ring 15 x 1.5 mm"
+  // Drawn squeezed.
+  frame ring_at = place(origin: [-32.55, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  sketch ring_plan on ring_at { outline = circle(d: 18.74) - circle(d: 15.3) }
+  ring = extrude(ring_plan, 1.03)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

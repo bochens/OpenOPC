@@ -1,0 +1,11 @@
+partdown 2
+part "Flat mirror" {
+  material "N-BK7 glass" (density: 0.00251 g/mm3)
+  color "#c3c8ce"
+  bought
+  designation "Edmund 69-244, first-surface mirror, 12.7 x 12.7 x 1.6 mm"
+  // Its silvered face is glued against the front wall of its slot.
+  sketch s on xy(-6.35) { glass = polygon([[-80.99, 20.49], [-72.01, 11.51], [-70.879, 12.641], [-79.859, 21.621]]) }
+  body = extrude(s, 12.7)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

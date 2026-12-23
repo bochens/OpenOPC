@@ -1,0 +1,11 @@
+partdown 2
+part "White patch" {
+  material "PTFE" (density: 0.0022 g/mm3)
+  color "#f4f4f2"
+  bought
+  designation "PTFE sheet, 0.5 mm thick, 2.2 x 2 mm, stuck to the block"
+  // Sends a small, steady share of the light down to the monitor.
+  sketch patch_plan on xy(-31.54) { outline = rect(2.1999999999999993, 2.0, center: [8.1, 0.0]) }
+  patch = extrude(patch_plan, 0.5)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

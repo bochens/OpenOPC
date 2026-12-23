@@ -1,0 +1,9 @@
+partdown 2
+part "Cover switch cable" {
+  material "PVC" (density: 0.0016 g/mm3)
+  color "#24282f"
+  bought
+  designation "Loom of thin wires, 40 mm"
+  run = tube(along: spline([[-59.5, 18.5, 29.2], [-57.32, 18.57, 25.2], [-52.79, 18.96, 24.8], [-49.72, 20.61, 27.81], [-49.29, 23.36, 31.6], [-50.05, 26.42, 35.14], [-51.17, 29.73, 38.35], [-52.32, 33.44, 41.06], [-53.0, 37.85, 42.5]]), d: 2.0)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

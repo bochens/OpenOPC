@@ -1,0 +1,16 @@
+partdown 2
+part "Tee, clean air" {
+  material "Nylon" (density: 0.00114 g/mm3)
+  color "#22262b"
+  bought
+  designation "Hose tee, 3/16 x 3/16 x 1/8 inch"
+  frame run_at = place(origin: [-45.5, -9.5, 27.5], z: [1, 0, 0], x: [0, 0, 1])
+  sketch run_plan on run_at { outline = circle(d: 4.7) - circle(d: 3) }
+  run = extrude(run_plan, 18)
+  frame branch_at = place(origin: [-36.5, -9.5, 27.5], z: [0, -1, 0], x: [0, 0, 1])
+  sketch branch_plan on branch_at { outline = circle(d: 3.4) }
+  branch = extrude(branch_plan, 9)
+  sketch way_plan on branch_at { bore = circle(d: 1.8) }
+  way = cut(way_plan, from: 9, depth: 9)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

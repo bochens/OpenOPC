@@ -1,0 +1,88 @@
+aimed and focused: {'green': '-9.3 mrad sideways, 4.0 up, ring turned for a beam that bends by 1/1.6 m', 'red': '-0.0 mrad sideways, 0.0 up, ring turned for a beam that bends by 1/3.5 m', 'violet': '11.2 mrad sideways, -4.1 up, ring turned for a beam that bends by 1/0.9 m'}
+== as drawn
+  green   reaches the crossing 99.03 %, at y 0 um, z 200 um, 251 um wide; lens errors make it 0.4 um thick in the middle and 1.8 um over the width, beside 31 um from diffraction; leans -0.15 deg; into the trap 100.000 %; lost {'laser_arm': 0.00153, 'edge of a lens': 0.0082}
+  red     reaches the crossing 99.38 %, at y -1 um, z 0 um, 195 um wide; lens errors make it 0.2 um thick in the middle and 0.3 um over the width, beside 39 um from diffraction; leans -0.00 deg; into the trap 100.000 %; lost {'laser_arm': 0.00082, 'edge of a lens': 0.00535}
+  violet  reaches the crossing 98.22 %, at y 1 um, z -200 um, 256 um wide; lens errors make it 0.4 um thick in the middle and 1.9 um over the width, beside 24 um from diffraction; leans -0.17 deg; into the trap 100.000 %; lost {'laser_arm': 0.00297, 'edge of a lens': 0.01485}
+== beams 15% wider
+  green   reaches the crossing 97.85 %, at y -3 um, z 200 um, 335 um wide; lens errors make it 0.5 um thick in the middle and 26.5 um over the width, beside 27 um from diffraction; leans -0.16 deg; into the trap 99.988 %; lost {'laser_arm': 0.00515, 'edge of a lens': 0.01637}
+  red     reaches the crossing 98.18 %, at y -0 um, z 0 um, 217 um wide; lens errors make it 0.2 um thick in the middle and 0.4 um over the width, beside 34 um from diffraction; leans 0.00 deg; into the trap 100.000 %; lost {'laser_arm': 0.00467, 'edge of a lens': 0.01355}
+  violet  reaches the crossing 96.60 %, at y 2 um, z -200 um, 309 um wide; lens errors make it 0.5 um thick in the middle and 14.1 um over the width, beside 21 um from diffraction; leans -0.17 deg; into the trap 99.995 %; lost {'laser_arm': 0.0093, 'edge of a lens': 0.02473}
+== holders moved 0.1 mm
+  green   reaches the crossing 99.37 %, at y -13 um, z 197 um, 268 um wide; lens errors make it 0.4 um thick in the middle and 8.9 um over the width, beside 31 um from diffraction; leans -0.29 deg; into the trap 99.997 %; lost {'laser_arm': 0.00098, 'edge of a lens': 0.0053}
+  red     reaches the crossing 99.34 %, at y -10 um, z -1 um, 196 um wide; lens errors make it 0.2 um thick in the middle and 0.3 um over the width, beside 39 um from diffraction; leans 0.00 deg; into the trap 100.000 %; lost {'laser_arm': 0.00102, 'edge of a lens': 0.00558}
+  violet  reaches the crossing 97.47 %, at y -16 um, z -205 um, 255 um wide; lens errors make it 0.5 um thick in the middle and 1.8 um over the width, beside 24 um from diffraction; leans -0.03 deg; into the trap 100.000 %; lost {'laser_arm': 0.00528, 'edge of a lens': 0.02003}
+== lenses 0.1 mm off
+  green   reaches the crossing 99.02 %, at y 114 um, z 303 um, 254 um wide; lens errors make it 0.5 um thick in the middle and 1.7 um over the width, beside 31 um from diffraction; leans -0.02 deg; into the trap 100.000 %; lost {'laser_arm': 0.00163, 'edge of a lens': 0.00813}
+  red     reaches the crossing 99.30 %, at y 110 um, z 101 um, 195 um wide; lens errors make it 0.2 um thick in the middle and 0.3 um over the width, beside 39 um from diffraction; leans 0.00 deg; into the trap 100.000 %; lost {'laser_arm': 0.00108, 'edge of a lens': 0.00593}
+  violet  reaches the crossing 98.15 %, at y 116 um, z -95 um, 253 um wide; lens errors make it 0.5 um thick in the middle and 2.1 um over the width, beside 24 um from diffraction; leans -0.31 deg; into the trap 100.000 %; lost {'laser_arm': 0.00348, 'edge of a lens': 0.01502}
+== holders turned 1 mrad
+  green   reaches the crossing 99.24 %, at y 49 um, z 249 um, 253 um wide; lens errors make it 0.4 um thick in the middle and 1.9 um over the width, beside 31 um from diffraction; leans -0.20 deg; into the trap 100.000 %; lost {'laser_arm': 0.00095, 'edge of a lens': 0.00663}
+  red     reaches the crossing 99.36 %, at y 52 um, z 51 um, 195 um wide; lens errors make it 0.2 um thick in the middle and 0.3 um over the width, beside 39 um from diffraction; leans -0.00 deg; into the trap 100.000 %; lost {'laser_arm': 0.0011, 'edge of a lens': 0.00533}
+  violet  reaches the crossing 97.81 %, at y 47 um, z -152 um, 256 um wide; lens errors make it 0.4 um thick in the middle and 1.8 um over the width, beside 24 um from diffraction; leans -0.12 deg; into the trap 100.000 %; lost {'laser_arm': 0.00407, 'edge of a lens': 0.01783}
+== sensor ring: share of its light on the chip {'green': 42.2, 'red': 40.0, 'violet': 36.6} lost at 520 nm {'trap_mirror': 0.214, 'trap_tube': 0.3229, 'gapring': 0.0588}
+  worst colour, %: {'chip 1.0 mm behind the window': 40.0, 'chip 1.3 mm behind the window': 40.1, 'chip 1.9 mm behind the window': 40.1, 'chip 2.2 mm behind the window': 39.9, 'board 0.1 mm off': 40.0, 'board 0.2 mm off': 39.5, 'lenses 0.1 mm off': 38.6, 'crossing 0.05 mm off': 39.1}
+== sensor 45: share of its light on the chip {'green': 88.8, 'red': 89.0, 'violet': 88.9} lost at 520 nm {'block': 0.0006, 'gap45': 0.1073}
+  worst colour, %: {'chip 1.0 mm behind the window': 89.1, 'chip 1.3 mm behind the window': 89.2, 'chip 1.9 mm behind the window': 89.2, 'chip 2.2 mm behind the window': 88.9, 'board 0.1 mm off': 89.0, 'board 0.2 mm off': 89.1, 'lenses 0.1 mm off': 89.2, 'crossing 0.05 mm off': 88.7}
+== sensor 90: share of its light on the chip {'green': 88.7, 'red': 89.3, 'violet': 89.1} lost at 520 nm {'gap90': 0.1089}
+  worst colour, %: {'chip 1.0 mm behind the window': 89.1, 'chip 1.3 mm behind the window': 89.1, 'chip 1.9 mm behind the window': 89.2, 'chip 2.2 mm behind the window': 89.2, 'board 0.1 mm off': 89.1, 'board 0.2 mm off': 89.0, 'lenses 0.1 mm off': 89.1, 'crossing 0.05 mm off': 88.2}
+== sensor 135: share of its light on the chip {'green': 88.6, 'red': 89.3, 'violet': 88.8} lost at 520 nm {'gap135': 0.1043}
+  worst colour, %: {'chip 1.0 mm behind the window': 89.2, 'chip 1.3 mm behind the window': 89.1, 'chip 1.9 mm behind the window': 88.9, 'chip 2.2 mm behind the window': 89.1, 'board 0.1 mm off': 89.0, 'board 0.2 mm off': 88.9, 'lenses 0.1 mm off': 89.1, 'crossing 0.05 mm off': 88.6}
+== sensor tilt: share of its light on the chip {'green': 87.0, 'red': 89.0, 'violet': 91.6} lost at 520 nm {'block': 0.001, 'gaptilt': 0.1054, 'edge of a lens': 0.0007}
+  worst colour, %: {'chip 1.0 mm behind the window': 89.0, 'chip 1.3 mm behind the window': 89.1, 'chip 1.9 mm behind the window': 89.1, 'chip 2.2 mm behind the window': 88.9, 'board 0.1 mm off': 89.1, 'board 0.2 mm off': 88.9, 'lenses 0.1 mm off': 89.0, 'crossing 0.05 mm off': 88.4}
+== ray_trace
+sensor	case	share_of_light_on_chip_pct
+ring	as drawn, green	42.2
+ring	as drawn, red	40
+ring	as drawn, violet	36.6
+ring	chip 1.0 mm behind the window	40
+ring	chip 1.3 mm behind the window	40.1
+ring	chip 1.9 mm behind the window	40.1
+ring	chip 2.2 mm behind the window	39.9
+ring	board 0.1 mm off	40
+ring	board 0.2 mm off	39.5
+ring	lenses 0.1 mm off	38.6
+ring	crossing 0.05 mm off	39.1
+45	as drawn, green	88.8
+45	as drawn, red	89
+45	as drawn, violet	88.9
+45	chip 1.0 mm behind the window	89.1
+45	chip 1.3 mm behind the window	89.2
+45	chip 1.9 mm behind the window	89.2
+45	chip 2.2 mm behind the window	88.9
+45	board 0.1 mm off	89
+45	board 0.2 mm off	89.1
+45	lenses 0.1 mm off	89.2
+45	crossing 0.05 mm off	88.7
+90	as drawn, green	88.7
+90	as drawn, red	89.3
+90	as drawn, violet	89.1
+90	chip 1.0 mm behind the window	89.1
+90	chip 1.3 mm behind the window	89.1
+90	chip 1.9 mm behind the window	89.2
+90	chip 2.2 mm behind the window	89.2
+90	board 0.1 mm off	89.1
+90	board 0.2 mm off	89
+90	lenses 0.1 mm off	89.1
+90	crossing 0.05 mm off	88.2
+135	as drawn, green	88.6
+135	as drawn, red	89.3
+135	as drawn, violet	88.8
+135	chip 1.0 mm behind the window	89.2
+135	chip 1.3 mm behind the window	89.1
+135	chip 1.9 mm behind the window	88.9
+135	chip 2.2 mm behind the window	89.1
+135	board 0.1 mm off	89
+135	board 0.2 mm off	88.9
+135	lenses 0.1 mm off	89.1
+135	crossing 0.05 mm off	88.6
+tilt	as drawn, green	87
+tilt	as drawn, red	89
+tilt	as drawn, violet	91.6
+tilt	chip 1.0 mm behind the window	89
+tilt	chip 1.3 mm behind the window	89.1
+tilt	chip 1.9 mm behind the window	89.1
+tilt	chip 2.2 mm behind the window	88.9
+tilt	board 0.1 mm off	89.1
+tilt	board 0.2 mm off	88.9
+tilt	lenses 0.1 mm off	89
+tilt	crossing 0.05 mm off	88.4

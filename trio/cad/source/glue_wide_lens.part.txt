@@ -1,0 +1,11 @@
+partdown 2
+part "UV glue" {
+  material "Epoxy" (density: 0.0012 g/mm3)
+  color "#d8e6c8"
+  bought
+  designation "Clear UV-curing optical adhesive"
+  // Seals the violet lens into its tube.
+  sketch ring_half on xz { wall = polygon([[6.354, 5.3], [6.396, 5.3], [6.396, 6.7], [6.354, 6.7]]) }
+  ring = revolve(ring_half, axis: y)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -218,6 +218,8 @@ Glue the diode into its seat, face down, before the laser is ever connected. Its
 covers its back and 3 mm every edge. The cap also holds the cable, a JST GH lead with a 3-pin plug (GHR-03V-S), which runs under the block to MONITOR (J12). Wire the diode's cathode to pin 1 and its anode to pin 3.
 Press the cable into the two clips on the floor.
 
+![The second photodiode sits over the black glass and sees its weak reflection](../images/second-photodiode.png)
+
 ### Leak test
 
 The flow meter also counts any air that leaks in, so test it before trusting a count. Plug the steel inlet tube and run the pump. The flow
@@ -235,6 +237,8 @@ The lens is turned through a slot in the top of the block, with the laser left i
    Never turn the wheel more than one full turn either way from where it started, because it has only about 1.2 mm of room before the lens tube.
 4. When it is sharp, unplug and let a small drop of black silicone down through the slot onto the edge of the wheel. That holds it and can be cut later.
 
+![Focusing the laser: turn the wheel with a key, close the cover, take a picture](../images/focus-laser.png)
+
 The post inside the cover presses the pad over the slot, so closing the cover always closes the slot. If the pad is missing, stop.
 
 ### Setting the mirror
@@ -243,11 +247,15 @@ The mirror is part of a ball, so tilting it does the same as sliding it. Its ima
 The cell stands on O-rings at its four corners. Tightening a screw pulls its corner in, and loosening it lets the rubber push the corner out. Published particle spectrometers hold their mirror in the same way.
 Seen from behind, screws 1 and 2 are at the top, 2 and 4 on the laser's side. The numbers are printed on the cell.
 
+![Which screws move the light in which direction](../images/set-mirror.png)
+
 | Turn together | What it does for each full turn |
 | --- | --- |
 | Screws 2 and 4 | Moves the mirror's aim left or right by 0.37 mm, and the light on the photodiode by about 1.1 mm |
 | Screws 1 and 2 | Moves the aim up or down by the same amount |
 | All four | Moves the mirror 0.5 mm nearer or farther |
+
+![Tightening two screws tilts the mirror and moves its light onto the photodiode](../images/how-the-mirror-screws-work.png)
 
 Screw 3 is the fixed corner. It only turns together with the other three, and only before the pump goes in.
 
@@ -264,6 +272,10 @@ Screw 3 is the fixed corner. It only turns together with the other three, and on
 8. Put in the real laser and focus it as above. Then use the camera to bring its light to the same place with the slanted screws, with jumper JP1 off all the time. Unplug before you lift the cover for every single turn, and close the cover before you plug in again. The limit of 2/3 of a turn from the middle counts here too. Glue the cooling plate, and
    put the mirror cell back with the same four gaps.
 
+![The two slanted screws push the back of the laser, and two spring plungers push it back](../images/aim-laser.png)
+
+Screw A is on the front side of the box and screw B on the back side.
+
 ### Tools
 
 `tools/` has the depth gauge, a camera cap, a blank plug (print two), an alignment plug and an adapter for a stand-in laser, as STL, STEP and source.
@@ -277,24 +289,24 @@ Before any step with the laser on, work through the [laser safety checklist](../
 
 ## Keeping particles
 
-The sample comes down a straight steel tube with a 2.16 mm bore. Clean air then squeezes it to about 0.8 mm inside a
+The sample comes down a straight steel tube with a 1.75 mm bore. Clean air then squeezes it to about 0.8 mm inside a
 smooth cone, so particles should never reach a narrow wall. `light/analysis/particle_loss.py` has the estimate.
 
 | Size (um) | Lost with the earlier 0.84 mm needle | Lost now |
 | --- | --- | --- |
 | 0.3 | 0.2% | 0.2% |
 | 1 | 0.3% | 0.1% |
-| 3 | 1 to 3% | under 0.5% |
-| 5 | 5 to 10% | under 1% |
-| 10 | 21 to 38% | 2 to 4% |
+| 3 | 1 to 3% | under 1% |
+| 5 | 5 to 10% | 1 to 2% |
+| 10 | 21 to 38% | 5 to 10% |
 
-"Lost now" includes a soft tube of 3.2 mm bore pushed over the inlet. It assumes still air and a centred tube.
+"Lost now" includes a soft tube of 3.2 mm bore pushed over the inlet. Without it, the loss is about 0.2% at every size here. The table assumes still air and a centred tube.
 
 - Set the clean air to 1.5 to 2 cm3/s with the manifold screw.
-- Use 1/8 inch stainless tube with a 0.085 inch bore, cut square and deburred, wired to circuit ground.
+- Use 1/8 inch stainless tube with a 0.069 inch (1.75 mm) bore, as sold in hardware shops, or 0.085 inch (2.16 mm). Both fit the nozzle. Cut it square, deburr it, and wire it to circuit ground.
 - For a longer inlet use the same steel tube, or carbon-filled conductive silicone. Avoid PTFE and PVC, which hold charge.
   Conductive silicone gives off siloxane vapour that can coat particles, so keep it short.
-- Use it in still air for now. In wind above 0.5 m/s it undercounts particles larger than 3 um, because air enters the tube at only 0.27 m/s and large particles can't turn into it.
+- Use it in still air for now. In wind above 0.5 m/s it undercounts particles larger than 3 um, because air enters the tube at only 0.42 m/s and large particles can't turn into it.
 - Keep the inlet vertical. In a level 3.2 mm tube, 10 cm loses about 9% at 3 um, 23% at 5 um and 74% at 10 um.
 
 ## Checked so far

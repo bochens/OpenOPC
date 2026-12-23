@@ -1,0 +1,35 @@
+partdown 2
+part "Violet light (not a part)" {
+  material "Light" (density: 0.000001 g/mm3)
+  color "#8b5cf6"
+  bought
+  // Shows where the light goes. Do not make this.
+  sketch start_a on yz(-96.7) { s = rect(0.3, 0.12, center: [-16, 0]) }
+  sketch start_b on yz(-94.2) { s = rect(2.32, 1.08, center: [-16, 0]) }
+  start = loft([start_a, start_b])
+  sketch run_a on yz(-91.0) { s = rect(2.32, 1.08, center: [-16, 0]) }
+  sketch run_b on yz(-67.19) { s = rect(2.32, 1.08, center: [-16, 0]) }
+  run = loft([run_a, run_b])
+  sketch bend1_plan on xy(-0.54) { s = polygon([[-67.2, -17.12], [-67.12, -17.12], [-64.84, -14.8], [-64.84, -5.14], [-67.16, -5.14], [-67.16, -14.84], [-67.2, -14.84]]) }
+  bend1 = extrude(bend1_plan, 1.08)
+  sketch bend2_plan on xy(-0.54) { s = polygon([[-67.16, 1.12], [-64.84, 1.12], [-64.84, 2.54], [-64.82, 2.54], [-64.82, 4.78], [-64.92, 4.78], [-67.16, 2.46]]) }
+  bend2 = extrude(bend2_plan, 1.08)
+  sketch mid_plan on xy(-0.54) { s = polygon([[-67.16, -2.26], [-64.84, -2.26], [-64.84, -1.12], [-67.16, -1.12]]) }
+  mid = extrude(mid_plan, 1.08)
+  sketch out_a on yz(-64.83) { s = rect(2.32, 1.08, center: [3.7, 0]) }
+  sketch out_b on yz(-56.82) { s = rect(2.32, 1.08, center: [3.7, 0]) }
+  out = loft([out_a, out_b])
+  sketch between_a on yz(-54.87) { s = rect(2.32, 1.08, center: [3.7, 0]) }
+  sketch between_b on yz(-51.82) { s = rect(2.204, 1.08, center: [3.49, 0]) }
+  between = loft([between_a, between_b])
+  sketch thin_a on yz(-49.87) { s = rect(2.134, 0.8, center: [3.363, 0]) }
+  sketch thin_b on yz(0) { s = rect(0.25, 0.04, center: [0, -0.2]) }
+  thin = loft([thin_a, thin_b])
+  sketch after_a on yz(0) { s = rect(0.25, 0.04, center: [0, -0.2]) }
+  sketch after_b on yz(5.06) { s = rect(0.5, 0.13, center: [-0.341, -0.22]) }
+  after = loft([after_a, after_b])
+  sketch down_a on xy(-0.5) { s = rect(0.13, 0.2, center: [5.62, -0.398]) }
+  sketch down_b on xy(-4.4) { s = rect(0.13, 0.2, center: [5.62, -0.660]) }
+  down = loft([down_a, down_b])
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

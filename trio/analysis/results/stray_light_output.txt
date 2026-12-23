@@ -1,0 +1,62 @@
+  violet beam lands on: {'trap_mirror': 1.0, 'trap_tube': 0.00032}
+  red beam lands on: {'trap_mirror': 1.0}
+  green beam lands on: {'trap_mirror': 1.0, 'trap_tube': 0.00058}
+as drawn    power monitor, uW: {'violet': 0.354, 'red': 2.402, 'green': 0.078}
+  ring              1.03 nW   beam 0.746  own lens 0  halo 0.00985  lens scatter 0.0566  air 0.216
+  45                0.56 nW   beam 0.286  own lens 0  halo 0.00513  lens scatter 0.184  air 0.0893
+  90                1.43 nW   beam 0.0898  own lens 0  halo 0.00124  lens scatter 1.25  air 0.0893
+  135               3.54 nW   beam 0.0404  own lens 0  halo 0.00662  lens scatter 3.4  air 0.0893
+  tilted            4.27 nW   beam 0.383  own lens 0  halo 0.00493  lens scatter 3.79  air 0.0893
+  wide violet       0.64 nW   beam 0.0302  own lens 0.000482  halo 0.0191  lens scatter 0.0195  air 0.566
+    wide violet sees mostly: block lit by beam 0.026 nW, block lit by halo 0.018 nW, block lit by lens scatter 0.013 nW, nozzle lit by lens scatter 0.0063 nW, nozzle lit by beam 0.0021 nW, wide_tube lit by beam 0.0019 nW, wide_tube lit by halo 0.001 nW, wide_
+    ring sees mostly: nozzle lit by beam 0.34 nW, block lit by beam 0.22 nW, trap_tube lit by beam 0.19 nW, block lit by lens scatter 0.028 nW, nozzle lit by lens scatter 0.021 nW, trap_tube lit by lens scatter 0.0067 nW, block lit by halo 0.0044 nW, n
+    90 sees mostly: nozzle lit by lens scatter 1.3 nW, nozzle lit by beam 0.09 nW, nozzle lit by halo 0.0012 nW, block lit by beam 3.8e-05 nW, block lit by halo 1.3e-05 nW, block lit by lens scatter 1.3e-05 nW
+bright steel nozzle    power monitor, uW: {'violet': 0.377, 'red': 2.45, 'green': 0.078}
+  ring              1.64 nW   beam 1.27  own lens 0  halo 0.0185  lens scatter 0.138  air 0.216
+  45                1.38 nW   beam 0.724  own lens 0  halo 0.0132  lens scatter 0.557  air 0.0893
+  90                4.26 nW   beam 0.214  own lens 0  halo 0.0048  lens scatter 3.95  air 0.0893
+  135              11.82 nW   beam 0.0586  own lens 0  halo 0.00818  lens scatter 11.7  air 0.0893
+  tilted           14.60 nW   beam 0.972  own lens 0  halo 0.0211  lens scatter 13.5  air 0.0893
+  wide violet       0.67 nW   beam 0.0326  own lens 0.000442  halo 0.0196  lens scatter 0.0481  air 0.566
+blacker parts (2 %)    power monitor, uW: {'violet': 0.174, 'red': 1.023, 'green': 0.033}
+  ring              0.85 nW   beam 0.581  own lens 0  halo 0.00849  lens scatter 0.0441  air 0.216
+  45                0.54 nW   beam 0.271  own lens 0  halo 0.00399  lens scatter 0.172  air 0.0893
+  90                1.55 nW   beam 0.154  own lens 0  halo 0.00189  lens scatter 1.3  air 0.0893
+  135               3.73 nW   beam 0.0366  own lens 0  halo 0.00333  lens scatter 3.6  air 0.0893
+  tilted            4.58 nW   beam 0.413  own lens 0  halo 0.00594  lens scatter 4.07  air 0.0893
+  wide violet       0.60 nW   beam 0.00976  own lens 0.000389  halo 0.0075  lens scatter 0.0113  air 0.566
+worse black (10 %)    power monitor, uW: {'violet': 0.75, 'red': 5.196, 'green': 0.157}
+  ring              1.37 nW   beam 1.01  own lens 0  halo 0.025  lens scatter 0.116  air 0.216
+  45                0.83 nW   beam 0.546  own lens 0  halo 0.0159  lens scatter 0.178  air 0.0893
+  90                1.46 nW   beam 0.0973  own lens 0  halo 0.00215  lens scatter 1.27  air 0.0893
+  135               3.77 nW   beam 0.0576  own lens 0  halo 0.0212  lens scatter 3.6  air 0.0893
+  tilted            4.79 nW   beam 0.472  own lens 0  halo 0.0119  lens scatter 4.22  air 0.0893
+  wide violet       0.80 nW   beam 0.101  own lens 0.000802  halo 0.0763  lens scatter 0.0537  air 0.566
+beam halo 5 %    power monitor, uW: {'violet': 0.413, 'red': 2.419, 'green': 0.069}
+  ring              1.60 nW   beam 1.22  own lens 0  halo 0.0985  lens scatter 0.0664  air 0.216
+  45                0.82 nW   beam 0.515  own lens 0  halo 0.0554  lens scatter 0.157  air 0.0893
+  90                1.42 nW   beam 0.128  own lens 0  halo 0.0128  lens scatter 1.19  air 0.0893
+  135               3.86 nW   beam 0.0372  own lens 0  halo 0.0697  lens scatter 3.67  air 0.0893
+  tilted            4.98 nW   beam 0.68  own lens 0  halo 0.0529  lens scatter 4.16  air 0.0893
+  wide violet       0.80 nW   beam 0.025  own lens 0.000763  halo 0.196  lens scatter 0.0153  air 0.566
+cheap lens polish (10 x scatter)    power monitor, uW: {'violet': 0.356, 'red': 2.557, 'green': 0.074}
+  ring              1.43 nW   beam 0.623  own lens 0  halo 0.00848  lens scatter 0.582  air 0.216
+  45                2.14 nW   beam 0.389  own lens 0  halo 0.00493  lens scatter 1.65  air 0.0893
+  90               12.00 nW   beam 0.166  own lens 0  halo 0.00102  lens scatter 11.7  air 0.0893
+  135              35.33 nW   beam 0.047  own lens 0  halo 0.00702  lens scatter 35.2  air 0.0893
+  tilted           41.13 nW   beam 0.31  own lens 0  halo 0.00465  lens scatter 40.7  air 0.0893
+  wide violet       0.78 nW   beam 0.0204  own lens 0.00726  halo 0.0192  lens scatter 0.168  air 0.566
+beams 0.1 mm to one side    power monitor, uW: {'violet': 0.469, 'red': 2.527, 'green': 0.06}
+  ring              0.67 nW   beam 0.381  own lens 0  halo 0.00832  lens scatter 0.0692  air 0.216
+  45                0.49 nW   beam 0.248  own lens 0  halo 0.00448  lens scatter 0.149  air 0.0893
+  90                1.25 nW   beam 0.0585  own lens 0  halo 0.000631  lens scatter 1.1  air 0.0893
+  135               3.51 nW   beam 0.223  own lens 0  halo 0.0233  lens scatter 3.18  air 0.0893
+  tilted            4.37 nW   beam 0.196  own lens 0  halo 0.0037  lens scatter 4.08  air 0.0893
+  wide violet       0.59 nW   beam 0.00486  own lens 6.55e-05  halo 0.000194  lens scatter 0.0167  air 0.566
+beams 0.1 mm high    power monitor, uW: {'violet': 0.377, 'red': 3.865, 'green': 0.064}
+  ring              0.83 nW   beam 0.524  own lens 0  halo 0.0109  lens scatter 0.075  air 0.216
+  45                0.50 nW   beam 0.2  own lens 0  halo 0.00706  lens scatter 0.206  air 0.0893
+  90                1.66 nW   beam 0.0332  own lens 0  halo 0.00154  lens scatter 1.53  air 0.0893
+  135               4.28 nW   beam 0.0174  own lens 0  halo 0.00705  lens scatter 4.17  air 0.0893
+  tilted            5.61 nW   beam 0.258  own lens 0  halo 0.00719  lens scatter 5.26  air 0.0893
+  wide violet       0.63 nW   beam 0.0197  own lens 0.000247  halo 0.0174  lens scatter 0.0251  air 0.566

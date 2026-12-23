@@ -1,0 +1,12 @@
+partdown 2
+part "Silicone washer" {
+  material "Silicone rubber" (density: 0.00115 g/mm3)
+  color "#20242b"
+  bought
+  designation "Silicone washer, 4.8 x 6 x 1 mm; presses the lenses home"
+  param low: length = 30.1
+  param high: length = 31.1
+  sketch half on xz { ring = polygon([[2.42, low], [3, low], [3, high], [2.42, high]]) }
+  ring = revolve(half, axis: y)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

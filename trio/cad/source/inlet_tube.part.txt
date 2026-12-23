@@ -1,0 +1,11 @@
+partdown 2
+part "Outer inlet tube" {
+  material "304 stainless"
+  color "#c3c8ce"
+  bought
+  designation "4 mm steel tube, 3 mm bore"
+  // Shields the thin needle.
+  sketch tube_half on xz { wall = polygon([[1.5, 37.02], [2, 37.02], [2, 68], [1.5, 68]]) }
+  tube = revolve(tube_half, axis: y)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
