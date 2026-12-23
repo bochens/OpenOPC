@@ -6,7 +6,8 @@ part "Light path cover" {
   made by print(process: "SLA")
   sketch plate_plan on xz(-3.6) { a = rect(31.4, 7.8, center: [-11.3, 0])
     b = rect(5.6, 6.8, center: [7.1, -0.5])
-    c = rect(9, 11, center: [0, 8.9]) }
+    c = rect(9, 11, center: [0, 8.9])
+    duct_lid = rect(9.5, 4.4, center: [-3.85, -6]) }
   // A 0.1 mm film of black silicone under this plate closes the seam.
   plate = extrude(plate_plan, 1.3)
   sketch slit_plan on xz(-2.3) { slit = rect(0.6, 0.7, center: [-16, 0]) }
@@ -17,6 +18,9 @@ part "Light path cover" {
   rod_tooth = extrude(rod_plan, 0.7)
   sketch stop_plan on xz(-2.3) { stop = rect(0.6, 0.6, center: [-2.85, 0]) }
   stop_tooth = extrude(stop_plan, 1.9)
+  // Closes the duct beside the switch, where there is no room for a wall under the plate.
+  sketch duct_plan on xz(-2.3) { duct = rect(0.6, 3.5, center: [0.6, -5.85]) }
+  duct_tooth = extrude(duct_plan, 0.8)
   sketch laser_plan on yz(-16.7) { laser = circle(d: 6.1) }
   laser_seat = cut(laser_plan, depth: 12)
   sketch nozzle_plan on xz(-2) { nozzle = rect(7.1, 11.25, center: [0, 9.13]) }
@@ -26,10 +30,12 @@ part "Light path cover" {
   tails = cut(tails_plan, depth: 1)
   sketch trap_plan on xz(-2) { trap = polygon([[5.1, -3.1], [9.4, -3.1], [9.4, -0.6], [9.58, 0.55], [6.75, 2.24], [6, 1.5], [5.1, 1.6]]) }
   trap = cut(trap_plan, depth: 1)
-  // Window for the photodiode, and room for its legs.
+  // Window for the photodiode, a step for the foam frame around it, and room for its legs.
   sketch window_plan on xz(-2) { window = rect(4.2, 4.7, center: [2.2, -0.475]) }
   window = cut(window_plan, depth: 2)
-  sketch legs_plan on xz(-3.05) { legs = rect(2.4, 7.9, center: [2.2, -0.475]) }
+  sketch foam_plan on xz(-3.35) { foam = rect(6.1, 7.4, center: [2.2, -0.75]) }
+  foam_step = cut(foam_plan, depth: 1)
+  sketch legs_plan on xz(-3.1) { legs = rect(2.4, 7.9, center: [2.2, -0.475]) }
   legs = cut(legs_plan, depth: 1)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

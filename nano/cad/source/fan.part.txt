@@ -5,13 +5,13 @@ part "Fan" {
   bought
   designation "BA1804L05X, 18 x 18 x 4 mm blower"
   // Outside size, voltage and pressure are from the maker's page. The positions of its inlet and outlet are a guess.
-  sketch body_plan on xz(-1.85) { body = rect(18, 18, center: [-16.7, 12.8], corner: 0.6) }
+  sketch body_plan on xz(-1.95) { body = rect(18, 18, center: [-16.7, 12.8], corner: 0.6) }
   body = extrude(body_plan, 4)
-  sketch inlet_plan on xz(2.15) { inlet = circle(d: 10, center: [-16.7, 12.8]) }
+  sketch inlet_plan on xz(2.05) { inlet = circle(d: 10, center: [-16.7, 12.8]) }
   inlet = cut(inlet_plan, depth: 0.8)
-  sketch hub_plan on xz(1.25) { hub = circle(d: 7, center: [-16.7, 12.8]) }
+  sketch hub_plan on xz(1.15) { hub = circle(d: 7, center: [-16.7, 12.8]) }
   hub = extrude(hub_plan, 0.6)
-  sketch outlet_plan on xy(21.8) { outlet = rect(12, 3, center: [-17.6, -0.15]) }
+  sketch outlet_plan on xy(21.8) { outlet = rect(12, 3, center: [-17.6, -0.05]) }
   outlet = cut(outlet_plan, depth: 2)
   color hub "#5d6470"
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

@@ -59,7 +59,7 @@ part "Base" {
   catch = cut(catch_plan, depth: 9)
   // Thick floor that carries the fan and keeps a thumb from bending the mounting face. The fan draws air from below
   // itself, through a round pocket that is open towards the extra air slot.
-  sketch ledge_plan on xz(2.15) { ledge = rect(23.2, 18.4, center: [-19.3, 13]) - circle(d: 13.4, center: [-16.7, 12.8]) - rect(10, 13.4, center: [-11.7, 12.8]) }
+  sketch ledge_plan on xz(2.15) { ledge = rect(23.2, 18.6, center: [-19.3, 12.9]) - circle(d: 13.4, center: [-16.7, 12.8]) - rect(10, 13.4, center: [-11.7, 12.8]) }
   fan_ledge = extrude(ledge_plan, 1.4)
   // Higher beside the fan. The fan's wires pass over it to the board.
   sketch side_plan on xz(-0.4) { side = rect(5, 16, center: [-28.4, 11.8]) }
@@ -81,6 +81,14 @@ part "Base" {
   solder_room = cut(solder_plan, depth: 2)
   sketch button_plan on xz(-1.2) { button_room = circle(d: 2.3, center: [-3.1, 18]) }
   button_room = cut(button_plan, depth: 2)
+  // Three low walls make the space below the air jet a closed duct. The light path cover is its lid. Without them, air that
+  // comes in round the plug would be sucked in here, and the jet would slow down.
+  sketch duct_plan on xz(-2.2) { duct = polygon([[-8.6, -8.6], [1.5, -8.6], [1.5, -3.8], [1, -3.8], [1, -7.7], [-7.8, -7.7], [-7.8, -3.8], [-8.6, -3.8]]) }
+  duct = extrude(duct_plan, 5.5)
+  // Roof over the shaft beside the fan. The fan may only draw air through the extra air slot and the nozzle. Without the
+  // roof it draws room air that comes in round the plug, and the jet stops.
+  sketch roof_plan on xz(0.1) { roof = rect(3, 18.8, center: [-5.9, 13]) }
+  roof = extrude(roof_plan, 0.8)
   // Opening for the 8-pin plug.
   sketch port_plan on yz(11.5) { port = rect(4.2, 13.6, center: [1.7, 10.03], corner: 0.4) }
   port = cut(port_plan, depth: 1.7)
