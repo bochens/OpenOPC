@@ -3,7 +3,7 @@
 
 #define ENOUGH 100u               /* flashes for one answer, good to about 2% */
 #define LEAST_S 2.0f              /* the fan needs about 1 s to follow */
-#define GAIN 0.8f                 /* V per m/s. The fan gives about 0.5 m/s per V */
+#define GAIN 0.8f                 /* V per m/s. The fan gives about 0.7 m/s per V */
 #define STEP_V 0.2f
 /* A flash of standard deviation s has area / height = 2.507 s, and is 4 s long
  * between the points at 1/e2 of its height. The amplifier and the short

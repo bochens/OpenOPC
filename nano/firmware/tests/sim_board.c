@@ -159,7 +159,7 @@ void sim_reset(uint64_t seed)
     sim.stray_na = 29;
     sim.supply_v = 5.02f;
     sim.fan_turns = true;
-    sim.fan_gain = 0.5f;
+    sim.fan_gain = 0.71f;
     sim.sheet_um = 21;
     sim.listening = PORT_BOTH;
     block_us = 0;
@@ -251,7 +251,7 @@ static void step_ms(void)
 
     /* air */
     bool turning = sim.fan_on && sim.fan_turns;
-    float v = turning ? sim.fan_gain * fmaxf(0, sim.fan_v - 1) : 0;
+    float v = turning ? sim.fan_gain * fmaxf(0, sim.fan_v - 0.95f) : 0;
     sim.speed += (v - sim.speed) / 300;
     sim.fan_count += turning ? 0.3f : 0;
     sim.signal.flow = fmaxf(sim.speed, 0.02f) * JET_MM2;

@@ -128,21 +128,26 @@ static void room_air(void)
 /* The flashes are the only measure of the air speed. */
 static void air(void)
 {
-    static const float gain[] = {0.36f, 0.45f, 0.7f};
+    static const float gain[] = {0.51f, 0.64f, 0.99f};
     for (int i = 0; i < 3; i++) {
         fresh(7, 200, 1.2);
         sim.fan_gain = gain[i];
         start(60);
         one_result();
-        printf("fan that gives %.0f%%: %.2f V, %.3f m/s, reported %.3f\n", (double)gain[i] * 200,
+        printf("fan that gives %.0f%%: %.2f V, %.3f m/s, reported %.3f\n", (double)gain[i] * 100 / 0.71,
                (double)sim.fan_v, (double)sim.speed, sim_value("air_speed"));
         CHECK_NEAR(sim.speed, 1.1, 0.06);
     }
     /* a blocked inlet */
-    sim.fan_gain = 0.2f;
+    sim.fan_gain = 0.28f;
     sim_run(90000);
     one_result();
     CHECK(sim_saw("is the inlet blocked"), "%s", sim_log);
+    /* large particles cross faster than the air: the fan must not follow them */
+    fresh(9, 200, 6);
+    start(60);
+    one_result();
+    CHECK(sim_saw("air speed not known yet") && sim.fan_v == FAN_START_V, "fan at %g V", (double)sim.fan_v);
     /* light 20% thicker than assumed: one reading of a flow meter corrects it */
     fresh(8, 200, 1.2);
     sim.sheet_um = 25.2f;
@@ -259,7 +264,7 @@ static void lines(void)
         sim_run(3000);
     }
     sim.supply_v = 4.3f;
-    sim.fan_gain = 0.2f;
+    sim.fan_gain = 0.28f;
     sim_run(60000);
     sim_clear();
     sim_run(100000);
