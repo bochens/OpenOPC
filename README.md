@@ -14,6 +14,30 @@ the concentration. A built-in flow meter measures that volume.
 >   independent engineer. If you order them anyway, test the laser driver
 >   with a resistor in place of the laser first.
 
+## What it looks like
+
+These are drawings from the 3D model of version 1. Nothing has been built yet.
+
+<img src="docs/images/closed.png" width="560" alt="The closed instrument: a grey box with a thin steel inlet tube on top">
+
+The box is about 18 x 12 x 9 cm. Air goes in through the steel tube on top.
+
+![Inside the instrument, seen from behind, with the main parts labelled](docs/images/inside.png)
+
+With the cover off, seen from behind. The soft air tubes and the wires are not drawn.
+
+![Cut through the optics block, seen from above, showing the light path](docs/images/light-path.png)
+
+The light path, cut level and seen from above. A lens flattens the laser beam into a
+sheet of light. When a particle crosses it, the curved mirror gathers part of the
+scattered light onto the photodiode.
+
+<img src="docs/images/air-path.png" width="700" alt="Cut through the optics block, seen from the side, showing the air path">
+
+The air path, cut upright through the jet. The laser sheet is drawn thicker than it is.
+After the first filter, the air goes through the pump and a second filter. Part of it
+returns as the clean air around the sample, and the rest goes through the flow meter.
+
 ## Version 1 targets
 
 | | Target |
