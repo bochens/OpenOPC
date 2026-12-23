@@ -1,0 +1,22 @@
+partdown 2
+part "Press frame (tool)" {
+  material "PETG" (density: 0.00127 g/mm3)
+  color "#2b2d30"
+  made by print(walls: 4, infill: 60)
+  // Its four legs press the corners of the camera board against the holder, with a dot of 1 mm sponge under each.
+  sketch ring_plan on xy(-12.4) { b = rect(2.95, 24.8, center: [16.475, 0.0]) }
+  ring = extrude(ring_plan, 24.8)
+  sketch leg0_plan on xy(9.2) { b = rect(10.35, 3.2, center: [9.925, 10.8]) }
+  leg0 = extrude(leg0_plan, 3.2)
+  sketch leg1_plan on xy(-12.4) { b = rect(10.35, 3.2, center: [9.925, 10.8]) }
+  leg1 = extrude(leg1_plan, 3.2)
+  sketch leg2_plan on xy(9.2) { b = rect(10.35, 3.2, center: [9.925, -10.8]) }
+  leg2 = extrude(leg2_plan, 3.2)
+  sketch leg3_plan on xy(-12.4) { b = rect(10.35, 3.2, center: [9.925, -10.8]) }
+  leg3 = extrude(leg3_plan, 3.2)
+  sketch open_plan on xy(9) { b = rect(3.2, 18, center: [16.5, 0.0]) }
+  open = cut(open_plan, depth: 18)
+  sketch gap_plan on xy(12.5) { b = rect(3.2, 6, center: [16.5, 0.0]) }
+  gap = cut(gap_plan, depth: 3.6)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

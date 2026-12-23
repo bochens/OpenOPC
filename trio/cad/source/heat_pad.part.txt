@@ -3,8 +3,10 @@ part "Heat pad" {
   material "Silicone rubber" (density: 0.0025 g/mm3)
   color "#8fa3b5"
   bought
-  designation "Gap filler sheet, 2.5 mm, behind the laser drivers"
-  sketch pad_plan on xy(-33) { outline = rect(13.0, 2.5600000000000023, center: [-102.0, 47.3]) }
-  pad = extrude(pad_plan, 53)
+  designation "Insulating gap filler sheet, 2.5 mm, at least 3 W/m/K, two pieces behind the laser drivers, with a gap for the pins of JP7"
+  sketch pad_plan on xy(-33.5) { outline = rect(13.0, 2.5600000000000023, center: [-102.0, 47.3]) }
+  pad = extrude(pad_plan, 40.7)
+  sketch pad_top_plan on xy(13.799999999999997) { outline = rect(13.0, 2.5600000000000023, center: [-102.0, 47.3]) }
+  pad_top = extrude(pad_top_plan, 4.200000000000003)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
