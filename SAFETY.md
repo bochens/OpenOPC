@@ -126,6 +126,9 @@ Connect a 10 ohm, 1 W resistor between pin 1 or 2 and pin 3 or 4 of J6. Leave
 pins 5 and 6 empty. Every 1.0 V across the resistor means 100 mA. Plug and unplug
 J6 only while USB is unplugged.
 
+- [ ] **Stop: no main board may drive a laser yet.** Simulated faults in revision 5
+      can leave the laser on with a cover open (see `electronics/README.md`).
+      Wait for revision 6.
 - [ ] The main board is revision 5, and R40 and R44 are empty. Revisions 1 to 3
       are unsafe, and revision 4 doesn't fit the housing.
 - [ ] With the power off, resistor R18 measures 1 kohm from end to end. If it is

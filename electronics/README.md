@@ -1,5 +1,11 @@
 # Electronics
 
+> **Do not build or order main board r5.** Breaking one part at a time in
+> simulation showed two faults that can leave the laser on with a cover open: a
+> solder bridge between pins 4 and 5 of U8, and a short across R42. A failed
+> laser transistor can also raise the laser current far above its limit.
+> Revision 6 will fix this. Do not copy the r5 laser page to another board.
+
 Two boards, drawn in KiCad 9. Both pass KiCad's rule checks. Neither has been
 built or tested.
 
