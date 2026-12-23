@@ -1,6 +1,6 @@
-"""Which laser goes in the middle, and which flashes survive for small particles?
+"""Which laser goes in the middle, and which scatter signals survive for small particles?
 
-Flash over steady noise in the best single sensor for each colour, for a clear
+Scatter over steady noise in the best single sensor for each colour, for a clear
 particle (index 1.45), 80 m/s, sheets 0.25 mm wide, 10 nW stray light of each colour
 in every sensor. Then the size error for the possible orders.
 """

@@ -1,6 +1,6 @@
 """Three light sheets on one fast air stream: smallest size, and what the third time stamp gives.
 
-Part 1: violet flash over steady noise for a wide lens or mirror around the violet crossing.
+Part 1: violet scatter over steady noise for a wide lens or mirror around the violet crossing.
 Part 2: aerodynamic size error from two and from three crossings. With two flight times, each
 particle's own air speed can be solved for together with its size.
 """
@@ -22,7 +22,7 @@ def violet(speed, watts=.12, width=.25e-3, thick=30e-6, eff=.45, stray=10e-9, lo
     air = 1.47e-5*(520/405)**4*seen*watts*2*np.pi*(1 - np.cos(np.deg2rad(46)))/4/np.pi
     rate = (stray + air)*loss/photon*eff; b = F*rate + 2*KB*300/ohm/gain**2/Q**2 + .5e-13*rate**2
     e = np.array([peak*CROSS[d]*collect*sig*np.sqrt(2*np.pi)/photon*loss*eff for d in SMALL])
-    # the flash adds its own noise to the timing, not to the decision whether anything is there
+    # the scatter signal adds its own noise to the timing, not to the decision whether anything is there
     return e/np.sqrt(b*2*np.sqrt(np.pi)*sig), e, sig
 
 
@@ -49,7 +49,7 @@ def size_error(goals, speed, stamp_ns, unsteady, hole=.2e-3, wrong_gap=0.):
     return np.array(out)
 
 
-# time stamp error (ns) of the green and red flash at 80 m/s, all sensors together, 10 nW stray light (small_particles.py)
+# time stamp error (ns) of the green and red scatter signal at 80 m/s, all sensors together, 10 nW stray light (small_particles.py)
 GR = dict(zip(SIZES, (3.5, .54, .22, .26, .2, .2)))
 
 
@@ -60,7 +60,7 @@ def stamps(speed, order):
 
 
 if __name__ == "__main__":
-    print("Violet flash over noise at", SMALL, "um")
+    print("Violet scatter over noise at", SMALL, "um")
     rows = []
     for speed in (30, 40, 50, 60, 80, 100):
         for w, th in ((.4e-3, 40e-6), (.25e-3, 30e-6)):

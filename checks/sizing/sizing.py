@@ -72,24 +72,24 @@ class Optics:
 
 # ---- noise ----------------------------------------------------------------------------------------
 class Chain:
-    """What one filter does to the noise and to a flash of height 1."""
+    """What one filter does to the noise and to a scatter signal of height 1."""
 
     def __init__(self, h, parts, sigma_t):
-        flash = np.exp(-2 * (math.pi * F * sigma_t)**2)            # a flash of height 1, divided by its area
+        flash = np.exp(-2 * (math.pi * F * sigma_t)**2)            # a scatter signal of height 1, divided by its area
         area = sigma_t * math.sqrt(2 * math.pi)
         t = np.linspace(-8, 16, 1500) * sigma_t
         out = 2 * area * np.array([np.trapezoid((h * flash * np.exp(1j * W * u)).real, F) for u in t]) + 2 * F[0] * area * abs(h[0])
         self.h, self.parts, self.kept = h, parts, out.max()
-        self.wide = (out > out.max() / 2).sum() * (t[1] - t[0]) / 2.355         # width of the filtered flash, as a sigma
+        self.wide = (out > out.max() / 2).sum() * (t[1] - t[0]) / 2.355         # width of the filtered scatter signal, as a sigma
         p = sum(parts.values()) * abs(h)**2
         self.power = p
-        self.noise = math.sqrt(np.trapezoid(p, F)) / self.kept                  # A, as a flash height
+        self.noise = math.sqrt(np.trapezoid(p, F)) / self.kept                  # A, as a scatter height
         self.share = {k: float(np.trapezoid(v * abs(h)**2, F) / np.trapezoid(p, F)) for k, v in parts.items()}
         self.ups = math.sqrt(np.trapezoid(F**2 * p, F) / np.trapezoid(p, F))    # times per second that the noise crosses zero upwards
 
 
 class Speeds:
-    """How much of a flash's height a filter keeps, and how wide it gets, for particles slower or faster than the mean."""
+    """How much of a scatter signal's height a filter keeps, and how wide it gets, for particles slower or faster than the mean."""
 
     def __init__(self, ins, sigma_t, chain):
         low, high = getattr(ins, "speed_range", (ins.speed, ins.speed))
@@ -111,7 +111,7 @@ def draw_speeds(ins, u):
 
 
 class Channel:
-    """One detector looking at one laser's flash: noise, threshold, and one filter for finding and one for measuring."""
+    """One detector looking at one laser's scatter signal: noise, threshold, and one filter for finding and one for measuring."""
 
     def __init__(self, op, c, case):
         ins, (i, j) = op.ins, op.channels[c]
@@ -139,7 +139,7 @@ class Channel:
             self.measure = Chain(h * np.prod([box(n) for n in ins.measure], axis=0), parts, self.sigma_t)
         self.find_at, self.measure_at = (Speeds(ins, self.sigma_t, x) for x in (self.find, self.measure))
         self.widths = math.sqrt(2 * math.log(min(self.find.ups, ins.sample_hz / 2) * C.FALSE_SECONDS))
-        self.trigger = max(self.widths * self.find.noise, getattr(ins, "floor_a", 0) / self.find.kept)       # A, as a flash height
+        self.trigger = max(self.widths * self.find.noise, getattr(ins, "floor_a", 0) / self.find.kept)       # A, as a scatter height
         # steady stray light uses up part of the range. Nothing left means that the detector is blind
         self.room = 1 - steady * gain / d["full_a"]
         self.full = max(self.room, 1e-9) * d["full_a"] / gain
@@ -207,7 +207,7 @@ class Run:
         self.noise = np.array([c.measure.noise for c in self.ch])
         self.full = np.array([c.full for c in self.ch])
         self.sizer = {"table": TableSizer, "fit": FitSizer}[op.ins.size_rule](op, self.ch, tables[C.TABLE])
-        # the detector that sees the smallest outdoor particle starts a count. It must see one flash per particle, so one laser
+        # the detector that sees the smallest outdoor particle starts a count. It must see one scatter signal per particle, so one laser
         can = [c for c in range(len(self.ch)) if self.ch[c].alone]
         s = [np.interp(math.log(self.ch[c].trigger), rising(np.log(tables[C.TABLE][:, c].mean(1))), C.GRID) for c in can]
         self.t = can[int(np.argmin(s))]
@@ -228,14 +228,14 @@ class Run:
         return float(np.exp(np.interp(0.5, [e[i], e[i + 1]], np.log([g[i], g[i + 1]]))))
 
     def largest(self, kind):
-        """Largest size whose flashes the electronics can still measure: 95 of 100 stay inside the range, on the one signal
+        """Largest size whose scatter signals the electronics can still measure: 95 of 100 stay inside the range, on the one signal
         that gives the size, or on at least three signals if the size comes from a fit."""
         over = np.array([np.percentile(self.tables[kind][:, c], 95, axis=1) > self.full[c] for c in range(len(self.ch))])
         bad = over[self.op.ins.size_channel] if self.op.ins.size_rule == "table" else (~over).sum(0) < 3
         return float(C.GRID[np.argmax(bad)] if bad.any() else C.GRID[-1])
 
     def heights(self, kind, sizes):
-        """Flash heights for particles of these sizes at random places in the air. [particle][channel], A."""
+        """Scatter heights for particles of these sizes at random places in the air. [particle][channel], A."""
         g = np.log(sizes / C.GRID[0]) / math.log(C.GRID[1] / C.GRID[0])
         i = np.clip(g.astype(int), 0, len(C.GRID) - 2)
         f = np.clip(g - i, 0, 1)[:, None]
@@ -244,7 +244,7 @@ class Run:
         return np.exp((1 - f) * np.log(t[i, :, at]) + f * np.log(t[i + 1, :, at]))
 
     def measured(self, clean):
-        """Heights with the steady noise and the flash's own light noise."""
+        """Heights with the steady noise and the scatter signal's own light noise."""
         shot = np.array([C.Q * c.excess / (c.sigma_t * 2 * math.sqrt(math.pi)) for c in self.ch])
         return clean + np.sqrt(self.noise**2 + shot * clean) * self.rng.standard_normal(clean.shape)
 
@@ -279,7 +279,7 @@ class Run:
         return None
 
     def air(self, groups, kind, volume, big=False):
-        """Particles through the light in the order they come, flash by flash, with overlaps. True and reported sizes.
+        """Particles through the light in the order they come, scatter signal by scatter signal, with overlaps. True and reported sizes.
 
         big: large particles also get lost on the way in and cross at another speed, where the instrument says so."""
         ins, c = self.op.ins, self.ch[self.t]
@@ -434,12 +434,12 @@ def show(o, ins):
     for name, c in o["cases"].items():
         t = c["trigger"]
         print(f"\n{name} case: {t['channel']}, stray {t['stray_nw']:.3g} nW, noise {t['noise_na']:.3g} nA (" + ", ".join(f"{k} {100 * v:.0f}%" for k, v in t["noise_from"].items())
-              + f"), threshold {t['threshold_na']:.3g} nA or {t['noise_widths']:.1f} noise widths ({t['false_count_widths']:.1f} would do), flash {t['flash_us']:.2g} us")
+              + f"), threshold {t['threshold_na']:.3g} nA or {t['noise_widths']:.1f} noise widths ({t['false_count_widths']:.1f} would do), scatter signal {t['flash_us']:.2g} us")
         if t["blinded"]:
             print("  STRAY LIGHT ALONE FILLS THE RANGE OF: " + ", ".join(t["blinded"]))
         print("  smallest size, um: " + ", ".join(f"{k} {v:.3f}" for k, v in c["smallest"].items()))
         print("  largest size, um: " + ", ".join(f"{k} {v:.1f}" for k, v in c["largest"].items()))
-        print("  flash over noise, outdoor: " + ", ".join(f"{d} um {v:.1f}" for d, v in c["flash_over_noise"]["outdoor"].items()))
+        print("  scatter over noise, outdoor: " + ", ".join(f"{d} um {v:.1f}" for d, v in c["flash_over_noise"]["outdoor"].items()))
         if "size_error" not in c:
             continue
         print("  size error %, middle (16 to 84 of 100 particles)")
@@ -471,8 +471,8 @@ def file(o, name, version, note=None):
         "title": "Smallest size, size errors and counting, same test for all four", "group": "signal", "status": "failed" if fails else "passed",
         "summary": f"Half of outdoor particles are counted at {s['expected']:.2f} um ({s['good']:.2f} in the good case, {s['bad']:.2f} in the bad case). "
                    + ("Misses the rule for: " + ", ".join(fails) + "." if fails else "Every rule is met."),
-        "what_was_done": "Calculated the flash of single particles of six kinds, added the amplifier's noise, light noise, flicker and stray light, and read sizes "
-                         "and counts back. Then ran made-up city, smoke, dust and clean air through it with overlapping flashes.",
+        "what_was_done": "Calculated the scatter signal of single particles of six kinds, added the amplifier's noise, light noise, flicker and stray light, and read sizes "
+                         "and counts back. Then ran made-up city, smoke, dust and clean air through it with overlapping scatter signals.",
         "numbers": [E.number(n[0].upper() + n[1:], round(v, 3), "", t, good) for n, v, t, good in o["verdict"]],
         "series": [{"title": "Outdoor particles counted, expected case", "x": "Size (um)", "y": "Counted (%)", "points": c["counted"], "limit": 50},
                    {"title": "Size read back, outdoor particles, expected case", "x": "True size (um)", "y": "Error of the middle result (%)",

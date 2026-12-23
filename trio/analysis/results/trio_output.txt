@@ -1,4 +1,4 @@
-Violet flash over noise at (0.08, 0.1, 0.12, 0.15, 0.2, 0.3, 0.5) um
+Violet scatter over noise at (0.08, 0.1, 0.12, 0.15, 0.2, 0.3, 0.5) um
   40 m/s, sheet 0.40 x 40 um, efficiency 0.6, stray 10 nW: [  1.1   4.1  11.5  37.6 127.1 362.8 860.1]
   40 m/s, sheet 0.40 x 40 um, efficiency 0.45, stray 10 nW: [  0.8   3.1   8.9  28.9  97.9 279.4 662.3]
   40 m/s, sheet 0.40 x 40 um, efficiency 0.45, stray 30 nW: [  0.7   2.8   7.8  25.3  85.7 244.7 580. ]

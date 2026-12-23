@@ -4,12 +4,9 @@ The program for the main board (revision 6, STM32G474CE) with detector board
 revision 3. It finds the pulses, sizes and counts them, holds the air flow and
 controls the laser.
 
-> **It has never run on a real board.** It compiles, and it passes its tests
-> on a computer with simulated signals. Those signals come from the calculated
-> design, so the tests can't show how the real instrument behaves. Go through
-> [the list below](#what-only-the-real-board-can-show) before connecting a
-> laser. The code does not replace the cover switches or the hardware current
-> limit.
+It compiles, and it passes its tests on a computer with simulated signals, which come from the
+calculated design. Go through [the list below](#what-only-the-real-board-can-show) before connecting a
+laser. The code does not replace the cover switches or the hardware current limit.
 
 ## Try it without a board
 

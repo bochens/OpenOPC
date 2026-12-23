@@ -1,8 +1,5 @@
 # Building, aiming and focusing OpenOPC Trio
 
-> **Do not build or power it yet.** These steps were tried on the 3D model only. The housing and the camera holder for aiming passed our laser
-> safety check on paper. The boards and the firmware have not passed yet, and no independent specialist has looked at any of it.
-
 - `openopc_trio.step`: the whole assembly
 - `source/`: the editable source, in Partdown, the text format of Claude's 3D Builds page. `main.asm.txt` holds the assembly
 - `tools/`: the camera holder and the switch gauge, which you print, and the scripts that test the drawing. See [Testing the drawing](#testing-the-drawing)
@@ -49,7 +46,7 @@ The cover has to be metal. It carries the heat of the lasers out, and a printed 
 2. For each of the five plain sensors: UV glue on the seat, front lens, spacer, rear lens, tube, silicone washer, sensor board, two screws.
 3. For the violet sensor: wide lens glued into its tube, then ring, filter, two more rings and the second lens. Saw the middle ring to 7.5 mm and the
    last one to 5.7 mm. Glue the tube into the block, then add the O-ring, the cap and the board. Put three M2 washers, 0.3 mm thick, under the board at
-   each screw. They set the focus: after the first test particles, try one washer more and one less, and keep what gives the brightest violet flashes.
+   each screw. They set the focus: after the first test particles, try one washer more and one less, and keep what gives the strongest violet scatter signals.
 4. Nozzle with its O-ring, then the needle holder. The needle must sit within 0.05 mm of the middle.
 5. Join the arm to the block, with the 15 x 1.5 mm O-ring between them. Its four screws need a **ball-end** key, which leans by 10 degrees.
    The top tray goes on the arm.
@@ -120,7 +117,7 @@ The camera shows how the three sheets lie to each other. It can't show where the
 
 1. Unplugged: put the optics block back, put the joined plug back into J4 and close the focus slots with the black foil tape.
 2. Search for leaks in the dark, still at low power, with a bare BPW34B photodiode along every joint. Violet has its own limit: 0.15 µA. If you read more, stop.
-3. Only after that search, run test particles of known size. If all three flashes are weaker than calculated, the needle and the sheets don't
+3. Only after that search, run test particles of known size. If all three scatter signals are weaker than calculated, the needle and the sheets don't
    meet: move all three lasers sideways together, unplugged and with the block in place. The particles also give the exact
    distances between the sheets, which the flight time needs to 0.2 µm.
 

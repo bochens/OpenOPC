@@ -24,7 +24,7 @@ flight-time size error % if each sheet is known to 0.2 um, at (0.3, 0.5, 0.7, 1.
   0.5-1.0 um (1545): full 98.71%, small 0.13%, unclear 0.58%, damaged 0.58%, lost 0.00% | wrong flight-time size (> 15%): 0.26% | typical size error 2.0%
   1.0-9.0 um (327): full 99.08%, small 0.00%, unclear 0.92%, damaged 0.00%, lost 0.00% | wrong flight-time size (> 15%): 0.00% | typical size error 0.6%
 
-#### sheets 0.05 mm apart, flashes touch
+#### sheets 0.05 mm apart, scatter signals touch
 flight-time size error % if each sheet is known to 0.2 um, at (0.3, 0.5, 0.7, 1.0, 2.0, 5.0) [93.7  4.7  2.   1.3  0.9  0.9]
 
 300 particles/cm3 above 0.12 um; 0.4 % have another within 15 us
@@ -64,23 +64,23 @@ layout	per_cm3	from_um	to_um	particles	full_pct	violet_only_pct	unclear_pct	dama
 0.20 mm apart	20000	0.3	0.5	7401	91.6	5.23	0.459	2.68	0.0135	16.9	18.6
 0.20 mm apart	20000	0.5	1	1545	98.7	0.129	0.583	0.583	0	0.259	2.04
 0.20 mm apart	20000	1	9	327	99.1	0	0.917	0	0	0	0.61
-0.05 mm apart, flashes touch	300	0.12	0.18	17422	0.511	99.4	0.00574	0	0.0746	0.453	113
-0.05 mm apart, flashes touch	300	0.18	0.3	13305	28.6	64.4	0.128	6.79	0	14.4	50.7
-0.05 mm apart, flashes touch	300	0.3	0.5	7401	57.4	16.3	0	26.3	0	10.7	14.6
-0.05 mm apart, flashes touch	300	0.5	1	1545	90.4	0.0647	0	9.51	0	0.777	2.29
-0.05 mm apart, flashes touch	300	1	9	327	100	0	0	0	0	0	0.61
-0.05 mm apart, flashes touch	3000	0.12	0.18	17422	0.551	99.4	0.00574	0	0.0804	0.494	110
-0.05 mm apart, flashes touch	3000	0.18	0.3	13305	28.9	64.2	0.21	6.64	0	14.5	50.1
-0.05 mm apart, flashes touch	3000	0.3	0.5	7401	56.7	15.9	0.0676	27.3	0	10.4	14.5
-0.05 mm apart, flashes touch	3000	0.5	1	1545	90	0.0647	0.129	9.77	0	0.647	2.37
-0.05 mm apart, flashes touch	3000	1	9	327	99.4	0	0.306	0.306	0	0	0.636
-0.05 mm apart, flashes touch	20000	0.12	0.18	17422	0.591	99.2	0.023	0	0.224	0.522	108
-0.05 mm apart, flashes touch	20000	0.18	0.3	13305	28.5	64.4	0.248	6.75	0.105	14.4	51
-0.05 mm apart, flashes touch	20000	0.3	0.5	7401	57.1	15.5	0.203	27.2	0.0135	10.7	14.8
-0.05 mm apart, flashes touch	20000	0.5	1	1545	88.9	0.129	0.453	10.6	0	0.906	2.31
-0.05 mm apart, flashes touch	20000	1	9	327	97.2	0	1.83	0.917	0	0	0.616
+0.05 mm apart, scatter signals touch	300	0.12	0.18	17422	0.511	99.4	0.00574	0	0.0746	0.453	113
+0.05 mm apart, scatter signals touch	300	0.18	0.3	13305	28.6	64.4	0.128	6.79	0	14.4	50.7
+0.05 mm apart, scatter signals touch	300	0.3	0.5	7401	57.4	16.3	0	26.3	0	10.7	14.6
+0.05 mm apart, scatter signals touch	300	0.5	1	1545	90.4	0.0647	0	9.51	0	0.777	2.29
+0.05 mm apart, scatter signals touch	300	1	9	327	100	0	0	0	0	0	0.61
+0.05 mm apart, scatter signals touch	3000	0.12	0.18	17422	0.551	99.4	0.00574	0	0.0804	0.494	110
+0.05 mm apart, scatter signals touch	3000	0.18	0.3	13305	28.9	64.2	0.21	6.64	0	14.5	50.1
+0.05 mm apart, scatter signals touch	3000	0.3	0.5	7401	56.7	15.9	0.0676	27.3	0	10.4	14.5
+0.05 mm apart, scatter signals touch	3000	0.5	1	1545	90	0.0647	0.129	9.77	0	0.647	2.37
+0.05 mm apart, scatter signals touch	3000	1	9	327	99.4	0	0.306	0.306	0	0	0.636
+0.05 mm apart, scatter signals touch	20000	0.12	0.18	17422	0.591	99.2	0.023	0	0.224	0.522	108
+0.05 mm apart, scatter signals touch	20000	0.18	0.3	13305	28.5	64.4	0.248	6.75	0.105	14.4	51
+0.05 mm apart, scatter signals touch	20000	0.3	0.5	7401	57.1	15.5	0.203	27.2	0.0135	10.7	14.8
+0.05 mm apart, scatter signals touch	20000	0.5	1	1545	88.9	0.129	0.453	10.6	0	0.906	2.31
+0.05 mm apart, scatter signals touch	20000	1	9	327	97.2	0	1.83	0.917	0	0	0.616
 
-A 1 um particle with a second one, second violet flash earlier or later by dt:
+A 1 um particle with a second one, second violet scatter signal earlier or later by dt:
 == pairing_cases
 second_um	violet_dt_us	large_flight_size_right_pct	large_flight_size_wrong_pct	second_seen_pct
 0.13	-5	95	0	100

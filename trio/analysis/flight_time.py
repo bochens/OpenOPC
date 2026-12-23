@@ -43,7 +43,7 @@ if __name__ == "__main__":
         size = 100*TIME_ERR/t/dt_dd
         dens = 100*np.hypot(TIME_ERR/t, OPTICAL_ERR*dt_dd)/dt_dr
         dn = np.sqrt(4*FLOW/(np.pi*speed))*1e3
-        print(f"\n{speed} m/s, nozzle {dn:.2f} mm, flash {40/speed:.2f} us, pressure drop {.5*RHO_AIR*speed**2/1000:.2f} kPa")
+        print(f"\n{speed} m/s, nozzle {dn:.2f} mm, scatter signal {40/speed:.2f} us, pressure drop {.5*RHO_AIR*speed**2/1000:.2f} kPa")
         print("slower than air %", *[f"{100*(1 - GAP/speed/a):6.1f}" for a in t])
         print("aero size err % ", *[f"{v:6.1f}" for v in size])
         print("density err %   ", *[f"{v:6.0f}" for v in dens])

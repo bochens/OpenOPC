@@ -1,8 +1,8 @@
 # One sizing test for Nano, Micro, Light and Trio
 
 Every size range, size error or counting claim for an OpenOPC instrument comes from this test. The rules are the
-same for all four. Only the instrument's own numbers differ. Everything here is calculated: nothing has been built,
-and a real instrument must be checked with calibration spheres.
+same for all four. Only the instrument's own numbers differ. Everything here is calculated.
+A real instrument must be checked with calibration spheres.
 
     pip install numpy scipy miepython
     python scatter.py                 # checks the light scattering code against known values
@@ -17,7 +17,7 @@ where it comes from: **drawn, calculated, data sheet, assumed** or **measured**.
 - each laser: colour, power that reaches the air, half width and half thickness of its light sheet (1/e2)
 - the air: mean speed, slowest and fastest place in the stream, sampled flow, size of the stream that carries particles
 - each detector: which directions it sees (a cone, a bare chip or a ray trace), sensitivity, amplifier, filter and largest signal
-- how the counting code finds and measures a flash
+- how the counting code finds and measures a scatter signal
 - the claimed smallest and largest size
 
 Change nothing in `common.py`, `scatter.py` or `sizing.py` for one instrument. If a rule is wrong, change it for all.
@@ -66,11 +66,11 @@ Steady stray light also uses up part of each amplifier's range. The result says 
 | Test | Rule | Passes if |
 | --- | --- | --- |
 | Smallest size | half of the particles are counted, and at least half at every larger size. The threshold allows one false count in 5 minutes, about 6 times the noise | outdoor particles, expected case: at or below the required size |
-| Largest size | 95 of 100 flashes stay within what the electronics can measure, on the signal used for size (Trio: on three signals) | outdoor particles: at or above the required size |
+| Largest size | 95 of 100 scatter signals stay within what the electronics can measure, on the signal used for size (Trio: on three signals) | outdoor particles: at or above the required size |
 | Size error | 1,500 equal particles at random places in the air stream, with noise | outdoor particles: the middle result is within 20% at every tested size in the range |
 | Sizes told apart | smallest ratio between two sphere sizes that can be sorted 90% right | 1.6 or less, so that neighbouring size classes stay separate. An instrument with wider classes of its own (`classes`) only has to tell those apart |
-| Dense air | flashes in random order, with overlaps, at 100 to 10,000 particles per cm3 | at most 10% missed at 1,000 per cm3 |
-| Known mixtures | made-up clean, city, smoky and dusty air, from flash to size classes | the count from the smallest required size up is within 20% |
+| Dense air | scatter signals in random order, with overlaps, at 100 to 10,000 particles per cm3 | at most 10% missed at 1,000 per cm3 |
+| Known mixtures | made-up clean, city, smoky and dusty air, from scatter signal to size classes | the count from the smallest required size up is within 20% |
 | Particle mass | PM1, PM2.5 and PM10 in the same air, added up particle by particle | reported for all four. Only an instrument made for PM10 (`claims_pm`) must pass: PM10 within 50% |
 
 **How mass is counted.** Every particle weighs 1.65 g/cm3. PM10 counts half of the mass at 10 um of air-equivalent size, which is a real

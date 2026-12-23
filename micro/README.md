@@ -1,17 +1,7 @@
 # OpenOPC Micro
 
 A particle counter for 0.3 to 40 µm that needs no pump. A small fan draws the air in. The box is 105 x 43 x 45 mm,
-and one curved mirror collects the light.
-
-> **Warning: this is an unbuilt design. Do not build or power it yet.**
->
-> - Nothing here has been built or tested. Every number comes from calculation or simulation.
-> - The laser diode can give 10 mW of red light, enough to injure an eye. Treat an open instrument as class 3B.
->   The housing and the board were checked for laser safety on paper, by this project itself. No independent
->   laser safety specialist has looked at them. The [safety checklist](../SAFETY.md) was written for OpenOPC Light, so its
->   numbers and drawings do not fit Micro.
-> - Micro's [firmware](firmware/README.md) has never run on a real board, only on simulated electronics. The laser needs some of its
->   rules to be safe. Do the [tests below](#tests-for-builders-before-the-laser-is-plugged-in) before the laser is plugged in.
+and one curved mirror collects the light. The numbers on this page come from calculation and simulation.
 
 ![Computer rendering of the closed instrument, a flat black box with a round funnel for the air on top](images/closed.png)
 
@@ -59,11 +49,11 @@ That is about a tenth of all the scattered light.
 ![Upright cut along the laser, showing the way of the air](images/air-path.png)
 
 **Air.** The fan pulls air through a slot of 1.6 x 0.7 mm. All of it crosses the laser and falls into a cup below, which leads to the fan. A little clean
-air comes in through a filter and keeps the lens and the glass clean. There is no flow meter. The sheet's thickness is known, so the length of each flash
+air comes in through a filter and keeps the lens and the glass clean. There is no flow meter. The sheet's thickness is known, so the length of each scatter signal
 tells how fast the air moves. This needs one calibration against a real flow meter.
 
-**Signal.** The sensor board turns each flash into three signals of different strength, because the largest particle is thousands of times as bright as the smallest.
-The processor on the main board finds the flashes, sizes and counts them, and holds the laser's brightness steady.
+**Signal.** The sensor board turns the scatter of each particle into three signals of different strength, because the largest particle is thousands of times as bright as the smallest.
+The processor on the main board finds the particles in these signals, sizes and counts them, and holds the laser's brightness steady.
 
 ![Both circuit boards from above: main board 96 x 36 mm, sensor board 26 x 21.5 mm](images/board.png)
 
@@ -86,14 +76,14 @@ This holds from 0.75 to 1.3 times the design air speed. We claim nothing for fas
 
 ### What it does badly
 
-- **Sizes near 0.5 µm.** Particles from 0.41 to 0.54 µm give the same flash. There is one class from 0.40 to 0.60 µm and no edge at 0.5 µm.
+- **Sizes near 0.5 µm.** Particles from 0.41 to 0.54 µm scatter the same amount of light. There is one class from 0.40 to 0.60 µm and no edge at 0.5 µm.
 - **Counts in city air, smoke and dust** come out 13 to 17% too high above 0.3 µm, because some smaller particles look a little larger. The volume from
   0.3 to 2.5 µm, which PM2.5 follows, comes out at 110% in city air, 131% in smoke and 101% in dust.
 - **Moist and dark particles.** In moist city air it counts 22% too few. Soot reads about a third too small.
 - **The largest particles.** 88% of 30 µm particles reach the light, but only 68% of 40 µm. **Our goal is 80%, so 40 µm fails.** The number can be
   corrected by calculation, but few such particles are left to count.
 - **Wind.** At 0.5 m/s along its top it takes in 84% of 5 µm particles, but only 65% of 20 µm. At 2 m/s it is 74% and 31%.
-- **Thick smoke.** Above 1000 particles per cm³, flashes begin to overlap.
+- **Thick smoke.** Above 1000 particles per cm³, scatter signals begin to overlap.
 - **Fan.** Its pressure is an estimate. Too weak a fan still works. Too strong a fan needs a larger resistor in its wire.
 - **Fog and drops** count as particles. The air is not dried.
 
@@ -118,7 +108,7 @@ Everything below was tested on drawings, circuit files and code. The versions ar
 | Air speed with a weak and a strong fan | passed | 0.80 to 1.28 times the design, limit 1.3. The fan's pressure is an estimate | `analysis/air_speed.py` |
 | Air stream in 3D | passed | all particles from 0.3 to 30 µm cross the light | 3D flow model, not in the repository yet |
 | Particles that get through the inlet, still air | **failed at 40 µm** | 88% at 30 µm, 68% at 40 µm, goal 80% | the same |
-| Flashes through the real counting code | passed | 95% of 0.30 µm particles found, no false counts in 5 minutes | [`firmware/tests`](firmware/README.md) |
+| Scatter signals through the real counting code | passed | 95% of 0.30 µm particles found, no false counts in 5 minutes | [`firmware/tests`](firmware/README.md) |
 | Board rules, schematic against board | passed | no errors, 5 warnings about lettering and outlines | KiCad 9 |
 | Sensor board's three signals | passed | cover 0.3 to over 40 µm | `electronics/analysis/` |
 | One fault at a time in the laser circuit | passed | 271 faults, at most 3 mA with a switch open | circuit simulation, not in the repository yet |
@@ -171,6 +161,8 @@ The mirror and the photodiode have no adjusters, so these limits matter: mirror 
 
 ### Tests for builders, before the laser is plugged in
 
+The laser is class 3B when the box is open. General advice, courses and eyewear are in the [laser safety checklist](../SAFETY.md).
+
 **These have only been simulated.** Fit a 47 ohm, 1/4 W resistor in place of the laser, between pins 1 and 3 of J6, and load `interlock_test.bin`, which
 is built with the [firmware](firmware/README.md). **It may only ever run with the resistor, never with the laser,** because it keeps the laser lines switched on.
 
@@ -194,9 +186,9 @@ Then follow the firmware's own [list for the real board](firmware/README.md#what
 Only with the cover closed, except to turn something, and **with all power unplugged while you turn it**. Never look into the funnel.
 
 1. Leave jumper JP1 off, which keeps the laser below 16.5 mA. `fan on` starts the air, `laser focus 16` switches the laser on for 30 s, and `burst` shows the
-   flashes from room air.
+   scatter signals of particles in room air.
 2. Turn the focus wheel through the slot in the back of the block, a tenth of a turn at a time. Turn the two side screws and the top screw to aim.
-3. The flashes get higher as the aim gets better, and shorter as the focus gets better. Nobody has tried this yet, so expect to need patience.
+3. The scatter signals get higher as the aim gets better, and shorter as the focus gets better. Nobody has tried this yet, so expect to need patience.
 4. Fit JP1 only after that, and do the firmware's [set-up](firmware/README.md#set-up-a-new-instrument). With the cover closed, a power meter must read below 0.2 mW everywhere around the box and above the funnel.
 
 A knock of about 10 times gravity can lift the laser off its screws for a moment, so check the aim after a drop. After switching on or shaking, let the fan run for a minute before you

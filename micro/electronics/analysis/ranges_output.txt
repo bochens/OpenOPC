@@ -1,4 +1,4 @@
-First amplifier: phase margin 87 degrees, height kept for a 10 us flash 88%
+First amplifier: phase margin 87 degrees, height kept for a 10 us scatter signal 88%
 Noise: amplifier, its resistor and stray light 0.10 nA, sense resistor through the photodiode 0.02 nA
 
 signal   noise nA   full scale uA   5-sigma size um   largest size um (PSL)

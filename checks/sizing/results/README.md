@@ -21,7 +21,7 @@ largest size error is 19%, and 20% with the mirror 0.3 mm nearer to the air. The
 | Largest size error, other particles (not a rule) | +61% (calibration spheres, 0.5 um) | +27% (calibration spheres, 2.5 um) | -17% (mineral dust, 5.0 um) | -22% (mineral dust, 10.0 um) |
 | City air of moist particles: count from the smallest required size up | -20% | -22% | -11% | -15% |
 | City air of sulfate-like particles: count from the smallest required size up | +10% | +8% | +3% | -3% |
-| Flash over noise at 0.3 um, outdoor | 5 | 10 | 71 | 298 |
+| Scatter over noise at 0.3 um, outdoor | 5 | 10 | 71 | 298 |
 | Stray light in the expected case, nW | 50 | 8 | 58 | 169 |
 | Stray light traced in the drawn parts, nW | 50 | 3.8 | 0.15 | 0.8 / 41 |
 | Assumed inputs | 2 | 2 | 1 | 1 |

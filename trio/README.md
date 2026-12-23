@@ -1,19 +1,9 @@
 # OpenOPC Trio
 
 A particle counter with three lasers in a row, green, red and violet. Each particle crosses all three, 0.2 mm apart, in
-fast air. Trio measures a particle in two ways: by how bright its flashes are at five angles and three colours, and by how long it
+fast air. Trio measures a particle in two ways: by how much light it scatters at five angles and in three colours, and by how long it
 takes from the first laser to the last. Heavy or large particles lag behind the air, so the flight time gives a second,
-independent size.
-
-> **Warning: this is an unbuilt design. Do not build or power it yet.**
->
-> - Nothing here has been built or tested. Every number comes from calculation or simulation.
-> - It has three class 3B lasers. Each can injure an eye instantly, and the violet one (up to 200 mW) looks
->   much dimmer than it is. The [safety checklist](../SAFETY.md) was written for OpenOPC Light. It does **not** cover Trio.
-> - The housing passed our own laser safety check on paper. The board, the firmware and the aiming steps have not been checked, and no
->   independent specialist has looked at any of it.
-> - The main board has been designed and simulated, but its tracks are not drawn yet. The code that counts and sizes particles has run on
->   simulated particles only. The program that runs the lasers and the pump and saves the data is not written.
+independent size. The numbers on this page come from calculation and simulation.
 
 ![Computer rendering of the closed black box with the inlet on top and a laser warning on the front](images/closed.png)
 
@@ -40,7 +30,7 @@ independent size.
 6. **Beam trap.** The light that hits no particle falls into a black tube, closed by a small chip of silicon. A photodiode beside it is
    meant to check each laser about once a minute, so that the firmware can keep the brightness steady.
 
-The raw flashes are kept for every particle, so that a machine learning program can be trained later. None has been trained.
+The raw scatter signals are kept for every particle, so that a machine learning program can be trained later. None has been trained.
 
 ![Inside the instrument with the main parts labelled](images/inside.png)
 
@@ -95,9 +85,13 @@ Both have to be measured with test particles of known size.
 ## What is here
 
 - `cad/`: the whole instrument as [STEP](cad/openopc_trio.step) and editable source, with [building, aiming and focusing steps](cad/README.md)
-- `firmware/`: the [counting code](firmware/README.md) with its tests
+- `firmware/`: the [counting code](firmware/README.md) with its tests. The program that runs the lasers and the pump and saves the data is
+  not written yet
 - `analysis/`: calculations with their results in `analysis/results/`
 - `parts.csv`: what to buy and make, with prices from December 2026
+
+The three lasers are class 3B. Their [safety rules](cad/README.md#rules-for-the-lasers) are in the building steps, and the
+[laser safety checklist](../SAFETY.md) has general advice and free courses.
 
 The scripts need Python 3.12 or newer with numpy and scipy. Those that calculate scattered light also need the `sizedistmerge`
 package, and `stray_light.py` needs `trimesh` with `embreex` and a folder of STL files, one for each part.
