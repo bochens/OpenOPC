@@ -55,6 +55,9 @@ def chip(scene, p, d, sensor, centre, normal, mirror=None, radius=20.0, good=11.
     o = np.tile(p, (len(d), 1)).astype(float)
     name, _ = first(scene, o, d)
     how = np.where((name == sensor) & on_chip(o, d, centre, normal), 1, 0)
+    lost = [n for n in (sensor, mirror) if n and n not in scene.names]
+    if lost:
+        raise SystemExit(f"Not in this drawing: {', '.join(lost)}. The sizing input is for another version of the instrument.")
     if mirror:
         v = scene.home[mirror][0]                      # the drawn mirror: its front in the middle faces the air
         n = np.asarray(normal, float)
@@ -106,7 +109,7 @@ def trio(ins, scene):
 
 
 # parts left out: drawn light, and for Trio everything behind the lenses
-LEAVE = {"nano": ("Laser light",), "micro": (), "trio": ("beam_",)}
+LEAVE = {"nano": ("Laser light",), "micro": (), "trio": ("beam_", "Green light", "Red light", "Violet light")}
 
 
 def light(path):
