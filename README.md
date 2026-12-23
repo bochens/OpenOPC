@@ -9,7 +9,7 @@ the concentration. A built-in flow meter measures that volume.
 >
 > - Nothing here has been built or tested. Every performance number is calculated.
 > - It uses a 100 mW class 3B laser, which can injure an eye instantly. No
->   qualified laser safety person has checked the design.
+>   independent laser safety specialist has checked the design.
 > - The boards have been checked only on paper and in simulation, not by an
 >   independent engineer. If you order them anyway, test the laser driver
 >   with a resistor in place of the laser first.
@@ -73,8 +73,9 @@ python analysis/instrument_model.py   # about 1 minute
 ## Safety
 
 The planned laser is a 100 mW class 3B part. It can injure an eye instantly.
-Read the warning at the top. A qualified laser safety person has to approve the
-setup before the laser is first switched on.
+Read the warning at the top, then work through the
+[laser safety checklist](SAFETY.md) before you connect the laser. It also lists
+free laser safety courses.
 
 ## Licence
 

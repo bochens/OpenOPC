@@ -16,7 +16,7 @@ list, part positions, factory files (`-gerbers.zip`) and a 3D model. The 3D
 models have no bodies for the JST PH and USB-C connectors.
 
 **The laser circuit was checked only from drawings and simulation. No independent
-qualified person has checked it. The laser is class 3B and can injure an eye
+laser safety specialist has checked it. The laser is class 3B and can injure an eye
 instantly.**
 
 ## Before building

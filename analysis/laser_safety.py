@@ -1,8 +1,8 @@
 """Rough laser hazard numbers for OpenOPC version 1. Standard library only.
 
-Calculated, not measured. They support a safety review, they don't replace one.
+Calculated, not measured. They support the checklist in SAFETY.md.
 The exposure limits are the commonly published ones for a visible, continuous
-beam. A qualified person must confirm them against the current standard.
+beam. They have not been checked against the current standard.
 """
 import math
 
