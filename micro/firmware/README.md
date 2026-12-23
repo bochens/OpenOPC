@@ -7,8 +7,7 @@ steady, and writes results to a memory card, to the host's serial lines and to U
 > emulated processor. The [list of checks for the real board](#what-only-the-real-board-can-show) comes before the laser is
 > plugged in. Treat an open instrument as a class 3B laser.
 
-It is written for Micro's newer design with one curved mirror, a 10 mW laser and a sensor board with three signals. If the drawings in
-`../cad` still show two lenses, they are of the older design, and this program does not fit its board.
+It is written for Micro's newer design with one curved mirror, a 10 mW laser and a sensor board with three signals.
 
 The code that finds, sizes and reports flashes is shared with [OpenOPC Light](../../firmware/). This folder holds what is
 different: the laser, the third signal, the air speed, the memory card, the size table, the commands and the pins.

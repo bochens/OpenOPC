@@ -1,8 +1,0 @@
-partdown 2
-part "Main board sockets" {
-  color "#ece7da"
-  bought
-  // Places from the routed board's file. The 2.0 mm sockets are drawn from the maker's drawing.
-  body = import("board_main_sockets.step")
-  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-}

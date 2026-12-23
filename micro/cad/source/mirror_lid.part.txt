@@ -1,0 +1,17 @@
+partdown 2
+part "Mirror lid" {
+  material "PETG"
+  color "#3b3d41"
+  made by print(walls: 4, infill: 100)
+  // Presses the mirror gently onto its ring through a foam ring. Two screws hold it.
+  sketch plate_plan on xz(21.7) { plate = circle(d: 29.6) + rect(40.4, 7, corner: 1.5) }
+  plate = extrude(plate_plan, 2.3)
+  sketch ring_plan on xz(19.6) { ring = circle(d: 24.8) - circle(d: 19) }
+  ring = extrude(ring_plan, 2.6)
+  frame back = place(origin: [0, -24, 0], z: [0, -1, 0], x: [1, 0, 0])
+  holes = hole(back, at: [[-16.8, 0], [16.8, 0]], d: 2.8, depth: 3)
+  sketch sinks_plan on back { sinks = repeat(circle(d: 5.4), at: [[-16.8, 0], [16.8, 0]]) }
+  sinks = cut(sinks_plan, depth: 1)
+  frame heads = axis(holes, at: sinks.floor)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

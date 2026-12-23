@@ -1,14 +1,12 @@
 partdown 2
-part "Laser module, 658 nm" {
+part "Laser holder with diode and lens" {
   material "360 brass"
   color "#cfae5b"
   bought
-  // rough: 12 x 30 holder with a lens on an M9 x 0.5 thread. The lens can stand out of the front by a few mm.
-  param length: length = 30 in 25..60 "Length"
+  designation "12 x 30 mm holder with G-2 glass lens, ROHM RLD65NZN5 diode"
+  // rough: sizes of the holder's inside are not listed anywhere. Its lens turns on an M9 x 0.5 thread and stands 2 mm out.
   // The origin is the front face, light leaves toward +X.
-  sketch body_half on xy { half = polygon([[0, 0.8], [-1.5, 3], [-1.5, 4.4], [0, 4.4], [0, 5.5], [-0.5, 6], [-length, 6], [-length, 0], [-6, 0], [-6, 0.8]]) }
+  sketch body_half on xy { half = polygon([[0, 0.8], [2, 3], [2, 4.4], [0, 4.4], [0, 5.5], [-0.5, 6], [-30, 6], [-30, 4], [-14, 4], [-14, 0], [-5, 0], [-5, 0.8]]) }
   body = revolve(body_half, axis: x)
-  sketch pins_plan on yz(-length) { pins = repeat(circle(d: 0.9), at: ring(center: [0, 0], d: 3, count: 3)) }
-  pins = extrude(pins_plan, 5, down: true)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

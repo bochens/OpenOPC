@@ -1,0 +1,35 @@
+partdown 2
+part "Fan cable" {
+  bought
+  mass 2.2 g
+  color "#3a3d42"
+  designation "the fan's own wires with an 18 ohm 3 W resistor (Vishay PR03000201809JAC00) and a 0.125 A fuse (Littelfuse 0251.125MXL) in the plus wire, JST GH 2-way plug"
+  // rough: the fan comes with its two wires. Where they leave its case is not on the page I could read.
+  // The plus wire runs under the board to a pocket next to the blower and back. The resistor stands in that pocket, walled off from the laser.
+  wire_0 = tube(along: spline([[-61.10, -13.30, 12.40], [-60.90, -12.50, 12.05], [-58.00, -12.30, 12.00], [-50.00, -12.30, 12.00], [-42.00, -12.40, 12.10], [-37.50, -12.80, 12.60], [-34.00, -13.60, 13.00]]), d: 0.8)
+  // Two layers of heat shrink tube, at least 5 mm past every solder joint.
+  tube_0 = tube(along: spline([[-34.00, -13.60, 13.00], [-31.30, -15.20, 13.00], [-29.60, -17.60, 11.80], [-28.90, -19.60, 9.40], [-28.90, -20.30, 6.50]]), d: 2.2)
+  // The resistor slows the fan, so that the air doesn't cross the light too fast. Body 16.7 x 5.2 at most, drawn with its tube.
+  sketch resistor_plan on xy(-10.5) { body = circle(d: 6.5, center: [-28.9, -20.3]) }
+  resistor = extrude(resistor_plan, 17)
+  color resistor "#2a2b2e"
+  tube_1 = tube(along: spline([[-28.90, -20.30, -10.50], [-28.60, -20.30, -12.10], [-26.00, -20.30, -13.30], [-23.60, -20.30, -12.10], [-22.90, -20.30, -9.00]]), d: 2.2)
+  // The fuse, 7.1 x 2.8 at most, drawn with its tube.
+  sketch fuse_plan on xy(-9) { body = circle(d: 3.4, center: [-22.9, -20.3]) }
+  fuse = extrude(fuse_plan, 8)
+  color fuse "#2a2b2e"
+  tube_2 = tube(along: spline([[-22.90, -20.30, -1.00], [-22.90, -19.90, 2.00], [-22.90, -18.00, 5.00], [-23.10, -15.60, 7.60]]), d: 2.2)
+  wire_2 = tube(along: spline([[-23.10, -15.60, 7.60], [-23.80, -13.60, 10.00], [-26.00, -12.20, 12.20], [-30.00, -11.90, 13.50], [-38.00, -11.90, 13.60], [-50.00, -12.10, 13.50], [-57.50, -12.40, 13.50], [-59.60, -13.30, 14.10], [-60.10, -14.80, 15.60], [-60.20, -16.10, 17.20], [-61.30, -16.60, 18.50], [-63.00, -17.30, 18.90], [-62.60, -18.18, 19.00], [-61.00, -18.18, 19.00], [-59.10, -18.18, 19.00]]), d: 0.8)
+  wire_1 = tube(along: spline([[-60.10, -13.30, 12.40], [-60.50, -13.55, 13.80], [-61.10, -14.70, 15.60], [-61.15, -15.70, 17.20], [-62.60, -16.20, 18.90], [-64.10, -18.20, 19.10], [-63.00, -19.43, 19.00], [-61.00, -19.43, 19.00], [-59.10, -19.43, 19.00]]), d: 0.8)
+  // The fan cable's own cable tie. It is not shared with the laser cable.
+  sketch tie_plan on yz(-62.3) { ring = rect(3.7, 2.4, center: [-18.8, 19.0]) }
+  tie = extrude(tie_plan, 2.4)
+  sketch head_plan on yz(-62.8) { head = rect(3.4, 3.2, center: [-18.8, 21.6]) }
+  tie_head = extrude(head_plan, 3.4)
+  color tie "#d9d6cc"
+  color tie_head "#d9d6cc"
+  sketch plug_0_plan on xy(17.4) { body = rect(1.88, 3.80, center: [-58.16, -18.80]) }
+  plug_0 = extrude(plug_0_plan, 3.3)
+  color plug_0 "#ece7da"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

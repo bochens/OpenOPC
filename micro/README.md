@@ -1,157 +1,218 @@
 # OpenOPC Micro
 
-A pump-free particle counter with a wide size range. A small fan pulls air through a
-laser sheet, and two inexpensive lenses gather the flashes. It is meant to count from
-about 0.3 µm up to coarse dust, in a box a little over half the volume of OpenOPC Light.
+A particle counter for 0.3 to 40 µm that needs no pump. A small fan draws the air in. The box is 105 x 43 x 45 mm,
+and one curved mirror collects the light.
 
 > **Warning: this is an unbuilt design. Do not build or power it yet.**
 >
-> - Nothing here has been built or tested. Every performance number is calculated.
-> - It uses the same 100 mW class 3B laser as OpenOPC Light, which can injure an eye
->   instantly. The [safety checklist](../SAFETY.md) was written for Light. It does not
->   cover this housing yet.
-> - It failed its laser safety check. If something white falls into the beam, about 1 mW of
->   laser light could come up the air slot. That is more than an eye can safely take.
-> - The housing doesn't go together as drawn. A check of the 3D model found that one screw
->   runs into the optics block where there is no hole, and that the blower, the main board
->   and the cover each cut into the base. A smaller design is being drawn to replace this one.
-> - The detector board it needs has not been designed. The main board in the model is
->   Light's, shown to check that it fits. It would need changes.
+> - Nothing here has been built or tested. Every number comes from calculation or simulation.
+> - The laser diode can give 10 mW of red light, enough to injure an eye. Treat an open instrument as class 3B.
+>   The housing and the board were checked for laser safety on paper, by this project itself. No independent
+>   laser safety specialist has looked at them. The [safety checklist](../SAFETY.md) was written for OpenOPC Light, so its
+>   numbers and drawings do not fit Micro.
+> - Micro's [firmware](firmware/README.md) has never run on a real board, only on simulated electronics. The laser needs some of its
+>   rules to be safe. Do the [tests below](#tests-for-builders-before-the-laser-is-plugged-in) before the laser is plugged in.
 
-![Computer rendering of the closed black box, with mounting ears, an air outlet and a host socket at the front, and the air inlet on top](images/closed.png)
+![Computer rendering of the closed instrument, a flat black box with a round funnel for the air on top](images/closed.png)
 
-## Building it into other equipment
+## Fitting it into your equipment
 
 | | |
 | --- | --- |
-| Size | 99 x 114 x 68 mm. 138 mm long with the ears, 81 mm tall with the inlet |
-| Mounting | flat base, four slotted ears for M4 screws, hole centres 73 x 126 mm, reached from above |
-| Air in | 14 mm round stem on top. It passes through a 16 mm hole in a panel up to 5 mm thick, and a soft collar seals against the panel from below. Mount it with the inlet pointing up |
-| Air out | stub at the front for soft hose with a 10 mm bore. Lead it out of the enclosure, or the same air may be drawn in again |
-| Power and data | locking 6-way JST GH socket at the front: 5 V, ground, serial out, serial in, trigger out, ground |
-| USB-C | on the right side, for setting up and updates |
+| Air in | the funnel on top. Leave the space above it open |
+| Air out | the left end, beside the plugs. In the open, less than 1% of it comes back to the inlet |
+| Sample | 2.7 cm³/s by design. With the real fan 2.1 to 3.3 cm³/s, by an estimate of its pressure |
+| Mounting | three M3 threaded inserts in the bottom. Use screws that go in 5 mm at most |
+| Supply | 4.75 to 5.25 V, about 0.2 A, up to 0.33 A while the memory card writes. From USB-C or the host plug |
+| Air around it | up to 44 °C, or 34 °C in the worst case. The laser must stay below 60 °C |
+| Records without a computer | on a micro-SD card. The slot is inside, under the cover. There is no clock battery, so times are seconds since power-up until a computer sends the time |
 
-If the counter hangs under a panel, the panel hides its warnings. Put this on your panel beside the inlet:
-**"Laser below. Put nothing in this slot and do not look into it."**
+Keep it upright and out of strong wind. Put no filter or mesh over the funnel, and keep the label **"LASER BELOW"** readable.
+Unplug USB and the host plug before you clean the funnel or open the box.
 
-The fan has little pressure to spare, about 70 Pa beyond what the slot needs at best. Use short, wide hose
-on the outlet, and don't connect the inlet to a pressurised line.
+### Host plug
 
-The host socket is wired to the EXPANSION header of the main board. Power fed in there
-skips the board's fuse, and the firmware talks only over
-USB so far. Until both are changed, power the instrument by USB only, and never by USB and the
-host socket together.
+JST GH, 6 pins, 1.25 mm apart, with a lock. The cable side is GHR-06V-S.
+
+| Pin | Name | What it does |
+| --- | --- | --- |
+| 1 | 5V | supply |
+| 2 | GND | ground |
+| 3 | TX | serial data out, 3.3 V, 115200 baud |
+| 4 | RX | serial data in, 3.3 V |
+| 5 | TRIG OUT | a 3.3 V pulse of 10 ms at the end of each result |
+| 6 | GND | ground |
+
+This is not the same plug as on [OpenOPC Nano](../nano/README.md#plug).
 
 ## How it works
 
-![Cut seen from above, showing the laser, fold mirror, lenses and photodiode row](images/light-path.png)
+![The instrument with its cover off, seen from behind, with the main parts labelled](images/inside.png)
 
-1. A lens flattens the laser beam into a thin sheet. A small mirror turns it by 90 degrees,
-   which keeps the box short.
-2. Air falls through a straight slot, 5 x 0.8 mm, and crosses the sheet at about 4 m/s.
-   All of the sampled air passes through the light.
-3. Two lenses look at the crossing point from 55 degrees off the laser's forward direction.
-   Particles scatter more light forwards than sideways. Compared with looking from
-   90 degrees, this gives about twice the signal at 0.3 µm and three times at 1 µm. The
-   signal also rises more evenly with size, so fewer sizes are confused with each other.
-4. The flash lands on a row of small photodiodes instead of a single one. A small particle
-   is counted only if the middle photodiode is the brightest, so only particles from the
-   evenly lit middle of the sheet count. A second, less sensitive reading of the whole row
-   catches every large particle that crosses the slot.
+![Cut along the laser, seen from above: laser, cylinder lens, air stream, curved mirror and photodiode](images/light-path.png)
 
-![Cut seen from the side, showing the air slot, dust cup and fan](images/air-path.png)
+**Light.** A red 10 mW laser runs at 8.5 mW. A cylinder lens squeezes its beam into a flat sheet, 2.6 mm wide and 0.03 mm thick where it meets the air.
+The sheet ends on black glass. Behind the glass is a metal plate, in case the glass is missing. A particle in the sheet
+scatters light to all sides. One curved mirror, 25 mm wide, sits 18 mm away and sends what it catches onto a photodiode on the opposite side.
+That is about a tenth of all the scattered light.
 
-Large particles fly straight on into a dust cup while the air turns aside to the fan.
-The fan blows into the box, and the surplus leaves through the outlet. It also draws filtered air in around the jet, which should help keep the lenses clean.
+![Upright cut along the laser, showing the way of the air](images/air-path.png)
 
-### Counting without a flow meter
+**Air.** The fan pulls air through a slot of 1.6 x 0.7 mm. All of it crosses the laser and falls into a cup below, which leads to the fan. A little clean
+air comes in through a filter and keeps the lens and the glass clean. There is no flow meter. The sheet's thickness is known, so the length of each flash
+tells how fast the air moves. This needs one calibration against a real flow meter.
 
-Fans slow down when a filter clogs or the wind blows. The counter gets around this by adding
-up how long particles spend in the light:
+**Signal.** The sensor board turns each flash into three signals of different strength, because the largest particle is thousands of times as bright as the smallest.
+The processor on the main board finds the flashes, sizes and counts them, and holds the laser's brightness steady.
 
-    concentration = total time particles spend in the light / (running time x lit volume)
+![Both circuit boards from above: main board 96 x 36 mm, sensor board 26 x 21.5 mm](images/board.png)
 
-If the air moves at half the speed, half as many particles arrive, but each stays twice as
-long, so the answer stays the same. In the simulation, a true 104 particles/cm³ was read as
-106 at 2, 4 and 6 m/s.
+## What it should measure
 
-## Setting up the light
+The sizes come from the [size test](../checks/sizing/) that every OpenOPC design uses. Micro's input is
+[`checks/sizing/instruments/micro.py`](../checks/sizing/instruments/micro.py), and the full answer is in
+[`checks/sizing/results/micro.txt`](../checks/sizing/results/micro.txt). Micro passes all six of its rules.
 
-Two things need adjusting: how sharp the light sheet is, and where the fold mirror sends it.
-Both are reached with the cover off, and only while **both cables are unplugged**.
-
-1. A small camera with a dark filter takes the place of the detector board and looks at the
-   crossing point through the two lenses. Its holder has not been drawn yet.
-2. Close the cover, plug in, and take a picture with the laser at its low setting.
-3. Unplug, then lift the cover. For focus, put a 1.5 mm hex key through the slot in the top of
-   the optics block and turn the wheel on the laser's lens. For aim, turn the three screws on the
-   mirror cell. One turn of a top screw moves the light by about 1.7 mm to the side, and one turn of the bottom screw by about 0.6 mm up or
-   down, so small parts of a turn are enough.
-4. Take the key out, check that the black pad is on its post inside the cover, close it, and
-   repeat from step 2.
-
-Keep the gap under the mirror cell between 0.3 and 0.9 mm all round. Wider than that, the
-sponge ring no longer closes it. Turn the focus wheel at most one full turn each way from where
-it started, because it has only 1.2 mm of room before the lens tube.
-
-Whatever holds the camera must close the lens bore as tightly as the detector board does.
-
-## What is meant to keep the light in
-
-- Three switches in series cut the laser: two for the cover and one for the beam trap.
-- A photodiode beside the beam trap watches the light arriving there. If the fold mirror or
-  its cell is missing, the trap goes dark and the laser must switch off
-  within 0.1 s and stay off until someone sends a new command. The program for this has not been written.
-  Glue the photodiode in and cover it with 1 mm of black silicone, 3 mm past its edges, before
-  the laser is ever used, because real light comes up its hole.
-- If the mirror is missing, the beam meets a metal disc behind it. If the whole cell
-  is missing, it meets a metal plate inside the cover. Another metal plate sits behind the beam trap.
-- The cover overlaps the base by 6 mm, and by 4.3 mm at the host socket and air outlet.
-- The slot in the inlet is narrow and deep, but from the crossing point it looks straight up and
-  out. Put nothing in it, and never look down it while the counter has power.
-
-## Calculated performance
-
-| | Value |
+| | |
 | --- | --- |
-| Smallest particle | about 0.3 µm, or 0.36 µm if the laser flickers by 0.2% |
-| Largest particle the light can measure | about 40 µm |
-| Largest particle drawn in properly, still air | about 33 µm for water-like particles, 20 µm for mineral dust |
-| Air through the light | 0.96 L/min for large particles, 0.28 L/min for small ones |
-| Smoke, 1000 particles/cm³ above 0.3 µm | 5 to 7% of particles missed, within about 2% after correction |
-| Smoke, 4000 particles/cm³ | about 20% missed, within about 8% after correction |
-| 10 µm particles in wind | about half drawn in at 2 m/s, almost none at 4 m/s |
-| Parts for the first one, without boards | about $395 |
+| Size range | 0.3 to 40 µm |
+| Smallest size, half of the particles counted | 0.26 µm for ordinary outdoor particles, 0.27 µm with ten times more stray light |
+| Size error | up to 19% with light traced through the drawing. Our limit is 20%, so there is no margin |
+| Two sizes told apart | if one is 1.51 times the other (limit 1.6) |
+| Overlap | 4% of the particles missed at 1000 per cm³, 13% at 3000 per cm³ |
+| Size classes | 23, with lower edges from 0.30, 0.35, 0.40, 0.60 and 0.72 µm upwards |
 
-The parts list is [parts.csv](parts.csv), with prices from December 2026. The photodiode
-row's price is a guess, because no shop price was found.
+This holds from 0.75 to 1.3 times the design air speed. We claim nothing for faster air.
 
-## Known weak points
+### What it does badly
 
-- **Wind.** The slot draws in about half of the 10 µm particles in a 2 m/s wind and almost none at
-  4 m/s. In still air this is not a problem. Outdoors, large particles will be undercounted.
-- **Thick smoke.** Flashes overlap. The program has to split them and correct for the rest,
-  as `analysis/overlap.py` does. That runs on a computer so far, not on the instrument. Overlap also
-  makes some particles look too large: about 6% of them at 1000 particles/cm³ and over
-  20% at 4000.
-- **Dark dust.** Particles that absorb light look smaller than they are: about 20% smaller at
-  10 µm and 45% at 30 µm for the lightly absorbing dust in the model.
-- **Stray light and laser flicker** decide whether 0.3 µm is reachable. The first lens
-  sits only about 1.6 mm from the beam, so measure this first.
-- **The clean air filter's resistance** is unknown, so the split between sampled and
-  clean air is unknown too.
-- **Light leaks.** The housing has openings Light does not have: the slot, the air
-  outlet, the host socket, the filter port and the mirror cell. Nobody has measured what escapes.
-- Not checked: strength, printed fits, tool access, cable routes and laser cooling. The host
-  socket's shape is approximate.
+- **Sizes near 0.5 µm.** Particles from 0.41 to 0.54 µm give the same flash. There is one class from 0.40 to 0.60 µm and no edge at 0.5 µm.
+- **Counts in city air, smoke and dust** come out 13 to 17% too high above 0.3 µm, because some smaller particles look a little larger. The volume from
+  0.3 to 2.5 µm, which PM2.5 follows, comes out at 110% in city air, 131% in smoke and 101% in dust.
+- **Moist and dark particles.** In moist city air it counts 22% too few. Soot reads about a third too small.
+- **The largest particles.** 88% of 30 µm particles reach the light, but only 68% of 40 µm. **Our goal is 80%, so 40 µm fails.** The number can be
+  corrected by calculation, but few such particles are left to count.
+- **Wind.** At 0.5 m/s along its top it takes in 84% of 5 µm particles, but only 65% of 20 µm. At 2 m/s it is 74% and 31%.
+- **Thick smoke.** Above 1000 particles per cm³, flashes begin to overlap.
+- **Fan.** Its pressure is an estimate. Too weak a fan still works. Too strong a fan needs a larger resistor in its wire.
+- **Fog and drops** count as particles. The air is not dried.
 
-## What is here
+## What has been tested, and how
 
-- `analysis/model.py`: optics, noise, counting and airflow. It needs only Python and numpy.
-  Its results are in `model_output.txt` and `pulse_height_table.csv`
-- `analysis/overlap.py`: simulated smoke, and how well overlapping flashes can be split.
-  Its results are in `overlap_output.txt`
-- `cad/openopc_micro.step`: the whole assembly, for any CAD program
-- `cad/source/`: the editable source, in Partdown, the text format of Claude's 3D Builds
-  page. To open it, also copy the `board_main_*` files from `light/cad/source/`
-- `parts.csv`: parts and prices
+Everything below was tested on drawings, circuit files and code. The versions are STEP file `10a31255a895` and main board
+`029a3492` (the first digits of each file's SHA-256). The laser safety check on paper was done on these two as well. Change either, and it has to be done again.
+
+| Test | Result | Main number | Script |
+| --- | --- | --- | --- |
+| Parts cut into each other | passed | none of 67 | [`checks/mechanical.py`](../checks/) |
+| Fit with printing errors | passed | 14 of 14 sliding fits go together at their worst | the same |
+| Taking it apart in order, key access | passed | 24 of 24 steps, 22 of 22 screws | the same |
+| Printed parts closed and thick enough | passed | 11 of 11 | the same |
+| Thumb press and a short drop | passed | 12.2 MPa, limit 12.5 (half the strength between layers) | the same |
+| Focus wheel, laser aim, cover and trap moved through their travel | passed | laser tilts 2° and needs 1.4° | `analysis/moving_parts.py` |
+| Spring, seals, switches, thin walls | passed | both cover switches open within 1.62 mm of lift, limit 1.7 | `analysis/parts_loads.py` |
+| Gaps that let room air into the air path | passed | none of 0.15 mm or more | `analysis/leaks.py` |
+| Rays through the drawn parts | passed | 97 to 99% of the light that the size test counts on | `analysis/traced_light.py` |
+| Stray light | passed | 0.4 nW, 3.8 nW with dusty glass. The size test allows 8 nW | `analysis/stray_light.py` |
+| Parts out of place | passed | 16 of 16 careful builds keep the size rules, 14 of 16 loose ones | `analysis/build_errors.py` |
+| Air speed with a weak and a strong fan | passed | 0.80 to 1.28 times the design, limit 1.3. The fan's pressure is an estimate | `analysis/air_speed.py` |
+| Air stream in 3D | passed | all particles from 0.3 to 30 µm cross the light | 3D flow model, not in the repository yet |
+| Particles that get through the inlet, still air | **failed at 40 µm** | 88% at 30 µm, 68% at 40 µm, goal 80% | the same |
+| Flashes through the real counting code | passed | 95% of 0.30 µm particles found, no false counts in 5 minutes | [`firmware/tests`](firmware/README.md) |
+| Board rules, schematic against board | passed | no errors, 5 warnings about lettering and outlines | KiCad 9 |
+| Sensor board's three signals | passed | cover 0.3 to over 40 µm | `electronics/analysis/` |
+| One fault at a time in the laser circuit | passed | 271 faults, at most 3 mA with a switch open | circuit simulation, not in the repository yet |
+| Two faults at once | see below | 60 of 19,295 pairs leave the laser on | the same |
+| Laser light that leaves the closed box | passed | about 0.08 mW at most up the slot, with something white in the beam. Limit 0.2 mW | separate ray trace, not in the repository yet |
+| Heat | passed | laser 16 °C above the room, 26 °C at worst | `analysis/laser_heat.py` |
+
+Two faults at once can leave the laser on with the cover open, and so can a damaged cable that joins a supply wire to a switch line. The tests for builders
+look for hidden faults one at a time.
+
+**Only real hardware can show:** the fan's pressure and the shape of its outlet, which laser pin is joined to its case, how far the laser's lens stands
+out of its holder, how the bent pins of the trap switch sit, how black the prints are, and the real stray light and laser flicker. Measure the first four before you
+print the block and the base.
+
+## Building it
+
+These steps were tried only in the 3D model. Read them all before you start.
+
+**Print** the parts in `cad/print/`. They already lie the right way up. Names that end in `_resin` are for black resin, the others for black PETG. Hold a bright
+torch behind each part in a dark room. No light may come through.
+
+**Fan cable.** A fuse (0.125 A) and a resistor (18 ohm, 3 W, fusible) go into the fan's plus wire, first the plug, then the fuse, then the resistor.
+Both lie in the pocket under the main board, beside the fan.
+
+- Leave no sharp solder ends. Put two layers of heat shrink over the fuse, the resistor and both ends, at least 5 mm past each joint.
+- Give the cable its own tie right behind the fan plug. Don't share the laser cable's tie or sleeve.
+- If the fuse has blown, find out why before you fit a new one. Never bridge it.
+
+**Laser cable.** Put its four wires in a sleeve of their own. Leave the diode's own monitor pin unconnected, and insulate it.
+
+**Main board.** Trim the pins of the cover switches J5 and J10 under the board to 1.5 mm or less, cover them with neutral silicone, and let it set.
+R40 and R44 must stay empty.
+
+1. Press the threaded inserts into the base.
+2. Slide the **cylinder lens** into the block from the laser's end. Glue it in all the way round, because the glue also seals the air path.
+3. Put in the **spring** and its cap. Push in the laser with its sleeve and focus wheel, and fit the three nylon screws.
+4. Put the **filter** under its cap. Glue in the laser monitor photodiode and cover it with black silicone.
+5. Glue the metal plate and the **black glass** into the beam trap. Then push the trap in until its cap lies fully against the block, so that no paper fits between, and glue it.
+6. Lay the **curved mirror** on its ring, then the foam ring and the lid with two screws.
+7. Screw on the **inlet slot**, then the **sensor board** with its gasket.
+8. Push the **cup with its duct** into the block from below and close the seam with silicone. Fit the fan with its two seals.
+9. Set the block on the base, with three screws from below.
+10. Plug in the sensor and monitor cables, then lower the **main board**. The fan and laser cables pass through its notches. Round the notch edges with fine sandpaper first, and put a blob of
+    silicone on both sides of each notch afterwards.
+11. With the power off, pull gently on every cable. Nothing may be able to touch the laser plug.
+12. Glue the metal plate and the rubber switch pads into the cover.
+
+The mirror and the photodiode have no adjusters, so these limits matter: mirror ring within 0.12 mm sideways and 0.15 mm in height, photodiode within 0.25 mm, laser sheet within
+0.1 mm sideways, slot within 0.12 mm.
+
+### Tests for builders, before the laser is plugged in
+
+**These have only been simulated.** Fit a 47 ohm, 1/4 W resistor in place of the laser, between pins 1 and 3 of J6, and load `interlock_test.bin`, which
+is built with the [firmware](firmware/README.md). **It may only ever run with the resistor, never with the laser,** because it keeps the laser lines switched on.
+
+1. Cover open, 10 kohm from TP4 to ground: TP4 must read below 0.5 V, and the red light D4 must stay dark.
+2. Cover open, 5 V fed into TP4 through 10 ohm: the voltage across the 47 ohm resistor must stay below 0.1 V. Take the wire off afterwards.
+3. Cover closed, current flowing: open each cover switch by itself, then the trap switch. The current must stop each time. Repeat this whenever the trap has been out,
+   because the program can't notice a trap switch that is stuck.
+4. Power off, meter across each part: R19 and R41 above 20 kohm, R42 and R49 above 10 kohm.
+5. Meter on each switch: pins 1 and 2 must connect when it is pressed.
+6. Lift the cover slowly and measure right above each cover switch. Each must open before the cover has risen **1.7 mm** there.
+7. The trap switch must be closed with the trap in place, and must open when the trap's arm is bent away by 1.7 mm. Repeat this too whenever the trap has been out. If a switch doesn't close, a thin shim under its pad is allowed.
+8. Find out with a diode tester which laser pin is joined to its case. If the cathode is, that is the better case. If the anode is, the metal holder carries the supply voltage: insulate all of it, keep every
+   metal part 3 mm away, insulate the temperature sensor too, and check with a meter that the holder touches nothing.
+
+Then follow the firmware's own [list for the real board](firmware/README.md#what-only-the-real-board-can-show).
+
+### Focus and aim
+
+**Put on laser glasses with OD 2 or more from 650 to 665 nm before the power goes on. Keep them on until step 4 has shown less than 0.2 mW everywhere.**
+
+Only with the cover closed, except to turn something, and **with all power unplugged while you turn it**. Never look into the funnel.
+
+1. Leave jumper JP1 off, which keeps the laser below 16.5 mA. `fan on` starts the air, `laser focus 16` switches the laser on for 30 s, and `burst` shows the
+   flashes from room air.
+2. Turn the focus wheel through the slot in the back of the block, a tenth of a turn at a time. Turn the two side screws and the top screw to aim.
+3. The flashes get higher as the aim gets better, and shorter as the focus gets better. Nobody has tried this yet, so expect to need patience.
+4. Fit JP1 only after that, and do the firmware's [set-up](firmware/README.md#set-up-a-new-instrument). With the cover closed, a power meter must read below 0.2 mW everywhere around the box and above the funnel.
+
+A knock of about 10 times gravity can lift the laser off its screws for a moment, so check the aim after a drop. After switching on or shaking, let the fan run for a minute before you
+trust the counts.
+
+## Cost
+
+About $265 for one and $109 each for 100, without shipping and tax. The mirror is the most expensive part, at $54.50. Many prices are estimates, marked in
+[`parts.csv`](parts.csv) and [`electronics/board-parts.csv`](electronics/board-parts.csv). The price for one assumes that you solder the boards yourself. Factory
+soldering of the smallest order adds about $100 to $150.
+
+## Files
+
+- `cad/openopc_micro.step`: the whole instrument. `cad/print/`: the eleven printed parts. `cad/source/`: editable source, in Partdown, the text format of
+  Claude's 3D Builds page
+- `electronics/`: schematics and routed boards for KiCad 9, main board and sensor board, with factory files
+- `firmware/`: the program for the main board and its tests
+- `analysis/`: light, air, heat, leak and assembly calculations with their outputs. `paths.py` tells them where the drawing is
+- `parts.csv`: parts list

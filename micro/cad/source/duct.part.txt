@@ -1,0 +1,27 @@
+partdown 2
+part "Catch cup and fan duct" {
+  material "Black resin" (density: 0.00118 g/mm3)
+  color "#3b3d41"
+  made by print(process: "SLA")
+  // Its flat top is bedded in black silicone against the underside of the block, so no housing air gets in below the light.
+  // Catches the air below the light. The largest particles fly on into the floor, and the air goes under the laser and up to the fan.
+  sketch low_plan on xy(-14.7) { low = polygon([[8.4, -6.4], [8.4, 6.4], [-6.4, 6.4], [-8, 5], [-37.2, 5], [-37.2, -14.4], [-26, -14.4], [-26, -6.4]]) }
+  low = extrude(low_plan, 5.6)
+  sketch neck_plan on xy(-9.4) { neck = rect(10.4, 8.4, corner: 2.8) }
+  neck = extrude(neck_plan, 2.8)
+  sketch cone_low on xy(-6.7) { edge = rect(10.4, 6.4, corner: 2) }
+  sketch cone_high on xy(-3) { edge = rect(9.2, 4.4, corner: 1.4) }
+  mouth = loft([cone_low, cone_high])
+  // Flat box beside the laser, with the fan's intake on its outer side.
+  sketch plenum_plan on xz(9.6) { plenum = rect(45.6, 24.7, center: [-48.8, -2.35], corner: 1) }
+  plenum = extrude(plenum_plan, 4.8)
+  sketch throat_plan on xy(-2) { throat = rect(7.4, 2.6, corner: 1) }
+  throat = cut(throat_plan, depth: 9)
+  sketch low_room_plan on xy(-10.4) { room = polygon([[5.2, -5.2], [5.2, 5.2], [-5.8, 5.2], [-7.6, 3.8], [-36, 3.8], [-36, -13.2], [-27.2, -13.2], [-27.2, -5.2]]) }
+  low_room = cut(low_room_plan, depth: 3.1)
+  sketch plenum_room_plan on xz(13.2) { room = rect(43.2, 22.3, center: [-48.8, -2.35], corner: 0.8) }
+  plenum_room = cut(plenum_room_plan, depth: 2.4)
+  sketch intake_plan on xz(15) { intake = circle(d: 19, center: [-56.4, 0]) }
+  intake = cut(intake_plan, depth: 3)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,17 @@
+partdown 2
+part "Trap switch" {
+  mass 0.5 g
+  color "#5d6470"
+  bought
+  designation "Omron D2F-01F-A, bent pins"
+  // Lies on the main board with its pin toward +X. Drawn with the pin pressed flush. The origin is on the board, under the middle of the case.
+  sketch body_plan on xy { body = rect(6.5, 12.8, corner: 0.3) }
+  body = extrude(body_plan, 5.8)
+  sketch pins_plan on xy(-3) { pins = repeat(rect(1, 0.5), at: [[-5.25, -5.08], [-5.25, 0], [-5.25, 5.08]]) }
+  pins = extrude(pins_plan, 6.1)
+  sketch arms_plan on xy(2.6) { arms = repeat(rect(2.5, 0.5), at: [[-4.5, -5.08], [-4.5, 0], [-4.5, 5.08]]) }
+  arms = extrude(arms_plan, 0.5)
+  color pins "#c4c8cc"
+  color arms "#c4c8cc"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

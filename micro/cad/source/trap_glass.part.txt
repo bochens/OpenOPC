@@ -1,12 +1,10 @@
 partdown 2
 part "Black glass" {
-  designation "Edmund Optics 36-272"
+  designation "Welding filter glass, shade 14, not mirrored, cut to 7 x 7"
   material "Black glass" (density: 0.0025 g/mm3)
   color "#5a5a66"
   bought
-  // Drawn at its middle thickness. The maker allows 0.5 mm either way.
-  frame tilt = place(origin: [0, 0, 0], z: [0.70711, 0, -0.70711], x: [0.70711, 0, 0.70711])
-  sketch disc_plan on tilt { disc = circle(d: 12.5) }
-  glass = extrude(disc_plan, 2.85, both: true)
+  sketch plan on xy { square = rect(7, 7) }
+  glass = extrude(plan, 3)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
