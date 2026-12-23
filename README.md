@@ -16,7 +16,7 @@ Calculated for ordinary outdoor particles. All four go through the [same size te
 
 | | [Nano](#openopc-nano) | [Micro](#openopc-micro) | [Light](#openopc-light) | [Trio](#openopc-trio) |
 | --- | --- | --- | --- | --- |
-| **Best for** | building into other devices | a wide size range in a small box | accurate counts, on a desk or in the field | research and the smallest particles |
+| **Best for** | building into other devices | a wide size range in a small box | accurate counts, on a desk or in the field | research: detailed sizes, and clues to what particles are made of |
 | **Particles** | | | | |
 | Size range | 0.35 to 10 µm | 0.3 to 40 µm | 0.2 to 10 µm | 0.15 to 10 µm |
 | Size accuracy | within 8% | within 19% | within 10% | within 4% |
@@ -105,8 +105,9 @@ USB-C, also from a power bank.
 
 ## OpenOPC Trio
 
-**A research instrument with three lasers in a row**, green, red and violet, for particles down to 0.15 µm and smaller. It sizes each particle in
-two independent ways, and collects clues about what the particle is made of.
+**A research instrument that sizes and characterizes single particles from 0.15 to 10 µm.** Each particle crosses three lasers in a row, green, red
+and violet. Its scatter in three colours and at several angles gives its size, within 4%, and clues about what it is made of. From
+about 0.5 µm up, its flight time between the lasers gives a second, independent size.
 
 <img src="trio/images/closed.png" width="420" alt="The closed Trio, a black box with the air inlet on top">
 
@@ -114,8 +115,8 @@ two independent ways, and collects clues about what the particle is made of.
 
 A pump pulls the air through a tiny nozzle at 80 m/s, into the page in this cut. Each particle crosses the three laser sheets one after the other, 0.2 mm
 apart. Six sensors look from different angles, so every particle leaves a pattern of brightness over angle and colour.
-That pattern depends on its size and its material. Heavy or large particles also lag behind the fast air, so the time from the first laser to
-the last gives a second size.
+That pattern depends on its size and its material. Heavy or large particles also lag behind the fast air, which is why the time from the first laser to
+the last tells their size too.
 
 It is designed to keep the signals of every particle, for machine learning.
 
