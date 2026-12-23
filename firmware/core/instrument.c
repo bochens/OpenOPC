@@ -121,7 +121,7 @@ static void apply_config(void)
     s.det.cfg = c;
     s.laser.cfg = l;
     board_unlock(key);
-    sizing_init(&s.sizing, s.cfg.size_scale, s.cfg.gain_ratio);
+    sizing_init(&s.sizing, (particles_t)s.cfg.particles, s.cfg.size_scale, s.cfg.gain_ratio);
 }
 
 void instrument_init(void)
@@ -333,6 +333,7 @@ static void send_result(void)
     report_num(&rep, "seconds", seconds, 2);
     report_num(&rep, "per_cm3", concentration(total, volume, live), 3);
     report_num(&rep, "per_cm3_error", concentration(1, volume, live) * sqrtf((float)total), 3);
+    report_text(&rep, "size_table", s.sizing.table->name);
     report_list(&rep, "edges_um", bin_edges_um, BINS + 1, 2);
     report_list(&rep, "bins_per_cm3", bins, BINS, 3);
     report_list(&rep, "bin_counts", counts, BINS, 0);
@@ -621,6 +622,7 @@ static void send_status(void)
     report_begin(&rep, "status");
     report_text(&rep, "version", FIRMWARE_VERSION);
     report_text(&rep, "state", names[s.measuring]);
+    report_text(&rep, "size_table", s.sizing.table->name);
     report_text(&rep, "laser", laser_state_text(s.laser.state));
     if (s.laser.state == LASER_OFF)
         report_text(&rep, "laser_reason", laser_reason_text(s.laser.reason));

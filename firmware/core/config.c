@@ -2,6 +2,7 @@
 #include "laser.h"
 #include "pump.h"
 #include "sensors.h"
+#include "sizing.h"
 #include <math.h>
 #include <stddef.h>
 #include <string.h>
@@ -15,6 +16,7 @@ const config_item_t config_items[] = {
     {"laser_ma", offsetof(config_t, laser_ma), LASER_MIN_MA, LASER_HW_MAX_MA, "laser current for measuring"},
     {"monitor", offsetof(config_t, monitor), 0, 2, "trap photodiode: 0 undecided, 1 fitted, 2 not fitted"},
     {"hold_light", offsetof(config_t, hold_light), 0, 1, "1: keep the light steady with the photodiode"},
+    {"particles", offsetof(config_t, particles), 0, PARTICLE_KINDS - 1, "size table: 0 calibration spheres, 1 outdoor air"},
     {"size_scale", offsetof(config_t, size_scale), 0.02f, 20, "measured / calculated pulse height"},
     {"gain_ratio", offsetof(config_t, gain_ratio), 12, 20, "high gain / low gain"},
     {"sigma", offsetof(config_t, threshold_sigma), 4, 20, "threshold in noise widths"},
@@ -29,6 +31,7 @@ static bool is_whole(const config_item_t *it)
 {
     return it->offset == offsetof(config_t, monitor) ||
            it->offset == offsetof(config_t, hold_light) ||
+           it->offset == offsetof(config_t, particles) ||
            it->offset == offsetof(config_t, size_calibrated) ||
            it->offset == offsetof(config_t, flow_calibrated);
 }
@@ -74,6 +77,7 @@ void config_defaults(config_t *c)
     c->interval_s = 10;
     c->laser_ma = LASER_DEFAULT_LIMIT_MA;
     c->laser_limit_ma = LASER_DEFAULT_LIMIT_MA;
+    c->particles = PARTICLES_AIR;
     c->size_scale = 1;
     c->gain_ratio = 16;
     c->threshold_sigma = 6;

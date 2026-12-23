@@ -21,8 +21,14 @@ static void fresh(uint64_t seed, double per_cm3)
 static void measuring(void)
 {
     static const double conc[] = {20, 600};
+    static const char *const table[] = {"\"size_table\":\"outdoor air, index 1.50\"",
+                                        "\"size_table\":\"polystyrene spheres, index 1.59\""};
     for (int i = 0; i < 2; i++) {
         fresh((uint64_t)i, conc[i]);
+        if (i == 1) {
+            sim_command("set particles 0"); /* the first round uses the default */
+            sim.signal.kind = PARTICLES_SPHERES;
+        }
         sim_command("start");
         sim_run(22000);
         CHECK(sim_saw("counting"), "%s", sim_log);
@@ -42,7 +48,13 @@ static void measuring(void)
         CHECK_NEAR(sim_value("stray_na"), 200, 10);
         CHECK(sim_saw("size not calibrated") && !sim_saw("supply voltage low") &&
               !sim_saw("flow off target"), "%s", sim_log);
+        CHECK(sim_saw(table[i]) && !sim_saw(table[1 - i]), "%s", sim_log);
         CHECK(!sim_saw("too long\"}"), "report did not fit");
+        sim_clear();
+        sim_command("set particles 1");
+        CHECK(sim_saw("stop first"), "table changed while counting");
+        sim_command("status");
+        CHECK(sim_saw(table[i]), "%s", sim_log);
         sim_command("stop");
         sim_run(200);
         CHECK(!sim.enable && !sim.pump_on, "still running after stop");

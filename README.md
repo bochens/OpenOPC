@@ -85,7 +85,7 @@ scripts, `feasibility.py` and `instrument_model.py`, also need the
 saved output is next to it.
 
 ```sh
-python light/analysis/instrument_model.py   # about 1 minute
+python light/analysis/instrument_model.py   # a few minutes
 ```
 
 ## Safety

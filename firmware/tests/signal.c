@@ -20,6 +20,7 @@ void signal_init(signal_t *s, uint64_t seed)
     memset(s, 0, sizeof *s);
     s->rng = 0x9E3779B97F4A7C15ull * (seed + 1);
     s->flow = 1;
+    s->kind = PARTICLES_AIR;
     s->white_na = 0.11;
     s->blue_na = 0.20;    /* together 0.23 nA */
     s->stray_na = 200;
@@ -52,7 +53,7 @@ static void add_particle(signal_t *s, double t)
     sim_pulse_t *p = &s->p[s->np++];
     p->t = t;
     p->sigma = s->width_us / 4 / s->flow * (0.95 + 0.15 * r2); /* slower at the edge */
-    p->na = s->light * sizing_response_na((float)um) * (1.11 - 0.22 * r2);
+    p->na = s->light * sizing_response_na(s->kind, (float)um) * (1.11 - 0.22 * r2);
     s->particles++;
 }
 
