@@ -3,7 +3,9 @@
 #include <string.h>
 
 /* Share of the height of an 18 us pulse that the 4-sample sum keeps. */
+#ifndef HEIGHT_KEPT
 #define HEIGHT_KEPT 0.97f
+#endif
 
 /* Straight lines between table points on log-log axes. */
 float sizing_response_na(particles_t kind, float um)

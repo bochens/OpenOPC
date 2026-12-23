@@ -1,14 +1,14 @@
 partdown 2
-part "Set screw" {
-  material "304 stainless"
-  color "#aeb4ba"
+part "Nylon set screw" {
+  material "Nylon 66" (density: 0.00114 g/mm3)
+  color "#e6e3d8"
   bought
-  designation "ISO 4026 M3"
-  param length: length = 5 in 3..12 "Length"
+  designation "DIN 551 M3, nylon, slotted"
+  param length: length = 4 in 3..12 "Length"
   // The origin is at the outer end, the screw points down.
   sketch shank_plan on xy { shank = circle(d: 2.94) }
   shank = extrude(shank_plan, length, down: true)
-  sketch key_plan on xy { key = ngon(6, across: 1.5) }
-  key = cut(key_plan, depth: 1.5)
+  sketch key_plan on xy { key = rect(3.4, 0.5) }
+  key = cut(key_plan, depth: 1.1)
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

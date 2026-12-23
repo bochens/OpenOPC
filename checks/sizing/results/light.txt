@@ -22,13 +22,13 @@ expected case: photodiode, stray 58.3 nW, noise 0.0537 nA (light 17%, flicker 0%
     soot-like            0.1:  -   (- to -)  0.15:  +30 (+26 to +34)  0.2:  +30 (+27 to +32)  0.3:  +15 (+12 to +17)  0.5:  -26 (-28 to -25)  1.0:  -32 (-41 to -29)  2.5:  -41 (-42 to -40)  5.0:  -33 (-34 to -25)  10.0:  -23 (-24 to -23)
   two sizes told apart from this ratio: 0.1 um -, 0.15 um -, 0.2 um 1.06, 0.3 um 1.06, 0.5 um 1.17, 1.0 um 1.40, 2.5 um 1.26, 5.0 um 1.11, 10.0 um 1.17
   missed in dense air: 100/cm3 0.4%, 1000/cm3 3.5%, 3000/cm3 10.2%, 10000/cm3 30.8%
-  known mixtures, reported against true from 0.3 um up
-    clean room               all   -1% (chance 3%)   per class 1010/1032 249/247 6/5 0/0 0/0 0/0
-    city air                 all   -1% (chance 2%)   per class 2920/2976 236/219 19/24 13/12 4/4 0/0
-    city air, moist          all  -21% (chance 2%)   per class 2347/2902 113/235 20/22 12/17 4/2 0/0
-    city air, sulfate-like   all   +9% (chance 2%)   per class 3102/2938 384/255 16/16 10/13 6/5 0/0
-    smoke                    all   -4% (chance 2%)   per class 3745/3944 502/494 2/2 0/0 0/0 0/0
-    dust                     all   +4% (chance 3%)   per class 608/567 152/127 306/292 145/161 40/46 2/7
+  known mixtures, reported against true from 0.2 um up
+    clean room               all   -0% (chance 2%)   per class 1664/1656 1010/1032 249/247 6/5 0/0 0/0 0/0
+    city air                 all   -1% (chance 1%)   per class 9021/9157 2920/2976 236/219 19/24 13/12 4/4 0/0
+    city air, moist          all  -11% (chance 1%)   per class 8369/9028 2347/2902 113/235 20/22 12/17 4/2 0/0
+    city air, sulfate-like   all   +3% (chance 1%)   per class 9086/8997 3102/2938 384/255 16/16 10/13 6/5 0/0
+    smoke                    all  -10% (chance 1%)   per class 7713/8812 3745/3944 502/494 2/2 0/0 0/0 0/0
+    dust                     all   +3% (chance 2%)   per class 1862/1824 608/567 152/127 306/292 145/161 40/46 2/7
 
 bad case: photodiode, stray 583 nW, noise 0.12 nA (light 34%, flicker 49%, amplifier 17%, converter 0%), threshold 0.678 nA or 5.7 noise widths (5.7 would do), flash 17 us
   smallest size, um: calibration spheres 0.198, outdoor 0.208, sulfate-like 0.204, moist 0.217, mineral dust 0.204, soot-like 0.160
@@ -43,18 +43,18 @@ bad case: photodiode, stray 583 nW, noise 0.12 nA (light 34%, flicker 49%, ampli
     soot-like            0.1:  -   (- to -)  0.15:  +31 (+22 to +39)  0.2:  +29 (+27 to +32)  0.3:  +15 (+12 to +17)  0.5:  -26 (-28 to -25)  1.0:  -31 (-41 to -29)  2.5:  -41 (-47 to -40)  5.0:  -33 (-34 to -27)  10.0:  -23 (-24 to -23)
   two sizes told apart from this ratio: 0.1 um -, 0.15 um -, 0.2 um 1.11, 0.3 um 1.06, 0.5 um 1.14, 1.0 um 1.40, 2.5 um 1.26, 5.0 um 1.11, 10.0 um 1.17
   missed in dense air: 100/cm3 0.4%, 1000/cm3 3.1%, 3000/cm3 9.5%, 10000/cm3 28.6%
-  known mixtures, reported against true from 0.3 um up
-    clean room               all   -1% (chance 3%)   per class 1080/1089 236/238 4/4 0/0 0/0 0/0
-    city air                 all   -2% (chance 2%)   per class 2841/2912 255/238 25/27 18/18 3/3 1/1
-    city air, moist          all  -23% (chance 2%)   per class 2245/2824 112/226 19/19 8/13 2/1 0/0
-    city air, sulfate-like   all  +10% (chance 2%)   per class 3258/3046 369/245 20/20 10/10 1/1 0/0
-    smoke                    all   -4% (chance 2%)   per class 3688/3868 492/490 5/5 0/0 0/0 0/0
-    dust                     all   +3% (chance 3%)   per class 635/602 159/142 281/268 152/155 46/63 1/4
+  known mixtures, reported against true from 0.2 um up
+    clean room               all   -7% (chance 2%)   per class 1481/1680 1080/1089 236/238 4/4 0/0 0/0 0/0
+    city air                 all  -12% (chance 1%)   per class 7664/9098 2841/2912 255/238 25/27 18/18 3/3 1/1
+    city air, moist          all  -21% (chance 1%)   per class 7013/8863 2245/2824 112/226 19/19 8/13 2/1 0/0
+    city air, sulfate-like   all   -7% (chance 1%)   per class 7873/9079 3258/3046 369/245 20/20 10/10 1/1 0/0
+    smoke                    all  -16% (chance 1%)   per class 6838/8723 3688/3868 492/490 5/5 0/0 0/0 0/0
+    dust                     all   -5% (chance 2%)   per class 1593/1778 635/602 159/142 281/268 152/155 46/63 1/4
 
-Pass or fail, expected case, required 0.3 to 10 um
-  pass  smallest size, um                           0.181   at most 0.3
+Pass or fail, expected case, required 0.2 to 10 um
+  pass  smallest size, um                           0.181   at most 0.2
   pass  largest size, um                             12.4   at least 10
   pass  largest size error, %                        9.75   at most 20
   pass  sizes told apart from a ratio of              1.4   at most 1.6
   pass  missed at 1,000 per cm3, %                   3.45   at most 10
-  pass  worst count error in known mixtures, %       4.42   within 20
+  pass  worst count error in known mixtures, %      -9.73   within 20

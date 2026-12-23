@@ -1,0 +1,11 @@
+partdown 2
+part "Foam ring behind the mirror" {
+  bought
+  mass 0.1 g
+  color "#22262b"
+  designation "Black closed-cell EPDM sponge, 2 mm thick, cut 24.8 / 19"
+  // Drawn squeezed between the lid and the mirror's round back.
+  sketch half on xy { ring = polygon([[9.5, -19.6], [12.4, -19.6], [12.4, -17.15], [9.5, -18.85]]) }
+  ring = revolve(half, axis: y)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

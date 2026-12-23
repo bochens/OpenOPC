@@ -4,24 +4,36 @@ part "Inlet slot" {
   color "#3b3d41"
   // why: smooth walls and a sharp slot matter here, and black keeps laser light in.
   made by print(process: "SLA")
-  param slot_x: length = 5 in 3..8 "Slot length along the beam"
-  param slot_z: length = 0.8 in 0.6..1.2 "Slot width"
-  param tip: length = 2.5 in 2.3..4 "Tip above the beam"
-  param top: length = 42 in 30..50 "Top above the beam"
-  sketch flange_plan on xy(16) { flange = rect(34, 19.9, center: [2.5, -1.95], corner: 2) }
-  flange = extrude(flange_plan, 3)
-  sketch stem_plan on xy(9) { stem = circle(d: 14) }
-  stem = extrude(stem_plan, top - 9)
-  // Slim tip, so it does not shade the lenses.
-  sketch tip_low on xy(tip) { tip_edge = rect(slot_x + 2, slot_z + 2, corner: 0.8) }
-  sketch tip_high on xy(9.2) { tip_edge = rect(12, 8, corner: 3.5) }
+  param slot_x: length = 1.6 in 1.2..2 "Slot length along the beam"
+  param slot_y: length = 0.7 in 0.6..0.8 "Slot width"
+  param tip: length = 3 in 2.5..4 "Tip above the beam"
+  param slot_end: length = 22 in 22..30 "Slot end above the beam"
+  param top: length = 27 in 26..36 "Top of the stem"
+  sketch flange_plan on xy(9) { flange = rect(21, 5.2, center: [0, -2.9], corner: 1.2) + rect(13.4, 12, center: [0, -1.4], corner: 1.2) }
+  flange = extrude(flange_plan, 2)
+  sketch plug_plan on xy(7) { plug = rect(10.7, 8.7, corner: 2.85) }
+  plug = extrude(plug_plan, 2.5)
+  sketch tip_low on xy(tip) { tip_edge = rect(slot_x + 1.6, slot_y + 1.6, corner: 0.8) }
+  sketch tip_high on xy(7.2) { tip_edge = rect(9, 5, corner: 2) }
   tip_cone = loft([tip_low, tip_high])
-  soft_top = fillet(edges(stem.end, stem.sides), 2)
-  // The stem goes up through a 16 mm hole in a panel up to 5 mm thick. The collar seals against the panel from below.
-  // One straight slot from top to tip. A funnel would throw large particles onto its walls.
-  sketch slot_plan on xy(top + 1) { channel = rect(slot_x, slot_z, corner: 0.25) }
-  channel = cut(slot_plan, depth: top + 1)
-  screw_holes = hole(flange.top.near([14, -10, 19]), at: [[-10.5, -8.5], [15, -8.5]], d: 3.3)
-  frame heads = axis(screw_holes, at: flange.top.near([14, -10, 19]))
+  sketch pipe_plan on xy(10) { pipe = circle(d: 12) }
+  pipe = extrude(pipe_plan, top - 10)
+  sketch slot_plan on xy(slot_end) { channel = rect(slot_x, slot_y, corner: 0.2) }
+  channel = cut(slot_plan, depth: slot_end)
+  // Smooth funnel above the slot. A flat floor there would make particles over 10 um hit the slot's walls.
+  sketch funnel_0 on xy(22.000) { edge = rect(1.600, 0.700, corner: 0.200) }
+  sketch funnel_1 on xy(22.705) { edge = rect(1.776, 0.896, corner: 0.439) }
+  sketch funnel_2 on xy(23.410) { edge = rect(2.302, 1.483, corner: 0.727) }
+  sketch funnel_3 on xy(24.115) { edge = rect(3.179, 2.462, corner: 1.206) }
+  sketch funnel_4 on xy(24.820) { edge = rect(4.408, 3.832, corner: 1.878) }
+  sketch funnel_5 on xy(25.525) { edge = rect(5.987, 5.594, corner: 2.741) }
+  sketch funnel_6 on xy(26.136) { edge = rect(7.640, 7.437, corner: 3.644) }
+  sketch funnel_7 on xy(26.700) { edge = rect(9.400, 9.400, corner: 4.606) }
+  funnel = cut(loft: [funnel_0, funnel_1, funnel_2, funnel_3, funnel_4, funnel_5, funnel_6, funnel_7])
+  sketch mouth_plan on xy(top) { mouth = circle(d: 9.4) }
+  mouth = cut(mouth_plan, depth: 0.35)
+  frame seat = place(origin: [0, 0, 11], z: [0, 0, 1], x: [1, 0, 0])
+  screw_holes = hole(seat, at: [[-8.4, -3], [8.4, -3]], d: 2.2, depth: 3)
+  frame heads = axis(screw_holes, at: flange.end)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

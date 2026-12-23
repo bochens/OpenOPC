@@ -1,7 +1,7 @@
 """OpenOPC Light, detector board 3 and the housing in light/cad."""
 from common import Instrument
 
-ins = Instrument("OpenOPC Light", claimed=(0.3, 10))
+ins = Instrument("OpenOPC Light", claimed=(0.2, 10))
 put = ins.put
 ins.flow = put("sampled air", 1.0, "drawn", "set by the flow meter", "cm3/s")
 ins.stream_mm = put("air stream", 0.8, "drawn", "inlet nozzle", "mm")

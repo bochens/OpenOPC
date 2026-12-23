@@ -1,0 +1,15 @@
+partdown 2
+part "Silicone over the laser monitor" {
+  bought
+  mass 0.3 g
+  color "#22262b"
+  designation "Black neutral-cure silicone sealant, at least 1 mm thick"
+  // Covers the photodiode and 3 mm round it, so no laser light and no air gets past.
+  sketch plan on xy(8.5) { pad = rect(11.4, 10.3, center: [17.1, 0], corner: 2) - circle(d: 5.6, center: [20.6, 5.6]) - rect(5, 5.6, center: [10.4, 3.2]) }
+  pad = extrude(plan, 3.25)
+  sketch diode_plan on xy(10.65) { diode = rect(5.4, 4.3, center: [17.1, 0]) }
+  room = cut(diode_plan, depth: 2.9)
+  sketch step_plan on xy(9) { step = rect(2, 12, center: [11, 0]) }
+  step = cut(step_plan, depth: 2)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

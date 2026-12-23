@@ -1,0 +1,10 @@
+careful: ring_height 0.15, ring_side 0.12, ring_tilt 0.5, chip_side 0.25, chip_depth 0.2, beam_side 0.1, beam_height 0.3, slot_side 0.12, radius 0.1
+    two sizes told apart from this ratio   middle 1.473, 1 in 10 above 1.511, worst 1.511
+    largest size error                     middle 0.179, 1 in 10 above 0.182, worst 0.183
+    smallest size, um                      middle 0.259, 1 in 10 above 0.259, worst 0.260
+    keep both rules (1.6 and 0.2): 16 of 16 builds
+loose: ring_height 0.2, ring_side 0.2, ring_tilt 0.5, chip_side 0.35, chip_depth 0.2, beam_side 0.25, beam_height 0.3, slot_side 0.15, radius 0.1
+    two sizes told apart from this ratio   middle 1.492, 1 in 10 above 1.682, worst 1.853
+    largest size error                     middle 0.178, 1 in 10 above 0.182, worst 0.188
+    smallest size, um                      middle 0.259, 1 in 10 above 0.263, worst 0.266
+    keep both rules (1.6 and 0.2): 14 of 16 builds

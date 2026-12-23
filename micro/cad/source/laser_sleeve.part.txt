@@ -2,32 +2,15 @@ partdown 2
 part "Laser sleeve" {
   material "PETG"
   color "#3b3d41"
-  // why: print in black, because pale plastic lets red laser light through. Print it solid, so it carries heat away from the laser.
-  made by print(walls: 5, infill: 100)
-  // The laser stands 2 mm out of the front. Set that with the depth gauge, so the holder can have any length.
-  // Insulates the laser from everything else and lets it turn to set the polarisation.
-  sketch ring_plan on yz(-32) { ring = circle(d: 18) - circle(d: 12.15) }
-  sleeve = extrude(ring_plan, 30)
-  // Slimmer behind its front end, so the two slanted screws can tilt it a little.
-  sketch slim_plan on yz(-9) { slim = circle(d: 19) - circle(d: 17.6) }
-  slim = cut(slim_plan, depth: 26)
-  sketch knob_plan on yz(-37.7) { knob = circle(d: 24) - circle(d: 12.15) }
-  knob = extrude(knob_plan, 2.7)
-  sketch neck_plan on yz(-35.6) { neck = circle(d: 18) - circle(d: 12.15) }
-  neck = extrude(neck_plan, 4)
-  // The knob stops against the block, so the depth needs no measuring. This notch lines up with the line on the block.
-  sketch notch_plan on yz(-34) { notch = rect(0.8, 3, center: [0, 11.5]) }
-  notch = cut(notch_plan, depth: 6)
-  // Slit so the clamp screws can close it on the laser.
-  sketch slit_plan on xy { slit = rect(60, 1.2, center: [-20, 0]) }
-  slit = cut(slit_plan, depth: 14)
-  // Flat channel for the cooling strip, under the laser.
-  sketch channel_plan on yz(-6) { channel = rect(7.3, 3, center: [0, -5.7]) }
-  channel = cut(channel_plan, depth: 33)
-  // Two short M3 x 3 set screws, one on each side, grip the laser by themselves. So it keeps its place when the sleeve is pulled out.
-  frame grip_near = place(origin: [-8, 9, 0], z: [0, 1, 0], x: [1, 0, 0])
-  frame grip_far = place(origin: [-24, -9, 0], z: [0, -1, 0], x: [1, 0, 0])
-  grip_a = hole(grip_near, at: [[0, 0]], d: 2.5, depth: 4)
-  grip_b = hole(grip_far, at: [[0, 0]], d: 2.5, depth: 4)
+  made by print(walls: 3, infill: 100)
+  // Covers the whole metal holder, which is live, and closes its back. The round band at the front lets the laser tilt a little inside the bore.
+  // The origin is the holder's front face.
+  sketch half on xy {
+    ring = polygon([[-0.6, 6.14], [-0.6, 7.0], [-1.6, 7.0], [-3.2, 7.24], [-4.8, 7.24], [-6.4, 6.9], [-32.9, 6.9], [-32.9, 1.8], [-30.3, 1.8], [-30.3, 6.14]])
+  }
+  sleeve = revolve(half, axis: x)
+  // Channel in the back for the four wires, so the cover never touches them.
+  sketch channel_plan on yz(-31.6) { channel = polygon([[-3.02, -0.67], [0.82, 8.35], [5.42, 6.39], [1.61, -2.65]]) }
+  channel = cut(channel_plan, depth: 3)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

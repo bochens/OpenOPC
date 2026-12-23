@@ -8,11 +8,27 @@
 #define NOISE_UP 21
 #define NOISE_DOWN 4
 #define LO_BASE_STEP 4
-#define LAG 6u               /* finding filter delay 7, height filter 1.5 */
+/* The finding filter's top comes late by its length less 1 (7 samples), the
+ * height filter's by half of its length less 1 (1.5). */
+#define LAG ((2u * DET_FIND_LEN - DET_HEIGHT_GAIN) / 2)
+/* From the finding filter's sums, times 256, to the height filter's */
+#define HEIGHT_SHIFT (8 + 2 * DET_FIND_BITS - DET_HEIGHT_BITS)
 #define WARMUP 32u           /* samples until the filters hold real samples */
 #define LEARN_SAMPLES 65536u /* before the level and noise are trusted */
 #define LEARN_BOOST 8        /* larger steps in the first half of learning */
 #define NOISE_START (200 * 256)
+
+/* Sum of the last samples up to p, for the height */
+static inline int32_t sum_height(const uint16_t *p)
+{
+#if DET_HEIGHT_BITS == 2
+    return p[0] + p[-1] + p[-2] + p[-3];
+#else
+    return p[0] + p[-1];
+#endif
+}
+_Static_assert(DET_HEIGHT_BITS == 1 || DET_HEIGHT_BITS == 2, "sum_height");
+_Static_assert(2 * DET_FIND_LEN <= DET_HISTORY && LAG + DET_HEIGHT_GAIN <= DET_HISTORY, "history");
 
 void detector_init(detector_t *d, const detector_cfg_t *cfg)
 {
@@ -78,10 +94,10 @@ static void learn(detector_t *d, const uint16_t *lo, int i, int32_t find)
     } else {
         int boost = d->n < LEARN_SAMPLES / 2 ? LEARN_BOOST : 1;
         int32_t e = find * 256 - d->base_q;
-        int32_t l4 = lo[i] + lo[i - 1] + lo[i - 2] + lo[i - 3];
+        int32_t height = sum_height(lo + i);
         d->base_q += e > 0 ? BASE_STEP * boost : -BASE_STEP * boost;
         d->noise_q += -e > d->noise_q ? NOISE_UP * boost : -NOISE_DOWN * boost;
-        d->lo_base_q += l4 * 256 > d->lo_base_q ? LO_BASE_STEP * boost
+        d->lo_base_q += height * 256 > d->lo_base_q ? LO_BASE_STEP * boost
                                                 : -LO_BASE_STEP * boost;
     }
     d->n++;
@@ -98,9 +114,9 @@ static bool inside(detector_t *d, const uint16_t *hi, const uint16_t *lo, int i,
     if (d->settling) {
         /* The level jumped and stayed. Follow it quickly, and count again
          * once it is quiet. */
-        int32_t l4 = lo[i] + lo[i - 1] + lo[i - 2] + lo[i - 3];
+        int32_t height = sum_height(lo + i);
         d->base_q += e / 64;
-        d->lo_base_q += (l4 * 256 - d->lo_base_q) / 64;
+        d->lo_base_q += (height * 256 - d->lo_base_q) / 64;
         d->low_run = 0;
         if (x < d->threshold_off && x > -d->threshold_off)
             d->settling = d->in_pulse = false;
@@ -109,8 +125,8 @@ static bool inside(detector_t *d, const uint16_t *hi, const uint16_t *lo, int i,
     /* Taken LAG samples late, so that the top of a pulse lines up with its
      * top in the finding filter. */
     const uint16_t *h = hi + i - LAG, *l = lo + i - LAG;
-    int32_t v = h[0] + h[-1] + h[-2] + h[-3] - (d->base_q >> 12); /* 256 x 64 / 4 */
-    int32_t w = l[0] + l[-1] + l[-2] + l[-3] - (d->lo_base_q >> 8);
+    int32_t v = sum_height(h) - (d->base_q >> HEIGHT_SHIFT);
+    int32_t w = sum_height(l) - (d->lo_base_q >> 8);
     d->area_hi += v;
     d->area_lo += w;
     if (v > d->peak_hi)
@@ -132,13 +148,15 @@ int detector_run(detector_t *d, const uint16_t *hi, const uint16_t *lo, int n,
                  pulse_t *out, int out_max)
 {
     int found = 0;
-    /* sum_a: the last 8 samples. old_a: the 8 before those.
+    /* With filters of 8 samples:
+     * sum_a: the last 8 samples. old_a: the 8 before those.
      * find: the last 8 values of sum_a, added up. */
+    enum { L = DET_FIND_LEN };
     int32_t sum_a = 0, old_a = 0, find = 0;
-    for (int k = 1; k <= 8; k++) {
+    for (int k = 1; k <= L; k++) {
         sum_a += hi[-k];
-        old_a += hi[-k - 8];
-        for (int m = 0; m < 8; m++)
+        old_a += hi[-k - L];
+        for (int m = 0; m < L; m++)
             find += hi[-k - m];
     }
 
@@ -148,8 +166,8 @@ int detector_run(detector_t *d, const uint16_t *hi, const uint16_t *lo, int n,
     int32_t base = d->base_q, noise = d->noise_q;
     int32_t on = d->threshold_on;
     for (int i = 0; i < n; i++) {
-        sum_a += hi[i] - hi[i - 8];
-        old_a += hi[i - 8] - hi[i - 16];
+        sum_a += hi[i] - hi[i - L];
+        old_a += hi[i - L] - hi[i - 2 * L];
         find += sum_a - old_a;
         int32_t e = find * 256 - base;
 
@@ -166,8 +184,8 @@ int detector_run(detector_t *d, const uint16_t *hi, const uint16_t *lo, int n,
         base += e > 0 ? BASE_STEP : -BASE_STEP;
         noise += -e > noise ? NOISE_UP : -NOISE_DOWN;
         if ((i & 7) == 0) { /* the low gain drifts slowly: look less often */
-            int32_t l4 = lo[i] + lo[i - 1] + lo[i - 2] + lo[i - 3];
-            d->lo_base_q += l4 * 256 > d->lo_base_q ? 8 * LO_BASE_STEP
+            int32_t height = sum_height(lo + i);
+            d->lo_base_q += height * 256 > d->lo_base_q ? 8 * LO_BASE_STEP
                                                     : -8 * LO_BASE_STEP;
         }
         if (!d->in_pulse) {

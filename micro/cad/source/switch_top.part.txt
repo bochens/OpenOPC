@@ -1,0 +1,16 @@
+partdown 2
+part "Cover switch" {
+  mass 0.5 g
+  color "#5d6470"
+  bought
+  designation "Omron D2F-01F"
+  // Soldered on the main board. The pad inside the cover pushes the pin down flush with the case. The origin is under the middle of the case.
+  sketch body_plan on xy { body = rect(12.8, 5.8, corner: 0.3) }
+  body = extrude(body_plan, 6.5)
+  sketch holes_plan on xz(2.9) { holes = repeat(circle(d: 2), at: [[-3.25, 1.5], [3.25, 1.5]]) }
+  holes = cut(holes_plan, depth: 5.8)
+  sketch pins_plan on xy { pins = repeat(rect(0.5, 1), at: [[-5.08, 0], [0, 0], [5.08, 0]]) }
+  pins = extrude(pins_plan, 3, down: true)
+  color pins "#c4c8cc"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

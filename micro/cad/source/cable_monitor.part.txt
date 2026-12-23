@@ -1,0 +1,14 @@
+partdown 2
+part "Laser monitor cable" {
+  bought
+  mass 0.4 g
+  color "#3a3d42"
+  designation "2 wires AWG 28, JST GH 3-way plug, about 35 mm"
+  // rough: two wires from the photodiode under the silicone, through the notch in the board.
+  wire_0 = tube(along: spline([[15.20, 5.60, 10.60], [13.90, 6.30, 12.80], [11.20, 8.00, 14.40], [7.20, 9.70, 14.60], [5.70, 10.20, 16.40], [4.90, 9.40, 18.60], [6.70, 6.25, 19.10], [8.20, 5.85, 18.90]]), d: 0.7)
+  wire_1 = tube(along: spline([[16.10, 5.60, 10.60], [14.80, 6.30, 12.80], [11.20, 8.90, 14.40], [7.20, 10.60, 14.60], [5.70, 11.10, 16.40], [4.63, 10.30, 18.60], [6.60, 8.75, 19.10], [8.20, 8.35, 18.90]]), d: 0.7)
+  sketch plug_0_plan on xy(17.4) { body = rect(1.83, 5.10, center: [9.07, 7.10]) }
+  plug_0 = extrude(plug_0_plan, 3.3)
+  color plug_0 "#ece7da"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
