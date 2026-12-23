@@ -119,9 +119,10 @@ share of time in which the detector was free to see a new particle.
 0.2 mA per second at most, so that its reading stays at the stored value. This
 makes up for the laser getting weaker as it warms or ages. It doesn't need to
 know the true power. The reading also falls when dust settles on the trap glass,
-and more current would then be wrong. So the trim adds at most 10 mA, never
-passes the current limit, and is taken back if the reading is more than 20% too
-low or 25% too high. `status` and the results show `light` (1 = as stored) and
+and more current would then be wrong. So the trim adds at most 10 mA, and never
+passes the current limit or the highest current at which you stored a reading.
+Added current is taken back if the reading is more than 20% too low or 25% too
+high. `status` and the results show `light` (1 = as stored) and
 `laser_trim_ma`. A trim that keeps growing over weeks means: clean the glass, or
 the laser is ageing. `set hold_light 0` switches this off.
 

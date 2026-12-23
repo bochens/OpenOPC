@@ -588,6 +588,12 @@ static void hold(void)
     on(130); /* and it starts from the asked current again */
     CHECK(sim.current_ma < 130.3f, "%.1f mA", (double)sim.current_ma);
 
+    /* never above the highest current that was stored */
+    store_up_to(100);
+    on(100);
+    sim.efficiency = 0.85f;
+    CHECK(top_current(120000) < 100.3f, "rose above the highest stored current");
+
     /* JP1 off: 70 mA stays the most */
     store_up_to(80);
     sim.jp1 = false;

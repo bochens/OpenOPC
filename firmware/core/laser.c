@@ -420,7 +420,7 @@ static float stored_signal(const laser_cfg_t *c, float ma)
 /* Trim the current slowly so that the trap signal stays at its stored value.
  * The signal can also change because of dust or a loose photodiode, and more
  * current would then be wrong. So the trim is small, stays below the current
- * limit, and is taken back when the signal can't be believed. */
+ * limit and the highest stored current, and is taken back when the signal can't be believed. */
 static void hold_light(laser_t *l)
 {
     const laser_cfg_t *c = &l->cfg;
@@ -449,7 +449,10 @@ static void hold_light(laser_t *l)
         return;
     }
     float error = 1.0f - l->light;
-    float top = fminf(l->target_ma + HOLD_UP_MA, fminf(c->limit_ma, monitor_limit(c)));
+    /* Never above the highest stored current: up to there a person has checked
+     * the instrument for leaking light. */
+    float checked = c->monitor_ma[c->monitor_n - 1];
+    float top = fminf(l->target_ma + HOLD_UP_MA, fminf(c->limit_ma, checked));
     if (!l->jumper_on)
         top = fminf(top, LASER_HW_MAX_MA / JUMPER_OFF_SCALE);
     float up = fmaxf(0, top - l->target_ma);
