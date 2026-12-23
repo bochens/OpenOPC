@@ -51,13 +51,11 @@ const response_t response_tables[PARTICLE_KINDS] = {
     }},
 };
 const float bin_edges_um[BINS + 1] = {
-    0.30f, 0.35f, 0.40f, 0.60f, 0.72f, 0.86f, 1.00f, 1.25f,
-    1.50f, 1.80f, 2.20f, 2.50f, 3.00f, 3.70f, 4.50f, 5.50f,
-    6.60f, 8.00f, 10.00f, 12.50f, 16.00f, 20.00f, 28.00f, 40.00f,
+    0.30f, 0.37f, 0.60f, 0.69f, 0.88f, 1.60f, 3.10f, 3.90f,
+    4.90f, 10.00f, 14.00f, 20.00f, 28.00f, 37.00f,
 };
 /* Particles that stick in the inlet: counts of each class are multiplied by this. */
 const float inlet_factor[BINS] = {
-    1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.024f, 1.040f,
-    1.040f, 1.040f, 1.040f, 1.040f, 1.040f, 1.040f, 1.040f, 1.036f,
-    1.031f, 1.024f, 1.015f, 1.003f, 1.000f, 1.037f, 1.239f,
+    1.000f, 1.000f, 1.000f, 1.000f, 1.037f, 1.040f, 1.040f, 1.040f,
+    1.032f, 1.013f, 1.000f, 1.037f, 1.187f,
 };

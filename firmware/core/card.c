@@ -10,12 +10,13 @@
 #define QUEUE 8192u           /* a power of two */
 #define RETRY_MS 10000u
 #define WRITE_MS 2000u        /* shorter text waits this long at most */
+#define SPARE_MS 10000u       /* card_spare(true): time between two writes */
 #define SYNC_MS 10000u        /* a power cut loses no more than this */
 
 static struct {
     card_state_t state;
     uint32_t in, out, tried_ms, wrote_ms, synced_ms;
-    bool tried, unsynced;
+    bool tried, unsynced, spare, more;
     int number;
     FATFS fs;
     FIL file;
@@ -23,6 +24,7 @@ static struct {
 } c;
 
 void card_init(void) { memset(&c, 0, sizeof c); }
+void card_spare(bool on) { c.spare = on; }
 card_state_t card_state(void) { return c.state; }
 int card_file_number(void) { return c.number; }
 
@@ -107,13 +109,15 @@ void card_poll(void)
     if (c.state != CARD_READY)
         return;
     uint32_t n = c.in - c.out;
-    if (n >= 512 || (n && now - c.wrote_ms >= WRITE_MS)) {
+    bool due = c.spare ? now - c.wrote_ms >= SPARE_MS || n >= QUEUE / 4 * 3 : n >= 512 || now - c.wrote_ms >= WRITE_MS;
+    if (n && (due || c.more)) {
         UINT done = 0;
         uint32_t at = c.out % QUEUE;
         if (n > QUEUE - at)
             n = QUEUE - at;
         FRESULT r = f_write(&c.file, c.queue + at, n, &done);
         c.out += done;
+        c.more = c.spare && c.out != c.in; /* the rest, from the start of the queue */
         c.wrote_ms = now;
         c.unsynced = true;
         if (r != FR_OK || done < n) {
@@ -121,7 +125,7 @@ void card_poll(void)
             return;
         }
     }
-    if (c.unsynced && now - c.synced_ms >= SYNC_MS) {
+    if (c.unsynced && (c.spare ? !c.more : now - c.synced_ms >= SYNC_MS)) {
         c.synced_ms = now;
         c.unsynced = false;
         if (f_sync(&c.file) != FR_OK)

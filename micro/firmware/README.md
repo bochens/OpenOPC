@@ -7,6 +7,7 @@ Its tests run on simulated electronics and on an emulated processor. Go through 
 [checks on a new board](#checks-on-a-new-board) before the laser is plugged in.
 
 It is written for the board with the 8-pin host plug, whose pins 7 and 8 are the host's loop, and with the battery-backed clock.
+The air's temperature comes from a thermistor at an opening of the case, the pressure from a sensor on the board.
 
 The code that finds, sizes and reports particles is shared with [OpenOPC Light](../../firmware/). This folder holds what is
 different: the laser, the third signal, the air speed, the memory card, the size table, the commands and the pins.
@@ -69,6 +70,11 @@ card that is missing, full or broken stops nothing: a message says so, and the p
 
 **Clock.** Results and messages carry the time as `unix_s` and `utc`. Until the clock was set once, or after its battery ran empty, both
 are empty and each result says "clock not set". `time_s` counts from the last power-up in any case.
+
+**Air.** `air_c` is the temperature at the opening of the case, `board_c` that of the board, and `pressure_hpa` the air pressure. The board warms the
+thermistor a little. The setting `board_warmth` (0.13) takes that off again. If a sensor does not answer, its values are `null`, a warning says so, and
+the counting goes on. From 75 °C on the board, until it is below 70 °C, every result says "too hot", and the card is written only once every 10 s, or
+sooner if the 8 KB kept for it are nearly full. This spares the clock's battery, which takes 85 °C at most.
 
 **The host's loop.** Pins 7 and 8 of the host plug must be joined, or the laser gets no power. A device can run this loop through a
 switch at its own door. When the loop opens, the laser goes off and the message says so. Closing it does not bring the laser back: the
@@ -137,8 +143,8 @@ air. The median signal length of 0.35 to 1 µm particles is compared with the on
 500 particles, so in clean air the stored flow is used, and the result says so.
 
 **Size.** The height of a scatter signal is compared with a table for outdoor particles, and corrected for the present light. Balls of 0.41 to 0.54 µm all give the same
-light in this design. No program can sort them, so there is one class from 0.40 to 0.60 µm, and **no edge at 0.5 µm**. Neighbouring classes
-also mix elsewhere: two sizes are told apart if one is about 1.5 times the other. Add up neighbours before you read much into one class.
+light in this design. No program can sort them, so there is one class from 0.37 to 0.60 µm, and **no edge at 0.5 µm**. There are 13 classes up to 37 µm. No class is narrower than two
+sizes that the [sizing test](../../checks/sizing/SIZING.md) can tell apart 90% right. Larger particles are counted in `above`.
 
 | Folder | Content |
 | --- | --- |
@@ -159,18 +165,18 @@ These numbers show that the code does what it should with calculated signals. Th
 - **Memory card.** The files were read back by a computer's own tools. A missing, full or broken card, and one pulled out while writing, did not disturb the counting.
 - **Particles through the real circuit** (`tests/chain_test.py`): the light of each particle from the [sizing test](../../checks/sizing/SIZING.md),
   the response of the sensor board from its schematic, and this program. The full list is in [`tests/chain_test_output.txt`](tests/chain_test_output.txt).
-  - 95% of 0.30 µm particles are found, 74% at 0.28 µm and 14% at 0.25 µm.
+  - 92% of 0.30 µm particles are found, 64% at 0.28 µm and 9% at 0.25 µm.
   - Outdoor particles of 0.35 to 35 µm come out within 10% of their size on average, except that 0.5 µm reads 0.43 µm, for the reason above.
-  - Made-up city air, smoke and dust are counted 13 to 17% too high above 0.3 µm. Many particles are just below 0.3 µm, and some of them look a little
-    larger than they are. The volume of the particles from 0.3 to 2.5 µm, which PM2.5 follows, is 110% of the real one in city air, 131% in smoke and 101% in dust.
-  - Particles that are not like the table shift the counts: -6% for moist ones and +30% for sulfate-like ones in the same air.
+  - Made-up city air, smoke and dust are counted 8 to 13% too high above 0.3 µm. Many particles are just below 0.3 µm, and some of them look a little
+    larger than they are. The volume of the particles from 0.3 to 2.5 µm, which PM2.5 follows, is 108% of the real one in city air, 127% in smoke and 101% in dust.
+  - Particles that are not like the table shift the counts: -9% for moist ones and +26% for sulfate-like ones in the same air.
   - In dust, only three quarters of the particles above 5 µm were counted there. The rest landed in smaller classes, because this dust absorbs some light.
   - No false counts in 5 minutes of air without particles.
   - After a very bright scatter signal the most sensitive signal needs 10 ms to recover. If particles above 20 µm come less than 2 ms apart, 10 to 20% false small counts appear with them.
 - **The compiled program on an emulated processor** (`tests/emulate.py`): start, switch check, laser setup, saving, measuring, card, air sensor, an opened cover, an opened loop,
   the clock, a restart by the watchdog and a power cut. The parts of the chip around the processor are simple stand-ins there, and USB is left out, so this
   finds crashes and forgotten settings, not wrong assumptions about the chip. The answers are in [`tests/emulate_output.txt`](tests/emulate_output.txt).
-- The program takes 90 KB of the 124 KB set aside for it and 84 KB of 128 KB of main memory. By count of instructions, finding particles takes about 60% of the processor's time.
+- The program takes 91 KB of the 124 KB set aside for it and 84 KB of 128 KB of main memory. By count of instructions, finding particles takes about 60% of the processor's time.
 
 ## Checks on a new board
 
@@ -196,6 +202,7 @@ These numbers show that the code does what it should with calculated signals. Th
    a power cut. Then cut the power many times during `save`. The instrument must start every time.
 10. **With the laser:** the steps under [Set up a new instrument](#set-up-a-new-instrument). Then watch `light` in the results while the box
     warms up. Take a `burst` in clean air and look for flicker, for steps every 1 ms, and at `noise_na` (0.05 nA expected).
-11. **Air.** Cover the inlet by half and check that `flow_cm3_s` follows a flow meter. The air sensor sits near warm parts: compare `air_c` with a thermometer.
+11. **Air.** Cover the inlet by half and check that `flow_cm3_s` follows a flow meter. After half an hour of running, compare `air_c`
+    with a thermometer beside the box, and correct `board_warmth` until they agree. Then `save`.
 
 The USB id 1209:0001 is for testing only and has to be replaced before anyone sells or hands out boards.

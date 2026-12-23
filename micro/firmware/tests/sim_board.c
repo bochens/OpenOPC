@@ -49,20 +49,21 @@ float board_read_jp1_v(void)
     return (sim.jp1 ? 0 : sim.filter_v * 820 / 1552) + sim.jp1_error;
 }
 
-bool board_read_air(uint8_t raw[6])
+bool board_read_pressure(uint8_t raw[6])
 {
-    /* 23.0 C and 45%, with the check bytes a real one sends */
-    static const uint8_t b[6] = {0x63, 0x78, 0, 0x68, 0x72, 0};
-    memcpy(raw, b, 6);
-    for (int i = 0; i < 6; i += 3) {
-        uint32_t r = 0xFF;
-        for (int k = 0; k < 16; k++) {
-            bool bit = (r >> 7 & 1) != (uint32_t)(b[i + k / 8] >> (7 - k % 8) & 1);
-            r = (r << 1 & 0xFF) ^ (bit ? 0x31 : 0);
-        }
-        raw[i + 2] = (uint8_t)r;
+    int32_t c = (int32_t)lround(sim.board_c * 65536.0);
+    uint32_t p = 84530 * 64;
+    for (int i = 0; i < 3; i++) {
+        raw[i] = (uint8_t)(c >> 8 * i);
+        raw[3 + i] = (uint8_t)(p >> 8 * i);
     }
     return sim.air_sensor;
+}
+
+float board_read_thermistor(void)
+{
+    double c = sim.air_c + 0.13 / 1.13 * (sim.board_c - sim.air_c);
+    return sim.thermistor ? (float)(1 / (1 + exp(4075 * (1 / (c + 273.15) - 1 / 298.15)))) : 0.001f;
 }
 
 /* ---- serial and USB ---- */
@@ -271,7 +272,9 @@ void sim_reset(uint64_t seed)
     sim.ok_line = sim.mid_line = sim.loop_line = -1;
     sim.stray_na = 20;
     sim.supply_v = 5.02f;
-    sim.fan_turns = sim.air_sensor = sim.power_up = true;
+    sim.fan_turns = sim.air_sensor = sim.thermistor = sim.power_up = true;
+    sim.air_c = 23;
+    sim.board_c = 31;
     sim.wind = 1;
     sim.kind = PARTICLES_AIR;
     sim.noise = 1;

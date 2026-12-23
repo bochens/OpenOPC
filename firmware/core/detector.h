@@ -7,8 +7,11 @@
  * filter for picking a pulse out of noise. Measuring its height uses a short
  * running sum of 4 samples, which hardly changes the height.
  *
- * The steady level is a running median and the noise is a running quantile on
- * the side where pulses never go, so neither is pulled up by particles.
+ * The steady level is never quite steady: shaking and room lamps move the stray
+ * light. So the level is followed together with its slope. Far-off samples count
+ * as slightly off, and during a pulse the level goes on with its last slope. The
+ * noise is a running quantile on the side where pulses never go. So neither is
+ * pulled up by particles.
  */
 #ifndef OPC_DETECTOR_H
 #define OPC_DETECTOR_H
@@ -58,6 +61,7 @@ typedef struct {
     uint32_t n;           /* samples learned from */
     /* steady level and noise, both times 256 */
     int32_t base_q, noise_q, lo_base_q;
+    int32_t slope_q;      /* of the steady level, per sample */
     int32_t threshold_on, threshold_off;
     /* pulse in progress */
     bool in_pulse, settling;
