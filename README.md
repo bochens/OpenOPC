@@ -42,7 +42,7 @@ outdoor particles.
 | Power | 5 V, under 1 W | 5 V, about 1 W, 1.7 W at most | 5 V, about 2 W, 4 W at most | 12 V, about 11 W, 19 W at most ¹ |
 | Parts cost | about $94 with the board, if you solder it | about $265 with boards | about $517, boards extra | about $3,300 to $4,200 with everything, partly estimated ² |
 | **Sizing** | | | | |
-| Designed for, µm | 0.35 to 10 | 0.3 to 40 | 0.2 to 10, firmware from 0.3 so far | 0.15 to 10 |
+| Designed for, µm | 0.35 to 10 | 0.3 to 40 | 0.2 to 10 | 0.15 to 10 |
 | Smallest particle, half of them counted, µm | 0.31 | 0.26 | 0.18 | 0.11 |
 | Scatter at 0.3 µm, times the noise (more is better) | 5 | 10 | 71 | 298 |
 | Largest size error | 8% | 18% | 10% | 4% |
@@ -59,7 +59,7 @@ outdoor particles.
 | Laser, and its power at the air | red, 2 mW | red, 7 mW | red, 54 mW | green 25 mW, red 45 mW, violet 120 mW |
 | Scatter is seen by | one bare photodiode | one photodiode with a curved mirror | one photodiode with a curved mirror | six sensors with lenses, at different angles |
 | **Data** | | | | |
-| Particles per cm³ in | 7 size classes | 23 size classes | 10 size classes | planned |
+| Particles per cm³ in | 7 size classes | 23 size classes | 11 size classes | planned |
 | Scatter signal of every particle | yes | yes | yes | planned: three colours, five angles, flight time |
 | Temperature, humidity, air pressure | no | temperature and humidity | all three | all three |
 | Connection | USB, or serial lines to the host | USB-C, or serial lines to the host | USB-C | USB-C |
@@ -108,7 +108,7 @@ which ends inside the box, and leaves through slots in the floor. The box has no
 
 | | Target |
 | --- | --- |
-| Size range | 0.2 to 10 µm. By calculation, half of ordinary outdoor particles are still counted at 0.18 µm. The firmware's size classes start at 0.3 µm so far |
+| Size range | 0.2 to 10 µm. By calculation, half of ordinary outdoor particles are still counted at 0.18 µm. |
 | Sample flow | 1 cm³/s, measured to within 5% |
 | Concentration | up to about 600 particles/cm³ |
 | Parts cost, without the assembled board | about $517 for the first one |
