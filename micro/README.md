@@ -97,7 +97,7 @@ The sizes come from the [size test](../checks/sizing/) that every OpenOPC design
 | --- | --- |
 | Size range | 0.3 to 40 µm |
 | Smallest size, half of the particles counted | 0.26 µm for ordinary outdoor particles, 0.27 µm with ten times more stray light |
-| Size error | up to 19% for ordinary outdoor particles |
+| Size error (simulated) | up to 19% for ordinary outdoor particles |
 | Two sizes told apart | if one is 1.51 times the other (limit 1.6) |
 | Large particles that reach the light | 88% at 30 µm and 68% at 40 µm, corrected by calculation |
 | Overlap | 4% of the particles missed at 1000 per cm³, 13% at 3000 per cm³ |

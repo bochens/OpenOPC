@@ -19,7 +19,7 @@ Calculated for ordinary outdoor particles. All four go through the [same size te
 | **Best for** | building into other devices | a wide size range in a small box | accurate counts, on a desk or in the field | research: detailed sizes, and clues to what particles are made of |
 | **Particles** | | | | |
 | Size range | 0.35 to 10 µm | 0.3 to 40 µm | 0.2 to 10 µm | 0.15 to 10 µm |
-| Size accuracy | within 8% | within 19% | within 10% | within 4% |
+| Size accuracy (simulated) | within 8% | within 19% | within 10% | within 4% |
 | Signal at 0.3 µm, times the noise | 5 | 10 | 71 | 298 |
 | Highest concentration, particles per cm³ | 10,000 | 2,300 | 2,900 | over 10,000 |
 | **Air** | | | | |

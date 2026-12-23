@@ -41,7 +41,7 @@ The raw scatter signals are kept for every particle, so that a machine learning 
 | | Value | From |
 | --- | --- | --- |
 | Size range | 0.15 to 10 µm | the [sizing test](../checks/sizing/SIZING.md) shared by all four instruments, and air flow simulation |
-| Size error | within 4% for ordinary outdoor particles | the sizing test |
+| Size error (simulated) | within 4% for ordinary outdoor particles | the sizing test |
 | Two sizes told apart | if one is 1.33 times the other | the sizing test |
 | Size from flight time, error for spheres | 3.0% at 0.5 µm, 1.3% at 0.7 µm, 1.0% at 1 µm | `analysis/versions.py` |
 | Below 0.5 µm | flight time gives no useful size, because small particles keep up with the air. Brightness is used | `analysis/trio.py` |
