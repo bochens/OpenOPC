@@ -45,7 +45,7 @@ light when the mirror is a few tenths of a millimetre off.
 
 | Item | Value |
 | --- | --- |
-| Outline | 82 x 48 x 1.6, corners rounded 2. This is main board r5 |
+| Outline | 82 x 48 x 1.6, corners rounded 2. This is main board r6 (same outline as r5) |
 | Plane | vertical, beside the laser, parts facing +Y (inward) |
 | Parts face | Y = -25.4. Centre X = -70, Z = -5. So X = -111 to -29, Z = -29 to 19 |
 | Mounting holes | 4 x M3 (3.2 dia) on 74 x 40, at X = -107 and -33, Z = -25 and 15 |
@@ -81,7 +81,7 @@ The cover and every part near the light path must be black, opaque plastic. Oran
 
 Inside: X = -112 to 58.5, Y = -32 to 50, Z = -38 to 42. Walls 3. Outside 176.5 x 88 x 86, plus feet and the inlet on top.
 
-## Main board connectors, r5
+## Main board connectors, r6 (same places as r5)
 
 Centres in instrument X, Z.
 
