@@ -10,6 +10,11 @@ about 0.3 µm up to coarse dust, in a box a little over half the volume of OpenO
 > - It uses the same 100 mW class 3B laser as OpenOPC Light, which can injure an eye
 >   instantly. The [safety checklist](../SAFETY.md) was written for Light. It does not
 >   cover this housing yet.
+> - It failed its laser safety check. If something white falls into the beam, about 1 mW of
+>   laser light could come up the air slot. That is more than an eye can safely take.
+> - The housing doesn't go together as drawn. A check of the 3D model found that one screw
+>   runs into the optics block where there is no hole, and that the blower, the main board
+>   and the cover each cut into the base. A smaller design is being drawn to replace this one.
 > - The detector board it needs has not been designed. The main board in the model is
 >   Light's, shown to check that it fits. It would need changes.
 

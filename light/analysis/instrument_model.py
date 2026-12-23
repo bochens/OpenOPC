@@ -22,7 +22,8 @@ from sizedistmerge.optical_diameter import make_monotone_sigma_interpolator
 from feasibility import MIRROR_R, MIRROR_REFLECT, WAVELENGTH_NM, mirror_cone, sigma_um2
 
 LAM = WAVELENGTH_NM / 1000                 # um
-PSL = 1.59 + 0j
+PSL = 1.59 + 0j                            # calibration spheres
+AIR = 1.50 + 0j                            # ordinary outdoor particles, see section 9
 RESP = 0.40                                # A/W, BPW34 near 658 nm (assumed: 0.67 at 950 nm x 0.6)
 VERTEX, DIODE, HALF = 14.3, 17.0, 1.325    # mm
 # Nozzle steps from light/cad: side, start from beam, outer radius, mm
@@ -154,6 +155,30 @@ def seen(inst, sizes, index, noise):
     return np.array([phi((inst.signal(d, index) - 5 * noise) / noise).mean() for d in sizes])
 
 
+# Made-up air: (number per cm3, middle size um, spread) of groups of particles
+MIXES = {"city air": [(1500, 0.15, 1.6), (1.5, 1.8, 2.0)], "smoke": [(8000, 0.18, 1.6)]}
+
+
+def smooth_curve(inst, grid, index):
+    """Size in um to pulse height in nA, always rising, for a size table."""
+    mean = np.array([inst.signal(d, index).mean() for d in grid])
+    to_signal, _ = make_monotone_sigma_interpolator(grid * 1000, mean, response_bins=40)
+    return lambda um: to_signal(np.atleast_1d(um) * 1000.0)
+
+
+def count_errors(inst, fine, mix, index, tables, rng):
+    """Error in the count from 0.3 to 10 um, in percent, for particles of this index with each table."""
+    d = np.concatenate([np.exp(rng.normal(math.log(m), math.log(s), int(n * 200))) for n, m, s in mix])
+    d = d[(d > fine[0]) & (d < fine[-1])]
+    rows = np.array([inst.signal(x, index) for x in fine])
+    at = np.interp(np.log(d), np.log(fine), np.arange(len(fine)))
+    i, spot = np.minimum(at.astype(int), len(fine) - 2), rng.integers(0, rows.shape[1], len(d))
+    height = np.exp((1 - at + i) * np.log(rows[i, spot]) + (at - i) * np.log(rows[i + 1, spot]))
+    true = np.sum((d >= BINS[0]) & (d < BINS[-1]))
+    ends = [t([BINS[0], BINS[-1]]) for t in tables]
+    return [100 * (np.sum((height >= a) & (height < b)) / true - 1) for a, b in ends]
+
+
 def size_at(share, sizes, level):
     return float(np.interp(level, np.maximum.accumulate(share), sizes))
 
@@ -260,16 +285,27 @@ if __name__ == "__main__":
     print("   flow tube bore 0.1 mm off 1.6 mm, never calibrated: %.0f%%" % (100 * ((1.7 / 1.6)**4 - 1)))
     print("   counts above 0.3 um also move about 10% for each 10% change in laser light")
 
+    print("\n9. Error in the count from 0.3 to 10 um when the air differs from the size table, percent")
+    print("   Published indices of dry outdoor particles: mostly 1.49 to 1.55 (Moore et al. 2021,")
+    print("   doi 10.5194/amt-14-4517-2021). Water has 1.33, so moist particles are lower (1.45: assumed).")
+    print("   %-28s %12s %16s" % ("", "spheres 1.59", "outdoor air 1.50"))
+    fine = np.geomspace(0.1, 12, 200)
+    psl, air = (smooth_curve(base, grid, n) for n in (PSL, AIR))
+    for name, mix in MIXES.items():
+        for index in (1.40, 1.45, 1.50, 1.53, 1.55, 1.59, 1.75 + 0.5j):
+            e = count_errors(base, fine, mix, complex(index).conjugate(), (psl, air), rng)
+            print("   %-28s %+12.0f %+16.0f" % ("%s, %s" % (name, "soot, 1.75 + 0.5i" if index.imag else "%.2f" % index), *e))
+
     with open(pathlib.Path(__file__).with_name("pulse_height_table.csv"), "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["diameter_um", "current_nA", "centre_nA", "edge_nA", "smoothed_nA", "current_index_1.45_nA"])
-        table = np.geomspace(0.2, 12, 140)
-        mean = np.array([base.signal(d).mean() for d in grid])
-        to_signal, _ = make_monotone_sigma_interpolator(grid * 1000, mean, response_bins=40)
+        w.writerow(["diameter_um", "current_nA", "centre_nA", "edge_nA", "smoothed_nA", "current_index_1.45_nA",
+                    "current_index_1.50_nA", "smoothed_index_1.50_nA"])
+        table = np.concatenate([np.geomspace(0.1, 0.2, 25)[:-1], np.geomspace(0.2, 12, 140)])
         for d in table:
-            x = base.signal(d)
-            smooth = float(to_signal(np.array([d * 1000.]))[0])
-            smooth = smooth if math.isfinite(smooth) else x.mean()      # above the fitted range
+            x, y = base.signal(d), base.signal(d, AIR).mean()
+            smooth, smooth_air = psl(d)[0], air(d)[0]
+            smooth = smooth if math.isfinite(smooth) else x.mean()      # outside the fitted range
+            smooth_air = smooth_air if math.isfinite(smooth_air) else y
             w.writerow(["%.4f" % d] + ["%.4g" % v for v in (x.mean(), x[:6].mean(), x.min(), smooth,
-                                                            base.signal(d, 1.45 + 0j).mean())])
+                                                            base.signal(d, 1.45 + 0j).mean(), y, smooth_air)])
     print("\nWrote pulse_height_table.csv: average over the jet, %.0f mW at the jet" % (diode_mw(130) * OPTICS_T))
