@@ -1,15 +1,15 @@
 # Electronics
 
-This folder holds main board r6. Don't order r5 or older: breaking one part at a time in simulation
-showed two faults in r5 that can leave the laser on with a cover open, and r6 fixes them. Do the tests in
-section 5 of [SAFETY.md](../SAFETY.md) before any laser is connected. Any change to the laser page, its
-tracks or its plugs needs a new laser safety check.
+This folder holds main board r7. Don't order r5 or older: breaking one part at a time in simulation
+showed two faults in r5 that can leave the laser on with a cover open. r6 fixed them, and r7 has the same
+laser circuit. Do the tests in section 5 of [SAFETY.md](../SAFETY.md) before any laser is connected. Any
+change to the laser page, its tracks or its plugs needs a new laser safety check.
 
 Two boards, drawn in KiCad 9. Both pass KiCad's rule checks.
 
 - `detector-board/`: 32 × 32 mm, 2 layers. Photodiode and amplifier.
 - `main-board/`: 82 × 48 mm, 4 layers. Microcontroller, two gain channels,
-  laser driver, pump supply, flow and air sensors, USB-C.
+  laser driver, pump supply, flow and air sensors, memory card, clock, USB-C.
 - `analysis/`: amplifier noise and speed (`frontend.py`, needs numpy) and the
   laser simulations (`laser_driver.cir`, `laser_interlock.cir` and
   `laser_supply_ripple.cir`, run with `ngspice -b`), each with its output.
@@ -19,7 +19,7 @@ Two boards, drawn in KiCad 9. Both pass KiCad's rule checks.
 
 Each board's `output/` folder holds a schematic PDF, assembly drawing, parts
 list, part positions, factory files (`-gerbers.zip`) and a 3D model. The 3D
-models have no bodies for the JST PH and USB-C connectors.
+models have no bodies for the JST PH and USB-C connectors or the card socket.
 
 The laser circuit was checked from drawings and in simulation.
 
@@ -47,7 +47,7 @@ Each instrument has its own main board, but they share circuits. The pages
 `laser_faults.py` reads the netlist, then opens and shorts every part on the laser
 page, bridges neighbouring pins and tracks closer than 0.35 mm, and sets each
 microcontroller pin high or low. Bridges are looked for on all four copper layers,
-filled planes included. For r6 that is 304 single faults, each with every switch
+filled planes included. For r7 that is 301 single faults, each with every switch
 closed and with each switch open.
 
 - With any one switch open, no single fault leaves more than 2.4 mA in the laser.
@@ -59,13 +59,13 @@ closed and with each switch open.
   3.3 V, or its two wires are crushed together. The laser's own supply wire
   touching 5 V or 3.3 V does the same. Route the switch cables and the laser cable
   away from the others.
-- 97 of the single faults go unnoticed by the microcontroller and by the resistor
-  test. A second fault on top of one of those was also simulated, 87,882 runs in
-  all. 109 pairs leave more than 5 mA with a switch open. 93 of them need U6 stuck
-  on, or a bridge from its output to BOOT0, plus a second fault in the driver. The
-  other 16 start with a shorted resistor of the switch line (R19, R41 or R42). The
-  second fault is then a bridge, a microcontroller pin stuck high, or a short of
-  R49. All of them are in `analysis/laser_fault_pairs.txt`. The builder's test on
+- 87 of the single faults go unnoticed by the microcontroller and by the resistor
+  test. A second fault on top of one of those was also simulated, 78,039 runs in
+  all. 68 pairs leave more than 5 mA with a switch open. 55 of them need U6 stuck
+  on plus a second fault in the driver. 12 include a shorted resistor of the switch
+  line (R19, R41, or R42 and R49 together), and the second fault is then a bridge or
+  a microcontroller pin stuck high. The last one is a short of R31 plus a bridge, and
+  gives 35 mA, below the level where the laser starts. All of them are in `analysis/laser_fault_pairs.txt`. The builder's test on
   the "5V LAS" pad finds a stuck U6, so repeat it after any repair.
 - The pin of U8 that reports the current can reach 4.7 V if a part breaks. R32
   then limits the current into the microcontroller to about 1.4 mA.
@@ -90,8 +90,16 @@ closed and with each switch open.
 - Use low-current switches for the cover and the beam trap (Omron D2F-01 type). They carry about 3 mA.
 - The laser temperature sensor is a 10 kΩ (at 25 °C) NTC thermistor, 1%,
   Vishay NTCLE413E2103F520L. Its beta is 3435 K: use that in the firmware.
-- Power it from a 5 V supply rated for 1 A or more. A pump at full load takes
-  the total to about 0.75 A, and a starting or stalled pump to about 1.1 A.
+- Buy a CR1220 cell that is rated to 85 °C, because the board gets to about 66 °C
+  there on a 40 °C day. The holder's open side faces the MONITOR plug. Slide the
+  cell out that way, with the lid off. It keeps only the clock running.
+- Power it through USB-C from a 5 V supply rated for 1 A or more. A pump at full
+  load takes the total to about 0.75 A, and a starting or stalled pump to about
+  1.1 A.
+- An ordinary USB power bank works too. At about 2 W, one marked 10,000 mAh (37 Wh)
+  should last about 15 hours, by calculation. Some power banks switch off when
+  little current flows. The board takes 60 to 90 mA with the laser and pump off, so
+  try yours.
 - The laser is a class 3B part. Test the driver with a resistor in its place
   first, and check that opening each of the three switches stops the current.
 - With the power off, measure from the end of R47 nearest the LASER plug to
@@ -113,10 +121,15 @@ closed and with each switch open.
 
 ## Revisions
 
-This folder holds detector board r3 and main board r6.
+This folder holds detector board r3 and main board r7.
 
 - Detector r3: the output rests at 1.0 V and 1 µA of light current adds 0.5 V,
   up to 4.5 µA. Calculated noise is 0.23 nA.
+- Main r7: a micro-SD socket (J13), a clock crystal (Y1) and a CR1220 cell (BT1),
+  so results can be saved with the right time and no computer. Same outline, holes
+  and plugs. The laser circuit is the same as in r6, but every track is new, and
+  the laser supply's track now stays 0.35 mm or more from almost all other tracks.
+  The expansion select line moved from PB12 to PC13.
 - Main r6: safer laser circuit. Same outline, screw holes, plugs and
   microcontroller pins as r5. U8 now runs from the switched laser supply, R42
   became two resistors (R42 and R49), and U6 is a switch that also limits the
@@ -154,5 +167,10 @@ This folder holds detector board r3 and main board r6.
   second, then keep raising it until air flows. If there is still no flow
   3 seconds after switching on, turn the pump off. Start the pump before the
   laser.
+- The memory card shares SPI2 (PB13 clock, PB14 in, PB15 out) with the EXPANSION
+  header. Its select line is PB12, the header's is PC13. Both have to be high when
+  idle.
+- The clock crystal needs the medium high drive setting. Never switch on battery
+  charging (VBE): the CR1220 is not rechargeable.
 - Take the air temperature for the flow from the SDP810, not the BME280, which
   is warmed by the board.

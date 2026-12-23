@@ -7,7 +7,7 @@
 	(title_block
 		(title "Laser driver")
 		(date "2026-12-23")
-		(rev "6")
+		(rev "7")
 		(company "OpenOPC")
 	)
 	(lib_symbols
