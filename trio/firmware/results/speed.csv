@@ -1,0 +1,13 @@
+test,particles_per_cm3_above_0.1um,stretches_per_s,search_cycles_per_sample,measure_us_per_stretch,search_busy_pct,measure_busy_pct,sizes_from_violet_alone_pct,stretches_lost
+no particles,0,0,26.5,0,16.6,0,0,0
+0.13 um,,1.85e+03,26.9,22.5,16.8,4.16,0,0
+0.2 um,,1.85e+03,26.9,98.2,16.8,18.1,0,0
+0.3 um,,1.85e+03,26.8,143,16.7,26.4,0,0
+0.5 um,,1.85e+03,26.7,185,16.7,34.1,0,0
+1.0 um,,1.85e+03,26.8,214,16.7,39.5,0,0
+3.0 um,,1.85e+03,26.9,222,16.8,41,0,0
+8.0 um,,1.85e+03,27.2,267,17,49.4,0,0
+city air,1221,407,27.6,79.5,17.2,3.23,0,0
+smoke,7152,2.68e+03,27.9,93.4,17.4,25,0,0
+"smoke, 2 times as dense",14477,5.35e+03,28.3,92.1,17.7,49.3,0,0
+"smoke, 4 times as dense",28632,9.14e+03,29,87.8,18.1,80.2,19.6,2

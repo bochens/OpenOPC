@@ -31,13 +31,13 @@ part "Base (machine this)" {
   frame mount_head2_at = place(origin: [0, 0, -49], z: [0, 0, -1], x: [1, 0, 0])
   sketch mount_head2_plan on mount_head2_at { holes = repeat(circle(d: 8), at: [[18, 16]]) }
   mount_head2 = cut(mount_head2_plan, depth: 12.0)
-  sketch cw0 on xy(-38) { room = circle(d: 9.6, center: [-135, -41]) }
+  sketch cw0 on xy(-38) { room = rect(10.3, 10.3, center: [-135.35, -41.35]) }
   corner_room0 = cut(cw0, depth: 7)
-  sketch cw1 on xy(-38) { room = circle(d: 9.6, center: [-135, 47]) }
+  sketch cw1 on xy(-38) { room = rect(10.3, 10.3, center: [-135.35, 47.35]) }
   corner_room1 = cut(cw1, depth: 7)
-  sketch cw2 on xy(-38) { room = circle(d: 9.6, center: [33, -41]) }
+  sketch cw2 on xy(-38) { room = rect(10.3, 10.3, center: [33.35, -41.35]) }
   corner_room2 = cut(cw2, depth: 7)
-  sketch cw3 on xy(-38) { room = circle(d: 9.6, center: [33, 47]) }
+  sketch cw3 on xy(-38) { room = rect(10.3, 10.3, center: [33.35, 47.35]) }
   corner_room3 = cut(cw3, depth: 7)
   sketch fr on xy(-38) { room = rect(121, 12, center: [-57.0, 49]) }
   frame_room = cut(fr, depth: 7)
@@ -55,7 +55,7 @@ part "Base (machine this)" {
   sketch frame_holes_plan on frame_holes_at { holes = repeat(circle(d: 3.4), at: [[-92, 40], [-72, 40], [-50, 40], [-29, 40], [-9, 40]]) }
   frame_holes = cut(frame_holes_plan, depth: 5)
   frame frame_heads_at = place(origin: [0, 0, -49], z: [0, 0, -1], x: [1, 0, 0])
-  sketch frame_heads_plan on frame_heads_at { holes = repeat(circle(d: 6.5), at: [[-50, -40], [-29, -40]]) }
+  sketch frame_heads_plan on frame_heads_at { holes = repeat(circle(d: 6.5), at: [[-72, -40], [-50, -40], [-29, -40]]) }
   frame_heads = cut(frame_heads_plan, depth: 1.5)
   frame vent_hole_at = place(origin: [0, 0, -49], z: [0, 0, -1], x: [1, 0, 0])
   sketch vent_hole_plan on vent_hole_at { holes = repeat(circle(d: 12.1), at: [[23, -8]]) }

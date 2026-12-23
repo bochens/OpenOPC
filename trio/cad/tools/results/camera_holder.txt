@@ -1,0 +1,17 @@
+122 parts stay in the box. Clashes: none
+nearest:
+  0.0 mm  Camera holder (tool) / base
+  0.0 mm  Camera holder (tool) / laser_arm
+  0.5 mm  Camera holder (tool) / arm_screw1
+  0.5 mm  Camera holder (tool) / arm_screw2
+  0.5 mm  Camera holder (tool) / arm_screw3
+  0.5 mm  Camera holder (tool) / arm_screw4
+rays, % that meet it first, % that meet it at all:
+  Dark filter: 100.0, 100.0
+  Dark filter #2: 0.0, 100.0
+  Camera board: 0.0, 100.0
+  Back plate (tool): 0.0, 100.0
+gauge, SHUT end at switch_a: 0.00 mm above the drawn lever, touches nothing else
+gauge, OPEN end at switch_a: 0.96 mm above the drawn lever, touches nothing else
+gauge, SHUT end at switch_b: 0.00 mm above the drawn lever, touches nothing else
+gauge, OPEN end at switch_b: 0.96 mm above the drawn lever, touches nothing else

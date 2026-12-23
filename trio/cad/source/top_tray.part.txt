@@ -10,9 +10,9 @@ part "Top tray" {
   wing = extrude(wing_plan, 1.9800000000000004)
   sketch bridge_plan on xy(9.5) { outline = rect(2.299999999999997, 10.5, center: [-102.15, -19.75]) }
   bridge = extrude(bridge_plan, 3.5)
-  sketch clip0_plan on yz(-90.2) { clip = rect(10.4, 24, center: [-9.5, 22.5]) - circle(d: 6.8, center: [-9.5, 27.5]) - rect(6.2, 10, center: [-9.5, 32.5]) }
+  sketch clip0_plan on yz(-90.2) { clip = rect(10.4, 24, center: [-9.5, 22.5]) - circle(d: 6.8, center: [-9.5, 27.5]) - rect(6.25, 10, center: [-9.5, 32.5]) }
   clip0 = extrude(clip0_plan, 2.6)
-  sketch clip1_plan on yz(-64.4) { clip = rect(10.4, 24, center: [-9.5, 22.5]) - circle(d: 6.8, center: [-9.5, 27.5]) - rect(6.2, 10, center: [-9.5, 32.5]) }
+  sketch clip1_plan on yz(-64.4) { clip = rect(10.4, 24, center: [-9.5, 22.5]) - circle(d: 6.8, center: [-9.5, 27.5]) - rect(6.25, 10, center: [-9.5, 32.5]) }
   clip1 = extrude(clip1_plan, 2.6)
   sketch fs_plan on yz(-97) { wall = rect(18, 33.5, center: [16.4, 27.2]) - rect(9, 9, center: [19.2, 27]) - repeat(rect(3.2, 2.4), at: [[10.9, 15.8], [10.9, 38.2], [21.9, 15.8], [21.9, 38.2]]) }
   fs_wall = extrude(fs_plan, 3)

@@ -17,8 +17,8 @@ and the shapes and sizes may still change.
 - **[OpenOPC Nano](nano/README.md)** is a module of 4.3 x 3.3 x 1.2 cm that goes inside other equipment.
   It has a routed board, and firmware that was tested only on simulated electronics.
 - **[OpenOPC Trio](trio/README.md)** has three lasers in a row. It is meant to size particles by their
-  flashes and by how long they take to pass from laser to laser. It has a full 3D model, but its board is not finished
-  and it has no firmware.
+  flashes and by how long they take to pass from laser to laser. It has a full 3D model, but its board is not finished.
+  Of its firmware, only the code that counts and sizes particles exists.
 
 > **Warning: this is an unbuilt design. Do not build or power it yet.**
 >
@@ -75,7 +75,7 @@ outdoor particles.
 | Saves without a computer | no | memory card, but no clock battery | planned: memory card and clock battery ⁵ | planned: memory card and clock battery ¹ |
 | **State** | | | | |
 | Circuit boards | drawn | drawn | drawn | being redrawn |
-| Firmware | tested in simulation | tested in simulation | tested in simulation | none yet |
+| Firmware | tested in simulation | tested in simulation | tested in simulation | only the counting code, tested in simulation |
 
 None of them reports PM2.5 or any other mass yet, only numbers of particles by size.
 

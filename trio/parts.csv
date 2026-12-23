@@ -31,15 +31,15 @@ Hardware,Power socket,"Switchcraft L722AS, 5.5 x 2.0 mm, waterproof",1,20.00,20.
 Hardware,Data socket,"Amphenol MUSBRM5C130, USB-C, waterproof",1,21.50,21.50,"shop page, Dec 2026",Converted from Canadian dollars
 Hardware,Cover switch,Omron D2F-L,2,2.60,5.20,"shop page, Dec 2026",
 Hardware,Cables and plugs,"Thin wire, JST PH and GH plugs, PTFE sleeves for the cover switch wires",1,25.00,25.00,estimate,
-Boards,"Main board and six sensor boards, assembled",Not routed yet,1,,,not known yet,No price until the boards are finished
-"Machined, aluminium 6061 or steel",Core block,drawing in cad/,1,,,no quote yet,
-"Machined, aluminium 6061 or steel",Laser arm,drawing in cad/,1,,,no quote yet,
-"Machined, aluminium 6061 or steel",Base,drawing in cad/,1,,,no quote yet,
-"Machined, aluminium 6061 or steel",Cover,drawing in cad/,1,,,no quote yet,
-"Machined, aluminium 6061 or steel",Rear plate,drawing in cad/,1,,,no quote yet,
-"Machined, aluminium 6061 or steel",Air nozzle,drawing in cad/,1,,,no quote yet,
-"Machined, aluminium 6061 or steel",Needle holder,drawing in cad/,1,,,no quote yet,
-"Machined, aluminium 6061 or steel",Violet lens tube and cap,drawing in cad/,1,,,no quote yet,
-"Machined, aluminium 6061 or steel",Monitor frame,drawing in cad/,1,,,no quote yet,
-"Machined, aluminium 6061 or steel",Pump clamp,drawing in cad/,1,,,no quote yet,
+Boards,"Main board and six sensor boards, assembled","One main board, six sensor boards",1,870.00,870.00,"estimate, no quote","Guess: $790 to 940. Some shops make at least two of each, which adds about $350"
+"Machined, aluminium 6061 or steel",Core block,drawing in cad/,1,130.00,130.00,"estimate, no quote",Guess for one piece: $80 to 180
+"Machined, aluminium 6061 or steel",Laser arm,drawing in cad/,1,130.00,130.00,"estimate, no quote",Guess for one piece: $80 to 180
+"Machined, aluminium 6061 or steel",Base,drawing in cad/,1,160.00,160.00,"estimate, no quote",Guess for one piece: $120 to 200
+"Machined, aluminium 6061 or steel",Cover,drawing in cad/,1,375.00,375.00,"estimate, no quote","Guess for one piece: $250 to 500, milled from a block"
+"Machined, aluminium 6061 or steel",Rear plate,drawing in cad/,1,60.00,60.00,"estimate, no quote",Guess for one piece: $40 to 80
+"Machined, aluminium 6061 or steel",Air nozzle,drawing in cad/,1,80.00,80.00,"estimate, no quote",Guess for one piece: $50 to 110
+"Machined, aluminium 6061 or steel",Needle holder,drawing in cad/,1,40.00,40.00,"estimate, no quote",Guess for one piece: $25 to 55
+"Machined, aluminium 6061 or steel",Violet lens tube and cap,drawing in cad/,1,60.00,60.00,"estimate, no quote",Guess for one piece: $40 to 80
+"Machined, aluminium 6061 or steel",Monitor frame,drawing in cad/,1,30.00,30.00,"estimate, no quote",Guess for one piece: $20 to 40
+"Machined, aluminium 6061 or steel",Pump clamp,drawing in cad/,1,30.00,30.00,"estimate, no quote",Guess for one piece: $25 to 35
 Printed,"Top tray, rain hat, inlet collar in black PETG; three focus rings in resin",cad/,1,5.00,5.00,estimate,
