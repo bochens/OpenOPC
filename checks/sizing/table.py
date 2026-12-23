@@ -31,6 +31,16 @@ for k, name in ((2, "Largest size error, outdoor"), (3, "Two sizes told apart fr
         _, v, _, good = o["verdict"][k]
         return (f"{v:.2f}" if k == 3 else f"{v:.0f}%") + ("" if good else " **fails**")
     row(name, cell)
+
+
+def pm(o, air, cut, chance=False):
+    x = o["cases"]["expected"]["pm"][air][cut]
+    return f"{100 * x['error']:+.0f}%" if not chance else f"{100 * x['chance_minute']:.0f}% / {100 * x['chance_hour']:.0f}%"
+
+
+row("PM10 error: city air / smoke / dust", lambda o: " / ".join(pm(o, a, "10") for a in ("city air", "smoke", "dust")) + (" (limit 50%)" if o["claims_pm"] else ""))
+row("PM2.5 error: city air / smoke / dust", lambda o: " / ".join(pm(o, a, "2.5") for a in ("city air", "smoke", "dust")))
+row("PM10 in city air, chance error of one minute / one hour", lambda o: pm(o, "city air", "10", True))
 KINDS = ("calibration spheres", "sulfate-like", "moist", "mineral dust")
 
 

@@ -2,6 +2,7 @@
 import math
 
 import numpy as np
+from scipy.special import ndtr
 
 # ---- particles: refractive index for each laser colour -------------------------------------------
 def spheres(nm):
@@ -40,7 +41,7 @@ KELVIN = 310.0
 Q, KB = 1.602e-19, 1.381e-23
 
 # ---- limits ----------------------------------------------------------------------------------------
-LIMITS = dict(size_error=0.20, count_error=0.20, dense_loss=0.10, apart=1.6)
+LIMITS = dict(size_error=0.20, count_error=0.20, dense_loss=0.10, apart=1.6, pm=0.50)
 
 # ---- made-up air: (number per cm3, middle size in um, spread) of log-normal groups, and the particle ----
 AIR = {
@@ -59,6 +60,18 @@ def draw(groups, volume, rng, low, high=40.0):
     return d[(d > low) & (d < high)]
 
 
+# ---- particle mass ------------------------------------------------------------------------------------
+PM = (1, 2.5, 10)                                      # um, air-equivalent size where half of the mass counts
+DENSITY = 1.65                                         # g/cm3, every particle
+
+
+def pm(d, cut):
+    """Mass of each particle in pg that counts towards PM1, PM2.5 or PM10. The edge is soft, as in a real PM inlet."""
+    d = np.asarray(d, float)
+    share = 1 - ndtr(np.log(d * math.sqrt(DENSITY) / cut) / math.log(1.5 if cut == 10 else 1.25))
+    return DENSITY * math.pi / 6 * d**3 * share
+
+
 # ---- how an instrument is described ------------------------------------------------------------------
 KINDS = ("drawn", "calculated", "data sheet", "assumed", "measured")
 
@@ -67,6 +80,10 @@ class Instrument:
     """Numbers of one design. put() records where each number comes from."""
 
     fit_from = 0                                       # um, see FitSizer in sizing.py
+    classes = None                                     # um, edges of its own size classes, if they are wider than usual
+    claims_pm = None                                   # 10 if it is meant to report PM10
+    gets_in = None                                     # (sizes in um, share that reaches the light)
+    faster = None                                      # (sizes in um, speed against a small particle's)
 
     def __init__(self, name, claimed):
         self.name, self.claimed, self.inputs, self.lasers, self.detectors = name, claimed, [], [], []

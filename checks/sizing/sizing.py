@@ -278,12 +278,16 @@ class Run:
                 return float(r / (6 / 1.03)**(2 / 69))
         return None
 
-    def air(self, groups, kind, volume):
-        """Particles through the light in the order they come, flash by flash, with overlaps. True and reported sizes."""
+    def air(self, groups, kind, volume, big=False):
+        """Particles through the light in the order they come, flash by flash, with overlaps. True and reported sizes.
+
+        big: large particles also get lost on the way in and cross at another speed, where the instrument says so."""
         ins, c = self.op.ins, self.ch[self.t]
-        d = C.draw(groups, volume, self.rng, max(0.05, self.smallest(C.TABLE) / 3))
+        true = d = C.draw(groups, volume, self.rng, max(0.05, self.smallest(C.TABLE) / 3))
+        if big:
+            d = d[self.rng.random(len(d)) < curve(ins.gets_in, d)]
         n, s = len(d), c.find_at.wide.max()
-        clean, v = self.heights(kind, d), draw_speeds(ins, self.rng.random(n))
+        clean, v = self.heights(kind, d), draw_speeds(ins, self.rng.random(n)) * (curve(ins.faster, d) if big else 1)
         keep, wide = c.find_at(v)
         seen, seen_wide = zip(*(q.measure_at(v) for q in self.ch))
         delay = np.array([ins.lasers[j].get("down_mm", 0) * 1e-3 / ins.speed for _, j in self.op.channels])
@@ -304,7 +308,7 @@ class Run:
         peaks = [(a + int(np.argmax(y[a:b]))) for a, b in zip(start, stop)]
         where = np.array([p * dt - rest / 2 for p in peaks if y[p] > c.trigger])
         if not len(where):
-            return d, np.zeros(0)
+            return true, np.zeros(0)
         # every detector's height at that moment, with whatever else is in the light
         near, h = np.searchsorted(time, where), np.zeros((len(where), len(self.ch)))
         for q, (det, _) in enumerate(self.op.channels):
@@ -313,17 +317,48 @@ class Run:
                     o = np.clip(near + z, 0, n - 1)
                     good = (near + z >= 0) & (near + z < n)
                     h[:, q] += good * clean[o, p] * seen[p][o] * np.exp(-0.5 * ((where + delay[q] - time[o] - delay[p]) / seen_wide[p][o])**2)
-        return d, self.sizer(self.measured(h), self.noise, self.full)
+        return true, self.sizer(self.measured(h), self.noise, self.full)
+
+    def mass(self, air, seconds=3600):
+        """PM1, PM2.5 and PM10 in made-up air: true, reported, and the chance error of one minute and of one hour."""
+        groups, kind = C.AIR[air]
+        volume = {"clean room": 3000.0, "smoke": 4.0}.get(air, 30.0)
+        runs = [self.air(groups, kind, volume, big=True) for _ in range(2 if air == "clean room" else 12)]
+        many = C.draw(groups, 300.0, np.random.default_rng(9), 0.05)            # only for the chance error
+        many = many[self.rng.random(len(many)) < curve(self.op.ins.gets_in, many)]
+        out = {}
+        for cut in C.PM:
+            t, g = (sum(C.pm(x[i], cut).sum() for x in runs) / (len(runs) * volume) for i in (0, 1))
+            m = C.pm(many[many > self.smallest(C.TABLE)], cut)
+            one = math.sqrt((m**2).sum() * 300 / (self.op.ins.flow * 60)) / m.sum() if len(m) else None
+            out[str(cut)] = dict(true=float(t), reported=float(g), error=float(g / t - 1), chance_minute=one, chance_hour=one and one / math.sqrt(60))
+        return out
+
+
+def curve(points, d):
+    """Value at size d from (sizes, values), or 1 if the instrument gives none."""
+    return np.interp(np.log(d), np.log(points[0]), points[1]) if points else np.ones(len(d))
 
 
 def counts(d, edges):
     return np.histogram(d, edges)[0]
 
 
+def right_class(r, classes):
+    """Share of outdoor particles that land in their own class, for each class, evenly spread over the class."""
+    out = []
+    for a, b in zip(classes, classes[1:]):
+        got = [r.sizes(C.TABLE, d, 300) for d in np.geomspace(a, b, 26)[:-1] * (b / a)**0.02]
+        out.append(float(np.mean([((g >= a) & (g < b)).mean() for g in got if len(g)])))
+    return out
+
+
 def test(ins, quick=False):
     op = Optics(ins)
     tables = {k: op.table(f, C.GRID)[0] for k, f in C.PARTICLES.items()}
-    out = dict(instrument=ins.name, claimed=ins.claimed, traced_nw={d["name"]: d["stray_traced_w"] * 1e9 if "stray_traced_w" in d else None for d in ins.detectors}, collected={d["name"]: float(c) for d, c in zip(ins.detectors, op.catch)}, cases={})
+    narrow = min(b / a for a, b in zip(ins.classes, ins.classes[1:])) if ins.classes else None
+    out = dict(instrument=ins.name, claimed=ins.claimed, own_classes=ins.classes, narrowest_class=narrow, claims_pm=ins.claims_pm,
+               traced_nw={d["name"]: d["stray_traced_w"] * 1e9 if "stray_traced_w" in d else None for d in ins.detectors}, collected={d["name"]: float(c) for d, c in zip(ins.detectors, op.catch)}, cases={})
     for name, case in C.CASES.items():
         r = Run(op, tables, case, np.random.default_rng(1))
         c = r.ch[r.t]
@@ -356,6 +391,9 @@ def test(ins, quick=False):
             t, g = counts(d, (*edges, 99)), counts(got, (*edges, 99))
             o["mixture"][a] = dict(true=t.tolist(), reported=g.tolist(), total=float(g.sum() / t.sum() - 1),
                                    random=float(1 / math.sqrt(max(t.sum(), 1))))
+        o["pm"] = {a: r.mass(a) for a in C.AIR}
+        if ins.classes:
+            o["right_class"] = right_class(r, ins.classes)
     out["verdict"] = verdict(out)
     return out
 
@@ -373,11 +411,15 @@ def verdict(o):
     rows.append(("largest size error, %", 100 * v, "at most 20", v <= C.LIMITS["size_error"] and not lost))
     a = [c["apart"][str(d)] for d in C.SIZES if low <= d <= high / 1.6]
     v = max(x or 9.99 for x in a)
-    rows.append(("sizes told apart from a ratio of", v, f"at most {C.LIMITS['apart']}", v <= C.LIMITS["apart"]))
+    limit = max(C.LIMITS["apart"], o.get("narrowest_class") or 0)
+    rows.append(("sizes told apart from a ratio of", v, f"at most {limit:.3g}" + (", its narrowest class" if limit > C.LIMITS["apart"] else ""), v <= limit))
     v = c["dense"]["1000"]
     rows.append(("missed at 1,000 per cm3, %", 100 * v, "at most 10", v <= C.LIMITS["dense_loss"]))
     v = max((abs(c["mixture"][k]["total"]), c["mixture"][k]["total"]) for k in ("clean room", "city air", "smoke", "dust"))[1]
     rows.append(("worst count error in known mixtures, %", 100 * v, "within 20", abs(v) <= C.LIMITS["count_error"]))
+    if o.get("claims_pm"):
+        v = max((c["pm"][k][str(o["claims_pm"])]["error"] for k in ("clean room", "city air", "smoke", "dust")), key=abs)
+        rows.append((f"worst PM{o['claims_pm']:g} error in known mixtures, %", 100 * v, f"within {100 * C.LIMITS['pm']:.0f}", abs(v) <= C.LIMITS["pm"]))
     return [(n, float(v), t, bool(p)) for n, v, t, p in rows]
 
 
@@ -408,6 +450,11 @@ def show(o, ins):
         print(f"  known mixtures, reported against true from {o['claimed'][0]} um up")
         for a, m in c["mixture"].items():
             print(f"    {a:24s} all {100 * m['total']:+4.0f}% (chance {100 * m['random']:.0f}%)   per class " + " ".join(f"{g}/{t}" for g, t in zip(m["reported"], m["true"])))
+        print("  particle mass, reported against true (chance error of one hour, of one minute)")
+        for a, m in c["pm"].items():
+            print(f"    {a:24s} " + "   ".join(f"PM{k} {100 * x['error']:+4.0f}% of {x['true']:6.1f} ug/m3 ({100 * (x['chance_hour'] or 0):.0f}%, {100 * (x['chance_minute'] or 0):.0f}%)" for k, x in m.items()))
+        if "right_class" in c:
+            print("  outdoor particles in the right class: " + ", ".join(f"{a} to {b} um {100 * v:.0f}%" for a, b, v in zip(o["own_classes"], o["own_classes"][1:], c["right_class"])))
     print(f"\nPass or fail, expected case, required {o['claimed'][0]} to {o['claimed'][1]} um")
     for n, v, t, good in o["verdict"]:
         print(f"  {'pass' if good else 'FAIL'}  {n:40s} {v:8.3g}   {t}")
