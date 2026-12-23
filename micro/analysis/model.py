@@ -285,6 +285,20 @@ if __name__ == "__main__":
         print("      %.0f m/s: " % wind + "  ".join(row))
     print("   stopping distance at %.0f m/s: 10 um %.1f mm, 40 um %.0f mm" % (SPEED, tau(10) * SPEED * 1000, tau(40) * SPEED * 1000))
 
+    print("\n11. Wind head: two rings of upright rods under a cap (rough: textbook screen and rod formulas)")
+    rod, open_share, rings = 3.0, 0.45, 2
+    k = 0.7 * (1 - open_share**2) / open_share**2                    # pressure loss of one ring of rods
+    inside = 1 / (1 + 2 * rings * k / 4)                             # wind goes in and out through every ring
+    for wind in (2.0, 4.0, 8.0):
+        row = []
+        for d in (2.5, 5, 10, 20):
+            s = tau(d) * wind * inside / open_share / (rod / 2 * 1e-3)
+            hit = s**3 / (s**3 + 0.77 * s**2 + 0.22)                 # share caught by a rod in its path
+            through = (1 - (1 - open_share) * hit)**rings
+            stk = tau(d) * wind * inside / (bore * 1e-3)
+            row.append("%g um %.0f%%" % (d, 100 * through * max(0, 1 - 3 * stk**math.sqrt(SPEED / (wind * inside)))))
+        print("      %.0f m/s outside, %.1f inside: " % (wind, wind * inside) + "  ".join(row))
+
     with open(HERE / "pulse_height_table.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["diameter_um", "psl_nA", "index_1.45_nA", "dust_1.52_0.003i_nA"])
