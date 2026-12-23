@@ -1,0 +1,28 @@
+partdown 2
+part "Beam trap" {
+  material "PETG"
+  color "#3b3d41"
+  made by print(walls: 5, infill: 100)
+  // Its slanted face carries the metal plate and the black glass. Glued into the block for good before the laser is connected.
+  sketch plug_plan on yz(14.6) { plug = circle(d: 12.9) }
+  plug = extrude(plug_plan, 9)
+  frame far = place(origin: [9.321, 0, 7.779], z: [-0.70711, 0, 0.70711], x: [0.70711, 0, 0.70711])
+  frame face = place(origin: [19.221, 0, -2.121], z: [-0.70711, 0, 0.70711], x: [0.70711, 0, 0.70711])
+  sketch slice on far { away = rect(60, 40) }
+  slope = cut(slice, depth: 14)
+  sketch plate_plan on place(origin: [18.868, 0, -1.768], z: [-0.70711, 0, 0.70711], x: [0.70711, 0, 0.70711]) { seat = rect(7.2, 7.2) }
+  plate_seat = cut(plate_plan, depth: 1.6)
+  sketch cap_plan on yz(23.6) { cap = circle(d: 15.6) }
+  cap = extrude(cap_plan, 2)
+  // Arm that reaches past the main board's edge and presses the trap switch, only when the cap sits against the block.
+  sketch arm_low_plan on yz(23.6) { arm = rect(8, 11.6, center: [-4, 9.4], corner: 0.8) }
+  arm_low = extrude(arm_low_plan, 2.4)
+  sketch arm_plan on yz(24.6) { arm = rect(8, 14.1, center: [-4, 15.6], corner: 0.8) }
+  arm = extrude(arm_plan, 1.4)
+  sketch pad_seat_plan on yz(24.8) { seat = rect(6.4, 3.4, center: [-4, 20.1]) }
+  pad_seat = cut(pad_seat_plan, depth: 0.2)
+  // Thicker foot of the arm. It passes through the notch in the board's edge.
+  sketch rib_plan on yz(24) { rib = rect(6.2, 5.3, center: [-4, 15.65]) }
+  rib = extrude(rib_plan, 1.2)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

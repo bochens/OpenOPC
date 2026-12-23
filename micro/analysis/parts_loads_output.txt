@@ -1,0 +1,31 @@
+1. Spring under the laser: Lee Spring LC 020B 01 S, 6.35 mm long, solid at 2.72 mm, 3.065 N/mm
+  length 3.17 mm: 9.7 N
+  length 3.90 mm: 7.5 N
+  length 4.63 mm: 5.3 N
+  Travel left before the spring is solid, laser tilted 2 degrees         0.45 mm   limit at least 0.2               ok
+  Travel left before it stops pushing                                    1.22 mm   limit at least 0.2, spring 0.5 short ok
+  Knock that would lift the laser off its side screw                    10.54 g    limit at least 10                ok
+  Largest push, laser tilted 2 degrees                                   9.75 N    limit at most 11.1, maker's load ok
+2. Seals: sponge and rubber, squeeze at the drawn gap, and with the gap 0.3 mm wider or tighter
+  Photodiode gasket, 1.5 mm sponge: least, drawn, most               43, 53, 63 %    limit 25 to 70                   ok
+  Fan gasket, 1 mm sponge: least, drawn, most                        20, 40, 60 %    limit 10 to 70                   ok
+  Fan outlet seal, 2 mm sponge: least, drawn, most                   25, 40, 55 %    limit 15 to 65                   ok
+  Foam ring behind the mirror, 2 mm sponge, inner edge: least, drawn, most 48, 62, 78 %    limit 30 to 80                   ok
+  Pad under the board, 1 mm sponge: least, drawn, most               10, 40, 70 %    limit 5 to 75                    ok
+  Switch pads, 1.5 mm rubber: least, drawn, most                     7, 27, 47 %    limit 5 to 50                    ok
+  Cover lift at which a cover switch has surely opened                   1.62 mm   limit at most 1.7, laser safety  ok
+  Spare pin travel of the cover switches, loosest build                   0.1 mm   limit at least 0.05              ok
+  Spare pin travel of the trap switch, loosest build, arm bends          0.05 mm   limit at least 0.05              ok
+3. Thin parts under load
+  rubber pad, drawn: 10.0 N
+  rubber pad, tightest build: 17.5 N
+  the trap's arm gives way too, so its switch pad pushes with 6.0 N at most
+  The same with rubber twice as stiff                                   11.95 MPa  limit at most 12.5, PETG         ok
+  Trap arm under its switch pad, tightest build                          9.89 MPa  limit at most 12.5, PETG         ok
+  One board post taking a whole 20 N push on the USB plug               10.18 MPa  limit at most 12.5, PETG         ok
+  Main board, 10 N sideways on the USB plug                             16.41 MPa  limit at most 60, chip capacitors ok
+  Pull that strips a 2.5 mm screw from the plastic                     207.35 N    limit at least 100               ok
+  Laser sleeve under the spring cap, press                               1.41 MPa  limit at most 12.5, PETG         ok
+  Push on the trap's cap the 1.1 mm front wall can take                 467.5 N    limit at least 50                ok
+
+springs: passed, seals: passed, walls: passed

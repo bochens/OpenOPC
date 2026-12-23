@@ -1,0 +1,11 @@
+partdown 2
+part "Pad under the board" {
+  bought
+  mass 0.1 g
+  color "#22262b"
+  designation "Black closed-cell EPDM sponge with glue on one side, 1 mm thick"
+  // Carries the USB corner of the main board on the fan's edge, so pushing a plug in doesn't bend the board. Drawn squeezed to 0.6 mm.
+  sketch plan on xy(15) { pad = rect(9, 8, center: [-66.4, -20]) }
+  pad = extrude(plan, 0.6)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

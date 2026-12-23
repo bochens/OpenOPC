@@ -1,0 +1,11 @@
+First amplifier: phase margin 87 degrees, height kept for a 10 us flash 88%
+Noise: amplifier, its resistor and stray light 0.10 nA, sense resistor through the photodiode 0.02 nA
+
+signal   noise nA   full scale uA   5-sigma size um   largest size um (PSL)
+HIGH        0.11          0.17            0.29               6.6
+LOW         0.81          0.90            0.72              19.4
+LARGE      20.80         67.50            4.92              50.0
+
+Where one signal hands over to the next, at 70% of the first one's full scale
+  HIGH to LOW: 0.12 uA, 5.1 um, 151 times the noise
+  LOW to LARGE: 0.63 uA, 15.6 um, 30 times the noise

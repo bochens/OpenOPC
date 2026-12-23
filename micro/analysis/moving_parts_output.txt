@@ -1,0 +1,57 @@
+Focus wheel turned on its thread: turns, gap to the laser holder's front, gap to everything else
+  -0.8   0.00   0.35 Focus wheel / Optics block
+  -0.6   0.10   0.35 Focus wheel / Optics block
+  -0.4   0.20   0.35 Focus wheel / Optics block
+  -0.2   0.30   0.35 Focus wheel / Optics block
+  -0.0   0.40   0.35 Focus wheel / Optics block
+  +0.2   0.50   0.35 Focus wheel / Optics block
+  +0.4   0.60   0.35 Focus wheel / Optics block
+  +0.6   0.70   0.35 Focus wheel / Optics block
+  +0.8   0.80   0.35 Focus wheel / Optics block
+Laser tilted in eight directions, wheel at the front, middle and back of its travel: smallest gap, spring's length
+  1.0 degrees   0.19 Laser sleeve / Optics block   spring 3.54 to 4.26
+  1.5 degrees   0.16 Focus wheel / Optics block   spring 3.35 to 4.45
+  2.0 degrees   0.10 Focus wheel / Optics block   spring 3.17 to 4.63
+Cover lifted, its three screws out: lift, gap to the base, gap to everything else
+   0.10   0.10   0.00 Cover / Fan outlet seal
+   0.25   0.20   0.00 Cover / Fan outlet seal
+   0.50   0.20   0.00 Cover / Fan outlet seal
+   1.00   0.22   0.00 Cover / Fan outlet seal
+   1.50   0.25   0.00 Cover / Fan outlet seal
+   2.00   0.25   0.00 Cover / Fan outlet seal
+   3.00   0.25   0.00 Cover / Fan outlet seal
+   4.00   0.25   0.00 Cover / Fan outlet seal
+   6.00   0.60   0.00 Cover / Fan outlet seal
+   8.00   0.60   0.00 Cover / Fan outlet seal
+  10.00   0.60   0.00 Cover / Fan outlet seal
+  15.00   0.60   0.00 Cover / Fan outlet seal
+  20.00   0.60   0.00 Cover / Fan outlet seal
+  25.00   0.60   0.00 Cover / Fan outlet seal
+  30.00   1.95   0.20 Cover / Main board
+  35.00   2.00   1.35 Cover / Cover switch
+  40.00   2.00   2.00 nothing nearer
+  45.00   2.00   2.00 nothing nearer
+Beam trap pulled out, cover off: distance, smallest gap
+   0.10   0.10 Beam trap / Optics block
+   0.25   0.20 Beam trap / Optics block
+   0.50   0.20 Beam trap / Optics block
+   1.00   0.20 Beam trap / Optics block
+   2.00   0.20 Beam trap / Optics block
+   3.00   0.20 Beam trap / Optics block
+   5.00   0.20 Beam trap / Optics block
+   8.00   0.20 Beam trap / Optics block
+  10.00   1.31 Beam trap / Optics block
+  12.00   2.00 nothing nearer
+  15.00   2.00 nothing nearer
+  20.00   2.00 nothing nearer
+Plugs pulled straight out: free way up to 15 mm, and what stops them
+  Laser cable                in the instrument   6.25   Main board
+  Laser cable                board alone         6.25   Main board
+  Fan cable                  in the instrument   6.00   Main board
+  Fan cable                  board alone         6.00   Main board
+  Laser monitor cable        in the instrument   4.25   Inlet slot
+  Laser monitor cable        board alone        15.00   
+  Sensor cable               in the instrument   4.25   Inlet slot
+  Sensor cable               board alone        15.00   
+  Sensor cable, sensor end   in the instrument  15.00   
+  Sensor cable, sensor end   board alone        15.00   

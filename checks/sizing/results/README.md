@@ -2,9 +2,8 @@
 
 Calculated, not measured. Rules: SIZING.md. Made by table.py.
 
-**The columns for Nano, Light and Trio are for the designs in this repository.** Micro's column is for its next design, with one mirror
-and a weaker laser, not for the one in `micro/`. With the light traced through the new drawing instead of simple shapes, Micro's largest
-size error is 19%, and 20% with the mirror 0.3 mm nearer to the air. The limit is 20%, so there is no margin.
+**All columns are for the designs in this repository.** With the light traced through the drawing instead of simple shapes, Micro's
+largest size error is 19%, and 20% with the mirror 0.3 mm nearer to the air. The limit is 20%, so there is no margin.
 
 |  | Nano | Micro | Light | Trio |
 | --- | --- | --- | --- | --- |

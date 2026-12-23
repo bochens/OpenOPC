@@ -1,0 +1,16 @@
+partdown 2
+part "Laser cable" {
+  bought
+  mass 1.2 g
+  color "#8a2f2f"
+  designation "4 wires AWG 28 in heat shrink tube, JST PH 6-way plug, about 60 mm"
+  // Four thin wires, side by side out of the sleeve, up through the notch in the board. Keep them in their own sleeve, away from every other wire.
+  wire_0 = tube(along: spline([[-71.25, -1.32, 0.56], [-71.25, 1.38, 6.91], [-71.20, 5.17, 12.60], [-70.90, 5.17, 17.80], [-69.20, 4.86, 20.90], [-65.20, 2.17, 20.90], [-61.40, 1.20, 20.15], [-59.70, -0.40, 19.40]]), d: 0.9)
+  wire_1 = tube(along: spline([[-71.25, -0.44, 0.19], [-71.25, 2.26, 6.54], [-71.20, 6.12, 12.60], [-70.90, 6.12, 17.80], [-69.20, 5.62, 19.90], [-65.20, 2.46, 19.90], [-61.40, -2.80, 19.65], [-59.70, -4.40, 19.40]]), d: 0.9)
+  wire_2 = tube(along: spline([[-71.25, 0.44, -0.19], [-71.25, 3.14, 6.16], [-71.20, 7.08, 12.60], [-70.90, 7.08, 17.80], [-69.20, 6.38, 18.90], [-65.20, 2.74, 18.90], [-61.40, -4.80, 19.15], [-59.70, -6.40, 19.40]]), d: 0.9)
+  wire_3 = tube(along: spline([[-71.25, 1.32, -0.56], [-71.25, 4.02, 5.79], [-71.20, 8.03, 12.60], [-70.90, 8.03, 17.80], [-69.20, 7.14, 21.90], [-65.20, 3.03, 21.90], [-61.40, -6.80, 20.65], [-59.70, -8.40, 19.40]]), d: 0.9)
+  sketch plug_0_plan on xy(17.7) { body = rect(2.58, 14.00, center: [-58.41, -5.40]) }
+  plug_0 = extrude(plug_0_plan, 3.8)
+  color plug_0 "#ece7da"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

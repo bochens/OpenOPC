@@ -1,0 +1,2 @@
+usual: 22 mA, 1.03 W in the box: laser's own heat 41 mW, air in the box +14.4 C, laser +15.7 C above the room, so the room may be 44 C at most
+worst: 35 mA, card writing all the time, 1.65 W: laser's own heat 85 mW, air in the box +23.1 C, laser +25.8 C above the room, so the room may be 34 C at most

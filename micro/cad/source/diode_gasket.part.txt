@@ -1,0 +1,11 @@
+partdown 2
+part "Photodiode gasket" {
+  bought
+  mass 0.1 g
+  color "#22262b"
+  designation "Black closed-cell EPDM sponge, 1.5 mm thick"
+  // Drawn squeezed to 0.7 mm between the block and the sensor board. Keeps housing air and stray light out.
+  sketch plan on xz(-5.3) { ring = rect(9.4, 8.4, corner: 0.8) - rect(5.9, 4.9) }
+  ring = extrude(plan, 0.7, down: true)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

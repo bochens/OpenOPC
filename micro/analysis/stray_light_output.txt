@@ -1,0 +1,11 @@
+Stray light on the photodiode, nW, and what it bounced off last (mirror not counted)
+  typical                            0.39 +/- 0.01   main beam 0.17, halo 0.00, lens scatter 0.22
+      Optics block 47%, Detector board 46%, Catch cup and fan duct 3%, Inlet slot 2%
+  shinier plastic                    0.63 +/- 0.01   main beam 0.31, halo 0.00, lens scatter 0.32
+      Optics block 63%, Detector board 29%, Catch cup and fan duct 4%, Inlet slot 3%
+  dusty lens, glass and mirror       3.83 +/- 0.08   main beam 1.71, halo 0.00, lens scatter 2.12
+      Optics block 47%, Detector board 46%, Catch cup and fan duct 3%, Inlet slot 2%
+  beam 0.4 mm too high               0.36 +/- 0.01   main beam 0.15, halo 0.00, lens scatter 0.21
+      Detector board 50%, Optics block 45%, Catch cup and fan duct 3%, Inlet slot 2%
+  laser with 2% halo                 0.39 +/- 0.01   main beam 0.17, halo 0.00, lens scatter 0.22
+      Optics block 47%, Detector board 47%, Catch cup and fan duct 3%, Inlet slot 2%
