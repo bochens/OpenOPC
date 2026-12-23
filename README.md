@@ -41,7 +41,7 @@ Calculated for ordinary outdoor particles. All four go through the [same size te
 | **Box** | | | | |
 | Size | 4.3 x 3.3 x 1.2 cm | 10.5 x 4.3 x 4.5 cm | 17.7 x 8.8 x 9 cm | 18.4 x 10.4 x 10.8 cm |
 | Power | 5 V, 1 W | 5 V, 1 W | 5 V, 2.5 W | 12 V, 11 W |
-| Parts cost | $95 | $274 | $645 plus circuit boards | $3,300 to $4,200 |
+| Parts cost | $99 | $274 | $645 plus circuit boards | $3,300 to $4,200 |
 
 Size accuracy is the largest error for ordinary outdoor particles. At the highest concentration, about one particle in ten is missed because
 two cross the light together. Prices are for the parts of one instrument, in US dollars, from December 2026.
@@ -49,11 +49,13 @@ two cross the light together. Prices are for the parts of one instrument, in US 
 ## OpenOPC Nano
 
 **A module that goes inside other equipment**, such as an air purifier, a weather station or a sensor box. It is 4.3 x 3.3 x 1.2 cm and
-connects with one 8-pin plug for power and data.
+connects with one 8-pin plug for power and data. A printed bracket and two screws hold it on your wall.
 
 <img src="nano/images/module.png" width="420" alt="The closed Nano module, a black block with an air inlet and an outlet on one side">
 
-![Cut through Nano behind a wall with two openings, showing the fan, laser, glass rod, brass nozzle and the way of the air](nano/images/install.png)
+![Three steps: a bracket is screwed to Nano, two screws from outside clamp your wall between divider and bracket, the cable is plugged in](nano/images/attach.png)
+
+![Cut through Nano, held on a wall by its bracket and two screws, showing the fan, laser, glass rod, brass nozzle and the way of the air](nano/images/install.png)
 
 A small fan pulls air through a brass nozzle with a 0.6 mm hole. A glass rod spreads a 5 mW red laser into a sheet just below the
 nozzle, and a photodiode on the circuit board sees the scatter. The time that a particle needs to cross the sheet tells how fast the
