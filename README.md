@@ -80,15 +80,11 @@ None of them reports PM2.5 or any other mass yet, only numbers of particles by s
 
 ## What it looks like
 
-These pictures are computer renderings of the 3D model of OpenOPC Light, not photos. In the two cut views the insides are
-drawn light grey, so that the light and the air are easy to follow. The real parts are black. The laser beam is drawn
-thicker than it is.
+These pictures are computer renderings of the 3D model of OpenOPC Light, not photos.
 
 <img src="light/images/closed.png" width="560" alt="The closed instrument, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall on its feet, next to a soda can">
 
 The box is about 18 x 9 x 9 cm, shown next to an ordinary 355 ml soda can. Air goes in through the small funnel on top.
-A hose fitting can take its place when you want to connect tubing. Power comes in through the USB-C port, from a
-computer, a charger or an ordinary power bank.
 
 ![Inside the instrument, seen from behind, with the main parts labelled](light/images/inside.png)
 
@@ -101,12 +97,9 @@ The light path, cut level and seen from above. A lens flattens the laser beam in
 sheet of light. When a particle crosses it, the curved mirror gathers part of the
 scattered light onto the photodiode.
 
-![Cut through the optics block, seen from the side. On the left with the funnel, on the right with the hose fitting and a hose](light/images/air-path.png)
+<img src="light/images/air-path.png" width="700" alt="Cut through the optics block, seen from the side, showing the air path">
 
-The air path, cut upright through the jet. The funnel takes in open air. For tubing, a fitting with a 1/4 inch steel
-tube takes the funnel's place. The funnel snaps in, the fitting is held by two screws, and both swap from outside. See
-[Connecting a hose](light/cad/README.md#connecting-a-hose).
-
+The air path, cut upright through the jet. The laser sheet is drawn thicker than it is.
 After the first filter, the air goes through a rotary vane pump and a second filter.
 Part of it returns as the clean air around the sample. The rest goes through the flow tube,
 which ends inside the box, and leaves through slots in the floor. The box has no exhaust pipe.
