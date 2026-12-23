@@ -228,6 +228,16 @@ static void answer(const char *error)
         say("ok", "");
 }
 
+/* Particles at the edge of the jet flash 11% weaker than average, and noise
+ * takes off some more. So all are found only this far above the threshold. */
+#define ALL_FOUND 1.3f
+
+/* Height of a pulse that just reaches the threshold */
+static float threshold_na(void)
+{
+    return (float)s.det.threshold_on * LO_NA_PER_COUNT / s.cfg.gain_ratio / DET_FIND_GAIN / FIND_LOSS;
+}
+
 static float noise_na(void) { return detector_noise(&s.det) * LO_NA_PER_COUNT / s.cfg.gain_ratio; }
 
 /* ---- measuring ---- */
@@ -355,6 +365,7 @@ static void send_result(void)
     report_num(&rep, "light", s.laser.light, 3);
     report_num(&rep, "laser_trim_ma", s.laser.trim_ma, 2);
     report_num(&rep, "noise_na", noise_na(), 3);
+    report_num(&rep, "smallest_um", sizing_um(&s.sizing, threshold_na()), 2);
     report_num(&rep, "width_us", c->width_n ? c->width_sum / c->width_n : NAN, 1);
     report_num(&rep, "gain_ratio", c->ratio_n >= 20 ? c->hi_sum / c->lo_sum : NAN, 2);
     report_num(&rep, "pump_v", s.pump.volts, 2);
@@ -371,6 +382,10 @@ static void send_result(void)
         report_word(&rep, "pump at full speed: check filters");
     else if (pump_high(&s.pump))
         report_word(&rep, "pump near full speed: filters are filling up");
+    if (threshold_na() * ALL_FOUND > s.sizing.edge_na[0])
+        report_word(&rep, "too noisy: smallest particles are missed");
+    if (c->spikes > 20 && c->spikes > total / 20)
+        report_word(&rep, "many pulses rejected as too short: check laser flicker and electrical noise");
     if (live < 0.9f)
         report_word(&rep, "many overlapping particles");
     if (s.laser.hold == HOLD_AT_LIMIT)
@@ -650,6 +665,7 @@ static void send_status(void)
     report_num(&rep, "hi_level", detector_hi_level(&s.det), 0);
     report_num(&rep, "lo_level", detector_lo_level(&s.det), 0);
     report_num(&rep, "noise_na", noise_na(), 3);
+    report_num(&rep, "smallest_um", sizing_um(&s.sizing, threshold_na()), 2);
     report_num(&rep, "pulse_lines_lost", s.raws_lost + s.cap.lost, 0);
     report_send(&rep);
 }

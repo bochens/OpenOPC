@@ -3,6 +3,18 @@
 #include "sizing.h"
 
 const float response_um[RESPONSE_POINTS] = {
+    0.1000f,
+    0.1059f,
+    0.1122f,
+    0.1189f,
+    0.1260f,
+    0.1335f,
+    0.1414f,
+    0.1498f,
+    0.1587f,
+    0.1682f,
+    0.1782f,
+    0.1888f,
     0.2000f,
     0.2121f,
     0.2250f,
@@ -75,10 +87,22 @@ const float response_um[RESPONSE_POINTS] = {
     11.6517f,
     12.0000f,
 };
-_Static_assert(RESPONSE_POINTS == 71, "RESPONSE_POINTS");
+_Static_assert(RESPONSE_POINTS == 83, "RESPONSE_POINTS");
 
 const response_t response_tables[PARTICLE_KINDS] = {
     {"polystyrene spheres, index 1.59", {
+        0.0121f,
+        0.01714f,
+        0.02428f,
+        0.03438f,
+        0.04866f,
+        0.06884f,
+        0.0973f,
+        0.1373f,
+        0.1935f,
+        0.272f,
+        0.3806f,
+        0.5306f,
         0.7345f,
         1.016f,
         1.389f,
@@ -152,6 +176,18 @@ const response_t response_tables[PARTICLE_KINDS] = {
         4120.0f,
     }},
     {"outdoor air, index 1.50", {
+        0.00905f,
+        0.0128f,
+        0.01809f,
+        0.02557f,
+        0.03612f,
+        0.05097f,
+        0.07184f,
+        0.1011f,
+        0.1421f,
+        0.1991f,
+        0.2779f,
+        0.3865f,
         0.5341f,
         0.7379f,
         1.009f,
