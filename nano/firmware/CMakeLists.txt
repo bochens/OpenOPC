@@ -39,5 +39,5 @@ else()
   endfunction()
   parts(test_laser starting lid loop_is_free stuck_switch new_board lines current limits warmth
         misled stray focus_and_test random1 random2 random3 random4)
-  parts(test_instrument measuring room_air air warm_sizes two_ports lines memory mass)
+  parts(test_instrument measuring opened_early room_air air warm_sizes two_ports lines memory mass)
 endif()
