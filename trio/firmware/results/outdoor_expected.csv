@@ -1,0 +1,11 @@
+day,instrument,PM1_mass_error_pct,PM2.5_mass_error_pct,coarse_mass_error_pct,number_above_0.3um_error_pct,PM2.5_mean_error_pct,PM2.5_worst_build_pct,PM2.5_error_after_one_correction_pct,density_found,density_true,dust_share_of_mass_pct,not_round_share_found_pct
+clean and dry,Trio,4.3,3.8,8.7,2.2,3.5,5.6,2.8,1.59,1.61,12,13
+clean and dry,one laser,21.3,22.4,47.5,8.5,-21.0,-37.5,8.3,1.5,,,
+damp haze,Trio,3.2,2.8,8.3,2.2,-2.7,-4.4,3.6,1.25,1.26,2,4
+damp haze,one laser,30.6,30.1,38.4,23.7,-29.4,-42.7,3.3,1.5,,,
+city in winter,Trio,5.3,4.7,8.7,4.3,4.5,6.7,3.7,1.56,1.6,11,17
+city in winter,one laser,21.6,22.7,47.5,8.6,-21.4,-37.3,7.7,1.5,,,
+dust storm,Trio,8.7,2.4,8.4,1.8,1.8,3.5,1.5,1.78,2.25,83,75
+dust storm,one laser,16.7,34.7,46.6,6.8,-34.2,-46.4,9.9,1.5,,,
+damp sea air,Trio,4.7,3.2,1.3,2.1,-3.2,-3.7,4.0,1.22,1.22,0,2
+damp sea air,one laser,31.0,29.6,19.6,23.0,-29.2,-39.2,3.7,1.5,,,

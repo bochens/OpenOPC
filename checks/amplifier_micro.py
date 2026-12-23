@@ -4,7 +4,7 @@
 
 Every resistor, capacitor, diode and amplifier of the KiCad netlist is used. The regulator is an
 ideal 3.3 V, the 5 V supply an ideal 5 V. Three questions: how high does each of the three outputs
-go for a flash of a given size, how noisy is it, and does it settle in time for the next flash?
+go for a scatter signal of a given size, how noisy is it, and does it settle in time for the next scatter signal?
 Needs ngspice.
 """
 import math
@@ -77,7 +77,7 @@ wrdata n.txt onoise_spectrum
 
 
 def flash(path, peak_ua, width_us=9.0, **kw):
-    """The board is switched on from nothing, and the flash comes 1.5 s later, so the resting state is the real one.
+    """The board is switched on from nothing, and the scatter signal comes 1.5 s later, so the resting state is the real one.
     Step of each output, V, and time until each is back within 5 mV of rest, us."""
     s = width_us / 4
     source = f"DC 400n PWL({' '.join(f'{1.5e6 + t:.3f}u {0.4e-6 + peak_ua * 1e-6 * math.exp(-t * t / 2 / s / s):.6g}' for t in np.linspace(-4 * s, 4 * s, 81))})"
@@ -103,7 +103,7 @@ if __name__ == "__main__":
         print(name)
         for k, (g, bw, hump, noise) in small(p, **kw).items():
             print(f"  {k:6s} {g * 1e-6:8.4f} V per uA, bandwidth {bw / 1e3:5.0f} kHz, hump {hump:4.2f} dB, noise {noise:6.2f} nA")
-    print("\nFlash of 9 us: step of each output in V, and us until it is back within 5 mV")
+    print("\nScatter signal of 9 us: step of each output in V, and us until it is back within 5 mV")
     print("  uA        HIGH               LOW                LARGE")
     sizes = (0.0042, 0.024, 0.1, 0.3, 1, 3, 10, 30, 65)
     with Pool(4) as pool:

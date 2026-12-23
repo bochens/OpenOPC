@@ -1,0 +1,10 @@
+load,bends mm,stress MPa,limit MPa,result
+"thumb, 50 N on top of the aluminium cover",0.037,8.3,120.0,passed
+"thumb, 50 N on the front of the aluminium cover",0.069,19.1,120.0,passed
+"thumb, 50 N on top of the printed cover",1.585,8.3,12.5,passed
+"thumb, 50 N on the front of the printed cover",2.976,19.1,12.5,FAILED
+"fall onto the feet, base carries everything",0.257,93.0,120.0,passed
+"fall upside down, pump hangs in the aluminium clamp",0.102,77.9,120.0,passed
+"fall upside down, pump hangs in the printed clamp",4.399,77.9,12.5,FAILED
+filter pushed into its printed clip,0.05,8.3,12.5,passed
+"fall onto the front, rear plate carries the main board",1.231,100.7,120.0,passed

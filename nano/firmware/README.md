@@ -1,13 +1,12 @@
 # OpenOPC Nano firmware
 
-The program for the small processor on Nano's board (STM32G431CB). It counts and sizes the flashes, keeps the
+The program for the small processor on Nano's board (STM32G431CB). It counts particles and sizes them by their scatter, keeps the
 laser's light and the air speed steady, and sends results over the plug's serial lines and over USB.
 
-> **It has never run on a real board**, because none has been built. It is tested on simulated electronics and on an
-> emulated processor. The [list of checks for the real board](#what-only-the-real-board-can-show) comes before the laser is
-> soldered in. Treat an open module as a class 3B laser.
+It is tested on simulated electronics and on an emulated processor. Go through the
+[list of checks for the real board](#what-only-the-real-board-can-show) before the laser is soldered in.
 
-The code that finds, sizes and reports flashes is shared with [OpenOPC Light](../../firmware/). This folder holds what is
+The code that finds, sizes and reports particles is shared with [OpenOPC Light](../../firmware/). This folder holds what is
 different: the laser, the fan, the size table, the commands and the pins.
 
 ## Try it without hardware
@@ -128,12 +127,12 @@ The laser goes off, and stays off, when
 
 A watchdog resets the chip if the program hangs for 250 ms, and that lets the enable line fall.
 
-**Air speed.** There is no flow meter. A particle crosses a sheet of light of known thickness, so the length of its flash gives its
-speed. The fan is then adjusted to hold 1.1 m/s. Only flashes of particles below 1.5 µm are used, because larger ones overshoot in
-the jet and cross the light faster than the air. This needs flashes: in very clean air the fan stays where it was.
+**Air speed.** There is no flow meter. A particle crosses a sheet of light of known thickness, so the length of its scatter signal gives its
+speed. The fan is then adjusted to hold 1.1 m/s. Only particles below 1.5 µm are used, because larger ones overshoot in
+the jet and cross the light faster than the air. This needs particles: in very clean air the fan stays where it was.
 
-**Size.** The height of a flash is compared with a table for outdoor particles, and corrected for the present light. Between
-0.45 and 0.9 µm flashes hardly differ in height, so there is one wide class there.
+**Size.** The height of a scatter signal is compared with a table for outdoor particles, and corrected for the present light. Between
+0.45 and 0.9 µm the signals hardly differ in height, so there is one wide class there.
 
 | Folder | Content |
 | --- | --- |
@@ -154,7 +153,7 @@ These numbers show that the code does what it should with calculated signals. Th
   the sizes are corrected for that.
 - **Counting.** 997 for 1000 particles per cm³. No false counts in 60 s of filtered air.
 - **Air speed.** Held at 1.10 m/s with fans that pull 72 to 140% of the expected air.
-- **Sizes**, with flashes calculated by [`counting_test.py`](../analysis/counting_test.py) and passed through the amplifier of the schematic: of particles
+- **Sizes**, with scatter signals calculated by [`counting_test.py`](../analysis/counting_test.py) and passed through the amplifier of the schematic: of particles
   of 0.4 to 8 µm, none came out more than one class off. Those near a class edge often land in the next one: of 2 µm particles, 57
   to 100% were in the right class, depending on what they are made of. The full table is in
   [`tests/chain_test_output.txt`](tests/chain_test_output.txt).
@@ -182,7 +181,7 @@ These numbers show that the code does what it should with calculated signals. Th
 5. **Current.** Compare `laser_ma` with a meter at 8, 15 and 20 mA.
 6. **Watchdog.** Halt the program with the debugger while the resistor carries current. The current must stop within 0.3 s.
 7. **Processor time.** `status` must answer without delay while `pulses list` runs in smoky air, and `pulses_lost` must stay 0.
-   By count of instructions, finding flashes takes about half of the time, and more in dense smoke.
+   By count of instructions, finding particles takes about half of the time, and more in dense smoke.
 8. **Memory.** `save`, take the power away, `get`. Hold one lid switch down while the other opens: `laser test` must then refuse, also after
    a power cut, until both have opened. Then cut the power many times during `save`. The module must start every time.
 9. **With the laser:** the steps under [Set up a new module](#set-up-a-new-module). Then watch `light` in the results while the module

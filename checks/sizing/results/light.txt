@@ -4,15 +4,15 @@ Inputs that are guesses:
 Light collected from all directions: photodiode 10.8%
 Stray light traced in the drawn parts, nW: photodiode 0.15
 
-good case: photodiode, stray 5.83 nW, noise 0.0495 nA (light 3%, flicker 0%, amplifier 97%, converter 0%), threshold 0.282 nA or 5.7 noise widths (5.7 would do), flash 17 us
+good case: photodiode, stray 5.83 nW, noise 0.0495 nA (light 3%, flicker 0%, amplifier 97%, converter 0%), threshold 0.282 nA or 5.7 noise widths (5.7 would do), scatter signal 17 us
   smallest size, um: calibration spheres 0.170, outdoor 0.178, sulfate-like 0.175, moist 0.185, mineral dust 0.175, soot-like 0.137
   largest size, um: calibration spheres 11.8, outdoor 12.4
-  flash over noise, outdoor: 0.1 um 0.2, 0.15 um 2.1, 0.2 um 10.9, 0.3 um 77.5, 0.5 um 301.7, 1.0 um 1257.9, 2.5 um 4956.9, 5.0 um 13704.8, 10.0 um 45697.4
+  scatter over noise, outdoor: 0.1 um 0.2, 0.15 um 2.1, 0.2 um 10.9, 0.3 um 77.5, 0.5 um 301.7, 1.0 um 1257.9, 2.5 um 4956.9, 5.0 um 13704.8, 10.0 um 45697.4
 
-expected case: photodiode, stray 58.3 nW, noise 0.0537 nA (light 17%, flicker 0%, amplifier 82%, converter 0%), threshold 0.306 nA or 5.7 noise widths (5.7 would do), flash 17 us
+expected case: photodiode, stray 58.3 nW, noise 0.0537 nA (light 17%, flicker 0%, amplifier 82%, converter 0%), threshold 0.306 nA or 5.7 noise widths (5.7 would do), scatter signal 17 us
   smallest size, um: calibration spheres 0.172, outdoor 0.181, sulfate-like 0.177, moist 0.187, mineral dust 0.177, soot-like 0.139
   largest size, um: calibration spheres 11.8, outdoor 12.4
-  flash over noise, outdoor: 0.1 um 0.2, 0.15 um 1.9, 0.2 um 10.0, 0.3 um 71.3, 0.5 um 277.9, 1.0 um 1158.7, 2.5 um 4566.1, 5.0 um 12624.2, 10.0 um 42094.1
+  scatter over noise, outdoor: 0.1 um 0.2, 0.15 um 1.9, 0.2 um 10.0, 0.3 um 71.3, 0.5 um 277.9, 1.0 um 1158.7, 2.5 um 4566.1, 5.0 um 12624.2, 10.0 um 42094.1
   size error %, middle (16 to 84 of 100 particles)
     calibration spheres  0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:   +5 (+3 to +8)  0.3:   +8 (+5 to +9)  0.5:  +12 (+4 to +16)  1.0:  +12 (+3 to +14)  2.5:  +11 (+10 to +11)  5.0:   +2 (-1 to +3)  10.0:   +4 (+1 to +12)
     outdoor              0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:   -0 (-3 to +2)  0.3:   +0 (-2 to +1)  0.5:   -0 (-11 to +7)  1.0:   +0 (-5 to +4)  2.5:  +10 (-2 to +10)  5.0:   +2 (-3 to +3)  10.0:   -1 (-6 to +1)
@@ -29,11 +29,18 @@ expected case: photodiode, stray 58.3 nW, noise 0.0537 nA (light 17%, flicker 0%
     city air, sulfate-like   all   +3% (chance 1%)   per class 9086/8997 3102/2938 384/255 16/16 10/13 6/5 0/0
     smoke                    all  -10% (chance 1%)   per class 7713/8812 3745/3944 502/494 2/2 0/0 0/0 0/0
     dust                     all   +3% (chance 2%)   per class 1862/1824 608/567 152/127 306/292 145/161 40/46 2/7
+  particle mass, reported against true (chance error of one hour, of one minute)
+    clean room               PM1   -6% of    0.0 ug/m3 (2%, 18%)   PM2.5   -5% of    0.0 ug/m3 (3%, 22%)   PM10   -5% of    0.0 ug/m3 (3%, 22%)
+    city air                 PM1  -17% of   11.5 ug/m3 (0%, 1%)   PM2.5  -16% of   13.8 ug/m3 (0%, 2%)   PM10   -5% of   46.3 ug/m3 (2%, 18%)
+    city air, moist          PM1  -32% of   11.6 ug/m3 (0%, 1%)   PM2.5  -29% of   14.1 ug/m3 (0%, 2%)   PM10  -14% of   46.4 ug/m3 (2%, 18%)
+    city air, sulfate-like   PM1   -8% of   11.6 ug/m3 (0%, 1%)   PM2.5   -7% of   14.0 ug/m3 (0%, 2%)   PM10   +1% of   47.7 ug/m3 (2%, 18%)
+    smoke                    PM1  -14% of  101.8 ug/m3 (0%, 0%)   PM2.5  -13% of  108.5 ug/m3 (0%, 0%)   PM10  -13% of  108.5 ug/m3 (0%, 0%)
+    dust                     PM1   -5% of    2.9 ug/m3 (0%, 2%)   PM2.5   -1% of   29.2 ug/m3 (0%, 4%)   PM10  -18% of  565.0 ug/m3 (1%, 6%)
 
-bad case: photodiode, stray 583 nW, noise 0.12 nA (light 34%, flicker 49%, amplifier 17%, converter 0%), threshold 0.678 nA or 5.7 noise widths (5.7 would do), flash 17 us
+bad case: photodiode, stray 583 nW, noise 0.12 nA (light 34%, flicker 49%, amplifier 17%, converter 0%), threshold 0.678 nA or 5.7 noise widths (5.7 would do), scatter signal 17 us
   smallest size, um: calibration spheres 0.198, outdoor 0.208, sulfate-like 0.204, moist 0.217, mineral dust 0.204, soot-like 0.160
   largest size, um: calibration spheres 10.6, outdoor 12.4
-  flash over noise, outdoor: 0.1 um 0.1, 0.15 um 0.9, 0.2 um 4.5, 0.3 um 32.1, 0.5 um 125.0, 1.0 um 521.1, 2.5 um 2053.5, 5.0 um 5677.4, 10.0 um 18930.7
+  scatter over noise, outdoor: 0.1 um 0.1, 0.15 um 0.9, 0.2 um 4.5, 0.3 um 32.1, 0.5 um 125.0, 1.0 um 521.1, 2.5 um 2053.5, 5.0 um 5677.4, 10.0 um 18930.7
   size error %, middle (16 to 84 of 100 particles)
     calibration spheres  0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:   +6 (+1 to +10)  0.3:   +8 (+5 to +9)  0.5:  +12 (+5 to +16)  1.0:  +12 (+3 to +14)  2.5:  +11 (+10 to +11)  5.0:   +2 (-1 to +3)  10.0:   +4 (+1 to +12)
     outdoor              0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:   -0 (-6 to +5)  0.3:   -0 (-2 to +2)  0.5:   +0 (-11 to +7)  1.0:   +0 (-5 to +4)  2.5:  +10 (-2 to +10)  5.0:   +2 (-3 to +3)  10.0:   -1 (-6 to +2)
@@ -50,6 +57,13 @@ bad case: photodiode, stray 583 nW, noise 0.12 nA (light 34%, flicker 49%, ampli
     city air, sulfate-like   all   -7% (chance 1%)   per class 7873/9079 3258/3046 369/245 20/20 10/10 1/1 0/0
     smoke                    all  -16% (chance 1%)   per class 6838/8723 3688/3868 492/490 5/5 0/0 0/0 0/0
     dust                     all   -5% (chance 2%)   per class 1593/1778 635/602 159/142 281/268 152/155 46/63 1/4
+  particle mass, reported against true (chance error of one hour, of one minute)
+    clean room               PM1   -9% of    0.0 ug/m3 (2%, 19%)   PM2.5   -8% of    0.0 ug/m3 (3%, 23%)   PM10   -8% of    0.0 ug/m3 (3%, 23%)
+    city air                 PM1  -26% of   11.5 ug/m3 (0%, 1%)   PM2.5  -23% of   13.8 ug/m3 (0%, 3%)   PM10  -10% of   39.5 ug/m3 (2%, 18%)
+    city air, moist          PM1  -39% of   11.6 ug/m3 (0%, 1%)   PM2.5  -36% of   13.7 ug/m3 (0%, 3%)   PM10  -15% of   47.5 ug/m3 (2%, 18%)
+    city air, sulfate-like   PM1  -16% of   11.5 ug/m3 (0%, 1%)   PM2.5  -14% of   13.8 ug/m3 (0%, 3%)   PM10   -2% of   45.4 ug/m3 (2%, 18%)
+    smoke                    PM1  -18% of  101.6 ug/m3 (0%, 0%)   PM2.5  -17% of  108.1 ug/m3 (0%, 0%)   PM10  -17% of  108.2 ug/m3 (0%, 0%)
+    dust                     PM1  -12% of    2.9 ug/m3 (0%, 2%)   PM2.5   -1% of   28.9 ug/m3 (0%, 4%)   PM10  -19% of  538.7 ug/m3 (1%, 6%)
 
 Pass or fail, expected case, required 0.2 to 10 um
   pass  smallest size, um                           0.181   at most 0.2

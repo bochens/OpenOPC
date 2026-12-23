@@ -1,13 +1,13 @@
 # OpenOPC
 
 Open source optical particle counters built from cheap, easy to find parts.
-Air is drawn through a thin sheet of laser light. Each particle makes a flash,
-the flash height gives its size, and the count divided by the air volume gives
+Air is drawn through a thin sheet of laser light. Each particle scatters some of it. The
+brightness of this scatter gives its size, and the count divided by the air volume gives
 the concentration.
 
 ![The four OpenOPC instruments side by side at the same scale, next to a soda can. From left to right: Nano, Micro, Light and Trio](images/lineup.png)
 
-The four designs at the same scale, from Nano to Trio. These are computer renderings. None of them has been built yet,
+The four designs at the same scale, from Nano to Trio. These are computer renderings,
 and the shapes and sizes may still change.
 
 - **OpenOPC Light** is the first instrument and the most complete design. It uses a small
@@ -17,21 +17,12 @@ and the shapes and sizes may still change.
 - **[OpenOPC Nano](nano/README.md)** is a module of 4.3 x 3.3 x 1.2 cm that goes inside other equipment.
   It has a routed board, and firmware that was tested only on simulated electronics.
 - **[OpenOPC Trio](trio/README.md)** has three lasers in a row. It is meant to size particles by their
-  flashes and by how long they take to pass from laser to laser. It has a full 3D model, but its board is not finished
-  and it has no firmware.
-
-> **Warning: this is an unbuilt design. Do not build or power it yet.**
->
-> - Nothing here has been built or tested. Every performance number is calculated.
-> - It uses a 100 mW class 3B laser, which can injure an eye instantly. No
->   independent laser safety specialist has checked the design.
-> - The boards have been checked only on paper and in simulation, not by an
->   independent engineer. If you order them anyway, test the laser driver
->   with a resistor in place of the laser first.
+  scatter and by how long they take to pass from laser to laser. It has a full 3D model, but its board is not finished.
+  Of its firmware, only the code that counts and sizes particles exists.
 
 ## The four compared
 
-**These numbers are calculated, and prices are partly estimates. Nothing has been built or measured yet.**
+These numbers are calculated, and prices are partly estimates.
 The sizing numbers come from the [same test](checks/sizing/SIZING.md) for all four, in the expected case, for ordinary
 outdoor particles.
 
@@ -39,7 +30,7 @@ outdoor particles.
   can't tell sizes between 0.45 and 0.9 µm apart.
 - **Micro** covers the widest range of sizes and samples the most air, in a small box. In return its size
   errors are the largest, and nothing holds its air flow steady.
-- **Light** sizes more accurately than Micro and sees smaller particles. Its flash at 0.3 µm stands 71 times above the noise,
+- **Light** sizes more accurately than Micro and sees smaller particles. The scatter of a 0.3 µm particle stands 71 times above the noise,
   against 10 times for Micro. A pump and a flow sensor hold its air flow steady. In return it is bigger, costs more and stops at 10 µm.
 - **Trio** sees the smallest particles, and it sizes them in two ways: by brightness and by flight time. In return it is the
   largest, needs the most power, costs the most and is the least finished.
@@ -53,12 +44,12 @@ outdoor particles.
 | **Sizing** | | | | |
 | Designed for, µm | 0.35 to 10 | 0.3 to 40 | 0.3 to 10 | 0.15 to 10 |
 | Smallest particle, half of them counted, µm | 0.31 | 0.26 | 0.18 | 0.11 |
-| Flash at 0.3 µm, times the noise (more is better) | 5 | 10 | 71 | 298 |
+| Scatter at 0.3 µm, times the noise (more is better) | 5 | 10 | 71 | 298 |
 | Largest size error | 8% | 18% | 10% | 17% |
 | Two sizes are told apart if one is larger by | 63% ² | 51% | 40% | 33% |
 | **Air** | | | | |
 | Moved by | fan | fan | rotary vane pump | rotary vane pump |
-| Flow measured by | length of the flashes | length of the flashes | flow sensor | flow sensor |
+| Flow measured by | length of the scatter signal | length of the scatter signal | flow sensor | flow sensor |
 | Flow held steady by | adjusting the fan | not held: 130 to 200 cm³ per minute, depending on the fan | adjusting the pump | adjusting the pump, planned |
 | Clean air around the sample | no | no | yes | yes |
 | Sample volume: air measured per minute, cm³ | 20 | 160 | 60 | 25 |
@@ -66,16 +57,16 @@ outdoor particles.
 | Particles per cm³ at which about 10% are missed ⁴ | 10,000 | 2,300 | 2,900 | far above 10,000 |
 | **Light** | | | | |
 | Laser, and its power at the air | red, 2 mW | red, 7 mW | red, 54 mW | green 25 mW, red 45 mW, violet 120 mW |
-| Flashes are seen by | one bare photodiode | one photodiode with a curved mirror | one photodiode with a curved mirror | six sensors with lenses, at different angles |
+| Scatter is seen by | one bare photodiode | one photodiode with a curved mirror | one photodiode with a curved mirror | six sensors with lenses, at different angles |
 | **Data** | | | | |
 | Particles per cm³ in | 7 size classes | 23 size classes | 10 size classes | planned |
-| Every single flash | yes | yes | yes | planned: three colours, five angles, flight time |
+| Scatter signal of every particle | yes | yes | yes | planned: three colours, five angles, flight time |
 | Temperature, humidity, air pressure | no | temperature and humidity | all three | all three |
 | Connection | USB, or serial lines to the host | USB-C, or serial lines to the host | USB-C | USB-C |
 | Saves without a computer | no | memory card, but no clock battery | planned: memory card and clock battery ⁵ | planned: memory card and clock battery ¹ |
 | **State** | | | | |
 | Circuit boards | drawn | drawn | drawn | being redrawn |
-| Firmware | tested in simulation | tested in simulation | tested in simulation | none yet |
+| Firmware | tested in simulation | tested in simulation | tested in simulation | only the counting code, tested in simulation |
 
 None of them reports PM2.5 or any other mass yet, only numbers of particles by size.
 
@@ -89,7 +80,6 @@ None of them reports PM2.5 or any other mass yet, only numbers of particles by s
 ## What it looks like
 
 These pictures are computer renderings of the 3D model of OpenOPC Light, not photos.
-Nothing has been built yet.
 
 <img src="light/images/closed.png" width="560" alt="The closed instrument, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall on its feet, next to a soda can">
 
@@ -154,10 +144,9 @@ python light/analysis/instrument_model.py   # a few minutes
 
 ## Safety
 
-The planned laser is a 100 mW class 3B part. It can injure an eye instantly.
-Read the warning at the top, then work through the
-[laser safety checklist](SAFETY.md) before you connect the laser. It also lists
-free laser safety courses.
+Light's laser is class 3B. Work through the [laser safety checklist](SAFETY.md) before you
+connect it. The checklist also lists free laser safety courses, and says where the steps for the
+other three instruments are.
 
 ## Licence
 

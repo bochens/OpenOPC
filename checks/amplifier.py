@@ -169,7 +169,7 @@ wrdata nhi.txt onoise_spectrum
 
 
 def pulse(det, main, peak_na, width_us=18.0, stray=10.0, stop_us=300, **kw):
-    """Voltages at the converter for one Gaussian flash, 1/e2 full width width_us."""
+    """Voltages at the converter for one Gaussian scatter signal, 1/e2 full width width_us."""
     s = width_us / 4
     body = f"""
 Bpd2 dPDX 0 V=0
@@ -194,7 +194,7 @@ if __name__ == "__main__":
         g, bw, peak = r[ch]
         print(f"{ch:4} gain channel: {g / 1e6:.3f} V per uA, bandwidth {bw / 1e3:.0f} kHz, peaking {peak:.2f} dB, "
               f"noise {r[ch + ' noise nA']:.3f} nA at the converter (converter's own steps not included)")
-    print("\nFlash nA, height read back in nA: low, high channel (18 us flash)")
+    print("\nScatter in nA, height read back in nA: low, high channel (18 us scatter signal)")
     for na in (5.2, 17.5, 72.6, 300, 400, 2860, 4400, 10000, 40000):
         t = pulse(det, main, na, stop_us=400)
         rest = t[(t[:, 0] > 20e-6) & (t[:, 0] < 35e-6)].mean(0)

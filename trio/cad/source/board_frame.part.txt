@@ -11,7 +11,7 @@ part "Rear plate (machine this)" {
   sketch boss0_plan on xy(-42.6) { outline = circle(d: 7, center: [-92, 40]) }
   boss0 = extrude(boss0_plan, 2.6000000000000014)
   sketch boss1_plan on xy(-42.6) { outline = circle(d: 7, center: [-72, 40]) }
-  boss1 = extrude(boss1_plan, 2.6000000000000014)
+  boss1 = extrude(boss1_plan, 1.1000000000000014)
   sketch boss2_plan on xy(-42.6) { outline = circle(d: 7, center: [-50, 40]) }
   boss2 = extrude(boss2_plan, 1.1000000000000014)
   sketch boss3_plan on xy(-42.6) { outline = circle(d: 7, center: [-29, 40]) }

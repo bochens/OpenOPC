@@ -1,26 +1,26 @@
 size um          0.2    0.3    0.5    0.7    1.0    1.5    2.0    3.0    5.0    8.0
 
-3.5 m/s, nozzle 1.35 mm, flash 11.43 us, pressure drop 0.01 kPa
+3.5 m/s, nozzle 1.35 mm, scatter signal 11.43 us, pressure drop 0.01 kPa
 slower than air %   -0.0   -0.0   -0.0   -0.0    0.0    0.0    0.0    0.5    5.3   16.7
 aero size err %     inf    inf    inf    inf 1574055.5  151.0    3.8    0.2    0.0    0.0
 density err %       inf    inf    inf    inf 3432171    311     10      6      6      6
 
-25 m/s, nozzle 0.50 mm, flash 1.60 us, pressure drop 0.38 kPa
+25 m/s, nozzle 0.50 mm, scatter signal 1.60 us, pressure drop 0.38 kPa
 slower than air %   -0.0    0.0    0.0    0.0    0.4    3.6    9.1   20.7   37.8   52.5
 aero size err %     inf 80674816.1  930.4   16.6    1.3    0.3    0.1    0.1    0.0    0.0
 density err %       inf 145884214   1731     32      6      6      6      6      5      5
 
-50 m/s, nozzle 0.36 mm, flash 0.80 us, pressure drop 1.50 kPa
+50 m/s, nozzle 0.36 mm, scatter signal 0.80 us, pressure drop 1.50 kPa
 slower than air %    0.0    0.0    0.0    0.6    3.4   11.3   19.6   32.9   49.1   61.7
 aero size err %  36412800.5 7448.1   19.1    2.2    0.6    0.3    0.2    0.1    0.1    0.1
 density err %    58020215  12656     35      7      6      5      5      5      5      5
 
-100 m/s, nozzle 0.25 mm, flash 0.40 us, pressure drop 6.00 kPa
+100 m/s, nozzle 0.25 mm, scatter signal 0.40 us, pressure drop 6.00 kPa
 slower than air %    0.0    0.0    0.8    3.8   10.6   22.0   31.2   44.0   58.1   68.6
 aero size err %  6852.2   81.5    3.4    1.1    0.5    0.3    0.2    0.2    0.1    0.1
 density err %     10475    134      8      6      5      5      5      5      5      5
 
-150 m/s, nozzle 0.21 mm, flash 0.27 us, pressure drop 13.50 kPa
+150 m/s, nozzle 0.21 mm, scatter signal 0.27 us, pressure drop 13.50 kPa
 slower than air %    0.0    0.2    2.6    7.6   16.3   28.5   37.5   49.5   62.3   71.7
 aero size err %   428.3   20.2    2.3    1.1    0.6    0.4    0.3    0.2    0.2    0.1
 density err %       642     33      6      5      5      5      5      5      5      5
