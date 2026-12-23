@@ -39,7 +39,7 @@ enum {
     AIR_SPEED_OFF = 1,            /* air speed off by more than 3% */
     AIR_NO_PRESSURE = 2,          /* the nozzle's pressure sensor doesn't answer */
     AIR_NO_FLOW = 4,              /* the sample flow is unknown */
-    AIR_NO_WEATHER = 8,           /* the air pressure is guessed */
+    AIR_NO_WEATHER = 8,           /* a typical air pressure is assumed */
     AIR_PUMP_HIGH = 16,           /* little left to hold the speed: filters are filling up */
     AIR_LIGHT_ODD = 32,           /* a laser's trap signal is far from the stored one */
     AIR_LIGHT_UNKNOWN = 64,       /* no trap signal stored for these currents */
