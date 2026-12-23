@@ -186,22 +186,30 @@ needs a controlled laser area and someone trained to run it.
 
 - [ ] Section 6 passed with every part in its final place.
 - [ ] USB was unplugged while I fitted JP1.
-- [ ] I told the firmware whether the optional laser monitor photodiode is fitted,
-      because it refuses more than 71 mA until it knows. Without one, I typed
+- [ ] I told the firmware whether the laser monitor photodiode is fitted, because
+      it refuses more than 71 mA until it knows. Without one, I typed
       `set monitor 2` and then `save`, with the laser off.
-- [ ] With one, I typed `set monitor 1`, then `laser monitor store` at 71 mA and
-      again after each step below. At the end I typed `laser off` and `save`.
-- [ ] I go up in 10 mA steps, with `laser on 80`, `laser on 90` and so on to
-      `laser on 130`, and repeat the leak search at each step.
+- [ ] With one, I typed `set monitor 1`, `set hold_light 0` and then `save`, with
+      the laser off. The second command stops the firmware from changing the
+      current by itself during these tests.
+- [ ] I go up from 71 mA in 10 mA steps, with `laser on 80`, `laser on 90` and so
+      on to `laser on 130`, and repeat the leak search at each step.
+- [ ] With the photodiode, I type `laser monitor store` at 71 mA and at each step,
+      but only after the leak search there has passed. The firmware may later
+      raise the current by itself, up to the highest stored step. For the last few
+      steps I let the laser warm up for 10 minutes before I store.
 - [ ] I leave the firmware limit at 130 mA. Raising it needs a measurement of the
       open beam, which this list doesn't cover.
 - [ ] After one hour the wall in line with the beam isn't warm. With USB
       unplugged and the cover off, no plastic has melted or changed colour.
-- [ ] I measured every place from section 6 with a laser power meter that is in
-      calibration, reads down to 0.01 mW at 658 nm and has a sensor at least
-      7 mm wide.
+- [ ] I measured every place from section 6 at 130 mA with a laser power meter
+      that is in calibration, reads down to 0.01 mW at 658 nm and has a sensor at
+      least 7 mm wide. I started with the laser cold, because it is brightest then.
 - [ ] Every reading is below 0.2 mW. That is about half the long-exposure limit,
       to leave room for error.
+- [ ] With the photodiode, I finished with `laser off`, `set hold_light 1`,
+      `set laser_ma 120` and `save`. The firmware then has 10 mA of room to keep
+      the light steady, and never goes above the 130 mA I tested.
 
 **Stop if** any reading is 0.2 mW or more.
 
