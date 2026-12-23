@@ -1,9 +1,9 @@
 Degrees C above the air around the module, average of each part
-  usual               0.42 W: Laser in its holder +12, Photodiode BPW34S +9, U5 +12, U2 +20, U4 +17, Q4 +17, R43 +20, Board +10, hottest outside spot +12
-                      room temperature at which the laser reaches 60 C: 48 C
+  usual               0.42 W: Laser in its holder +13, Photodiode BPW34S +9, U5 +13, U2 +21, U4 +18, Q4 +18, R43 +21, Board +11, hottest outside spot +13
+                      room temperature at which the laser reaches 60 C: 47 C
   usual, fan stopped  0.42 W: Laser in its holder +15, Photodiode BPW34S +12, U5 +16, U2 +24, U4 +21, Q4 +21, R43 +23, Board +14, hottest outside spot +16
                       room temperature at which the laser reaches 60 C: 45 C
-  worst case          0.75 W: Laser in its holder +21, Photodiode BPW34S +15, U5 +21, U2 +35, U4 +31, Q4 +30, R43 +40, Board +18, hottest outside spot +22
-                      room temperature at which the laser reaches 60 C: 39 C
+  worst case          0.75 W: Laser in its holder +22, Photodiode BPW34S +16, U5 +22, U2 +36, U4 +32, Q4 +31, R43 +42, Board +19, hottest outside spot +23
+                      room temperature at which the laser reaches 60 C: 38 C
   worst, fan stopped  0.75 W: Laser in its holder +27, Photodiode BPW34S +21, U5 +27, U2 +41, U4 +37, Q4 +36, R43 +46, Board +24, hottest outside spot +28
                       room temperature at which the laser reaches 60 C: 33 C

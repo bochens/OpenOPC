@@ -7,7 +7,9 @@
 #define CAPTURE_BEFORE 24   /* of which this many before the threshold crossing.
                                The finding filter is 7 samples late. */
 #define CAPTURE_TAIL 512
+#ifndef CAPTURE_BLOCK
 #define CAPTURE_BLOCK 1024
+#endif
 #define CAPTURE_WAIT 16
 
 typedef struct {

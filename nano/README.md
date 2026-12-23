@@ -10,8 +10,9 @@ air through one face, has one 8-pin plug for power and data, and is held by four
 >   The housing and the board were checked for laser safety on paper, by this project itself. No independent
 >   laser safety specialist has looked at them. The [safety checklist](../SAFETY.md) was written for OpenOPC Light
 >   and does not cover Nano's housing.
-> - Nano has no firmware of its own yet. The laser needs some rules in firmware to be safe (listed below), so
->   leave the laser unpowered until they are written.
+> - Nano's [firmware](firmware/) has never run on a real board, only on simulated electronics. The laser needs some of
+>   its rules to be safe (listed below), so do the [checks on the real board](firmware/README.md#what-only-the-real-board-can-show)
+>   before the laser is fitted.
 
 ![Computer rendering of the closed black module, 42.6 x 33 x 12 mm, with a foam seal around the inlet and outlet](images/module.png)
 
@@ -22,19 +23,23 @@ air through one face, has one 8-pin plug for power and data, and is held by four
 1. Cut two openings in a wall that touches the air you want to measure. The drawing is in
    [`cad/host_cutout.dxf`](cad/host_cutout.dxf). A side wall is best. An opening that points up collects dust and drops.
 2. Stick the 2 mm foam seal on the module. Its middle bar keeps the used air away from the inlet.
-3. Fasten the module by the four M2 inserts in its flat side, from a bracket or a board that stands at a right angle
+3. If anything will stand closer than 50 mm in front of the openings, such as a cover or a grille, put a divider between them.
+   It stands on your wall between the two openings, is 24 mm long across them, and reaches all the way to that cover. Without it the module
+   measures its own used air: 27% of the sample with a cover 15 mm away, 7% at 30 mm. With it, less than 0.1%.
+   In the open, a slight draught along the wall still brings back 2 to 3%.
+4. Fasten the module by the four M2 inserts in its flat side, from a bracket or a board that stands at a right angle
    to the wall. Hold it 1.2 mm from the wall, so that the foam is squeezed to a little over half its thickness.
-4. Push in the plug from the short side. Leave about 12 mm there for the plug and the bend of its cable.
-5. Put this on your wall next to the inlet: **"Laser below. Unplug before cleaning the inlet."**
+5. Push in the plug from the short side. Leave about 12 mm there for the plug and the bend of its cable.
+6. Put this on your wall next to the inlet: **"Laser below. Unplug before cleaning the inlet."**
 
 ![Drawing of the wall openings and the screw points, in millimetres](images/mounting.png)
 
 | | |
 | --- | --- |
 | Air in and out | both on the same face, about 17 mm apart, sealed from the inside of your equipment |
-| Air moved | about 25 cm³ a second. Only about 0.35 cm³ a second goes through the light and is measured |
+| Air moved | about 16 cm³ a second. Only about 0.35 cm³ a second goes through the light and is measured |
 | Screws | M2, up to 3.5 mm deep in the module |
-| Heat | about 1 W. The laser runs 12 °C above the air around the module, 21 °C at worst. It must stay below 60 °C |
+| Heat | about 1 W. The laser runs 13 °C above the air around the module, 22 °C at worst. It must stay below 60 °C |
 | Air around the module | up to 35 °C with a typical laser. In warmer air the laser gives less light, and the smallest particles are missed |
 
 Don't put a filter or fine mesh over the openings, and keep strong air streams off them.
@@ -85,15 +90,29 @@ Traced laser rays (red) through the drawn parts. The orange ones are cut off by 
 The routed board, 39.8 x 30.2 mm with four copper layers. The photodiode and the two lid switches go on the left side; these renders leave
 their pads bare.
 
-### Sealing the light path
+### Sealing the module
 
-Air that leaks in beside the light slows the jet, so two seams need black silicone. The air calculation asks for this: a gap of only
-0.1 mm, 10 mm long, would let in a third as much air as the nozzle does.
+The plug's opening and the edge of the lid are not airtight, so there is always outside air around the circuit board. It must not
+get any further. If it reaches the fan, the jet almost stops. If it reaches the light, the jet slows down. So the way from the nozzle to the fan
+is one closed duct: the light path cover is its lid, and a roof in the base covers its last part, beside the fan. Black silicone and a foam
+frame close the seams. All five seals are needed: [`analysis/leaks.py`](analysis/leaks.py) follows every gap wider than 0.05 mm through
+the drawing, and finds a way in as soon as one of them is left out.
 
-1. **Glass rod.** Put silicone into the bottom corners of its seat, press the rod in, and close both ends and the corners on top.
+1. **Nozzle.** Put silicone on its flat back face and around the last millimetre of its thread, then press it into its seat. Keep the hole free.
+2. **Glass rod.** Put silicone into the bottom corners of its seat, press the rod in, and close both ends and the corners on top.
    Keep the middle of the glass clean, where the light goes through.
-2. **Light path cover.** Spread a thin film, about 0.1 mm, on the ledge around the light path, set the cover on it and press it down
-   until the silicone has set. Keep the film out of the light path. The cover can be cut free later with a thin blade.
+3. **Fan.** Measure it first: more than 4.2 mm thick, and it touches the parts on the circuit board. Spread a thin film of silicone, about 0.1 mm, on the ledge
+   under it, up to the round edge but not over it. Press the fan down. Then put a bead along the gap between the fan and the roof beside it, and
+   fill the fan's two corners at the ends of the roof. Keep silicone out of the fan.
+4. **Light path cover.** Spread the same thin film on the ledge around the light path, on the three low walls below the air jet and
+   around the top of the rod's seat. Put a little on the side of the cover's small tooth too. Set the cover on it and press it down until the silicone
+   has set. Then close the gap between the cover's end and the block above the nozzle. Keep the silicone out of the light path. Cover and
+   fan can be cut free later with a thin blade.
+5. **Photodiode.** Cut a frame of 6 x 6.5 mm with a hole of 4.2 x 4.7 mm from 0.8 mm foam, and stick it on the step around the photodiode's
+   window. The circuit board squeezes it to about 0.5 mm.
+
+Let all the silicone set before the circuit board goes in. Cut away anything that stands above the edge beside the lower switch. Then press
+both switch buttons with a toothpick: each must spring back by itself. A glued switch no longer turns the laser off.
 
 ### Setting the laser's brightness
 
@@ -126,7 +145,8 @@ All sizes come from the [size test](../checks/sizing/) that every OpenOPC design
 
 - **Sizes near 0.5 µm.** Particles between 0.45 and 0.9 µm give nearly the same flash. Two sizes there must differ by a factor of
   1.63 to be told apart, and our own limit is 1.6. **This rule fails.** It is why there is no class edge between 0.45 and
-  0.9 µm.
+  0.9 µm. We tried 19 other positions and windows for the photodiode, and none passes all six rules. Closer to the laser, sizes are easier to
+  tell apart, but 0.5 µm particles read 35% too large. One bare photodiode and one colour can't do better here.
 - **An unpolarized laser.** The stray light was traced for a polarized laser, as these diodes are. If it isn't, there is 40% more stray
   light, and in city air 22% too few particles are counted. The limit is 20%.
 - **Dark and moist particles.** Soot reads about half its size. Moist air makes particles harder to see, and up to 30% fewer
@@ -146,36 +166,36 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | Parts cut into each other | passed | no two parts overlap | [`checks/mechanical.py`](../checks/) |
 | Fit with printing errors | passed | every part keeps 0.16 mm or more of room | `checks/mechanical.py` |
 | Taking it apart in order, screwdriver access | passed | 10 steps, 4 of 4 screws | `checks/mechanical.py` |
-| Thumb press, 50 N on lid and base | passed | 16.5 MPa, limit 17.5 (half the resin's strength), bends 0.21 mm | `checks/mechanical.py` |
-| Walls and overhangs for printing | passed | thinner than 0.4 mm: 7 mm² at most in one place, limit 10 | `checks/mechanical.py` |
+| Thumb press, 50 N on lid and base | passed | 16.6 MPa, limit 17.5 (half the resin's strength), bends 0.20 mm | `checks/mechanical.py` |
+| Walls and overhangs for printing | passed | thinner than 0.4 mm: 5 mm² at most in one place, limit 10 | `checks/mechanical.py` |
 | Board lifted or tilted: does the laser go off first? | passed | after 0.49 mm, light could get out at 1.0 mm | `analysis/board_tilt.py` |
 | Rays through the drawn parts | passed | nothing touches an edge after the slit | `analysis/light_path.py` |
-| Stray light | passed | 0.05 µW on the photodiode, 0.12 µW if the black plate is dusty, none found leaving | `analysis/stray_light.py` |
+| Stray light | passed | 0.05 µW on the photodiode, 0.12 µW if the black plate is dusty, none found leaving the closed module in clean air | `analysis/stray_light.py` |
+| Something white in the light, module closed | passed for a blink | about 0.1 mW up the air inlet, 0.5 mW with the worst single fault on the board, limit 1 mW. The firmware must then switch off within 0.1 s | separate ray trace, not in the repository yet |
 | 200 modules with printing and gluing errors | passed | 96% of them count 95% of 0.5 µm particles | `analysis/tolerance.py` |
-| Air jet in 3D | passed on the shape before the last change, now being repeated | 1.2 m/s at the light, 0.6 mm wide, centred | 3D flow model, not in the repository yet |
+| Air jet in 3D, with room air around the circuit board | passed | 1.26 m/s at the light with the fan at about 2.8 V, 0.6 mm wide, 7 µm off centre. 93% of particles up to 5 µm reach the light, 89% at 10 µm, 67% at 20 µm | 3D flow model, not in the repository yet |
 | Flashes through the real counting code | passed | 0 false counts in 60 s, 99.8% at 1000 per cm³ | `analysis/counting_test.py` |
 | Sizes | 5 of 6 rules passed | telling sizes apart near 0.5 µm fails | `analysis/sizing_nano.py` |
 | Board rules, schematic against board | passed | 0 open connections. One guard outline overlap accepted | KiCad 9 |
 | Amplifier and laser driver | passed | 81° margin against ringing, no overshoot | `electronics/analysis/` |
 | One fault at a time in the laser circuit | passed | 328 faults at the highest current limit, at most 0.62 mA with the lid or loop open | `electronics/analysis/laser_faults.py` |
 | Two faults at once | see below | 389 of 53,628 pairs leave the laser on | the same, with `pairs` |
-| Heat | passed | laser 21 °C above the air around it at worst | `analysis/heat.py` |
-| Laser light in warm air | passed for a typical diode | full 5 mW up to 35 °C. A weak diode: only up to 20 °C | `analysis/laser_warmth.py` |
-| Air leaks | failed, now being repeated | two seams leaked. Black silicone is now drawn in both | 3D flow model, not in the repository yet |
+| Heat | passed | laser 22 °C above the air around it at worst | `analysis/heat.py` |
+| Laser light in warm air | passed for a typical diode | full 5 mW up to 35 °C. A weak diode: 4.8 mW at 20 °C, 1.8 mW at 35 °C | `analysis/laser_warmth.py` |
+| Gaps in the drawing that let room air into the light chamber or the fan | passed | none wider than 0.05 mm. Without any one of the five seals there is a leak | `analysis/leaks.py` |
+| Used air that comes back to the inlet | **failed without a divider** | 27% of the sample with a cover 15 mm in front, 7% at 30 mm, 2 to 3% in a slight draught with nothing in front. 0.01% at 15 mm with the divider | the same |
 
 Two faults at once can leave the laser on with the lid open. In 66 of those pairs one of the two faults could have been there
 unnoticed. The tests for builders below look for these hidden faults one at a time.
 
 **Only real hardware can show:** the focal length of the laser's lens (the seller gives none, 4 mm is assumed), how
-black the prints are, the real stray light and laser flicker, the fan's pull and where exactly its openings are, whether
-the used air stays out of the inlet, and how long the laser lives in warm equipment.
+black the prints are, the real stray light and laser flicker, the fan's pull, whether it runs evenly at 2.5 to 3 V, where exactly its openings are, and how long the laser lives in warm equipment.
 
 ## Tests for builders, before the laser is fitted
 
-These belong to a time when the firmware exists. They are written down now because they shaped the board. **Tests 1 and 2 have
-only been simulated.** Fit a 100 ohm resistor in place of the laser, between pads 1 and 2 of J3, and use a test program that
-holds the lines LASER_EN and LASER_SET high. **That test program may only ever run with the resistor fitted, never with the laser,**
-because it keeps both lines high while the lid is open.
+**These have only been simulated.** Fit a 100 ohm resistor in place of the laser, between pads 1 and 2 of J3, and load the test program
+`interlock_test.bin`, which [is built with the firmware](firmware/README.md#build-and-load). **It may only ever run with the resistor
+fitted, never with the laser,** because it keeps the laser lines high while the lid is open.
 
 1. Lid open, 10 kohm from TP9 to ground: TP9 must stay below 0.5 V. More means that the laser's 5 V supply is stuck on.
 2. Lid open, 5 V fed into TP9 through 10 ohm: the voltage across the 100 ohm resistor must stay below 0.2 V. About 2 V means that
@@ -207,8 +227,8 @@ because it keeps both lines high while the lid is open.
 - Switch the laser off above 60 °C. The processor runs about as warm as the laser holder, so its own sensor will do.
 - Get the air speed from the flash length, and hold it by adjusting the fan.
 
-The counting code is shared with OpenOPC Light and was used in the tests above. Nano's pin map, laser rules, serial
-port and size table are not written yet.
+All of this is in the [firmware](firmware/), tested on simulated electronics and on an emulated processor. The counting code is shared
+with OpenOPC Light and was used in the tests above.
 
 ## Cost
 
@@ -221,7 +241,8 @@ solder the board yourself. Factory soldering of the smallest order adds about $1
 - `cad/openopc_nano.step`: the whole module. `cad/print/`: the three printed parts. `cad/tools/`: the focus gauge
 - `cad/host_cutout.dxf`: wall openings. `cad/source/`: editable source, in Partdown, the text format of Claude's 3D Builds page
 - `electronics/`: schematic and routed four-layer board for KiCad 9, 39.8 x 30.2 mm, and its simulations
-- `analysis/`: light, air, noise, heat, counting and tolerance calculations with their outputs
+- `firmware/`: the program for the board, its tests, and how to set up a new module
+- `analysis/`: light, air, noise, heat, leak, counting and tolerance calculations with their outputs
 - `parts.csv`: parts list
 
 Print the base, lid and light path cover in black resin. Dyed nylon is often black only on the surface, and pale plastic lets

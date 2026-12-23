@@ -36,7 +36,7 @@ PD_CAP = 40.0                      # pF, at 1 V reverse bias (between 70 at 0 V 
 AMP = dict(rf=4.02e6, cf=0.5e-12)  # 4.02 Mohm, 0.5 pF: 80 kHz
 # ---- air ------------------------------------------------------------------------------------
 JET_R = 0.30                       # mm, radius of the hole of a 0.6 mm 3D printer nozzle
-SPEED = 1.1                        # m/s in the jet, what the fan gives at about 3.4 V
+SPEED = 1.1                        # m/s in the jet, what the fan gives at about 2.5 V
 TIP_GAP = 1.5                      # mm, beam to the nozzle's tip
 
 
@@ -179,9 +179,9 @@ def cone_loss(d, m, channel=2.0, half_angle=59.0):
 # ---- fan: BA1804L05X, 18 x 18 x 4 mm blower, with the openings drawn in nano/cad -----------------
 FAN_PA, FAN_FLOW, FAN_V = 58.8, 100.0, 5.0   # data sheet: pressure with no flow (Pa), flow with no resistance (cm3/s), volts
 SLOT = 5.7                           # mm2, slot that lets extra air in beside the inlet
-# From a 3D flow run through the drawn passages, fan moving 25 cm3/s: 4.7 Pa of pull on the light chamber, 17 Pa in all.
-# Most of the rest is lost in the 1 mm gap under the fan. The run is good to about 20%.
-RUN_FLOW, RUN_PULL, RUN_REST = 25.0, 4.7, 12.3
+# From a 3D flow run through the drawn passages, fan moving 16.5 cm3/s: 5.9 Pa of pull on the light chamber, 12.7 Pa in all,
+# and a jet of 1.26 m/s. Most of the rest is lost in the 1 mm gap under the fan. The run is good to about 20%.
+RUN_FLOW, RUN_PULL, RUN_REST = 16.5, 5.9, 6.8
 
 
 def pull(speed, jet=JET_R):
@@ -189,7 +189,7 @@ def pull(speed, jet=JET_R):
     q = math.pi * jet**2 * speed * 1e-6
     pipe = lambda bore, length: 128 * 1.81e-5 * length * 1e-3 * q / (math.pi * (bore * 1e-3)**4)
     # 1.2 mm hole, 11 mm nozzle bore, 2.4 mm outlet channel, 8 mm passage under the light path (1 x 4.5 mm)
-    return pipe(2 * jet, 1.2), 1.5 * 0.6 * speed**2, 2 * (pipe(2, 11) + pipe(1.8, 2.4) + pipe(1.55, 8))   # 2: bends, fits the 3D run
+    return pipe(2 * jet, 1.2), 1.5 * 0.6 * speed**2, 3 * (pipe(2, 11) + pipe(1.8, 2.4) + pipe(1.55, 8))   # 3: bends, fits the 3D run
 
 
 def fan_point(volts, slot=SLOT):
@@ -224,7 +224,7 @@ def main():
     print("\n2. Air: %.2f cm3/s (%.0f cm3/min) at %.1f m/s through a %.1f mm hole" % (m.flow, 60 * m.flow, m.speed, 2 * m.jet))
     print("   needs a pull of about %.0f Pa: %.1f in the hole's walls, %.1f to speed the air up, %.1f in the channel"
           % ((sum(pull(m.speed)),) + pull(m.speed)))
-    for volts in (2.0, 2.5, 3.0, 3.4, 4.0, 4.4):
+    for volts in (2.0, 2.4, 2.6, 2.8, 3.4, 4.4):
         print("   fan at %.1f V: moves %.0f cm3/s, pulls %.1f Pa, jet %.1f m/s" % ((volts,) + fan_point(volts)))
     print("   pulse %.0f us long (1/e2). Lost where the nozzle narrows: " % m.width
           + ", ".join("%g um %.0f to %.0f%%" % ((d,) + tuple(100 * v for v in cone_loss(d, m))) for d in (1, 2.5, 5, 10)))

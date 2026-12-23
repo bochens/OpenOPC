@@ -3,7 +3,7 @@
 
 Cuts the assembly into 0.5 mm cubes, puts each part's heat where that part sits on the circuit board, and lets the
 heat flow through plastic, board, brass and still air to the outside, where still air takes it away. Once with the fan
-stopped, and once with the fan's 25 cm3/s carrying out half of the heat that it could. Calculated, not measured.
+stopped, and once with the fan's 16.5 cm3/s carrying out half of the heat that it could. Calculated, not measured.
 Needs numpy, scipy, pillow, manifold3d and cadquery. Run: python nano/analysis/heat.py [step file]
 """
 import re
@@ -20,7 +20,7 @@ from stray_light import ROOT, parts
 
 GRID = 0.5                                     # mm
 RESIN, BRASS, FR4, FR4_THIN, AIR, SILICON = 0.2, 115.0, 22.0, 0.35, 0.035, 1.0   # W/m K. Board: along its copper, and through
-FAN_AIR = 0.5 * 25e-6 * 1.17 * 1006            # W/K, half of what 25 cm3/s could carry
+FAN_AIR = 0.5 * 16.5e-6 * 1.17 * 1006          # W/K, half of what 16.5 cm3/s could carry
 OUT = 9.0                                      # W/m2 K, still air plus radiation
 ELECTRONIC = re.compile(r"(R|C|U|Q|D|F|J|L|FB|TP)\d+$")
 # watts: usual, and worst case (hot day, laser at its largest set current, fan at full voltage, 5.25 V supply)

@@ -19,7 +19,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 SHOW = {"Base": "#3a3d42", "Silicone": "#d9742b", "Black trap plate": "#000000", "Light path cover": "#8a929c", "Laser in its holder": "#cfae5b", "Brass nozzle, 0.6 mm": "#cfae5b",
-        "Photodiode BPW34S": "#2f5d8a", "Board": "#3f7a4f"}
+        "Photodiode foam": "#d9772b", "Photodiode BPW34S": "#2f5d8a", "Board": "#3f7a4f"}
 
 
 def follow(mesh, p, d, w, chip):
@@ -102,7 +102,7 @@ def main():
     for a, b in blocked[:: max(1, len(blocked) // 25)]:
         ax.plot([a[0], b[0]], [a[1], b[1]], color="#e5a14d", lw=.35, alpha=.7, zorder=4)
     ax.plot(0, 0, "o", ms=4, color="black", zorder=5)
-    ax.text(-28.6, -6.1, "orange: black silicone in the seams", color="#b45a1a", ha="left")
+    ax.text(-28.6, -6.1, "orange: black silicone and foam in the seams", color="#b45a1a", ha="left")
     note = lambda text, xy, to: ax.annotate(text, xy, to, arrowprops=dict(arrowstyle="-", lw=.7, color="#555"), ha="center", color="#222")
     note("laser and lens", (-20, 2.4), (-21, 8.7)); note("slit", (-16, 0.5), (-15.4, 8.7)); note("glass rod", (-5, 1.4), (-7.6, 8.7))
     note("air jet, seen end on", (0, 0), (-1.6, -6.0)); note("photodiode", (2.2, 3.0), (2.2, 8.7)); note("light trap", (7.6, 0.2), (8.2, -6.0)); note("circuit board", (-11, 4.3), (-11.4, 8.7))
