@@ -1,0 +1,18 @@
+(version 1)
+# A solder bridge, a scratch or a flaw inside the board must not feed a laser past a switch. Bridges to ground turn the
+# laser off, so ground is left out. Pads are left out of the first rule, because the spacing of a part's own pins is fixed.
+# Next to the narrow pins of U71, U81 and U91 the tracks have to come closer.
+# laser_bridges.py lists every close pair, on all six layers, and laser_faults.py tries each one.
+(rule "switch line and laser tracks keep their distance"
+  (condition "A.Type != 'Pad' && B.Type != 'Zone' && B.Type != 'Pad' && !A.intersectsCourtyard('U71') && !A.intersectsCourtyard('U81') && !A.intersectsCourtyard('U91') && (A.NetName == 'LASER_ARM' || A.NetName == 'CHAIN_1' || A.NetName == 'CHAIN_2' || A.NetName == 'CHAIN_3' || A.NetName == 'CHAIN_4' || A.NetName == 'G_LAS' || A.NetName == 'G_SRC' || A.NetName == 'G_A' || A.NetName == 'R_LAS' || A.NetName == 'R_SRC' || A.NetName == 'R_A' || A.NetName == 'V_LAS' || A.NetName == 'V_SRC' || A.NetName == 'V_A') && A.NetName != B.NetName && B.NetName != 'GND'")
+  (constraint clearance (min 0.38mm)))
+(rule "supply planes keep 1 mm from the switch line and the lasers"
+  (condition "A.Type != 'Zone' && B.Type == 'Zone' && (A.NetName == 'LASER_ARM' || A.NetName == 'CHAIN_1' || A.NetName == 'CHAIN_2' || A.NetName == 'CHAIN_3' || A.NetName == 'CHAIN_4' || A.NetName == 'G_LAS' || A.NetName == 'G_SRC' || A.NetName == 'G_A' || A.NetName == 'R_LAS' || A.NetName == 'R_SRC' || A.NetName == 'R_A' || A.NetName == 'V_LAS' || A.NetName == 'V_SRC' || A.NetName == 'V_A') && B.NetName != 'GND' && A.NetName != B.NetName")
+  (constraint clearance (min 1.0mm))
+  (constraint hole_clearance (min 1.0mm)))
+(rule "184 V parts keep 0.45 mm from everything else"
+  (condition "(A.NetName == 'HV_SW' || A.NetName == 'HV_N1' || A.NetName == 'HV_N2' || A.NetName == 'HV_RAW' || A.NetName == 'HV_F1' || A.NetName == 'HV_OUT' || A.NetName == 'HV_D1' || A.NetName == 'HV_D2') && A.NetName != B.NetName && !(B.NetName == 'HV_SW' || B.NetName == 'HV_N1' || B.NetName == 'HV_N2' || B.NetName == 'HV_RAW' || B.NetName == 'HV_F1' || B.NetName == 'HV_OUT' || B.NetName == 'HV_D1' || B.NetName == 'HV_D2')")
+  (constraint clearance (min 0.45mm)))
+(rule "U31 sits 8.5 mm up on sockets, so low parts fit under it"
+  (condition "A.Reference == 'U31' || B.Reference == 'U31'")
+  (constraint courtyard_clearance (min -30mm)))

@@ -1,0 +1,4 @@
+Typical: gain 2.610, 3 dB at 1.04 MHz, peaking 0.00 dB
+Loop: crosses 1 at 102 MHz, phase margin 74 degrees
+200 random boards: gain 2.592 to 2.627, 3 dB at 1.00 to 1.08 MHz, peaking up to 0.05 dB
+Step: overshoot 5.1 %, within 0.1 % after 1.67 us

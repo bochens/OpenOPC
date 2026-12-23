@@ -1,0 +1,9 @@
++6V             6.17 V (5.90 to 6.44), 0.53 A usual, 0.78 A highest, coil peak 1.04 A, ripple 5.2 mV, crossover 19 kHz, chip 0.16 W, coil 0.05 W, efficiency 96 %, ok
++9V             9.13 V (8.74 to 9.54), 0.23 A usual, 0.43 A highest, coil peak 0.57 A, ripple 3.9 mV, crossover 18 kHz, chip 0.08 W, coil 0.01 W, efficiency 98 %, ok
+pump, highest  10.99 V (10.51 to 11.48), 0.45 A usual, 0.90 A highest, coil peak 0.98 A, ripple 2.2 mV, crossover 15 kHz, chip 0.23 W, coil 0.06 W, efficiency 97 %, ok
+pump, lowest    3.06 V (2.74 to 3.39), 0.15 A usual, 0.30 A highest, coil peak 0.43 A, ripple 2.6 mV, crossover 39 kHz, chip 0.05 W, coil 0.01 W, efficiency 94 %, ok
+The highest pump setting reaches the input voltage less about 0.3 V when the 12 V supply is low. That only slows the pump.
+12 V input: 0.89 A usual, 1.60 A with everything at its highest. Fuse holds 2.6 A at 23 C, about 2.0 A at 50 C
+5 V regulators (LDL1117, 0.35 V drop at 1.2 A at most 0.6 V): lowest input 5.90 V, spare 0.80 V. Heat: analog 0.36 W, digital 0.36 W
+3.3 V regulator U6: 0.19 W.  Laser transistors, 1 Vf low: green 0.55 W, red 0.58 W, violet 0.59 W at 130 mA, 1.24 W at its hardware limit
+All limits kept

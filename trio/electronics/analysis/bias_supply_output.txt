@@ -1,0 +1,5 @@
+set 0.00 V, load 0.0 uA, soft start 0.10 uF: goal 184.2 V, out 183.38 V, highest 187.5 V, 98% after 84 ms, lowest input 2.7 V, restarts 1, ripple before filter 31 mV, at the plug 0.034 mV, input 33 mW, switch node 93 V
+set 0.00 V, load 0.0 uA, soft start 1.00 uF: goal 184.2 V, out 183.38 V, highest 186.6 V, 98% after 329 ms, lowest input 10.0 V, restarts 0, ripple before filter 31 mV, at the plug 0.036 mV, input 33 mW, switch node 93 V
+set 0.00 V, load 100.0 uA, soft start 1.00 uF: goal 184.2 V, out 181.38 V, highest 186.4 V, 98% after 334 ms, lowest input 8.8 V, restarts 0, ripple before filter 35 mV, at the plug 0.080 mV, input 50 mW, switch node 93 V
+set 1.65 V, load 1.0 uA, soft start 1.00 uF: goal 141.6 V, out 140.89 V, highest 144.9 V, 98% after 317 ms, lowest input 10.0 V, restarts 0, ripple before filter 37 mV, at the plug 0.037 mV, input 20 mW, switch node 72 V
+set 3.30 V, load 0.0 uA, soft start 1.00 uF: goal 99.1 V, out 98.45 V, highest 102.9 V, 98% after 308 ms, lowest input 10.0 V, restarts 0, ripple before filter 54 mV, at the plug 0.067 mV, input 10 mW, switch node 50 V

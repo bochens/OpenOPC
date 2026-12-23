@@ -12,7 +12,8 @@ independent size.
 >   much dimmer than it is. The [safety checklist](../SAFETY.md) was written for OpenOPC Light. It does **not** cover Trio.
 > - The housing passed our own laser safety check on paper. The board, the firmware and the aiming steps have not been checked, and no
 >   independent specialist has looked at any of it.
-> - The main board has been designed and simulated, but its tracks are not drawn yet. There is no firmware for Trio.
+> - Both circuit boards are drawn and pass their rule checks and simulations, but they still wait for the laser safety check. There is no
+>   firmware for Trio.
 
 ![Computer rendering of the closed black box with the inlet on top and a laser warning on the front](images/closed.png)
 
@@ -73,7 +74,8 @@ Both have to be measured with test particles of known size.
 | Laser light that reaches the sensors without a particle | passed, at most 0.8 nW on the violet sensor |
 | Real parts | not finished. The pump's ports, the depth of the diode in its holder and the space behind the USB socket are guesses |
 | Laser light that gets out of the closed housing | passed on paper: under 2 µW, where 20 µW of violet is our limit |
-| Laser safety of the board, one fault at a time | not finished. No single broken part leaves a laser on, but the tracks of the board are missing |
+| Laser circuit, one broken part or solder bridge at a time | passed in simulation: none of about 330 faults for each laser leaves it on with a cover open. The laser safety check is not done yet |
+| Main board temperature in 58 °C air | passed, but only with the heat pad between the board and the metal plate |
 | Aiming and focusing steps | not checked. The camera holder is not drawn yet |
 | Simulated particles through the real counting program | not possible yet, because the program is not written |
 | Anything on a real instrument | nothing yet |
@@ -91,6 +93,7 @@ Both have to be measured with test particles of known size.
 ## What is here
 
 - `cad/`: the whole instrument as [STEP](cad/openopc_trio.step) and editable source, with [building, aiming and focusing steps](cad/README.md)
+- `electronics/`: the two [circuit boards](electronics/README.md), with their tests
 - `analysis/`: calculations with their results in `analysis/results/`
 - `parts.csv`: what to buy and make, with prices from December 2026
 
