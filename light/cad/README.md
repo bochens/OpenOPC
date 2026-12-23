@@ -447,7 +447,7 @@ These were calculated, or done in the 3D model.
 | Pressure the pumps must make | Passed. 18 mbar each at 39% of full speed, and the limit for all day is 25 mbar | same |
 | Pump pulses | If both pumps' flow swings by 10% in step, the air at the light swings by at most 5.8% from 30 pulses a second upward, and by 11% at 5 to 30 a second | same |
 | Printing without supports | Passed for the parts printed from filament | |
-| Dropped flat from 10 cm | Passed. The parts that hold the pumps are loaded most: 11.3 MPa, where the limit used is 12.5 | `tools/pump_mount_drop.py`, `checks/mechanical.py light` |
+| Dropped flat from 10 cm, on any side | Passed. The parts that hold the pumps are loaded most: 11.3 MPa in the base. A second calculation gives 12.2 MPa in the pump deck when the box lands upside down. The limit used is 12.5, half of what the plastic should hold, so print the deck solid | `tools/pump_mount_drop.py`, `checks/mechanical.py light` |
 | Cover pressed with a thumb | Passed. The front wall bends 1.3 mm | |
 | Cover lifted 110 mm in steps, with a memory card left in | Passed. It touches nothing. Its switches open after about 0.5 mm, while it still overlaps the base by 6.5 mm | |
 | Plugs pulled with the cover off | Passed, with at least 3.7 mm of room. Cut the laser cable's tie before pulling its plug | |
