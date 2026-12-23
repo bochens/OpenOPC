@@ -80,7 +80,7 @@ With everything closed, one broken part can raise a laser's current above its se
   else" in `main-board.kicad_dru`. That relies on the solder mask, so clean flux off this corner of the board.
 - **Current jumpers.** `FULL G`, `FULL R` and `FULL V` stay off for the first tests and for aiming. The
   current limits are then about 67, 71 and 92 mA instead of 133, 150 and 287 mA.
-- **Laser plugs.** Green has 5 pins, red 4 and violet 6, so they cannot be swapped.
+- **Laser plugs.** Green has 5 pins, red 4 and violet 6, so they cannot be swapped. Lead by lead: next section.
 - **Switch plugs.** One cover switch goes to `COVER SWITCH 1` (J3) and the other to `COVER SWITCH 2` (J6). Only J4 and
   J5 may get a plug with a wire bridge. The processor can tell J6 apart from the others, so this order
   lets it notice a switch that sticks. If any plug is missing, no laser runs.
@@ -159,6 +159,35 @@ In simulation, test 2 gives at most 0.022 V on a good board and about 1.3 V with
 - `J2` is a single wire for the 184 V. Its return runs through `J1`.
 - The two holes take M2 screws and are 2.8 mm wide, so the board can be shifted to centre the sensor.
   Use washers of at most 4.5 mm: a larger one could touch the plug.
+
+## Wiring the lasers
+
+The board feeds each laser's plus lead (anode) and joins its minus lead (cathode) to ground. The thermistor on the
+laser's holder goes between `TEMP` and the last pin.
+
+| Laser | Plug | Laser plus (anode) | Laser minus (cathode) | Thermistor | The metal can is |
+| --- | --- | --- | --- | --- | --- |
+| Green, PLT5 520FB_P | `J71`, 5 pins | lead 2 to pins 1 and 2 | lead 1 to pin 3 | pins 4 and 5 | the **plus** |
+| Red, ML101J25 | `J81`, 4 pins | lead 1 to pin 1 | lead 3 to pin 2 | pins 3 and 4 | the minus |
+| Violet, SLD3237VF | `J91`, 6 pins | to pins 1 and 2 | to pins 3 and 4 | pins 5 and 6 | find out with the test below |
+
+The green and red leads are from the makers' data sheets, with the lead numbers of their drawings. For the violet laser
+no drawing with the leads could be opened, so its leads have to be measured.
+
+- **Green, lead 3** is a small light sensor inside the can. The board has no input for it. Cut it short and cover it with
+  heat-shrink tube. A loose wire on it could feed the laser past the cover switches.
+- **Red, lead 2** is not connected inside. Cut it short too.
+- **Green can.** It is live: it carries the laser's plus. Its metal holder must be insulated from the arm, the screws
+  and every other metal part. With the plug out, measure from the can to the housing: more than 1 MΩ. A supply wire that touches this can
+  would light the laser with a cover open, so keep the supply, pump and lamp cables away from it and tie them down.
+- **Red can.** It is the minus, which is ground. It may touch the housing.
+- **Test every laser before soldering**, with a grounded wrist strap on. Connect a small silicon diode (1N4148) across the two
+  leads under test, so that the laser never sees more than 0.7 V the wrong way round. Feed the leads from 5 V through a
+  10 kΩ resistor, 0.4 mA at most, and measure the voltage across the laser. Laser plus on the feed and minus on ground, with the
+  1N4148's ring on the feed side: red reads about 1.6 to 2.2 V, green and violet about 2.3 to 3.5 V. Turned round, or on the
+  light sensor of the green laser, it reads about 0.7 V or less. This also tells which violet lead is the plus. Then check with a meter
+  which lead has no resistance to the can.
+- If the violet can turns out to be the plus, treat it like the green one.
 
 ## Repeating the simulations
 
