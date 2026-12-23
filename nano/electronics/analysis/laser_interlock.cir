@@ -1,0 +1,59 @@
+* OpenOPC Nano laser interlock: can a microcontroller pin defeat the host loop or the board switches?
+* Run: ngspice -b laser_interlock.cir
+* Models the enable line only. LASER_EN (PA8), COVER_OK (PA9) and COVER_MID (PB9) are all driven
+* to 3.3 V, the worst case. The load switch U8 (TPS22917) is off for certain below 0.35 V and on for
+* certain above 1.0 V.
+* Fault 1: all three pins driven to 3.3 V, the worst fault.
+* Fault 2: LASER_EN is an input. This is how the firmware checks that the board switches really opens:
+* LOOP_MID must go high through R23. Closed, the pull-downs hold it low.
+.param ren=1 rpin=1 rloop=1 rsw=1 rpair=4.1k
+Ven en0 0 3.3
+Rpe en0 en {ren}
+Vok okp 0 3.3
+Vmid mdp 0 3.3
+Rpo okp ok {rpin}
+Rpm mdp md {rpin}
+R20 en out 100
+Rloop out in {rloop}
+R21 in mid 100
+R22 md mid 330k
+* each 330k is two resistors of 165k
+R23 io mid 330k
+* SW1 and SW2 in series
+Rsw mid arm {rsw}
+R24 ok arm 330k
+* R25 and R26, 8.2k each. rpair = 8.2k shows what happens when one of them breaks.
+R25 arm 0 {rpair}
+Vio io 0 3.3
+R32 io enn 100k
+M1 enn arm 0 0 NFET
+.model NFET NMOS(LEVEL=1 VTO=1.2 KP=0.25)
+.control
+foreach p 4.1k 8.2k
+alterparam rpair=$p
+foreach c 1 2
+  if $c = 1
+    alterparam ren=1
+    alterparam rpin=1
+  else
+    alterparam ren=1e9
+    alterparam rpin=1e9
+  end
+  foreach s 0 1 2
+    alterparam rloop=1
+    alterparam rsw=1
+    if $s = 1
+      alterparam rloop=1e9
+    end
+    if $s = 2
+      alterparam rsw=1e9
+    end
+    reset
+    op
+    echo "Pull-down $p, fault $c, open contact (0 none, 1 host loop, 2 board switches): $s"
+    print v(arm) v(mid) v(enn)
+  end
+end
+end
+.endc
+.end

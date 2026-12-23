@@ -1,0 +1,23 @@
+1. Share of single-size particles that the firmware counts (about 1000 particles each)
+   size in um                              0.25   0.3  0.33  0.36   0.4  0.45   0.5   0.7     1   2.5     5    10
+   latex beads, 0.07 uW stray light          0%   55%  100%  100%  100%  100%  100%  100%  100%  100%  100%  100%
+   n = 1.45, 0.07 uW                         0%    1%   39%   98%  100%  100%  100%  100%  100%  100%  100%  100%
+   latex beads, 0.2 uW                       0%    3%   65%  100%  100%  100%  100%  100%  100%  100%  100%  100%
+   latex beads, 0.07 uW, jet at 1.4 m/s      0%   27%   99%  100%  100%  100%  100%  100%  100%  100%  100%  100%
+
+2. Filtered air for 60 s: 0 false counts, 0 blips thrown away as too short or too long
+
+3. Crowded air, 0.5 um beads: what the firmware reports after its own correction for the time it was busy
+       10 per cm3: reports 100.0% of the particles (17 went in)
+      100 per cm3: reports 100.1% of the particles (180 went in)
+     1000 per cm3: reports 99.8% of the particles (617 went in)
+     3000 per cm3: reports 99.5% of the particles (1843 went in)
+    10000 per cm3: reports 98.3% of the particles (6122 went in)
+
+4. A known mix, 0.25 to 10 um, sorted into size classes. The size table is for n = 1.50, between water-rich and dusty air
+   n = 1.45                0.3-0.45: 959->1099  0.45-0.9: 1270->915  0.9-1.6: 292->260  1.6-2.5: 338->341  2.5-4: 345->340  4-6: 116->117  6-10: 14->6
+                           all above 0.4 um 2716->2519, volume from 0.3 to 2.5 um (PM2.5 follows it) 96% of the real one
+   n = 1.50                0.3-0.45: 959->958  0.45-0.9: 1270->1104  0.9-1.6: 292->299  1.6-2.5: 338->299  2.5-4: 345->358  4-6: 116->135  6-10: 14->9
+                           all above 0.4 um 2716->2676, volume from 0.3 to 2.5 um (PM2.5 follows it) 90% of the real one
+   dust, n = 1.55 + 0.002i 0.3-0.45: 959->840  0.45-0.9: 1270->1267  0.9-1.6: 292->349  1.6-2.5: 338->284  2.5-4: 345->362  4-6: 116->115  6-10: 14->6
+                           all above 0.4 um 2716->2785, volume from 0.3 to 2.5 um (PM2.5 follows it) 89% of the real one

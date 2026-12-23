@@ -1,0 +1,21 @@
+1. First amplifier, OPA365 with a BPW34 at 1 V and 0.07 uW of stray light
+   Rf      Cf      bandwidth  phase margin  19 us pulse keeps  noise, all bandwidth
+   4.02 Mohm  0.50 pF    93 kHz    81 deg       94.9%               0.082 nA   <- used
+   4.02 Mohm  0.40 pF   127 kHz    77 deg       97.3%               0.095 nA
+   4.02 Mohm  0.60 pF    74 kHz    84 deg       92.5%               0.073 nA
+   4.02 Mohm  0.25 pF   221 kHz    61 deg       100.4%               0.127 nA
+   2.00 Mohm  0.50 pF   214 kHz    73 deg       99.2%               0.154 nA
+
+2. Range
+   low gain:  0.20 nA a step, up to 535 nA, of which 29 nA is stray light
+   high gain: 0.013 nA a step, up to 33 nA above the steady level
+   largest particle in the model, 10 um: 147 nA
+
+3. Particle signal over noise, after fitting the pulse shape. The firmware counts above 6
+   case                               noise           0.3 um bead  0.3 um, n = 1.45       0.5 um bead         1 um bead
+   no flicker, 0.07 uW stray          0.031 nA                6.4               3.5              32.4             104.9
+   0.05% laser flicker                0.033 nA                6.1               3.4              31.3             101.4
+   0.1% laser flicker                 0.036 nA                5.6               3.1              28.7              92.7
+   0.3% laser flicker                 0.059 nA                3.4               1.9              17.3              56.0
+   no flicker, 0.7 uW stray           0.080 nA                2.5               1.4              12.8              41.3
+   0.1% flicker, 0.7 uW stray         0.184 nA                1.1               0.6               5.5              17.9
