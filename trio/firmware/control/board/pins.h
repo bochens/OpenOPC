@@ -20,7 +20,7 @@
  * PC0  V6_MON     ADC1_IN6       PC7  G_FLT      input, low: fault
  * PC1  V9_MON     ADC1_IN7       PC8  R_FLT      input
  * PC2  PUMP_MON   ADC1_IN8       PC9  V_FLT      input
- * PC3  V12_MON    ADC1_IN9       PC10 LED_A      yellow, the only light
+ * PC3  V12_MON    ADC1_IN9       PC10 LED_A      yellow, and the lamps outside
  * PC4  CLAMP_MON  input          PC11 FAN_TACH   input, two pulses for each turn
  * PC5  PUMP_TEMP  ADC2_IN11      PC13 BTN1       input with pull-up, low: pressed
  * PC6  HV_EN                     PC12 MP_RST     open drain, never high

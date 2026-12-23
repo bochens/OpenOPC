@@ -24,7 +24,7 @@ int checks_failed;
 static struct {
     uint32_t ms;
     lasers_out_t out;
-    bool pump_on, bias_on, trig, reset, counting_led, fault_led;
+    bool pump_on, bias_on, trig, reset, counting_led, warn_led;
     float pump_set, bias_set;         /* after the filters */
     float pump_v, bias_v, air_speed;  /* m/s */
     float inside_c, room_pa, ripple;
@@ -65,7 +65,7 @@ static struct {
 uint32_t board_ms(void) { return b.ms; }
 uint32_t board_lock(void) { return 0; }
 void board_unlock(uint32_t k) { (void)k; }
-void board_leds(bool a, bool f) { b.counting_led = a; b.fault_led = f; }
+void board_leds(bool a, bool f) { b.counting_led = a; b.warn_led = f; }
 void board_trig(bool high) { b.trig = high; }
 bool board_power_up(void) { return !b.watchdog; }
 void board_counter_reset(bool hold)
@@ -505,7 +505,7 @@ static void first_start(void)
     ok("start");
     CHECK(until("must be seen open first", 60000), "%s", b.log);
     run(200);
-    CHECK(!b.pump_on && b.fault_led, "%s", b.log);
+    CHECK(!b.pump_on && b.air.state & STATE_FAULT && !b.warn_led, "%s", b.log);
     refused("laser store", "needs the lasers on");
     refused("save now", "help");
     refused("set nothing 3", "get");
@@ -526,7 +526,7 @@ static void whole_day(void)
     CHECK(until("\"counting\"", 60000), "%s", b.log);
     printf("counting after %.1f s. Pump %.2f V\n", b.ms / 1e3, b.pump_v);
     run(1000);
-    CHECK(b.trig && b.counting_led && !b.fault_led, "not counting");
+    CHECK(b.trig && b.counting_led && !b.warn_led, "not counting");
     CHECK(b.air.measuring, "the counter wasn't told");
     CHECK_NEAR(b.air.speed, 1, 0.02);
     CHECK_NEAR(b.air.sample_cm3_s, 2.1, 0.2);
@@ -610,7 +610,7 @@ static void stops(const char *what, const char *why, int within)
     printf("%-36s lasers off after %5u ms, pump %s\n", what, (unsigned)took, b.pump_on ? "ON" : "off");
     CHECK(told(why), "%s: %s", what, b.log);
     CHECK((int)took <= within, "%s: %u ms", what, (unsigned)took);
-    CHECK(b.lit < 3 && !b.pump_on && b.fault_led, "%s: not everything is off", what);
+    CHECK(b.lit < 3 && !b.pump_on && (b.counter_dead || b.air.state & STATE_FAULT) && !b.warn_led, "%s: not everything is off", what);
     run(20000);
     CHECK(b.lit < 3 && !b.pump_on, "%s: it came back", what);
 }
@@ -831,7 +831,11 @@ static void button(void)
     say_only("start");
     CHECK(until("\"starting\"", 200), "%s", b.log);
     run(9500);
-    CHECK(b.lit < 3 && !b.pump_on && b.air.starts_in_s > 0 && b.air.starts_in_s < 1 && b.fault_led, "no warning: %.1f", b.air.starts_in_s);
+    CHECK(b.lit < 3 && !b.pump_on && b.air.starts_in_s > 0 && b.air.starts_in_s < 1 && b.warn_led, "no warning: %.1f", b.air.starts_in_s);
+    for (int i = 0; i < 20000 && b.lit < 3; i++) {
+        step();
+        CHECK(b.warn_led || b.lit >= 3, "the lamps stopped blinking before the light came");
+    }
     CHECK(until("\"counting\"", 60000), "%s", b.log);
     CHECK(b.air.starts_in_s == 0, "still warning");
     /* stopping and taking back during the warning */
@@ -851,7 +855,7 @@ static void button(void)
     begin(71);
     clear();
     press();
-    CHECK(b.lit < 3 && !b.pump_on && !b.fault_led && !(b.air.state & STATE_PERMIT), "a press does not stop it");
+    CHECK(b.lit < 3 && !b.pump_on && !b.warn_led && !(b.air.state & STATE_PERMIT), "a press does not stop it");
     /* the cover ends the permission, also with the lasers off */
     press();
     CHECK(b.air.state & STATE_PERMIT, "no permission");
@@ -956,7 +960,8 @@ static void autostart(void)
     plant.open1 = true; /* an open cover */
     power_up();
     CHECK(until("lasers off", 60000) || until("stopped", 1000), "%s", b.log);
-    CHECK(b.lit < 3 && b.fault_led, "%s", b.log);
+    run(200);
+    CHECK(b.lit < 3 && b.air.state & STATE_FAULT, "%s", b.log);
     plant.open1 = false;
     run(60000);
     CHECK(b.lit < 3 && !b.pump_on, "came on when the cover closed");

@@ -32,7 +32,7 @@ cmake --build build/board
 Commands arrive from the larger processor, which gets them over USB. Each is a line of text, and each answer a line of JSON.
 
 **Press button 1 first.** No command switches the lasers on without it, because this processor reads the button itself. For 10 s after the
-press a start begins at once. Later starts are announced by the blinking yellow light and begin 10 s after the command. The permission ends with a second press, an
+press a start begins at once. Later starts are announced by the blinking lamps outside the box and begin 10 s after the command. The permission ends with a second press, an
 opened cover, a fault or a power cut. A press while the lasers or the pump run stops everything.
 
 | Command | What it does |
@@ -99,7 +99,8 @@ for the flow.
 **Battery.** `status` shows its charge and the minutes left. Below 10% the results carry a warning. Below 12.0 V under load the instrument finishes its file and
 stops. After that it does not start by itself until button 1 has been pressed.
 
-**Yellow light.** Steady: measuring. Blinking: a fault, or the lasers are about to come on.
+**Yellow light and laser lamps.** The two lamps outside the box are lit by the laser supplies themselves, whatever the program does. The program can also
+light them, together with the yellow light on the board. Blinking means that the lasers are about to come on. Steady means that they are on. The screen shows faults.
 
 **Violet sensor.** Its supply rises slowly to the set voltage, and follows the temperature. If the measured voltage is wrong, it goes off.
 

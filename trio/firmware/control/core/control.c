@@ -739,7 +739,9 @@ void control_poll(void)
     poll_events();
     poll_store();
     poll_counter(now);
-    board_leds(s.measuring == M_COUNT, s.fault || s.ask.what);
+    /* The same pin lights the lamps outside the box. Blinking always means
+     * that light is about to come. The screen shows faults. */
+    board_leds(s.measuring == M_COUNT, s.ask.what || s.autostart || s.measuring == M_AIR || s.measuring == M_LASERS);
 }
 
 /* ---- commands ---- */

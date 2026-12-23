@@ -421,9 +421,9 @@ void laser_set(int k, float v)
 
 void board_yellow(bool on) { pin_write(GPIOC, PIN_LED_A, on); }
 
-void board_leds(bool measuring, bool fault)
+void board_leds(bool measuring, bool warn)
 {
-    board_yellow(fault ? (board_ticks & 512) != 0 : measuring);
+    board_yellow(warn ? (board_ticks & 512) != 0 : measuring);
 }
 
 void board_trig(bool high) { pin_write(GPIOD, PIN_TRIG, high); }
