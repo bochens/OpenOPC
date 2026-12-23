@@ -7,9 +7,14 @@ part "Laser in its holder" {
   sketch half on xy { half = polygon([[-16.8, 0], [-17.5, 1.6], [-17.5, 2.6], [-16.8, 2.6], [-16.8, 3], [-26.8, 3], [-26.8, 0]]) }
   body = revolve(half, axis: x)
   // The diode's three leads, bent up into the circuit board.
-  sketch pins_plan on yz(-26.8) { pins = repeat(circle(d: 0.45), at: [[0, -1.27], [0, 1.27], [1, 0]]) }
+  // Towards the board: lead 2, the case. Lead 1, the laser's cathode, is at -Z, and lead 3, the monitor's anode, at +Z.
+  sketch pins_plan on yz(-26.8) { pins = repeat(circle(d: 0.45), at: [[0, -1], [0, 1], [1, 0]]) }
   pins = extrude(pins_plan, 1.6, down: true)
-  sketch up_plan on xz(0.2) { ups = repeat(circle(d: 0.45), at: [[-28.2, -1.27], [-28.2, 1.27]]) }
+  sketch bow_low on xy(-1.4) { bow_1 = circle(d: 0.45, center: [-28.2, 0]) }
+  bow_1 = extrude(bow_low, 0.4)
+  sketch bow_high on xy(1) { bow_3 = circle(d: 0.45, center: [-28.2, 0]) }
+  bow_3 = extrude(bow_high, 0.4)
+  sketch up_plan on xz(0.2) { ups = repeat(circle(d: 0.45), at: [[-28.2, -1.4], [-28.2, 1.4]]) }
   ups = extrude(up_plan, 4.9, down: true)
   sketch mid_plan on xz(-0.8) { mid = circle(d: 0.45, center: [-28.2, 0]) }
   mid = extrude(mid_plan, 3.7, down: true)

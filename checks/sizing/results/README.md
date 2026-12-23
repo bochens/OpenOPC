@@ -23,5 +23,6 @@ The three cases differ in stray light and laser flicker. Sizes are for ordinary 
 start at the smallest size of each instrument's range.
 
 - **Nano** has wide size classes, made for PM10: 0.35, 1, 2.5, 5 and 10 um. Between 89 and 98% of outdoor particles land in the right one.
+  Its openings face sideways. The losses on the way in are counted here, and its firmware adds them back afterwards.
 - **Micro**'s largest size error is 19% when the light is traced through its drawing.
 - **Trio** reads sizes below 0.18 um from its violet lens alone, and larger ones from all its sensors.
