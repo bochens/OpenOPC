@@ -1,0 +1,10 @@
+partdown 2
+part "Socket seal" {
+  material "Silicone rubber" (density: 0.0012 g/mm3)
+  color "#161616"
+  bought
+  designation "Seal supplied with the socket"
+  sketch s on yz(-139.98) { ring = rect(15, 23.5, center: [-28.5, 2], corner: 1.5) - rect(10.9, 18.8, center: [-28.5, 2], corner: 1.2) }
+  ring = extrude(s, 0.98)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

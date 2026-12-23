@@ -1,0 +1,16 @@
+partdown 2
+part "Collimating lens, red" {
+  material "360 brass"
+  color "#b9974c"
+  bought
+  designation "Lens in an M9 x 0.5 cell, f 4.02 mm"
+  // One full turn moves it 0.5 mm.
+  frame ax_cell = place(origin: [-87.5, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch cell_half on ax_cell { wall = polygon([[2.5, 2.4], [2.5, 4.47], [-7, 4.47], [-7, 2.4]]) }
+  cell = revolve(cell_half, axis: x)
+  frame ax_glass = place(origin: [-87.5, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch glass_half on ax_glass { wall = polygon([[-6.6, 0], [-3.6, 0], [-3.6, 2.45], [-6.6, 2.45]]) }
+  glass = revolve(glass_half, axis: x)
+  color glass "#a9cfe0"
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

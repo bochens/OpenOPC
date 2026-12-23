@@ -1,0 +1,10 @@
+partdown 2
+part "M2 nut" {
+  material "304 stainless"
+  color "#c9ced4"
+  bought
+  designation "ISO 4032 M2"
+  sketch p on xy(0) { nut = ngon(6, across: 4) - circle(d: 1.6) }
+  nut = extrude(p, 1.6)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

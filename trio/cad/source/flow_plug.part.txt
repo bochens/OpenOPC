@@ -1,0 +1,11 @@
+partdown 2
+part "Flow sensor plug" {
+  material "Nylon" (density: 0.00114 g/mm3)
+  color "#e8ebee"
+  bought
+  designation "4-pin crimp housing, 2 mm pitch"
+  // rough: typical outline.
+  sketch body_plan on xy(22.8) { outline = rect(6.680000000000007, 4.5, center: [-100.66, 19.15]) }
+  body = extrude(body_plan, 8.399999999999999)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

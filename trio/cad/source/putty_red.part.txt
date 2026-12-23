@@ -1,0 +1,12 @@
+partdown 2
+part "Heat putty" {
+  material "Silicone rubber" (density: 0.0025 g/mm3)
+  color "#8fa3b5"
+  bought
+  designation "Soft heat-conducting putty, not electrically conducting, does not harden"
+  // Carries the heat of the laser to the arm but no electricity: the cans of these lasers carry a voltage.
+  frame fill_at = place(origin: [-104, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+  sketch fill_plan on fill_at { outline = circle(d: 13.56) - circle(d: 12.04) }
+  fill = extrude(fill_plan, 12.5)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

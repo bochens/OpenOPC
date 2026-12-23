@@ -1,0 +1,90 @@
+partdown 2
+part "Laser arm (machine this)" {
+  material "6061-T6"
+  color "#34373c"
+  made by machine then coat
+  // One solid piece holds the three lasers, four mirrors and two lenses, so they warm up and bend together.
+  sketch plan on xy(-9) { outline = polygon([[-117.5, -25], [-117.5, 25], [-68, 25], [-52, 9], [-35, 9], [-35, -9], [-46, -9], [-58, -25]]) }
+  body = extrude(plan, 18)
+  sketch rear_plan on xy(-11) { rear = rect(14, 50, center: [-110.5, 0]) }
+  rear_body = extrude(rear_plan, 22)
+  // Deeper under the lasers, so the three small screws behind the springs have enough thread.
+  sketch under_plan on xy(-15) { under = rect(7, 44, center: [-114.0, 0]) }
+  under_body = extrude(under_plan, 4.05)
+  sketch flange_plan on yz(-35.5) { flange = rect(26, 28, center: [0, -2]) }
+  flange = extrude(flange_plan, 4)
+  // Both lenses go in from the front: the width lens against the step, a spacer ring, then the sheet lens.
+  frame front = place(origin: [-31.5, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  sketch lens_plan on front { bore = circle(d: 12.6) }
+  lens_bore = cut(lens_plan, depth: 25.29)
+  sketch clear_plan on front { bore = circle(d: 11.6) }
+  clear_bore = cut(clear_plan, depth: 28.5)
+  sketch groove_plan on front { groove = circle(d: 19.2) - circle(d: 15.2) }
+  seal_groove = cut(groove_plan, depth: 1.1)
+  sketch mirrors_plan on xy(9) { slots = polygon([[-61.404, -11.404], [-70.596, -20.596], [-69.359, -21.834], [-60.166, -12.641]]) + polygon([[-68.217, 1.483], [-59.024, 10.676], [-60.262, 11.913], [-69.454, 2.721]]) + polygon([[-81.096, 20.596], [-71.904, 11.404], [-70.666, 12.641], [-79.859, 21.834]]) + polygon([[-69.524, -10.676], [-78.717, -1.483], [-79.954, -2.721], [-70.762, -11.913]]) }
+  mirror_slots = cut(mirrors_plan, depth: 15.4)
+  sketch heads_plan on xy(9) { room = rect(19, 6.4, center: [-45, 8]) + rect(19, 6.4, center: [-45, -8]) }
+  head_room = cut(heads_plan, depth: 3.1)
+  frame rear = place(origin: [-117.5, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  sketch seats_plan on rear { seats = repeat(circle(d: 13.6), at: [[-16, 0], [0, 0], [16, 0]]) }
+  laser_seats = cut(seats_plan, depth: 30.3)
+  // Room for the focus ring. Behind it each laser sits on a rubber ring, and two small screws tilt it against a spring.
+  sketch ring_room_plan on rear { rooms = repeat(circle(d: 11.8), at: [[-16, 0], [0, 0], [16, 0]]) }
+  ring_rooms = cut(ring_room_plan, depth: 34.599999999999994)
+  sketch key_plan on xy(9) { keys = repeat(slot(from: [-85.35, -4], to: [-85.35, 4], width: 2.6), at: [[0, -16], [0, 0], [0, 16]]) }
+  key_slots = cut(key_plan, depth: 9)
+  sketch red_plan on rear { way = circle(d: 5) }
+  red_way = cut(red_plan, depth: 59.5)
+  sketch violet_plan on rear { way = circle(d: 5, center: [-16, 0]) }
+  violet_way = cut(violet_plan, depth: 51.5)
+  sketch green_plan on rear { way = circle(d: 5, center: [16, 0]) }
+  green_way = cut(green_plan, depth: 41.0)
+  // Drilled from the sides, then closed with black plugs.
+  frame left_side = place(origin: [0, 25, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame right_side = place(origin: [0, -25, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch cross_g_plan on left_side { way = circle(d: 5, center: [-76.5, 0]) }
+  cross_green = cut(cross_g_plan, depth: 28.7)
+  sketch cross_v_plan on right_side { way = circle(d: 5, center: [-66, 0]) }
+  cross_violet = cut(cross_v_plan, depth: 28.7)
+  // The last stretch to the lenses is drilled from the front, through the lens bore.
+  sketch out_v_plan on front { way = circle(d: 4.6, center: [3.7, 0]) }
+  out_violet = cut(out_v_plan, depth: 34.5)
+  sketch out_g_plan on front { way = circle(d: 4.6, center: [-3.7, 0]) }
+  out_green = cut(out_g_plan, depth: 45.0)
+  sketch tap_p on xy(9) { tap = circle(d: 4.2, center: [-44, 0]) }
+  pressure_tap = cut(tap_p, depth: 5)
+  frame tilt_violet0_at = place(origin: [-114, -28.0208, 12.0208], z: [0, -0.707107, 0.707107], x: [1, 0, 0])
+  sketch tilt_violet0_plan on tilt_violet0_at { tap = circle(d: 2.6) }
+  tilt_violet0 = cut(tilt_violet0_plan, depth: 11)
+  frame tilt_violet1_at = place(origin: [-114, -3.9792, 12.0208], z: [0, 0.707107, 0.707107], x: [1, 0, 0])
+  sketch tilt_violet1_plan on tilt_violet1_at { tap = circle(d: 2.6) }
+  tilt_violet1 = cut(tilt_violet1_plan, depth: 11)
+  frame tilt_violet2_at = place(origin: [-114, -16.0000, -17.0000], z: [0, 0.000000, -1.000000], x: [1, 0, 0])
+  sketch tilt_violet2_plan on tilt_violet2_at { tap = circle(d: 2.6) }
+  tilt_violet2 = cut(tilt_violet2_plan, depth: 11)
+  frame tilt_red0_at = place(origin: [-108, -12.0208, 12.0208], z: [0, -0.707107, 0.707107], x: [1, 0, 0])
+  sketch tilt_red0_plan on tilt_red0_at { tap = circle(d: 2.6) }
+  tilt_red0 = cut(tilt_red0_plan, depth: 11)
+  frame tilt_red1_at = place(origin: [-108, 12.0208, 12.0208], z: [0, 0.707107, 0.707107], x: [1, 0, 0])
+  sketch tilt_red1_plan on tilt_red1_at { tap = circle(d: 2.6) }
+  tilt_red1 = cut(tilt_red1_plan, depth: 11)
+  frame tilt_red2_at = place(origin: [-114, 0.0000, -17.0000], z: [0, 0.000000, -1.000000], x: [1, 0, 0])
+  sketch tilt_red2_plan on tilt_red2_at { tap = circle(d: 2.6) }
+  tilt_red2 = cut(tilt_red2_plan, depth: 11)
+  frame tilt_green0_at = place(origin: [-114, 3.9792, 12.0208], z: [0, -0.707107, 0.707107], x: [1, 0, 0])
+  sketch tilt_green0_plan on tilt_green0_at { tap = circle(d: 2.6) }
+  tilt_green0 = cut(tilt_green0_plan, depth: 11)
+  frame tilt_green1_at = place(origin: [-114, 28.0208, 12.0208], z: [0, 0.707107, 0.707107], x: [1, 0, 0])
+  sketch tilt_green1_plan on tilt_green1_at { tap = circle(d: 2.6) }
+  tilt_green1 = cut(tilt_green1_plan, depth: 11)
+  frame tilt_green2_at = place(origin: [-114, 16.0000, -17.0000], z: [0, 0.000000, -1.000000], x: [1, 0, 0])
+  sketch tilt_green2_plan on tilt_green2_at { tap = circle(d: 2.6) }
+  tilt_green2 = cut(tilt_green2_plan, depth: 11)
+  frame flange_holes_at = place(origin: [-35.5, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  sketch flange_holes_plan on flange_holes_at { holes = repeat(circle(d: 3.2), at: [[-8, 12.5], [-8, -9.2], [8, 12.5], [8, -9.2]]) }
+  flange_holes = cut(flange_holes_plan, depth: 5)
+  frame lid_taps_at = place(origin: [0, 0, 9], z: [0, 0, 1], x: [1, 0, 0])
+  sketch lid_taps_plan on lid_taps_at { holes = repeat(circle(d: 2.05), at: [[-57, -12], [-101, -8], [-70, 20], [-101, 8]]) }
+  lid_taps = cut(lid_taps_plan, depth: 4)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

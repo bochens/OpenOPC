@@ -1,0 +1,14 @@
+partdown 2
+part "Width lens" {
+  material "N-BK7 glass" (density: 0.00251 g/mm3)
+  color "#a9cfe0"
+  bought
+  designation "Edmund 48-354, cylinder lens, f 50 mm, 12.5 mm"
+  // The same lens turned by 90 degrees. It bends the three beams together at the air jet.
+  frame back = place(origin: [-56.79, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  sketch disc_plan on back { disc = circle(d: 12.5) }
+  body = extrude(disc_plan, 1.89)
+  sketch off_plan on xy { off = path([-55.7022, -6.4], line([-53.9000, -6.4]), line([-53.9000, 6.4]), line([-55.7022, 6.4]), arc([-55.7022, -6.4], radius: 25.93, way: cw), line([-55.7022, -6.4])) }
+  curve = cut(off_plan, from: 7, depth: 14)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

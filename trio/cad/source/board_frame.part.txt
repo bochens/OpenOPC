@@ -1,0 +1,44 @@
+partdown 2
+part "Rear plate (machine this)" {
+  material "6061-T6"
+  color "#2b2d31"
+  made by machine then coat
+  // Carries the board and takes the heat of the laser drivers down into the base. A soft heat pad fills the gap behind them.
+  sketch plate_plan on xy(-44) { outline = rect(120, 2.1999999999999957, center: [-57.0, 49.7]) }
+  plate = extrude(plate_plan, 90)
+  sketch foot_plan on xy(-44.98) { outline = rect(119.0, 7.299999999999997, center: [-57.0, 40.25]) }
+  foot = extrude(foot_plan, 2.479999999999997)
+  sketch boss0_plan on xy(-42.6) { outline = circle(d: 7, center: [-92, 40]) }
+  boss0 = extrude(boss0_plan, 2.6000000000000014)
+  sketch boss1_plan on xy(-42.6) { outline = circle(d: 7, center: [-72, 40]) }
+  boss1 = extrude(boss1_plan, 2.6000000000000014)
+  sketch boss2_plan on xy(-42.6) { outline = circle(d: 7, center: [-50, 40]) }
+  boss2 = extrude(boss2_plan, 1.1000000000000014)
+  sketch boss3_plan on xy(-42.6) { outline = circle(d: 7, center: [-29, 40]) }
+  boss3 = extrude(boss3_plan, 1.1000000000000014)
+  sketch boss4_plan on xy(-42.6) { outline = circle(d: 7, center: [-9, 40]) }
+  boss4 = extrude(boss4_plan, 2.6000000000000014)
+  sketch sole_plan on xy(-44.98) { outline = rect(119.0, 7.0, center: [-57.0, 47.3]) }
+  sole = extrude(sole_plan, 1.6799999999999997)
+  frame stand0_at = place(origin: [-113, 48.7, 43], z: [0, -1, 0], x: [1, 0, 0])
+  sketch stand0_plan on stand0_at { outline = circle(d: 7) }
+  stand0 = extrude(stand0_plan, 2.68)
+  frame stand1_at = place(origin: [-113, 48.7, -39], z: [0, -1, 0], x: [1, 0, 0])
+  sketch stand1_plan on stand1_at { outline = circle(d: 7) }
+  stand1 = extrude(stand1_plan, 2.68)
+  frame stand2_at = place(origin: [-1, 48.7, 43], z: [0, -1, 0], x: [1, 0, 0])
+  sketch stand2_plan on stand2_at { outline = circle(d: 7) }
+  stand2 = extrude(stand2_plan, 2.68)
+  frame stand3_at = place(origin: [-1, 48.7, -39], z: [0, -1, 0], x: [1, 0, 0])
+  sketch stand3_plan on stand3_at { outline = circle(d: 7) }
+  stand3 = extrude(stand3_plan, 2.68)
+  frame board_taps_at = place(origin: [0, 46.019999999999996, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch board_taps_plan on board_taps_at { holes = repeat(circle(d: 2.5), at: [[-113, 43], [-113, -39], [-1, 43], [-1, -39]]) }
+  board_taps = cut(board_taps_plan, depth: 5.5)
+  frame foot_taps_at = place(origin: [0, 0, -40], z: [0, 0, 1], x: [1, 0, 0])
+  sketch foot_taps_plan on foot_taps_at { holes = repeat(circle(d: 2.5), at: [[-92, 40], [-72, 40], [-50, 40], [-29, 40], [-9, 40]]) }
+  foot_taps = cut(foot_taps_plan, depth: 6)
+  sketch window_plan on xz(-48.2) { window = rect(54, 27.5, center: [-82.1, 35.25]) }
+  pico_window = cut(window_plan, depth: 4)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,137 @@
+flight times us (green-red, red-violet) at 0.3 0.5 1 2 5 um: [(np.float64(2.501), np.float64(2.5)), (np.float64(2.527), np.float64(2.502)), (np.float64(2.836), np.float64(2.635)), (np.float64(3.745), np.float64(3.264)), (np.float64(6.273), np.float64(5.224))]
+
+#### sheets 0.20 mm apart
+flight-time size error % if each sheet is known to 0.2 um, at (0.3, 0.5, 0.7, 1.0, 2.0, 5.0) [109.7   2.9   1.3   1.    0.7   0.5]
+
+300 particles/cm3 above 0.12 um; 0.4 % have another within 15 us
+  0.12-0.18 um (17422): full 1.49%, small 98.42%, unclear 0.02%, damaged 0.00%, lost 0.07% | wrong flight-time size (> 50%): 0.87% | typical size error 87.9%
+  0.18-0.3 um (13305): full 67.22%, small 29.09%, unclear 0.68%, damaged 3.01%, lost 0.00% | wrong flight-time size (> 50%): 28.18% | typical size error 38.5%
+  0.3-0.5 um (7401): full 93.50%, small 4.23%, unclear 0.01%, damaged 2.26%, lost 0.00% | wrong flight-time size (> 50%): 17.07% | typical size error 19.2%
+  0.5-1.0 um (1545): full 98.90%, small 0.26%, unclear 0.06%, damaged 0.78%, lost 0.00% | wrong flight-time size (> 15%): 0.65% | typical size error 2.0%
+  1.0-9.0 um (327): full 100.00%, small 0.00%, unclear 0.00%, damaged 0.00%, lost 0.00% | wrong flight-time size (> 15%): 0.00% | typical size error 0.6%
+
+3000 particles/cm3 above 0.12 um; 4.1 % have another within 15 us
+  0.12-0.18 um (17422): full 1.47%, small 98.38%, unclear 0.04%, damaged 0.00%, lost 0.11% | wrong flight-time size (> 50%): 0.75% | typical size error 65.1%
+  0.18-0.3 um (13305): full 67.71%, small 28.73%, unclear 0.56%, damaged 2.99%, lost 0.01% | wrong flight-time size (> 50%): 28.79% | typical size error 39.4%
+  0.3-0.5 um (7401): full 93.45%, small 4.65%, unclear 0.05%, damaged 1.85%, lost 0.00% | wrong flight-time size (> 50%): 16.55% | typical size error 18.3%
+  0.5-1.0 um (1545): full 99.48%, small 0.26%, unclear 0.06%, damaged 0.19%, lost 0.00% | wrong flight-time size (> 15%): 0.84% | typical size error 2.0%
+  1.0-9.0 um (327): full 100.00%, small 0.00%, unclear 0.00%, damaged 0.00%, lost 0.00% | wrong flight-time size (> 15%): 0.00% | typical size error 0.6%
+
+20000 particles/cm3 above 0.12 um; 23.9 % have another within 15 us
+  0.12-0.18 um (17422): full 1.53%, small 98.22%, unclear 0.03%, damaged 0.00%, lost 0.22% | wrong flight-time size (> 50%): 0.91% | typical size error 83.1%
+  0.18-0.3 um (13305): full 66.01%, small 29.76%, unclear 0.85%, damaged 3.29%, lost 0.10% | wrong flight-time size (> 50%): 27.97% | typical size error 39.1%
+  0.3-0.5 um (7401): full 91.62%, small 5.23%, unclear 0.46%, damaged 2.68%, lost 0.01% | wrong flight-time size (> 50%): 16.94% | typical size error 18.6%
+  0.5-1.0 um (1545): full 98.71%, small 0.13%, unclear 0.58%, damaged 0.58%, lost 0.00% | wrong flight-time size (> 15%): 0.26% | typical size error 2.0%
+  1.0-9.0 um (327): full 99.08%, small 0.00%, unclear 0.92%, damaged 0.00%, lost 0.00% | wrong flight-time size (> 15%): 0.00% | typical size error 0.6%
+
+#### sheets 0.05 mm apart, flashes touch
+flight-time size error % if each sheet is known to 0.2 um, at (0.3, 0.5, 0.7, 1.0, 2.0, 5.0) [93.7  4.7  2.   1.3  0.9  0.9]
+
+300 particles/cm3 above 0.12 um; 0.4 % have another within 15 us
+  0.12-0.18 um (17422): full 0.51%, small 99.41%, unclear 0.01%, damaged 0.00%, lost 0.07% | wrong flight-time size (> 50%): 0.45% | typical size error 112.9%
+  0.18-0.3 um (13305): full 28.64%, small 64.44%, unclear 0.13%, damaged 6.79%, lost 0.00% | wrong flight-time size (> 50%): 14.43% | typical size error 50.7%
+  0.3-0.5 um (7401): full 57.41%, small 16.30%, unclear 0.00%, damaged 26.29%, lost 0.00% | wrong flight-time size (> 50%): 10.71% | typical size error 14.6%
+  0.5-1.0 um (1545): full 90.42%, small 0.06%, unclear 0.00%, damaged 9.51%, lost 0.00% | wrong flight-time size (> 15%): 0.78% | typical size error 2.3%
+  1.0-9.0 um (327): full 100.00%, small 0.00%, unclear 0.00%, damaged 0.00%, lost 0.00% | wrong flight-time size (> 15%): 0.00% | typical size error 0.6%
+
+3000 particles/cm3 above 0.12 um; 4.1 % have another within 15 us
+  0.12-0.18 um (17422): full 0.55%, small 99.36%, unclear 0.01%, damaged 0.00%, lost 0.08% | wrong flight-time size (> 50%): 0.49% | typical size error 109.6%
+  0.18-0.3 um (13305): full 28.92%, small 64.23%, unclear 0.21%, damaged 6.64%, lost 0.00% | wrong flight-time size (> 50%): 14.48% | typical size error 50.1%
+  0.3-0.5 um (7401): full 56.68%, small 15.93%, unclear 0.07%, damaged 27.32%, lost 0.00% | wrong flight-time size (> 50%): 10.44% | typical size error 14.5%
+  0.5-1.0 um (1545): full 90.03%, small 0.06%, unclear 0.13%, damaged 9.77%, lost 0.00% | wrong flight-time size (> 15%): 0.65% | typical size error 2.4%
+  1.0-9.0 um (327): full 99.39%, small 0.00%, unclear 0.31%, damaged 0.31%, lost 0.00% | wrong flight-time size (> 15%): 0.00% | typical size error 0.6%
+
+20000 particles/cm3 above 0.12 um; 23.9 % have another within 15 us
+  0.12-0.18 um (17422): full 0.59%, small 99.16%, unclear 0.02%, damaged 0.00%, lost 0.22% | wrong flight-time size (> 50%): 0.52% | typical size error 107.9%
+  0.18-0.3 um (13305): full 28.49%, small 64.40%, unclear 0.25%, damaged 6.75%, lost 0.11% | wrong flight-time size (> 50%): 14.43% | typical size error 51.0%
+  0.3-0.5 um (7401): full 57.07%, small 15.54%, unclear 0.20%, damaged 27.17%, lost 0.01% | wrong flight-time size (> 50%): 10.67% | typical size error 14.8%
+  0.5-1.0 um (1545): full 88.87%, small 0.13%, unclear 0.45%, damaged 10.55%, lost 0.00% | wrong flight-time size (> 15%): 0.91% | typical size error 2.3%
+  1.0-9.0 um (327): full 97.25%, small 0.00%, unclear 1.83%, damaged 0.92%, lost 0.00% | wrong flight-time size (> 15%): 0.00% | typical size error 0.6%
+== pairing
+layout	per_cm3	from_um	to_um	particles	full_pct	violet_only_pct	unclear_pct	damaged_pct	lost_pct	wrong_flight_size_pct	typical_size_err_pct
+0.20 mm apart	300	0.12	0.18	17422	1.49	98.4	0.023	0	0.0746	0.872	87.9
+0.20 mm apart	300	0.18	0.3	13305	67.2	29.1	0.676	3.01	0	28.2	38.5
+0.20 mm apart	300	0.3	0.5	7401	93.5	4.23	0.0135	2.26	0	17.1	19.2
+0.20 mm apart	300	0.5	1	1545	98.9	0.259	0.0647	0.777	0	0.647	2
+0.20 mm apart	300	1	9	327	100	0	0	0	0	0	0.61
+0.20 mm apart	3000	0.12	0.18	17422	1.47	98.4	0.0402	0	0.109	0.746	65.1
+0.20 mm apart	3000	0.18	0.3	13305	67.7	28.7	0.564	2.99	0.00752	28.8	39.4
+0.20 mm apart	3000	0.3	0.5	7401	93.4	4.65	0.054	1.85	0	16.6	18.3
+0.20 mm apart	3000	0.5	1	1545	99.5	0.259	0.0647	0.194	0	0.841	1.99
+0.20 mm apart	3000	1	9	327	100	0	0	0	0	0	0.638
+0.20 mm apart	20000	0.12	0.18	17422	1.53	98.2	0.0287	0	0.218	0.907	83.1
+0.20 mm apart	20000	0.18	0.3	13305	66	29.8	0.849	3.29	0.0977	28	39.1
+0.20 mm apart	20000	0.3	0.5	7401	91.6	5.23	0.459	2.68	0.0135	16.9	18.6
+0.20 mm apart	20000	0.5	1	1545	98.7	0.129	0.583	0.583	0	0.259	2.04
+0.20 mm apart	20000	1	9	327	99.1	0	0.917	0	0	0	0.61
+0.05 mm apart, flashes touch	300	0.12	0.18	17422	0.511	99.4	0.00574	0	0.0746	0.453	113
+0.05 mm apart, flashes touch	300	0.18	0.3	13305	28.6	64.4	0.128	6.79	0	14.4	50.7
+0.05 mm apart, flashes touch	300	0.3	0.5	7401	57.4	16.3	0	26.3	0	10.7	14.6
+0.05 mm apart, flashes touch	300	0.5	1	1545	90.4	0.0647	0	9.51	0	0.777	2.29
+0.05 mm apart, flashes touch	300	1	9	327	100	0	0	0	0	0	0.61
+0.05 mm apart, flashes touch	3000	0.12	0.18	17422	0.551	99.4	0.00574	0	0.0804	0.494	110
+0.05 mm apart, flashes touch	3000	0.18	0.3	13305	28.9	64.2	0.21	6.64	0	14.5	50.1
+0.05 mm apart, flashes touch	3000	0.3	0.5	7401	56.7	15.9	0.0676	27.3	0	10.4	14.5
+0.05 mm apart, flashes touch	3000	0.5	1	1545	90	0.0647	0.129	9.77	0	0.647	2.37
+0.05 mm apart, flashes touch	3000	1	9	327	99.4	0	0.306	0.306	0	0	0.636
+0.05 mm apart, flashes touch	20000	0.12	0.18	17422	0.591	99.2	0.023	0	0.224	0.522	108
+0.05 mm apart, flashes touch	20000	0.18	0.3	13305	28.5	64.4	0.248	6.75	0.105	14.4	51
+0.05 mm apart, flashes touch	20000	0.3	0.5	7401	57.1	15.5	0.203	27.2	0.0135	10.7	14.8
+0.05 mm apart, flashes touch	20000	0.5	1	1545	88.9	0.129	0.453	10.6	0	0.906	2.31
+0.05 mm apart, flashes touch	20000	1	9	327	97.2	0	1.83	0.917	0	0	0.616
+
+A 1 um particle with a second one, second violet flash earlier or later by dt:
+== pairing_cases
+second_um	violet_dt_us	large_flight_size_right_pct	large_flight_size_wrong_pct	second_seen_pct
+0.13	-5	95	0	100
+0.13	-2.5	97	0	100
+0.13	-1	98	0	100
+0.13	-0.4	100	0	33
+0.13	-0.2	97	0	1
+0.13	-0.1	97	0	0
+0.13	0	94	0	0
+0.13	0.1	98	0	1
+0.13	0.2	97	0	2
+0.13	0.4	98	0	27
+0.13	1	97	0	100
+0.13	2.5	98	0	100
+0.13	5	98	0	100
+0.25	-5	90	0	100
+0.25	-2.5	81	0	100
+0.25	-1	93	0	100
+0.25	-0.4	84	0	100
+0.25	-0.2	93	0	100
+0.25	-0.1	96	0	50
+0.25	0	99	0	0
+0.25	0.1	98	0	49
+0.25	0.2	84	0	100
+0.25	0.4	88	0	100
+0.25	1	92	0	100
+0.25	2.5	87	0	100
+0.25	5	87	0	100
+0.5	-5	96	0	100
+0.5	-2.5	8	0	100
+0.5	-1	96	0	100
+0.5	-0.4	0	0	100
+0.5	-0.2	4	0	100
+0.5	-0.1	28	0	32
+0.5	0	1	0	0
+0.5	0.1	5	1	34
+0.5	0.2	21	0	100
+0.5	0.4	96	0	100
+0.5	1	96	0	100
+0.5	2.5	1	0	100
+0.5	5	84	0	100
+1	-5	96	0	100
+1	-2.5	0	0	100
+1	-1	97	0	100
+1	-0.4	30	0	100
+1	-0.2	0	0	100
+1	-0.1	26	0	6
+1	0	99	0	0
+1	0.1	30	0	11
+1	0.2	0	1	99
+1	0.4	25	0	100
+1	1	94	0	100
+1	2.5	1	0	100
+1	5	94	0	100

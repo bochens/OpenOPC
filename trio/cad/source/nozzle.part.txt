@@ -1,0 +1,22 @@
+partdown 2
+part "Air nozzle (machine this)" {
+  material "304 stainless"
+  color "#c3c8ce"
+  made by machine then grind
+  sketch body_half on xz { wall = polygon([[0.1, 0.35], [0.3, 0.35], [2.3, 3.1], [2.8, 7.4], [7.95, 7.8], [7.95, 8.1], [6.95, 8.1], [6.95, 9.7], [7.95, 9.7], [7.95, 12], [13.5, 12], [13.5, 15], [7, 15], [7, 33], [4, 33], [4, 12.5], [1.5, 9], [1.5, 2.842], [0.1, 0.4]]) }
+  body = revolve(body_half, axis: y)
+  frame flange_holes_at = place(origin: [0, 0, 15], z: [0, 0, 1], x: [1, 0, 0])
+  sketch flange_holes_plan on flange_holes_at { holes = repeat(circle(d: 3.2), at: [[-7.425, -7.425], [-7.425, 7.425], [7.425, -7.425], [7.425, 7.425]]) }
+  flange_holes = cut(flange_holes_plan, depth: 4)
+  frame port1_at = place(origin: [-6.6757, -2.6972, 25], z: [-0.927184, -0.374607, 0], x: [0, 0, 1])
+  sketch port1_plan on port1_at { bore = circle(d: 3) }
+  port1 = cut(port1_plan, depth: 5)
+  frame port2_at = place(origin: [-5.5155, 4.6281, 25], z: [-0.766044, 0.642788, 0], x: [0, 0, 1])
+  sketch port2_plan on port2_at { bore = circle(d: 2.2) }
+  port2 = cut(port2_plan, depth: 5)
+  frame port3_at = place(origin: [-1.2503, 7.0906, 25], z: [-0.173648, 0.984808, 0], x: [0, 0, 1])
+  sketch port3_plan on port3_at { bore = circle(d: 2.2) }
+  port3 = cut(port3_plan, depth: 5)
+  // why: 2.1 cm3/s through 0.20 mm gives about 80 m/s. The last 0.05 mm of the hole is straight, its exit edge rounded by 0.02 mm. A longer straight part would let small particles catch up with the air. The slim end leaves the wide lens its view.
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,14 @@
+partdown 2
+part "Breathable vent" {
+  material "304 stainless"
+  color "#161616"
+  bought
+  designation "Amphenol LTW VENT-MS1NMS-O8001, M12 waterproof vent"
+  sketch head_plan on xy(-52) { outline = circle(d: 15, center: [23, 8]) }
+  head = extrude(head_plan, 2.980000000000004)
+  sketch neck_plan on xy(-49.1) { outline = circle(d: 12, center: [23, 8]) }
+  neck = extrude(neck_plan, 7.100000000000001)
+  sketch nut_plan on xy(-44.98) { outline = circle(d: 16, center: [23, 8]) }
+  nut = extrude(nut_plan, 3.979999999999997)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

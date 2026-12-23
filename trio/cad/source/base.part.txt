@@ -1,0 +1,64 @@
+partdown 2
+part "Base (machine this)" {
+  material "6061-T6"
+  color "#1c1e21"
+  made by machine then coat
+  // Metal, so it carries the heat of the lasers and drivers out. It also takes a standard camera tripod screw.
+  sketch floor_plan on xy(-49) { outline = rect(184, 104, center: [-51.0, 3.0], corner: 10) }
+  plate = extrude(floor_plan, 4)
+  sketch lip_plan on xy(-45) { ring = rect(177.4, 97.4, center: [-51.0, 3.0], corner: 6.7) - rect(173.4, 93.4, center: [-51.0, 3.0], corner: 4.7) }
+  lip = extrude(lip_plan, 6)
+  sketch boss0_plan on xy(-45.1) { outline = circle(d: 10, center: [-22, -15]) }
+  boss0 = extrude(boss0_plan, 21.6)
+  sketch boss1_plan on xy(-45.1) { outline = circle(d: 10, center: [-22, 15]) }
+  boss1 = extrude(boss1_plan, 14.100000000000001)
+  sketch boss2_plan on xy(-45.1) { outline = circle(d: 10, center: [18, -16]) }
+  boss2 = extrude(boss2_plan, 21.6)
+  sketch tripod_plan on xy(-45.1) { outline = circle(d: 13, center: [-42, -28]) }
+  tripod = extrude(tripod_plan, 6.100000000000001)
+  frame tripod_tap_at = place(origin: [0, 0, -49], z: [0, 0, -1], x: [1, 0, 0])
+  sketch tripod_tap_plan on tripod_tap_at { holes = repeat(circle(d: 5.1), at: [[-42, 28]]) }
+  tripod_tap = cut(tripod_tap_plan, depth: 8)
+  frame mount_holes_at = place(origin: [0, 0, -49], z: [0, 0, -1], x: [1, 0, 0])
+  sketch mount_holes_plan on mount_holes_at { holes = repeat(circle(d: 4.5), at: [[-22, 15], [-22, -15], [18, 16]]) }
+  mount_holes = cut(mount_holes_plan, depth: 30)
+  frame mount_head0_at = place(origin: [0, 0, -49], z: [0, 0, -1], x: [1, 0, 0])
+  sketch mount_head0_plan on mount_head0_at { holes = repeat(circle(d: 8), at: [[-22, 15]]) }
+  mount_head0 = cut(mount_head0_plan, depth: 12.0)
+  frame mount_head1_at = place(origin: [0, 0, -49], z: [0, 0, -1], x: [1, 0, 0])
+  sketch mount_head1_plan on mount_head1_at { holes = repeat(circle(d: 8), at: [[-22, -15]]) }
+  mount_head1 = cut(mount_head1_plan, depth: 4.5)
+  frame mount_head2_at = place(origin: [0, 0, -49], z: [0, 0, -1], x: [1, 0, 0])
+  sketch mount_head2_plan on mount_head2_at { holes = repeat(circle(d: 8), at: [[18, 16]]) }
+  mount_head2 = cut(mount_head2_plan, depth: 12.0)
+  sketch cw0 on xy(-38) { room = circle(d: 9.6, center: [-135, -41]) }
+  corner_room0 = cut(cw0, depth: 7)
+  sketch cw1 on xy(-38) { room = circle(d: 9.6, center: [-135, 47]) }
+  corner_room1 = cut(cw1, depth: 7)
+  sketch cw2 on xy(-38) { room = circle(d: 9.6, center: [33, -41]) }
+  corner_room2 = cut(cw2, depth: 7)
+  sketch cw3 on xy(-38) { room = circle(d: 9.6, center: [33, 47]) }
+  corner_room3 = cut(cw3, depth: 7)
+  sketch fr on xy(-38) { room = rect(121, 12, center: [-57.0, 49]) }
+  frame_room = cut(fr, depth: 7)
+  frame cover_holes_at = place(origin: [0, 0, -49], z: [0, 0, -1], x: [1, 0, 0])
+  sketch cover_holes_plan on cover_holes_at { holes = repeat(circle(d: 3.4), at: [[-135, 41], [-135, -47], [33, 41], [33, -47]]) }
+  cover_holes = cut(cover_holes_plan, depth: 5)
+  sketch pad0_plan on xy(-45.1) { outline = circle(d: 8.4, center: [-83, 32.4]) }
+  pad0 = extrude(pad0_plan, 4.100000000000001)
+  sketch pad1_plan on xy(-45.1) { outline = circle(d: 8.4, center: [-83, -39.2]) }
+  pad1 = extrude(pad1_plan, 4.100000000000001)
+  frame clamp_taps_at = place(origin: [0, 0, -41], z: [0, 0, 1], x: [1, 0, 0])
+  sketch clamp_taps_plan on clamp_taps_at { holes = repeat(circle(d: 2.5), at: [[-83, 32.4], [-83, -39.2]]) }
+  clamp_taps = cut(clamp_taps_plan, depth: 6.5)
+  frame frame_holes_at = place(origin: [0, 0, -45], z: [0, 0, 1], x: [1, 0, 0])
+  sketch frame_holes_plan on frame_holes_at { holes = repeat(circle(d: 3.4), at: [[-92, 40], [-72, 40], [-50, 40], [-29, 40], [-9, 40]]) }
+  frame_holes = cut(frame_holes_plan, depth: 5)
+  frame frame_heads_at = place(origin: [0, 0, -49], z: [0, 0, -1], x: [1, 0, 0])
+  sketch frame_heads_plan on frame_heads_at { holes = repeat(circle(d: 6.5), at: [[-50, -40], [-29, -40]]) }
+  frame_heads = cut(frame_heads_plan, depth: 1.5)
+  frame vent_hole_at = place(origin: [0, 0, -49], z: [0, 0, -1], x: [1, 0, 0])
+  sketch vent_hole_plan on vent_hole_at { holes = repeat(circle(d: 12.1), at: [[23, -8]]) }
+  vent_hole = cut(vent_hole_plan, depth: 5)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

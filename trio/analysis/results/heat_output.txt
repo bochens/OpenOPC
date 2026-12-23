@@ -1,0 +1,6 @@
+total heat 6.8 W {'green': 0.6, 'red': 0.25, 'violet': 1.28, 'drivers': 0.9, 'pump': 1.8, 'electronics': 2.0}
+{'name': '25 C room', 'room': 25, 'base': 38.5, 'arm': 42.4, 'board': 43.5, 'R': 2.0, 'green': 44.3, 'red': 43.2, 'violet': 46.4, 'spare': 15.7, 'hottest_room': 40.7}
+{'name': '40 C shade', 'room': 40, 'base': 53.5, 'arm': 57.4, 'board': 58.5, 'R': 2.0, 'green': 59.3, 'red': 58.2, 'violet': 61.4, 'spare': 0.7, 'hottest_room': 40.7}
+{'name': '40 C shade, poor joints, stiller air, poor putty', 'room': 40, 'base': 56.3, 'arm': 60.7, 'board': 61.2, 'R': 2.4, 'green': 63.0, 'red': 61.6, 'violet': 65.5, 'spare': -3.0, 'hottest_room': 37.0}
+{'name': '40 C, metal cover', 'room': 40, 'base': 49.7, 'arm': 53.6, 'board': 54.7, 'R': 1.4, 'green': 55.5, 'red': 54.4, 'violet': 57.6, 'spare': 4.5, 'hottest_room': 44.5}
+{'name': '40 C, metal cover, poor joints, stiller air, poor putty', 'room': 40, 'base': 52.7, 'arm': 57.1, 'board': 57.7, 'R': 1.9, 'green': 59.4, 'red': 58.1, 'violet': 62.0, 'spare': 0.6, 'hottest_room': 40.6}

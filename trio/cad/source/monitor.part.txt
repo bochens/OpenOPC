@@ -1,0 +1,20 @@
+partdown 2
+part "Laser monitor" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#1f3d33"
+  bought
+  designation "BPW34 on a small board"
+  // Reads one laser at a time, about once a minute, so the firmware can hold its power steady.
+  sketch board_plan on xy(-37.2) { outline = rect(9.899999999999999, 12, center: [9.65, 0.0]) }
+  board = extrude(board_plan, 1.2000000000000028)
+  sketch chip_plan on xy(-36.02) { outline = rect(5.4, 4.3, center: [8.350000000000001, 0.0]) }
+  chip = extrude(chip_plan, 1.9200000000000017)
+  sketch plug_plan on xy(-40.2) { outline = rect(4.0, 4, center: [12.4, 0.0]) }
+  plug = extrude(plug_plan, 3.0500000000000043)
+  frame holes_at = place(origin: [0, 0, -37.2], z: [0, 0, -1], x: [1, 0, 0])
+  sketch holes_plan on holes_at { holes = repeat(circle(d: 2.3), at: [[12.4, 3.8], [12.4, -3.8]]) }
+  holes = cut(holes_plan, depth: 3)
+  color chip.top "#20242b"
+  color plug.bottom "#e8ebee"
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

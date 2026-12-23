@@ -1,0 +1,10 @@
+partdown 2
+part "Violet lens tube (machine this)" {
+  material "6061-T6"
+  color "#34373c"
+  made by machine then coat
+  // Slides into the block. Black inside.
+  sketch body_half on xz { wall = polygon([[5.8, 4.2], [6.6, 4.2], [7.25, 5.1], [7.25, 29.5], [8.5, 29.5], [8.5, 31.45], [6.4, 31.45], [6.4, 4.99], [6.1, 4.88], [5.8, 4.76]]) }
+  body = revolve(body_half, axis: y)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

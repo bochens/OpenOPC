@@ -1,0 +1,25 @@
+partdown 2
+part "Pump and filter clamp (water-jet cut from 10 mm plate)" {
+  material "6061-T6"
+  color "#2b2d31"
+  made by machine then coat
+  sketch bar_plan on xy(-13.399999999999999) { outline = rect(10, 34.0, center: [-83.0, 11.600000000000001]) }
+  bar = extrude(bar_plan, 2.1999999999999993)
+  sketch leg_a_plan on xy(-40.980000000000004) { outline = rect(10, 2.200000000000003, center: [-83.0, 27.5]) }
+  leg_a = extrude(leg_a_plan, 27.680000000000007)
+  sketch tab_plan on xy(-40.980000000000004) { outline = rect(10, 7.5, center: [-83.0, 32.25]) }
+  tab = extrude(tab_plan, 3.0)
+  sketch leg_b_plan on xy(-36) { outline = rect(10, 1.8000000000000003, center: [-83.0, -4.3]) }
+  leg_b = extrude(leg_b_plan, 22.700000000000003)
+  sketch hold on yz(-88) { hold = rect(31, 26.98, center: [-20.1, -27.49]) - circle(d: 26, center: [-18.2, -29.4]) }
+  hold_body = extrude(hold, 10)
+  frame holes_at = place(origin: [0, 0, -37.980000000000004], z: [0, 0, 1], x: [1, 0, 0])
+  sketch holes_plan on holes_at { holes = repeat(circle(d: 3.6), at: [[-83, 32.4]]) }
+  holes = cut(holes_plan, depth: 5)
+  sketch tab2_plan on xy(-40.980000000000004) { outline = rect(10, 7.600000000000001, center: [-83.0, -38.8]) }
+  tab2 = extrude(tab2_plan, 3.0)
+  frame hole2_at = place(origin: [0, 0, -37.980000000000004], z: [0, 0, 1], x: [1, 0, 0])
+  sketch hole2_plan on hole2_at { holes = repeat(circle(d: 3.6), at: [[-83, -39.2]]) }
+  hole2 = cut(hole2_plan, depth: 5)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

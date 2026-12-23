@@ -1,0 +1,9 @@
+partdown 2
+part "Green laser cable" {
+  material "PVC" (density: 0.0016 g/mm3)
+  color "#2f8f55"
+  bought
+  designation "Loom of thin wires, 45 mm"
+  run = tube(along: spline([[-107.2, 16.0, 0.0], [-111.68, 15.92, -0.03], [-116.09, 16.52, 0.32], [-119.77, 18.65, 1.5], [-121.52, 22.06, 3.7], [-120.88, 25.42, 6.51], [-118.57, 27.97, 9.36], [-115.82, 30.43, 11.89], [-113.39, 33.61, 13.85], [-112.4, 37.85, 14.6]]), d: 3.2)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

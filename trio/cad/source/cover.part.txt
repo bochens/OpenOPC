@@ -1,0 +1,48 @@
+partdown 2
+part "Cover (aluminium)" {
+  material "6061-T6"
+  color "#1c1e21"
+  made by machine then coat
+  // Aluminium, because it has to carry heat out: at 40 C outside the green laser stays under its limit only with a metal cover.
+  sketch outer_plan on xy(-44) { outline = rect(184, 104, center: [-51.0, 3.0], corner: 10) }
+  body = extrude(outer_plan, 96)
+  soft = fillet(edges(body.top, body.sides), 5)
+  sketch inner_plan on xy(49) { room = rect(178, 98, center: [-51.0, 3.0], corner: 7) }
+  room = cut(inner_plan, depth: 93)
+  // Posts take the cover screws, which come up through the base, so no screw hole faces the rain.
+  sketch post0_plan on xy(-44.9) { outline = circle(d: 9, center: [-135, -41]) }
+  post0 = extrude(post0_plan, 94.0)
+  sketch post1_plan on xy(-44.9) { outline = circle(d: 9, center: [-135, 47]) }
+  post1 = extrude(post1_plan, 94.0)
+  sketch post2_plan on xy(-44.9) { outline = circle(d: 9, center: [33, -41]) }
+  post2 = extrude(post2_plan, 94.0)
+  sketch post3_plan on xy(-44.9) { outline = circle(d: 9, center: [33, 47]) }
+  post3 = extrude(post3_plan, 94.0)
+  frame post_taps_at = place(origin: [0, 0, -44.9], z: [0, 0, -1], x: [1, 0, 0])
+  sketch post_taps_plan on post_taps_at { holes = repeat(circle(d: 2.5), at: [[-135, 41], [-135, -47], [33, 41], [33, -47]]) }
+  post_taps = cut(post_taps_plan, depth: 9)
+  sketch tab0_plan on xy(40.75) { outline = rect(8.0, 5.6, center: [-59.5, 18.4]) }
+  tab0 = extrude(tab0_plan, 8.350000000000001)
+  sketch tab1_plan on xy(40.75) { outline = rect(8.0, 5.599999999999998, center: [-109.5, -18.6]) }
+  tab1 = extrude(tab1_plan, 8.350000000000001)
+  sketch inlet_plan on xy(53) { inlet = circle(d: 14) }
+  inlet_seat = cut(inlet_plan, depth: 3)
+  sketch inlet_way_plan on xy(53) { way = circle(d: 4.7) }
+  inlet_hole = cut(inlet_way_plan, depth: 6)
+  frame left = place(origin: [-144, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch ports_plan on left { ports = circle(d: 11.3, center: [27.5, -24]) + rect(10.7, 18.6, center: [28.5, 2], corner: 1.2) }
+  ports = cut(ports_plan, depth: 6)
+  sketch warn_plan on xz(49) {
+    line_a = text("CLASS 3B LASERS INSIDE", height: 5, font: bold, at: [-124, -24])
+    line_b = text("Disconnect power before opening", height: 3.6, font: sans, at: [-124, -33])
+  }
+  warning_text = cut(warn_plan, depth: 0.6)
+  sketch name_plan on xy(52) { name = text("OpenOPC", height: 9, font: bold, at: [-124, -24]) + text("Trio", height: 7, font: sans, at: [-124, -36]) }
+  name_text = cut(name_plan, depth: 0.6)
+  sketch flow_plan on xy(52) { label = text("AIR IN", height: 3.6, font: bold, at: [-34, -1.8]) }
+  flow_text = cut(flow_plan, depth: 0.6)
+  color warning_text "#f0b92e"
+  color name_text "#f3efe6"
+  color flow_text "#f3efe6"
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,26 @@
+partdown 2
+part "Red light (not a part)" {
+  material "Light" (density: 0.000001 g/mm3)
+  color "#ff4a3d"
+  bought
+  // Shows where the light goes. Do not make this.
+  sketch start_a on yz(-96.7) { s = rect(0.3, 0.12, center: [0, 0]) }
+  sketch start_b on yz(-94.2) { s = rect(2.08, 1.08, center: [0, 0]) }
+  start = loft([start_a, start_b])
+  sketch run_a on yz(-91.0) { s = rect(2.08, 1.08, center: [0, 0]) }
+  sketch run_b on yz(-56.82) { s = rect(2.08, 1.08, center: [0, 0]) }
+  run = loft([run_a, run_b])
+  sketch between_a on yz(-54.87) { s = rect(2.08, 1.08, center: [0.0, 0]) }
+  sketch between_b on yz(-51.82) { s = rect(1.976, 1.08, center: [0.0, 0]) }
+  between = loft([between_a, between_b])
+  sketch thin_a on yz(-49.87) { s = rect(1.914, 0.8, center: [0.0, 0]) }
+  sketch thin_b on yz(0) { s = rect(0.25, 0.04, center: [0, 0]) }
+  thin = loft([thin_a, thin_b])
+  sketch after_a on yz(0) { s = rect(0.25, 0.04, center: [0, 0]) }
+  sketch after_b on yz(5.06) { s = rect(0.5, 0.13, center: [-0.0, 0.0]) }
+  after = loft([after_a, after_b])
+  sketch down_a on xy(-0.5) { s = rect(0.13, 0.2, center: [5.4, -0.000]) }
+  sketch down_b on xy(-33.3) { s = rect(0.13, 0.2, center: [5.4, -0.000]) }
+  down = loft([down_a, down_b])
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,11 @@
+partdown 2
+part "Black silicone" {
+  material "Silicone rubber" (density: 0.0012 g/mm3)
+  color "#0f0f10"
+  bought
+  designation "Black neutral-cure silicone sealant"
+  // A bead round the monitor frame and the outlet tube. It keeps room air out of the chamber and laser light in.
+  sketch plan on xy(-32.2) { bead = rect(13.6, 13.6, center: [8.6, 0], corner: 0.8) + circle(d: 6.4) - rect(12.04, 12.04, center: [8.6, 0]) - circle(d: 4.02) }
+  bead = extrude(plan, 1.18)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

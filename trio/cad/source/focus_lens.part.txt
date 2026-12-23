@@ -1,0 +1,11 @@
+partdown 2
+part "Focusing lens" {
+  material "N-BK7 glass" (density: 0.00251 g/mm3)
+  color "#a9cfe0"
+  bought
+  designation "Edmund 35-065, aspheric condenser, 12 mm, f 12.5 mm"
+  // rough: its free-form side is drawn as part of a ball.
+  sketch half on xz { glass = path([0, 18.2], arc([6, 20.8], radius: 8.22, way: ccw), line([6, 22.7]), line([0, 22.7]), line([0, 18.2])) }
+  body = revolve(half, axis: y)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

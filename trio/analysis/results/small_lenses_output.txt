@@ -1,0 +1,13 @@
+glass surface radius 6.20 mm
+side lens at 10.42, 520 nm: passes lenses 1.00, best plane 29.1 mm, 95% inside radius 0.22 mm; share in pinhole 0.6/0.8/1.0/1.2: [1.0, 1.0, 1.0, 1.0]
+side lens at 10.42, 658 nm: passes lenses 1.00, best plane 29.4 mm, 95% inside radius 0.23 mm; share in pinhole 0.6/0.8/1.0/1.2: [1.0, 1.0, 1.0, 1.0]
+side lens at 10.42, 405 nm: passes lenses 1.00, best plane 28.8 mm, 95% inside radius 0.22 mm; share in pinhole 0.6/0.8/1.0/1.2: [1.0, 1.0, 1.0, 1.0]
+ring lens at 7.0, 520 nm: passes lenses 0.99, best plane 26.7 mm, 95% inside radius 0.42 mm; share in pinhole 0.6/0.8/1.0/1.2: [0.68, 0.93, 1.0, 1.0]
+ring lens at 7.0, 658 nm: passes lenses 0.99, best plane 27.2 mm, 95% inside radius 0.43 mm; share in pinhole 0.6/0.8/1.0/1.2: [0.65, 0.91, 0.99, 1.0]
+ring lens at 7.0, 405 nm: passes lenses 1.00, best plane 26.0 mm, 95% inside radius 0.40 mm; share in pinhole 0.6/0.8/1.0/1.2: [0.72, 0.95, 1.0, 1.0]
+ring lens at 7.4, 520 nm: passes lenses 0.95, best plane 26.0 mm, 95% inside radius 0.37 mm; share in pinhole 0.6/0.8/1.0/1.2: [0.79, 0.98, 1.0, 1.0]
+ring lens at 7.4, 658 nm: passes lenses 0.94, best plane 26.4 mm, 95% inside radius 0.38 mm; share in pinhole 0.6/0.8/1.0/1.2: [0.77, 0.97, 1.0, 1.0]
+ring lens at 7.4, 405 nm: passes lenses 0.95, best plane 25.3 mm, 95% inside radius 0.35 mm; share in pinhole 0.6/0.8/1.0/1.2: [0.83, 0.99, 1.0, 1.0]
+ring lens at 8.0, 520 nm: passes lenses 0.80, best plane 25.2 mm, 95% inside radius 0.32 mm; share in pinhole 0.6/0.8/1.0/1.2: [0.92, 1.0, 1.0, 1.0]
+ring lens at 8.0, 658 nm: passes lenses 0.79, best plane 25.5 mm, 95% inside radius 0.32 mm; share in pinhole 0.6/0.8/1.0/1.2: [0.9, 1.0, 1.0, 1.0]
+ring lens at 8.0, 405 nm: passes lenses 0.81, best plane 24.6 mm, 95% inside radius 0.31 mm; share in pinhole 0.6/0.8/1.0/1.2: [0.94, 1.0, 1.0, 1.0]

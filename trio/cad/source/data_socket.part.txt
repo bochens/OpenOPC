@@ -1,0 +1,15 @@
+partdown 2
+part "Data socket, USB-C" {
+  material "Nylon" (density: 0.00114 g/mm3)
+  color "#2a2d31"
+  bought
+  designation "Amphenol MUSBRM5C130, waterproof"
+  // rough: opening 18.5 x 10.55 mm and flange 23.5 mm come from the data sheet; its height and depth are guesses.
+  sketch neck_plan on yz(-144.5) { s = rect(10.4, 18.4, center: [-28.5, 2], corner: 1.2) }
+  neck = extrude(neck_plan, 5.6)
+  sketch flange_plan on yz(-138.98) { s = rect(15, 23.5, center: [-28.5, 2], corner: 1.5) }
+  flange = extrude(flange_plan, 1.98)
+  sketch body_plan on yz(-137.1) { s = rect(9.2, 16, center: [-28.5, 2], corner: 1) }
+  body = extrude(body_plan, 12.1)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

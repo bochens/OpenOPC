@@ -1,0 +1,18 @@
+partdown 2
+part "Power socket, 12 V" {
+  material "360 brass"
+  color "#3a3d42"
+  bought
+  designation "Switchcraft L722AS, waterproof"
+  // rough: 26.3 mm long and an 11.18 mm hole come from the data sheet; the split into outside and inside is a guess.
+  frame nose_at = place(origin: [-143.02, -27.5, -24], z: [-1, 0, 0], x: [0, 1, 0])
+  sketch nose_plan on nose_at { outline = circle(d: 15) - circle(d: 8) }
+  nose = extrude(nose_plan, 2.5)
+  frame body_at = place(origin: [-143.1, -27.5, -24], z: [1, 0, 0], x: [0, 1, 0])
+  sketch body_plan on body_at { outline = circle(d: 11) }
+  body = extrude(body_plan, 23.8)
+  frame nut_at = place(origin: [-139.98, -27.5, -24], z: [1, 0, 0], x: [0, 1, 0])
+  sketch nut_plan on nut_at { outline = circle(d: 16) }
+  nut = extrude(nut_plan, 3)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
