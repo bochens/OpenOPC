@@ -25,6 +25,10 @@ void sampling_start(void);   /* 1 MS/s into dma_hi, dma_lo and dma_big, forever 
 void ms_timer_start(void);   /* TIM7 interrupt every ms */
 void cover_interrupt_start(void);  /* COVER_OK falling */
 void i2c_start(void);
+void board_clock_start(void); /* Light's rtc.c. Once, with the clocks of PWR and RTCAPB on */
+/* From the COVER_OK interrupt, with LASER_EN still high: did the host's loop
+ * open, and not one of the switches? Takes 50 us at most. */
+bool board_loop_fell(void);
 
 /* Pins and slow readings for laser_tick, about 12 us */
 void board_read_laser(laser_in_t *in);

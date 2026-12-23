@@ -6,7 +6,7 @@ steady, and writes results to a memory card, to the host's serial lines and to U
 Its tests run on simulated electronics and on an emulated processor. Go through the
 [checks on a new board](#checks-on-a-new-board) before the laser is plugged in.
 
-It fits Micro's design with one curved mirror, a 10 mW laser and a sensor board with three signals.
+It is written for the board with the 8-pin host plug, whose pins 7 and 8 are the host's loop, and with the battery-backed clock.
 
 The code that finds, sizes and reports particles is shared with [OpenOPC Light](../../firmware/). This folder holds what is
 different: the laser, the third signal, the air speed, the memory card, the size table, the commands and the pins.
@@ -56,7 +56,7 @@ and each answer a line of JSON. The answer goes back to where the command came f
 | `laser test MA resistor` | For a 47 ohm resistor in place of the laser. Stops if it sees a laser |
 | `fan on`, `fan off` | |
 | `flow CM3_S` | While measuring: what a flow meter shows at the inlet |
-| `time SECONDS` | Set the clock, in seconds since 1970 (`date +%s`). It is lost with the power |
+| `time SECONDS` | Set the clock, in seconds since 1970 (`date +%s`). It keeps the time without power, on its own small battery |
 | `pulses off`, `list`, `raw` | Send every pulse; `raw` adds its samples and needs USB |
 | `burst` | Some samples of all three signals in a row |
 | `get`, `set NAME VALUE`, `save`, `defaults` | Settings. `save` keeps them after power-off |
@@ -66,6 +66,14 @@ Settings can't be changed while measuring. Give plain numbers: `20mA` is refused
 **Memory card.** If a card is in the slot (FAT32, up to 32 GB), every result and every message is also written to a file, `OPC00001.TXT` and so
 on, a new one after each power-up. No computer is needed. Data reach the card every 10 s, so a power cut costs 10 s at most. A
 card that is missing, full or broken stops nothing: a message says so, and the program tries again every 10 s.
+
+**Clock.** Results and messages carry the time as `unix_s` and `utc`. Until the clock was set once, or after its battery ran empty, both
+are empty and each result says "clock not set". `time_s` counts from the last power-up in any case.
+
+**The host's loop.** Pins 7 and 8 of the host plug must be joined, or the laser gets no power. A device can run this loop through a
+switch at its own door. When the loop opens, the laser goes off and the message says so. Closing it does not bring the laser back: the
+host sends `start` again. Micro's cover can stay on. The board has a line that tells the loop from the
+switches. If that line itself is broken, the laser stops and the cover must be opened once before it may start again.
 
 **Starting by itself.** With `set autostart 1` and `save`, the instrument starts to measure 5 s after the power comes on. **This switches the
 laser on without a command**, so it is off by default. Set it only after step 4 of the [setup](#set-up-a-new-instrument), when every
@@ -110,7 +118,7 @@ stored values.
 
 After that the program holds the light steady by small changes of the current, but never above the stored current. The laser goes off, and stays off, when
 
-- a switch opens. The three switches do this without the program, and the program makes sure that closing them does not bring
+- a switch or the host's loop opens. They do this without the program, and the program makes sure that closing them does not bring
   the light back;
 - the current is above its limit, or is not what was asked for;
 - the light in the trap falls below half of the stored value, or jumps by 25%. This takes 30 ms;
@@ -144,7 +152,7 @@ also mix elsewhere: two sizes are told apart if one is about 1.5 times the other
 
 These numbers show that the code does what it should with calculated signals. They are not measurements.
 
-- **Laser faults.** 18 tests with a wrong current, stuck switches and lines, a missing or misleading trap photodiode, stray light, heat and
+- **Laser faults.** 19 tests with a wrong current, stuck switches and lines, the host's loop opened at any moment, a missing or misleading trap photodiode, stray light, heat and
   more. The laser went off, or never came on. In four long runs with random commands and faults it never came on without a new
   command, and no limit was passed. During setup the photodiode at the trap may be nearly dead. The program then stops at 28 mA, which is 23 mW with
   the strongest diode of the data sheet. With all 27 combinations of the best and worst values of the diode's data sheet, the light never passed 10.0 mW.
@@ -159,25 +167,27 @@ These numbers show that the code does what it should with calculated signals. Th
   - In dust, only three quarters of the particles above 5 µm were counted there. The rest landed in smaller classes, because this dust absorbs some light.
   - No false counts in 5 minutes of air without particles.
   - After a very bright scatter signal the most sensitive signal needs 10 ms to recover. If particles above 20 µm come less than 2 ms apart, 10 to 20% false small counts appear with them.
-- **The compiled program on an emulated processor** (`tests/emulate.py`): start, switch check, laser setup, saving, measuring, card, air sensor, an opened cover,
-  a restart by the watchdog and a power cut. The parts of the chip around the processor are simple stand-ins there, and USB is left out, so this
+- **The compiled program on an emulated processor** (`tests/emulate.py`): start, switch check, laser setup, saving, measuring, card, air sensor, an opened cover, an opened loop,
+  the clock, a restart by the watchdog and a power cut. The parts of the chip around the processor are simple stand-ins there, and USB is left out, so this
   finds crashes and forgotten settings, not wrong assumptions about the chip. The answers are in [`tests/emulate_output.txt`](tests/emulate_output.txt).
-- The program takes 85 KB of the 124 KB set aside for it and 84 KB of 96 KB of main memory. By count of instructions, finding particles takes about 60% of the processor's time.
+- The program takes 90 KB of the 124 KB set aside for it and 84 KB of 128 KB of main memory. By count of instructions, finding particles takes about 60% of the processor's time.
 
 ## Checks on a new board
 
 **The laser is not plugged in for steps 1 to 9.** A 47 ohm, 1/4 W resistor sits in its place, between pins 1 and 3 of J6. The program
 `interlock_test.bin` in step 3 drives the laser lines on purpose and must never be loaded on a board with a laser.
 
-1. **Ports.** `status` answers on the serial lines and on USB. The time in the results should agree with a clock to 1%.
-2. **Laser lines at rest.** Cover and trap closed, JP1 fitted: the voltage across the resistor must stay below 0.1 V through power-up, reset and
+1. **Ports.** `status` answers on the serial lines and on USB. `time_s` in the results should agree with a clock to 1%. Set the clock with `time`, take
+   the power away for a day and compare `utc`: 5 s off is normal. Its battery charges while Micro has power, and lasts about half a year without.
+2. **Laser lines at rest.** Cover and trap closed, pins 7 and 8 of the host plug joined, JP1 fitted: the voltage across the resistor must stay below 0.1 V through power-up, reset and
    loading a program.
 3. **Switches.** Load `interlock_test.bin`. The lamp blinks for 5 s, then it is steady and the program drives the lines the wrong way.
-   First the control: with all three switches closed there must be at least 1.3 V across the resistor. Without it, a dead board would
-   pass this test. Then open **each of the three switches by itself**: the voltage must fall below 0.1 V every time. A reading counts
+   First the control: with all three switches and the loop closed there must be at least 1.3 V across the resistor. Without it, a dead board would
+   pass this test. Then open **each of the three switches by itself, and then the loop**: the voltage must fall below 0.1 V every time. A reading counts
    only while the lamp is steady: the program stops after 10 minutes. Repeat the control at the end.
-4. **The normal program and the switches.** Load `micro.bin` and use `laser test 15 resistor`. Opening any switch must stop
-   the current, and closing it must not bring it back. `status` names the reason.
+4. **The normal program and the switches.** Load `micro.bin` and use `laser test 15 resistor`. Opening any switch or the loop
+   must stop the current, and closing it must not bring it back. `status` names the reason. Open the loop 20 times: it must say "loop" every time,
+   and a new command must be enough. After a switch it must ask for the cover.
 5. **Current.** Compare `laser_ma` with a meter at 8, 15 and 30 mA. Without JP1, 30 mA must be refused.
 6. **Watchdog.** Halt the program with the debugger while the resistor carries current. The current must stop within 0.3 s.
 7. **Processor time.** `status` must answer without delay while `pulses list` runs in smoky air, and `pulses_lost` must stay 0.

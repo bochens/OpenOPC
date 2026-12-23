@@ -8,6 +8,7 @@ also inside each other, as on the chip.
 An instrument makes a subclass of Chip with its own circuit: see emulate.py here and in nano/firmware/tests.
 Needs unicorn and numpy.
 """
+import datetime
 import struct
 import subprocess
 
@@ -22,6 +23,7 @@ ADC1, ADC2, ADC3, ADC4 = 0x50000000, 0x50000100, 0x50000400, 0x50000500
 DAC, TIM3, TIM6, TIM7 = 0x50000800, 0x40000400, 0x40001000, 0x40001400
 RCC, FLASH_REG, EXTI, DMA = 0x40021000, 0x40022000, 0x40010400, 0x40020000
 USART1, USART3 = 0x40013800, 0x40004800
+RTC, PWR = 0x40002800, 0x40007000
 FREE = 0xA5A5A5A5
 
 
@@ -285,6 +287,63 @@ def crc(data, bits, poly, value=0):
         for k in range(8):
             value = (value << 1 & 2 * top - 1) ^ (poly if bool(value & top) != bool(byte << k & 128) else 0)
     return value
+
+
+def bcd(v):
+    return v // 10 << 4 | v % 10
+
+
+class Clock:
+    """The clock in the chip. It has its own battery, so it outlives a Chip. The Chip counts its time in ms."""
+
+    def __init__(self, crystal=True):
+        self.crystal, self.reg, self.set_to, self.set_at, self.locked = crystal, {}, None, 0.0, True
+        self.charging = 0
+
+    def write(self, chip, a, v):
+        """True if the register is one of the clock's"""
+        if a == PWR + 0x0C:
+            self.charging += v >> 8 & 1
+        elif a == RCC + 0x90:
+            assert chip.r(PWR) >> 8 & 1, "clock domain is still locked"
+            self.reg["bdcr"] = v
+        elif RTC <= a < RTC + 0x40:
+            assert chip.r(RCC + 0x58) >> 10 & 1 and chip.r(PWR) >> 8 & 1, "the clock is locked"
+            self.write_rtc(chip, a - RTC, v)
+        else:
+            return False
+        return True
+
+    def write_rtc(self, chip, a, v):
+        if a == 0x24:
+            self.locked = not (self.reg.get("key") == 0xCA and v == 0x53)
+            self.reg["key"] = v
+            return
+        assert not self.locked, "clock written without its key"
+        if a in (0, 4, 0x10):
+            assert self.reg.get(0x0C, 0) & 0x80, "clock written while it runs"
+        if a == 0x0C and self.reg.get(a, 0) & 0x80 and not v & 0x80:
+            assert self.reg[0x10] == 127 << 16 | 255, "wrong division of 32768 Hz"
+            t, d = self.reg[0], self.reg[4]
+            num = [(x >> 4) * 10 + (x & 15) for x in (d >> 16 & 255, d >> 8 & 31, d & 63, t >> 16 & 63, t >> 8 & 127, t & 127)]
+            self.set_to, self.set_at = datetime.datetime(2000 + num[0], *num[1:]), chip.ms
+            assert d >> 13 & 7 == self.set_to.isoweekday(), "wrong day of the week"
+        self.reg[a] = v
+
+    def read(self, chip, a):
+        """None if the register is not one of the clock's"""
+        if a == RCC + 0x90:                                    # the crystal takes a second to start
+            v = self.reg.get("bdcr", 0)
+            self.reg.setdefault("on", chip.ms) if v & 1 else self.reg.pop("on", None)
+            return v & ~2 | (2 if v & 1 and self.crystal and (self.set_to or chip.ms - self.reg["on"] > 1000) else 0)
+        if a == RTC + 0x0C:
+            v = self.reg.get(0x0C, 0)
+            return v & 0x80 | v >> 1 & 0x40 | (0x10 if self.set_to else 0)
+        if a in (RTC, RTC + 4) and self.set_to:
+            t = self.set_to + datetime.timedelta(seconds=int((chip.ms - self.set_at) / 1000))
+            return (bcd(t.hour) << 16 | bcd(t.minute) << 8 | bcd(t.second) if a == RTC else
+                    bcd(t.year - 2000) << 16 | t.isoweekday() << 13 | bcd(t.month) << 8 | bcd(t.day))
+        return None
 
 
 class Card:
