@@ -41,6 +41,10 @@ A test with nothing to test says "not done", and a part that the plan names but 
 `sizing/` holds one sizing test with the same rules for all four. Every size range, size error or counting claim comes from it.
 See [sizing/SIZING.md](sizing/SIZING.md) and the [table of results](sizing/results/README.md).
 
+`particle_light.py nano|micro|light|trio` follows a particle's light through the drawn parts, because the sizing test itself only knows
+simple shapes. A result of the sizing test counts for a drawing only if at least 90% of the assumed light arrives. For Trio it ends at
+the first lens of each sensor.
+
 ## Light
 
 | Script | Question |

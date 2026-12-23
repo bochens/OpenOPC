@@ -3,12 +3,12 @@ Inputs that are guesses:
   mirror reflects: 0.85  (bare or protected aluminium)
   photodiode case lets through: 0.94  (clear epoxy, one surface)
 Light collected from all directions: photodiode 10.5%
-Stray light traced in the drawn parts, nW: photodiode 2.1
+Stray light traced in the drawn parts, nW: photodiode 3.8
 
-good case: photodiode, stray 2.1 nW, noise 0.0497 nA (light 3%, flicker 0%, amplifier 97%, converter 0%), threshold 0.288 nA or 5.8 noise widths (5.8 would do), flash 10 us
-  smallest size, um: calibration spheres 0.245, outdoor 0.261, sulfate-like 0.255, moist 0.273, mineral dust 0.255, soot-like 0.200
+good case: photodiode, stray 3.8 nW, noise 0.0499 nA (light 4%, flicker 0%, amplifier 96%, converter 0%), threshold 0.289 nA or 5.8 noise widths (5.8 would do), flash 10 us
+  smallest size, um: calibration spheres 0.245, outdoor 0.261, sulfate-like 0.255, moist 0.273, mineral dust 0.255, soot-like 0.201
   largest size, um: calibration spheres 45.0, outdoor 45.0
-  flash over noise, outdoor: 0.1 um 0.0, 0.15 um 0.3, 0.2 um 1.5, 0.3 um 10.2, 0.5 um 23.7, 1.0 um 126.8, 2.5 um 500.3, 5.0 um 1383.7, 10.0 um 4628.4
+  flash over noise, outdoor: 0.1 um 0.0, 0.15 um 0.3, 0.2 um 1.5, 0.3 um 10.2, 0.5 um 23.6, 1.0 um 126.1, 2.5 um 497.7, 5.0 um 1376.7, 10.0 um 4605.0
 
 expected case: photodiode, stray 7.79 nW, noise 0.0505 nA (light 6%, flicker 0%, amplifier 94%, converter 0%), threshold 0.293 nA or 5.8 noise widths (5.8 would do), flash 10 us
   smallest size, um: calibration spheres 0.246, outdoor 0.262, sulfate-like 0.255, moist 0.274, mineral dust 0.256, soot-like 0.201
