@@ -687,7 +687,7 @@ static const char *laser_command(char **w, int n)
         return number(w[2], &ma) ? laser_start(&s.laser, LASER_MODE_SETUP, ma) : not_number;
     if (n >= 3 && !strcmp(w[1], "test")) {
         if (n != 4 || strcmp(w[3], "resistor"))
-            return "no laser fitted, 100 ohm between pads 1 and 2 of J3, then: laser test MA resistor";
+            return "no laser fitted, 100 ohm between pads 2 and 3 of J3, then: laser test MA resistor";
         return number(w[2], &ma) ? laser_start(&s.laser, LASER_MODE_TEST, ma) : not_number;
     }
     if (n == 2 && !strcmp(w[1], "store")) {
