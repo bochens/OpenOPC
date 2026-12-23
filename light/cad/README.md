@@ -144,7 +144,7 @@ Do steps 1 to 6 with no laser connected.
    0.4 mm off the block. Turn both slanted screws until they touch the sleeve. Then turn in both spring plungers until each bolt is pushed in by about half, 0.75 mm.
 5. Mirror: the mirror may be 24.5 to 25.5 mm across and its pocket is 25.7 mm, so centre it by eye. Then glue it into its cell with three dots of silicone at its edge. Lay the two sponge rings in the block's groove. Put three
    small O-rings on each of the four 16 mm screws, in the pockets at the corners of the cell, and screw the cell to the block. Turn all four screws until the gap to the block is the same at every corner, about 1.3 mm (use a feeler gauge). While adjusting later, keep every corner between 0.8 and 1.8 mm.
-   Fit the detector board, nozzle and outlet with their O-rings. The outlet's barb points to the laser end. Slide the 40 mm steel tube into the nozzle until 27.5 mm shows above it, and seal it with a drop of epoxy.
+   Fit the detector board, nozzle and outlet with their O-rings. The outlet's barb points to the laser end. Slide the 40 mm steel tube into the nozzle until 27.5 mm shows above it, and seal it with epoxy all the way round. Air that leaks in there goes straight into the sample.
    Clamp the ground wire to the bare steel just above the nozzle.
 6. Base: fit the trap switch and the front cover switch to the front post, and the other cover switch to the rear post, with their cables soldered on. Lower the block straight down and screw it on from below. Then fit
    the main board. Clamp the ring of the inlet's ground wire under the board screw nearest DETECTOR. The front cover switch plugs into COVER FRONT (J5) and the rear one into COVER REAR (J10), never the other
@@ -195,7 +195,16 @@ The filters are United Filtration DIF-MN50, with straight 1/4 inch (6.35 mm) stu
 
 The pump runs in reverse: suction is its rear port as fitted, which is the port the maker marks as pressure. Swap its two wires, and check the direction with a wet finger or a thread
 before joining the filters. The M3 screw on top of the manifold sets the clean air around the sample. Wrap it in PTFE tape so it doesn't leak, and lock it with a drop of nail varnish once it is set.
-It is touchy: an eighth of a turn changes the clean air by about 30%. We still have to work out the best way to set it.
+It is touchy: an eighth of a turn changes the clean air by about 30%. Set it by how long the flashes last, because more clean air makes the particles cross the light faster.
+Do this after the laser is focused and the thickness of the light sheet is known. Unplug, open the cover, turn the screw a little, close the cover, plug in, and measure again.
+
+| Clean air (cm3/s), with 1 cm3/s of sample | Speed at the light (m/s) | Flash length for a sheet 37 um thick (us) |
+| --- | --- | --- |
+| 1.5 | 1.7 | 22 |
+| 2.0, the goal | 2.1 | 18 |
+| 3.0 | 2.9 | 13 |
+
+The speeds are calculated, for particles up to 3 um. For another sheet thickness, divide the thickness in um by the speed in m/s. That gives the flash length in us.
 
 There is no outside exhaust. The far end of the flow tube is open inside the box, and the filtered air, about 1 cm3/s, leaves through the slots in the floor.
 All hoses are in the 3D model. The two long ones bend no tighter than 12.7 mm, which is the limit in the data sheet of a similar 5 x 8 mm hose.
@@ -304,7 +313,7 @@ Everything here was checked in the 3D model or by calculation. Nothing was built
 | Openings in the air path wider than 0.2 mm | Passed. None in the light chamber, manifold, filters, pump or hoses | 3D air calculation, not in this folder yet |
 | Pressure the pump must make | Passed. 5.1 mbar at 17% of its speed. The filters can get 5.6 times as tight before the pump reaches its limit of 25 mbar | same |
 | Air stream at the light | Passed. 0.75 mm wide, less than 0.01 mm off centre | same |
-| Pump pulses | **Failed without the air bottle:** 21% swing at the light if the pump itself swings by 10%, and the limit is 10%. A 15 cm3 bottle on the suction side would give 9%. The drawn one holds about 13 cm3 and still has to be calculated | same |
+| Pump pulses | Passed with the air bottle. If the pump's flow swings by 10%, the air at the light swings by at most 9.5%, and the limit is 10%. Without the bottle it was 21%. **The pump's real pulse size is unknown** | same |
 | Printing without supports | Passed for the parts printed from filament | |
 | Dropped flat from 10 cm, or pressed with a thumb | Passed. 9.8 MPa at most, where the limit used is 12.5. The front wall bends 1.5 mm under a thumb | |
 | Light from the mirror that reaches the photodiode | 84% when aligned. The nozzles block the rest | `light/analysis/nozzle_shadow.py` |
@@ -331,8 +340,10 @@ The box is 176.5 x 88 x 86 mm without its feet and inlet.
 - **Pump:** at 3 cm3/s it works against about 5 mbar, and its limit for long running is 25. That leaves room for the filters to fill up. It should run at about a sixth of full speed,
   so check that it starts and runs evenly that slowly.
 - **Pump pulses:** the maker calls the vane pump pulsation free but gives no figure. A calculation with every hose and filter as drawn shows that the air path
-  resonates near 83 pulses a second. If the pump's flow swings by 10%, the air at the light would swing by 21% there. **That is too much**, because 10% is the limit used here.
-  So the air manifold now has a bottle of about 13 cm3 on the suction side, between the lower filter and the pump. By the same calculation 15 cm3 there gives 9%. On the outlet side a bottle would make things worse.
+  would resonate near 83 pulses a second. If the pump's flow swings by 10%, the air at the light would swing by 21% there, and the limit used here is 10%.
+  So the air manifold has a bottle of 13.3 cm3 on the suction side, between the lower filter and the pump. With it the swing at the light is at most 9.5%, at 5 pulses a second. At 20 a second it is 7.5% and at 50 it is 5.2%.
+  The sample flow alone still swings by up to 14.5%. A bigger bottle hardly helps: 18 cm3 gives 9.4%. On the outlet side a bottle would make things worse.
+  **The pump's real pulse size is unknown.** If it swings by more than 10%, the air at the light goes over the limit even with the bottle.
   Measure the pump's real pulses early, before building the rest.
   The simpler sum in `housing_checks.py` gave 10 to 14%, which is too hopeful.
 - **Leaks:** a 0.1 mm gap round the lens could let in as much air as the whole sample. The silicone ring and O-ring are there to stop that.
