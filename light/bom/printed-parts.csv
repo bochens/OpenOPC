@@ -8,6 +8,7 @@ Laser sleeve,1,FDM,Black PETG,Either end down,None,"5 walls, 100%","Holds the 12
 Beam trap,1,FDM,Black PETG,Cap down,None,"5 walls, 100%",Catches the used laser light
 Laser monitor cap,1,FDM,Black PETG,Flat top down,None,Solid,Covers the photodiode that watches the laser and keeps light in
 Inlet funnel,1,FDM,Black TPU,Top down,None,"3 walls, solid, 0.1 mm layers",Leads the air into the steel tube and closes the hole in the cover
+"Inlet collar, only for an inlet hose",0,FDM,Black TPU,Top down,None,"3 walls, solid",Takes the funnel's place and seals the 40 mm steel tube to the cover
 Focus wheel,1,SLA,Black resin,Flat,None,Solid,"17.2 mm across and 4 mm thick. Glued to the laser's lens, so a 1.5 mm hex key can turn it"
 Inlet nozzle,1,SLA,Black resin,Tilted,"From the slicer, away from the tip and O-ring groove",Solid,Forms the narrow air jet
 Outlet elbow,1,SLA,Black resin,Tilted,"From the slicer, away from the tip and O-ring groove",Solid,Takes air out of the chamber
