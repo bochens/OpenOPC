@@ -35,13 +35,13 @@ Calculated for ordinary outdoor particles. All four go through the [same size te
 | **Data** | | | | |
 | Counts by size | 4 wide classes | 23 classes | 11 classes | a size for every particle |
 | Signal of every particle | yes | yes | yes | yes, in three colours |
-| Also measures | PM10 | temperature, humidity | temperature, humidity, air pressure | temperature, humidity, air pressure |
+| Also measures | PM10 | temperature, air pressure | temperature, humidity, air pressure | temperature, humidity, air pressure |
 | Connection | USB or serial | USB-C or serial | USB-C | USB-C |
 | Data goes to | computer or host device | memory card, computer or host device | computer | computer |
 | **Box** | | | | |
 | Size | 4.3 x 3.3 x 1.2 cm | 10.5 x 4.3 x 4.5 cm | 17.7 x 8.8 x 9 cm | 18.4 x 10.4 x 10.8 cm |
 | Power | 5 V, 1 W | 5 V, 1 W | 5 V, 2 W | 12 V, 11 W |
-| Parts cost | $94 | $272 | $517 plus circuit boards | $3,300 to $4,200 |
+| Parts cost | $94 | $274 | $517 plus circuit boards | $3,300 to $4,200 |
 
 Size accuracy is the largest error for ordinary outdoor particles. At the highest concentration, about one particle in ten is missed because
 two cross the light together. Prices are for the parts of one instrument, in US dollars, from December 2026.
@@ -77,7 +77,7 @@ Air falls through a narrow slot, crosses the laser sheet and lands in a cup that
 stream sends the scatter to a photodiode. The sensor board splits each signal into three strengths, because the largest particles scatter
 thousands of times as much light as the smallest. As in Nano, the time in the light gives the speed of the air.
 
-It sorts particles into 23 size classes and measures temperature and humidity. Results go to a memory card, a
+It sorts particles into 23 size classes and measures air temperature and pressure. Results go to a memory card, a
 computer or your own device.
 
 [Micro's page](micro/README.md) · [3D model](micro/cad/openopc_micro.step) · [circuit boards](micro/electronics) ·

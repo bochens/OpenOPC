@@ -155,6 +155,14 @@
 "F.Cu: track-plane",
 "F.Cu: via-plane"
 ],
+"AIR_TEMP + COVER_MID": [
+"F.Cu: via-track"
+],
+"AIR_TEMP + LASER_SET": [
+"F.Cu: U4.13-U4.14",
+"F.Cu: U4.13-track",
+"F.Cu: U4.14-track"
+],
 "BOOT0 + COVER_MID": [
 "F.Cu: U4.45-U4.46",
 "F.Cu: U4.45-track",
@@ -178,9 +186,6 @@
 "COVER_MID + LASER_EN": [
 "F.Cu: via-track"
 ],
-"COVER_MID + SD_OUT": [
-"F.Cu: track-via"
-],
 "COVER_OK + FAN_EN": [
 "F.Cu: U4.31-U4.32",
 "F.Cu: U4.31-track",
@@ -189,11 +194,11 @@
 ],
 "COVER_OK + GND": [
 "B.Cu: track-plane",
-"B.Cu: via-plane",
 "F.Cu: C28.2-track",
 "F.Cu: Q2.2-track",
 "F.Cu: Q2.2-via",
-"F.Cu: R19.2-plane"
+"F.Cu: R19.2-plane",
+"F.Cu: track-plane"
 ],
 "COVER_OK + LASER_EN": [
 "F.Cu: U4.30-U4.31",
@@ -212,7 +217,8 @@
 ],
 "COVER_OK + SD_CS": [
 "B.Cu: track-track",
-"B.Cu: track-via"
+"B.Cu: track-via",
+"B.Cu: via-track"
 ],
 "COVER_OK + UART_RX": [
 "B.Cu: track-via",
@@ -273,13 +279,14 @@
 "F.Cu: J11.1-plane",
 "F.Cu: R44.1-plane",
 "F.Cu: R52.1-plane",
-"F.Cu: R52.1-via",
-"F.Cu: R62.2-plane"
+"F.Cu: R62.2-plane",
+"F.Cu: track-plane"
 ],
 "GND + LOOP_OK": [
 "F.Cu: C48.2-track",
 "F.Cu: J15.11-track",
 "F.Cu: R52.2-plane",
+"F.Cu: U4.43-plane",
 "F.Cu: track-plane"
 ],
 "GND + LOOP_OUT": [
@@ -495,10 +502,6 @@
 "F.Cu: R4.2-track",
 "F.Cu: via-track"
 ],
-"LASER_SET + unconnected-(U4-PA6-Pad14)": [
-"F.Cu: U4.13-U4.14",
-"F.Cu: U4.14-track"
-],
 "LASER_TEMP + LED_A": [
 "B.Cu: track-via"
 ],
@@ -532,8 +535,7 @@
 "LOOP_OK + SD_IN": [
 "F.Cu: U4.42-U4.43",
 "F.Cu: U4.42-track",
-"F.Cu: U4.43-track",
-"F.Cu: track-track"
+"F.Cu: U4.43-track"
 ],
 "LOOP_OK + SD_OUT": [
 "F.Cu: R56.2-track",
