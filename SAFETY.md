@@ -126,8 +126,10 @@ Connect a 10 ohm, 1 W resistor between pin 1 or 2 and pin 3 or 4 of J6. Leave
 pins 5 and 6 empty. Every 1.0 V across the resistor means 100 mA. Plug and unplug
 J6 only while USB is unplugged.
 
-- [ ] The main board is revision 5, and R40 and R44 are empty. Revisions 1 to 3
-      are unsafe, and revision 4 doesn't fit the housing.
+- [ ] The main board is revision 6 or later, and R40 and R44 are empty. **Revision 6
+      isn't finished yet, so no board can pass this line today.** On revisions 1 to 5,
+      a single fault can keep the laser on with a cover switch open. Never connect a
+      laser to them. Revision 5 can still be used for tests without a laser.
 - [ ] With the power off, resistor R18 measures 1 kohm from end to end. If it is
       2 kohm, R18 or R47 is missing.
 - [ ] With JP1 fitted and the `interlock_test` program from `firmware/` loaded,
