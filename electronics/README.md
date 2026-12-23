@@ -38,8 +38,9 @@ instantly.**
   the total to about 0.75 A, and a starting or stalled pump to about 1.1 A.
 - The laser is a class 3B part. Test the driver with a resistor in its place
   first, and check that opening each of the three switches stops the current.
-- With the power off, measure from LASER_ARM to ground. It should be 1 kΩ. If
-  it is 2 kΩ, R18 or R47 is missing or badly soldered. Do not use the board.
+- With the power off, measure from the end of R47 nearest the LASER plug to
+  ground. That end is LASER_ARM. It should read 1 kΩ. Near 0 Ω means a wrong
+  spot or a short. If it is 2 kΩ, R18 or R47 is missing or badly soldered. Do not use the board.
 - The MONITOR socket (J12) is for an optional second BPW34 that watches the
   laser. Cathode to pin 1, anode to pin 3. Pin 2 is empty.
 - TRAP and COVER FRONT use 2-pin JST PH plugs (2 mm). COVER REAR (2-pin) and
