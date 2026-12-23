@@ -22,7 +22,7 @@ typedef struct {
     double white_na, blue_na; /* amplifier noise, rms */
     double stray_na;
     double flicker;           /* 100 kHz sine, share of the stray light */
-    double hum_na;            /* 100 Hz sine */
+    double hum_na, hum_hz;    /* a slow sine */
     double spikes_per_s;      /* one-sample electrical spikes of 20 nA */
     double light;             /* laser light, 1 = as designed */
     double width_us;          /* 1/e2 full width at 1 cm3/s */

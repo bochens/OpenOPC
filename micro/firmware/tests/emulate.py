@@ -33,6 +33,8 @@ class Micro(Chip):
         self.stray_na, self.per_cm3 = 20.0, 1000.0
         self.c31 = self.ma = self.mw = self.speed = self.ms = 0.0
         self.sense_driven = 0
+        self.bmp_answers = True
+        self.bmp, self.register, self.sent, self.measured = {}, 0, 0, 0
         self.card, self.clock, self.spi_in, self.wire = Card(), clock or Clock(), 0xFF, bytearray()
         super().__init__(ELF, flash, seed)
         self.reg[RCC + 0x94] = reset                           # why the chip started
@@ -50,13 +52,24 @@ class Micro(Chip):
                 self.card.fastest_start = max(self.card.fastest_start, speed)
             self.cycles += 8 * MHZ / speed
             self.spi_in = self.card.byte(v & 255, self.level(GPIOB, 12) is False)
-        elif a == I2C1 + 4 and v & 1 << 13:                    # start: the air sensor answers 9 ms after a request
+        elif a == I2C1 + 4 and v & 1 << 13:                    # start of a talk with the pressure sensor
             address, n, read = v >> 1 & 127, v >> 16 & 255, v >> 10 & 1
-            assert address == 0x44, "wrong address on the air sensor's wires"
-            if read:
-                t, h = struct.pack(">H", 0x6378), struct.pack(">H", 0x6872)
-                self.wire = bytearray(t + bytes([crc(t, 8, 0x31, 255)]) + h + bytes([crc(h, 8, 0x31, 255)]))
+            assert address == 0x46, "wrong address on the pressure sensor's wires"
+            self.sent = 0
             self.cycles += (n + 1) * 90 * MHZ
+            if read:
+                ready = self.bmp.get(0x37) == 0x82 and self.bmp.get(0x36) == 0x61 and self.cycles - self.measured > 30000 * MHZ
+                reading = (31 * 65536).to_bytes(3, "little") + (84530 * 64).to_bytes(3, "little")
+                self.wire = bytearray({0x01: b"\x50", 0x27: bytes([ready and self.bmp.get(0x15) == 1]),
+                                       0x1D: reading if ready else b"\x7f" * 6}[self.register])
+        elif a == I2C1 + 0x28:                                 # a register's address, then what goes into it
+            if self.sent:
+                self.bmp[self.register] = v
+                if self.register == 0x37:
+                    self.measured = self.cycles
+            else:
+                self.register = v
+            self.sent += 1
 
     def more_read(self, a):
         if a == SPI1 + 8:
@@ -64,6 +77,8 @@ class Micro(Chip):
         if a == SPI1 + 0x0C:
             return self.spi_in
         if a == I2C1 + 0x18:
+            if not self.bmp_answers:
+                return 0x10                                    # nobody took the address
             return 0x6A | (4 if self.wire else 0)              # always ready, never an error
         if a == I2C1 + 0x24:
             return self.wire.pop(0) if self.wire else 0
@@ -77,7 +92,8 @@ class Micro(Chip):
 
     def adc(self, base, channel):
         temp = 0.999 if self.load != "laser" else 0.5
-        volts = {(ADC1, 3): 0.0, (ADC1, 4): self.mw * 0.033 + 0.004, (ADC2, 4): 2.51, (ADC3, 12): self.ma * 0.086,
+        volts = {(ADC1, 3): 0.0, (ADC1, 4): self.mw * 0.033 + 0.004, (ADC2, 4): 2.51,
+                 (ADC2, 3): 0.5 * 3.3, (ADC3, 12): self.ma * 0.086,
                  (ADC3, 1): temp * 3.3}[base, channel]
         return int(min(4095, max(0, volts / 3.3 * 4095 + self.rng.normal(0, 0.7))))
 
@@ -165,7 +181,7 @@ def main():
     n.run(3500)
     print("      ", bytes(n.out).decode(errors="replace").strip().splitlines()[-1][:1100])
     check(b'"result"' in n.out, "gives results, laser at %.2f mW" % n.mw)
-    check(b'"air_c":23.0,"humidity":45' in n.out, "reads the air sensor")
+    check(b'"air_c":24.2,"board_c":31.0,"pressure_hpa":845.3' in n.out, "reads the thermistor and the pressure sensor")
     check(b'"utc":"2027-01-15T08:0' in n.out, "results carry the date and time")
     n.say("pulses raw")
     n.run(1000)
@@ -177,9 +193,14 @@ def main():
     n.out.clear()
     n.say("start")
     check(n.until('"counting"', 30000), "starts again without the cover being opened")
+    n.bmp_answers = False
+    n.out.clear()
+    n.run(3500)
+    check(b'"air_c":null,"board_c":null,"pressure_hpa":null' in n.out and b"a sensor does not answer" in n.out and n.mw > 5,
+          "the pressure sensor stops answering: says so, and measures on")
     n.rear = False
     n.run(3)
-    check(n.level(GPIOA, 8) is not True and n.dac(1) is None, "cover switch opened: both laser pins off within 3 ms")
+    check(n.level(GPIOA, 8) is not True and n.dac(1) is None, "cover switch opened meanwhile: both laser pins off within 3 ms")
     n.rear = True
     n.run(12000)
     check(n.ma < 0.5, "stays off when the switch closes again")

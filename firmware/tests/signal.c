@@ -24,6 +24,7 @@ void signal_init(signal_t *s, uint64_t seed)
     s->white_na = 0.11;
     s->blue_na = 0.20;    /* together 0.23 nA */
     s->stray_na = 200;
+    s->hum_hz = 100;
     s->light = 1;
     s->width_us = 18;
     s->next = -1;
@@ -81,7 +82,7 @@ void signal_make(signal_t *s, uint16_t *hi, uint16_t *lo, int count)
         if (s->flicker > 0)
             na += s->flicker * s->stray_na * sin(2 * PI * 0.1 * t + 0.0001 * t);
         if (s->hum_na > 0)
-            na += s->hum_na * sin(2 * PI * 1e-4 * t);
+            na += s->hum_na * sin(2 * PI * 1e-6 * s->hum_hz * t);
         if (s->spikes_per_s > 0 && signal_random(s) < s->spikes_per_s / 1e6)
             na += 20;
         float w = noise_table[(a + (uint32_t)i) & (NOISE_N - 1)];

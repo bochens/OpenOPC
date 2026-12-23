@@ -34,7 +34,8 @@ bool board_power_up(void);
 
 void board_fan(bool on);
 void board_light(bool on);
-bool board_read_air(uint8_t raw[6]);  /* SHT40. Asks for the next reading too */
+bool board_read_pressure(uint8_t raw[6]); /* BMP581. Asks for the next reading too */
+float board_read_thermistor(void);    /* voltage at the pin / supply */
 
 /* The battery-backed clock. False if it was never set, lost its battery, or
  * its crystal does not run. */

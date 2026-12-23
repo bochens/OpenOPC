@@ -20,7 +20,7 @@
 #define DET_HEIGHT_BITS 1         /* one of 2 samples */
 #define HEIGHT_KEPT 0.98f
 
-#define BINS 23
+#define BINS 13
 #define RESPONSE_POINTS 90        /* in response_table.c */
 #define REPORT_MAX 2600
 #endif

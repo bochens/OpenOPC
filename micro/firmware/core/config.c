@@ -15,6 +15,7 @@ const config_item_t config_items[] = {
     {"sigma", AT(threshold_sigma), false, 4, 20},
     {"min_na", AT(threshold_min_na), false, 0.05f, 20},
     {"size_calibrated", AT(size_calibrated), true, 0, 1},
+    {"board_warmth", AT(board_warmth), false, 0, 1},
 };
 const int config_item_count = sizeof config_items / sizeof config_items[0];
 
@@ -57,6 +58,7 @@ void config_defaults(config_t *c)
     c->gain_ratio = HIGH_GAIN;
     c->threshold_sigma = 5.8f;
     c->threshold_min_na = 0.1f;
+    c->board_warmth = 0.13f;
     c->flow_cm3_s = AIR_CM3_S;
 }
 

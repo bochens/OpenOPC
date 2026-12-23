@@ -34,7 +34,8 @@ typedef struct {
     float wind;                  /* air speed, 1 = as designed */
     bool samples_stop;
     bool quiet_signal;           /* constant detector level: runs faster */
-    bool air_sensor;
+    bool air_sensor, thermistor;
+    float air_c, board_c;        /* the board warms the thermistor by 0.13 / 1.13 of its own extra warmth */
     bool crystal;                /* of the battery-backed clock */
     bool power_up;               /* how the last start came about */
     int listening;               /* ports that somebody reads */
