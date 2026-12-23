@@ -16,7 +16,8 @@ and one curved mirror collects the light. The numbers on this page come from cal
 | Sample | 2.7 cm³/s by design, 2.1 to 3.3 cm³/s depending on the fan |
 | Mounting | three M3 threaded inserts in the bottom |
 | Supply | 4.75 to 5.25 V, about 0.2 A, up to 0.33 A while the memory card writes. From USB-C or the host plug |
-| Air around it | up to 44 °C, or 31 °C in the worst case, with 5.25 V, the memory card writing all the time and no moving air. The laser must stay below 60 °C and the clock battery below 85 °C |
+| Air around it | up to 44 °C, or 29 °C in the worst case, with 5.25 V, the memory card writing all the time and no moving air. The laser must stay below 60 °C and the clock battery below 85 °C |
+| Also measures | air pressure, and the temperature of the air at the slots in the right end |
 | Records without a computer | on a micro-SD card. The slot is inside, under the cover. A clock with its own small battery keeps the time for about half a year without power, by the data sheets |
 
 1. Cut a round hole of 16 mm in the wall above, and drill three holes of 3.4 mm in the plate below. The drawing gives the places, and
@@ -25,9 +26,13 @@ and one curved mirror collects the light. The numbers on this page come from cal
    equipment out of the sample. Leave the space above the hole open, because the largest particles fall in from above.
 3. Screw Micro down with three M3 screws. **They may go at most 5 mm into the box.** The wall sits 45.8 mm above the plate and squeezes the foam to 1.2 mm.
 4. Leave 15 mm free on the left for the plugs. Give the used air a vent of at least 2 cm², away from the hole above the funnel.
+   Leave 10 mm free on the right, where three slots let air reach the temperature sensor. Inside your equipment it measures the air there, not the air outside.
 5. The foam covers the label "LASER BELOW". Write this on your wall, beside the hole: **"Laser below. Unplug before cleaning the inlet."**
 
 ![Drawing of the hole above the funnel and of the three screw points, in millimetres](images/mounting.png)
+
+Outdoors, or where air moves along your wall, bring the funnel as close to the outside as you can and open the hole up to 22 mm on the outside. In a wind of 2 m/s about half of
+the 10 µm particles still get in, and fewer of the larger ones.
 
 Standing free, Micro needs none of this. Leave the space above the funnel open, and keep the label **"LASER BELOW"** readable. Less than 1% of the used air comes back to the funnel.
 
@@ -75,7 +80,10 @@ so the length of each scatter signal tells how fast the air moves. One calibrati
 **Signal.** The sensor board turns the scatter of each particle into three signals of different strength, because the largest particle is thousands of times as bright as the smallest.
 The processor on the main board finds the particles in these signals, sizes and counts them, and holds the laser's brightness steady.
 
-![Both circuit boards from above: main board 96 x 36 mm, sensor board 26 x 21.5 mm](images/board.png)
+**Temperature and pressure.** The air's temperature is measured by a thermistor at the end of a thin finger of the main board, right behind the slots in the case. The finger is narrow and its
+copper is thin, so little of the board's warmth gets there. The pressure sensor on the board also measures how warm the board is, and the program uses that to take out the rest.
+
+![Both circuit boards from above: main board 99 x 36 mm with the thin finger for the temperature sensor on the right, sensor board 26 x 21.5 mm](images/board.png)
 
 ## Design specifications
 
@@ -109,8 +117,8 @@ This holds from 0.75 to 1.3 times the design air speed.
 
 ## What has been tested, and how
 
-Everything below was tested on drawings, circuit files and code. The versions are STEP file `9bae2fb42669` and main board
-`9bfa31dd` (the first digits of each file's SHA-256). The laser safety check on paper belongs to these two. Change either, and it has to be done again.
+Everything below was tested on drawings, circuit files and code. The versions are STEP file `4f02812a7b53` and main board
+`0e5051a8` (the first digits of each file's SHA-256). The laser safety check on paper belongs to these two. Change either, and it has to be done again.
 
 | Test | Result | Main number | Script |
 | --- | --- | --- | --- |
@@ -129,12 +137,13 @@ Everything below was tested on drawings, circuit files and code. The versions ar
 | Air stream in 3D | passed | all particles from 0.3 to 30 µm cross the light | 3D flow model |
 | Particles that get through the inlet, still air | see [above](#design-specifications) | 100% up to 20 µm, 88% at 30 µm, 68% at 40 µm | the same |
 | Scatter signals through the real counting code | passed | 92% of 0.30 µm particles found, no false counts in 5 minutes | [`firmware/tests`](firmware/README.md) |
-| Board rules, schematic against board | passed | no errors, 3 warnings about part outlines on the main board | KiCad 9 |
+| Board rules, schematic against board | passed | no errors, 4 warnings about part outlines on the main board | KiCad 9 |
 | Sensor board's three signals | passed | cover 0.3 to over 40 µm | `electronics/analysis/` |
 | One fault at a time in the laser circuit | passed | 291 faults, at most 1 mA with a switch open | `electronics/analysis/laser_faults.py` |
 | Two faults at once | see below | 61 of 21,805 pairs leave the laser on | the same, with `--pairs` |
-| Laser light that leaves the closed box | passed | about 0.08 mW at most up the slot, with something white in the beam. Limit 0.2 mW | separate ray trace |
-| Heat | passed | laser 16 °C above the room, 26 °C at worst. Clock battery 27 °C above the room, 53 °C at worst | `analysis/laser_heat.py`, heat map of the board |
+| Laser light that leaves the closed box | passed | about 0.08 mW at most up the slot, with something white in the beam. Limit 0.2 mW. Nothing comes out of the slots for the temperature sensor | separate ray trace |
+| Heat | passed | laser 16 °C above the room, 26 °C at worst. Clock battery 28 °C above the room, 55 °C at worst | `analysis/laser_heat.py`, heat map of the board |
+| Air temperature sensor | passed | 2 to 4 °C above the room before the program corrects it, with room air at the slots | heat map of the finger |
 
 Two faults at once can leave the laser on with the cover open, and so can a damaged cable that joins a supply wire to a switch line. The tests for builders
 look for hidden faults one at a time.
@@ -147,7 +156,7 @@ the base. Then check how black the prints are, and later the stray light and the
 Read all the steps before you start.
 
 **Print** the parts in `cad/print/`. They already lie the right way up. Names that end in `_resin` are for black resin, the others for black PETG. Hold a bright
-torch behind each part in a dark room. No light may come through.
+torch behind each part in a dark room. No light may come through. The thin wall inside the cover, behind the three slots, is part of the cover and black like it.
 
 **Fan cable.** A fuse (0.125 A) and a resistor (18 ohm, 3 W, fusible) go into the fan's plus wire, first the plug, then the fuse, then the resistor.
 Both lie in the pocket under the main board, beside the fan.
@@ -171,7 +180,7 @@ gets no power.
   5 and 7 below.
 
 **Clock battery.** Solder its holder BT1 to the back of the main board, and slide in the cell with its plus side facing you. The wrong way round it can destroy the processor. Use only the rechargeable MS621T, because the board
-charges it. A cell that cannot be recharged can leak or burst, and the similar MS621FE may only be 60 °C warm. This one gets about 71 °C when Micro runs in a room of 44 °C.
+charges it. A cell that cannot be recharged can leak or burst, and the similar MS621FE may only be 60 °C warm. This one gets about 72 °C when Micro runs in a room of 44 °C.
 
 1. Press the threaded inserts into the base.
 2. Slide the **cylinder lens** into the block from the laser's end. Glue it in all the way round, because the glue also seals the air path.
@@ -182,7 +191,7 @@ charges it. A cell that cannot be recharged can leak or burst, and the similar M
 7. Screw on the **inlet slot**, then the **sensor board** with its gasket.
 8. Push the **cup with its duct** into the block from below and close the seam with silicone. Fit the fan with its two seals.
 9. Set the block on the base, with three screws from below.
-10. Plug in the sensor and monitor cables, then lower the **main board**. The fan and laser cables pass through its notches. Round the notch edges with fine sandpaper first, and put a blob of
+10. Plug in the sensor and monitor cables, then lower the **main board**. Don't press on its thin finger on the right. The fan and laser cables pass through its notches. Round the notch edges with fine sandpaper first, and put a blob of
     silicone on both sides of each notch afterwards.
 11. With the power off, pull gently on every cable. Nothing may be able to touch the laser plug. If you want to record without a computer, slide the memory card into its socket from the front.
 12. Glue the metal plate and the rubber switch pads into the cover.
@@ -231,7 +240,7 @@ trust the counts.
 
 ## Cost
 
-About $272 for one and $113 each for 100, without shipping and tax. The mirror is the most expensive part, at $54.50. Many prices are estimates, marked in
+About $274 for one and $114 each for 100, without shipping and tax. The mirror is the most expensive part, at $54.50. Many prices are estimates, marked in
 [`parts.csv`](parts.csv) and [`electronics/board-parts.csv`](electronics/board-parts.csv). The price for one assumes that you solder the boards yourself. Factory
 soldering of the smallest order adds about $100 to $150.
 
