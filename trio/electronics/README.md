@@ -33,8 +33,8 @@ switch. If any switch opens, all three lasers lose power. A small photodiode beh
 
 | Test | Result |
 | --- | --- |
-| Electrical and design rules, both boards | passed: no errors, nothing unconnected. The main board keeps 9 harmless warnings, mostly about printed labels |
-| Signal filter | passed: 1.00 to 1.08 MHz over 200 boards with random part errors, 5% overshoot |
+| Electrical and design rules, both boards | passed: no errors, nothing unconnected. The main board keeps 7 harmless warnings, mostly about printed labels |
+| Signal filter | passed: 0.96 to 1.08 MHz over 200 boards with random part errors, 5% overshoot |
 | Sensor supply | passed: 99 to 184 V, 98% of the way in 0.33 s, never above 187 V, ripple under 0.1 mV at the plug |
 | 12 V, 9 V, 6 V, 5 V and pump supplies | passed: 0.9 A from 12 V in normal use, 1.6 A at most |
 | One broken part or one solder bridge, about 330 cases for each laser | passed: at most 2.8 mA with a cover switch open. The lasers need tens of mA to start |
@@ -42,6 +42,8 @@ switch. If any switch opens, all three lasers lose power. A small photodiode beh
 | Heat in 58 °C air | passed **only with the heat pad**. Without it the Pico gets too hot |
 | Laser safety check on paper | not done yet |
 | Anything on a real board | nothing yet |
+
+The parts lists name two parts for the signal amplifier and for the sensor supply chip. Either fits.
 
 The simulations use simple part models. They show logic, currents and average heat. They do not
 show part damage or radio noise.
@@ -64,25 +66,29 @@ With everything closed, one broken part can raise a laser's current above its se
 
 - **Heat pad.** The bare copper strip on the back (x 8 to 22 mm, y 28.5 to 81 mm from the top left
   corner, seen from the front) must press on the metal plate through a soft, electrically insulating
-  pad, at least 3 W/m/K and about 2.6 mm thick.
+  pad: at least 3 W/m/K, 3 mm thick, so that it is squeezed a little. Leave a gap around the pins of `JP7`.
 - **Pins on the back.** The plate sits 2.6 mm behind the board. Trim every pin to under 1.5 mm. Trim the
   184 V plug `J17` to 1 mm and cover its joints with insulating tape.
-- **184 V.** The sensor supply stays charged for a while after power-off. Do not touch it.
+- **184 V.** The sensor supply stays charged for a while after power-off. Do not touch it. Its copper keeps at
+  least 0.45 mm from all other copper on every layer, set by the rule "184 V parts keep 0.45 mm from everything
+  else" in `main-board.kicad_dru`. That relies on the solder mask, so clean flux off this corner of the board.
 - **Current jumpers.** `FULL G`, `FULL R` and `FULL V` stay off for the first tests and for aiming. The
   current limits are then about 67, 71 and 92 mA instead of 133, 150 and 287 mA.
 - **Laser plugs.** Green has 5 pins, red 4 and violet 6, so they cannot be swapped.
-- **Switch plugs.** All four must be closed. A plug without a switch gets a wire bridge.
+- **Switch plugs.** The two cover switches go to `SW1` (J3) and `SW4` (J6). `SW2` (J4) and `SW3` (J5) each get a plug with
+  a wire bridge. If any plug is missing, no laser runs.
 
 ### Fitting the sensor boards
 
-| Sensor position | Sensor | R2 | Fit | Leave out |
-| --- | --- | --- | --- | --- |
-| Ring, 12 to 18° | S5971 | 75 kΩ | R7 | R1, wire J2 |
-| 45° | S5971 | 200 kΩ | R7 | R1, wire J2 |
-| 90° and 135° | S5971 | 499 kΩ | R7 | R1, wire J2 |
-| Violet | S12053-10 | 499 kΩ | R1, wire J2 | R7 |
+| Sensor position | Sensor | R2 | C2 | Fit | Leave out |
+| --- | --- | --- | --- | --- | --- |
+| Ring, 12 to 18° | S5971 | 75 kΩ | 0.8 pF | R7 | R1, wire J2 |
+| 45° | S5971 | 200 kΩ | 0.3 pF | R7 | R1, wire J2 |
+| 90°, 135° and tilted | S5971 | 499 kΩ | 0.3 pF | R7 | R1, wire J2 |
+| Violet | S12053-10 | 200 kΩ | 0.3 pF | R1, wire J2 | R7 |
 
-C2 is 0.3 pF and C1 is fitted on all of them. Never fit R1 and R7 together: that would put the 184 V
+The parts list shows the 499 kΩ version. The ring and 45° boards must be equally fast (about 60 ns),
+because their signals are added to time the flashes. C1 is fitted on all of them. Never fit R1 and R7 together: that would put the 184 V
 supply on the 5 V parts.
 
 ## Repeating the tests

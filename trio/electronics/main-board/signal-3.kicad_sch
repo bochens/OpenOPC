@@ -6246,7 +6246,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "THS4551IDGK"
+		(property "Value" "THS4561IDGK"
 			(at 52.3 99.28 0)
 			(effects
 				(font
@@ -6282,7 +6282,16 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "THS4551IDGKR"
+		(property "MPN" "THS4561IDGKR"
+			(at 50.8 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Alt" "THS4551IDGKR"
 			(at 50.8 106.68 0)
 			(effects
 				(font
@@ -8462,7 +8471,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "THS4551IDGK"
+		(property "Value" "THS4561IDGK"
 			(at 52.3 185.64 0)
 			(effects
 				(font
@@ -8498,7 +8507,16 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "THS4551IDGKR"
+		(property "MPN" "THS4561IDGKR"
+			(at 50.8 193.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Alt" "THS4551IDGKR"
 			(at 50.8 193.04 0)
 			(effects
 				(font

@@ -2328,7 +2328,7 @@
 		)
 		(uuid "ef8e2666-0544-5595-8944-adc1524ca579")
 	)
-	(text "Sensor            D1         R2     C2       Bias\nRing 12-18 deg    S5971      75k    0.3 pF   R7\n45 deg            S5971      200k   0.3 pF   R7\n90 and 135 deg    S5971      499k   0.3 pF   R7\nTilted            S5971      499k   0.3 pF   R7\nViolet            S12053-10  499k   0.3 pF   J2, R1"
+	(text "Sensor            D1         R2     C2       Bias\nRing 12-18 deg    S5971      75k    0.8 pF   R7\n45 deg            S5971      200k   0.3 pF   R7\n90 and 135 deg    S5971      499k   0.3 pF   R7\nTilted            S5971      499k   0.3 pF   R7\nViolet            S12053-10  200k   0.3 pF   J2, R1"
 		(exclude_from_sim no)
 		(at 231 34 0)
 		(effects

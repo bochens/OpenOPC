@@ -1,4 +1,16 @@
-Typical: gain 2.610, 3 dB at 1.04 MHz, peaking 0.00 dB
-Loop: crosses 1 at 102 MHz, phase margin 74 degrees
-200 random boards: gain 2.592 to 2.627, 3 dB at 1.00 to 1.08 MHz, peaking up to 0.05 dB
-Step: overshoot 5.1 %, within 0.1 % after 1.67 us
+THS4561, fitted
+  Typical: gain 2.610, 3 dB at 1.04 MHz, peaking 0.01 dB
+  Loop, output resistance 5 ohm: crosses 1 at 51 MHz, phase margin 76 degrees
+  Loop, output resistance 60 ohm: crosses 1 at 17 MHz, phase margin 91 degrees
+  200 random boards: gain 2.592 to 2.627, 3 dB at 0.96 to 1.08 MHz, peaking up to 0.06 dB
+  Step: overshoot 5.2 %, within 0.1 % after 1.69 us
+  Converter gulp, output resistance 5 ohm: dips 64 mV, 0.2 steps of 62.5 uV left at the next sample 290 ns later
+  Converter gulp, output resistance 60 ohm: dips 65 mV, 21.4 steps of 62.5 uV left at the next sample 290 ns later
+THS4551, also fits
+  Typical: gain 2.610, 3 dB at 1.04 MHz, peaking 0.00 dB
+  Loop, output resistance 5 ohm: crosses 1 at 102 MHz, phase margin 74 degrees
+  Loop, output resistance 60 ohm: crosses 1 at 34 MHz, phase margin 87 degrees
+  200 random boards: gain 2.592 to 2.628, 3 dB at 1.00 to 1.08 MHz, peaking up to 0.05 dB
+  Step: overshoot 5.1 %, within 0.1 % after 1.67 us
+  Converter gulp, output resistance 5 ohm: dips 64 mV, 0.6 steps of 62.5 uV left at the next sample 290 ns later
+  Converter gulp, output resistance 60 ohm: dips 65 mV, 9.8 steps of 62.5 uV left at the next sample 290 ns later

@@ -1,4 +1,10 @@
 {
+"+12V + MON_IN": [
+"B.Cu: track-via"
+],
+"+12V + PWR_MON": [
+"B.Cu: track-via"
+],
 "+3.3VA + CLAMP": [
 "In2.Cu: track-track",
 "In2.Cu: via-track"
@@ -8,20 +14,19 @@
 "F.Cu: via-track"
 ],
 "+3.3VA + G_IMON": [
-"B.Cu: track-via",
-"B.Cu: via-via",
-"F.Cu: TP72.1-via",
-"F.Cu: via-track",
-"F.Cu: via-via",
-"In1.Cu: via-via"
+"F.Cu: TP72.1-via"
+],
+"+3.3VA + G_SET": [
+"B.Cu: track-track",
+"B.Cu: via-track"
 ],
 "+3.3VA + G_TEMP": [
 "F.Cu: R719.1-track",
+"F.Cu: R719.1-via",
 "F.Cu: track-track"
 ],
 "+3.3VA + MON_REF": [
-"F.Cu: R59.1-track",
-"F.Cu: via-track"
+"F.Cu: R59.1-track"
 ],
 "+3.3VA + PWR_MON": [
 "In2.Cu: track-track",
@@ -32,12 +37,10 @@
 "In2.Cu: track-track",
 "In2.Cu: via-track"
 ],
-"+3.3VA + R_REFS": [
-"F.Cu: track-track",
-"F.Cu: via-track"
+"+3.3VA + R_FLT": [
+"F.Cu: track-via"
 ],
 "+3.3VA + R_SET": [
-"B.Cu: track-track",
 "B.Cu: via-track"
 ],
 "+3.3VA + R_TEMP": [
@@ -47,16 +50,10 @@
 "+3.3VA + R_VF": [
 "F.Cu: R801.2-track"
 ],
-"+3.3VA + V_FLT": [
-"B.Cu: via-track"
-],
 "+3.3VA + V_TEMP": [
-"B.Cu: via-track",
-"B.Cu: via-via",
-"F.Cu: C1018.1-via",
-"F.Cu: R819.1-via",
 "F.Cu: track-track",
-"F.Cu: via-track"
+"F.Cu: via-track",
+"In2.Cu: track-via"
 ],
 "+3V3 + CLAMP": [
 "F.Cu: C1023.1-track",
@@ -87,9 +84,8 @@
 "F.Cu: U30.32-track"
 ],
 "+3V3 + G_IMON": [
-"F.Cu: C1014.1-via",
-"F.Cu: U30.16-via",
-"In4.Cu: via-plane"
+"F.Cu: C1014.1-track",
+"F.Cu: U30.16-track"
 ],
 "+3V3 + G_LOW": [
 "In4.Cu: JP7.1-plane"
@@ -127,7 +123,6 @@
 "In4.Cu: via-plane"
 ],
 "+3V3 + R_FLT": [
-"B.Cu: via-track",
 "In4.Cu: via-plane"
 ],
 "+3V3 + R_IMON": [
@@ -136,9 +131,6 @@
 ],
 "+3V3 + R_LOW": [
 "In4.Cu: JP8.1-plane"
-],
-"+3V3 + R_MIR": [
-"In4.Cu: via-plane"
 ],
 "+3V3 + R_REFS": [
 "In4.Cu: via-plane"
@@ -156,6 +148,7 @@
 "In4.Cu: via-plane"
 ],
 "+3V3 + V_FLT": [
+"In2.Cu: via-track",
 "In4.Cu: via-plane"
 ],
 "+3V3 + V_ILIM": [
@@ -165,9 +158,8 @@
 "In4.Cu: via-plane"
 ],
 "+3V3 + V_IMON": [
-"In4.Cu: via-plane"
-],
-"+3V3 + V_IOCP": [
+"F.Cu: track-track",
+"F.Cu: via-track",
 "In4.Cu: via-plane"
 ],
 "+3V3 + V_LOW": [
@@ -188,6 +180,9 @@
 "+3V3 + V_TEMP": [
 "In4.Cu: via-plane"
 ],
+"+3V3 + V_VF": [
+"In4.Cu: via-plane"
+],
 "+5VD + G_FLT": [
 "F.Cu: track-track",
 "F.Cu: via-track"
@@ -195,17 +190,25 @@
 "+5VD + PWR_MON_HI": [
 "In2.Cu: via-track"
 ],
+"+5VD + R_IMON": [
+"In2.Cu: track-track",
+"In2.Cu: track-via"
+],
 "+6V + V_LOW": [
 "F.Cu: JP9.1-track"
-],
-"+6V + V_REFS": [
-"In2.Cu: track-track"
 ],
 "+9V + CLAMP": [
 "B.Cu: track-via"
 ],
-"+9V + V_FLT": [
-"F.Cu: R701.1-via"
+"+9V + Net_D91": [
+"F.Cu: D91.2-track",
+"F.Cu: D91.2-via",
+"F.Cu: R905.2-track",
+"F.Cu: R905.2-via"
+],
+"+9V + V_IM": [
+"F.Cu: C23.1-track",
+"F.Cu: C23.1-via"
 ],
 "+9V + V_IMON": [
 "B.Cu: track-via"
@@ -216,13 +219,10 @@
 "F.Cu: via-track"
 ],
 "+9V + V_VF": [
-"F.Cu: C902.1-track",
-"F.Cu: C902.1-via",
+"F.Cu: R901.1-track",
+"F.Cu: R901.1-via",
 "F.Cu: track-track",
-"F.Cu: via-track"
-],
-"ADC_CONVST + G_FLT": [
-"F.Cu: via-track"
+"F.Cu: track-via"
 ],
 "ADC_CS + G_CLD": [
 "F.Cu: Q72.3-via",
@@ -233,14 +233,8 @@
 "In2.Cu: track-track",
 "In2.Cu: track-via"
 ],
-"ADC_CS + V_FLT": [
-"B.Cu: U31.14-track"
-],
-"ADC_READY + CLAMP": [
-"In2.Cu: via-track"
-],
-"ADC_SCLK + CLAMP": [
-"In2.Cu: via-track"
+"ADC_READY + V_FLT": [
+"In2.Cu: U31.16-track"
 ],
 "ADC_SCLK + G_TEMP": [
 "B.Cu: U31.11-via",
@@ -253,26 +247,19 @@
 "ADC_SCLK + R_FLT": [
 "B.Cu: track-via"
 ],
-"ADC_SCLK + R_SET": [
-"B.Cu: U31.11-track"
-],
-"ADC_SCLK + V_FLT": [
-"In2.Cu: via-track"
-],
-"ADC_SCLK + V_IMON": [
-"B.Cu: U31.11-track"
-],
-"ADC_SCLK + V_SET": [
-"F.Cu: U31.11-track"
-],
 "ADC_SCLK + V_TEMP": [
-"F.Cu: U31.11-track",
-"F.Cu: track-track"
+"B.Cu: U31.11-track"
+],
+"ADC_SDI + CLAMP": [
+"In2.Cu: via-track"
 ],
 "BOARD_ON + COVER_MID": [
 "In2.Cu: via-track"
 ],
 "BOARD_ON + COVER_OK": [
+"F.Cu: track-via"
+],
+"BOARD_ON + PWR_MON_HI": [
 "F.Cu: track-via"
 ],
 "BOOT0 + COVER_MID": [
@@ -322,12 +309,6 @@
 ],
 "CLAMP + R_FLT": [
 "F.Cu: Q72.1-track"
-],
-"CLAMP + SDO_3": [
-"B.Cu: via-track"
-],
-"CLAMP + SDO_5": [
-"In2.Cu: track-via"
 ],
 "CLAMP + SD_CS": [
 "B.Cu: via-track"
@@ -403,12 +384,6 @@
 "F.Cu: U30.43-via",
 "F.Cu: U30.44-track"
 ],
-"COVER_OK + SD_DET": [
-"B.Cu: via-track"
-],
-"COVER_OK + SD_SCK": [
-"F.Cu: track-via"
-],
 "GND + G_A": [
 "F.Cu: C710.1-plane",
 "F.Cu: J71.1-plane",
@@ -423,9 +398,9 @@
 "B.Cu: via-plane",
 "F.Cu: C706.1-plane",
 "F.Cu: C706.1-via",
-"F.Cu: R714.1-plane",
 "F.Cu: U72.1-plane",
-"F.Cu: U72.4-track"
+"F.Cu: U72.4-track",
+"F.Cu: U72.4-via"
 ],
 "GND + G_BG": [
 "B.Cu: via-plane",
@@ -462,29 +437,25 @@
 "GND + G_FLT": [
 "F.Cu: C702.2-track",
 "F.Cu: R704.2-plane",
-"F.Cu: U30.39-plane",
 "F.Cu: U31.13-track",
 "F.Cu: U71.3-U71.4",
-"F.Cu: U71.3-track"
+"F.Cu: U71.3-track",
+"F.Cu: U71.4-U71.11"
 ],
 "GND + G_ILIM": [
 "F.Cu: R702.1-plane",
-"F.Cu: R702.1-track",
 "F.Cu: U71.8-U71.11"
 ],
 "GND + G_IM": [
-"F.Cu: R717.1-plane",
 "F.Cu: R718.1-plane",
 "F.Cu: U73.1-plane",
+"F.Cu: U73.1-via",
 "F.Cu: track-plane",
 "F.Cu: via-track"
 ],
 "GND + G_IMON": [
-"B.Cu: via-plane",
 "F.Cu: C711.1-plane",
-"F.Cu: R718.2-plane",
-"F.Cu: TP72.1-plane",
-"F.Cu: U30.12-plane",
+"F.Cu: U30.15-track",
 "F.Cu: track-plane"
 ],
 "GND + G_IOCP": [
@@ -517,19 +488,19 @@
 ],
 "GND + G_REFS": [
 "B.Cu: via-plane",
-"F.Cu: C706.2-plane",
+"F.Cu: Q71.2-plane",
 "F.Cu: R710.1-plane",
 "F.Cu: U72.2-plane",
-"F.Cu: U72.4-track",
-"F.Cu: U72.4-via"
+"F.Cu: U72.4-via",
+"F.Cu: track-plane"
 ],
 "GND + G_SET": [
 "B.Cu: track-plane",
 "B.Cu: via-plane",
 "F.Cu: R703.2-track",
+"F.Cu: R703.2-via",
 "F.Cu: R706.1-plane",
-"F.Cu: track-plane",
-"F.Cu: via-plane"
+"F.Cu: track-plane"
 ],
 "GND + G_SP": [
 "F.Cu: C705.1-plane",
@@ -542,17 +513,16 @@
 "GND + G_SRC": [
 "F.Cu: Q73.3-plane",
 "F.Cu: R712.2-plane",
-"F.Cu: R716.1-plane",
 "F.Cu: U73.4-plane",
 "F.Cu: track-plane"
 ],
 "GND + G_TEMP": [
+"B.Cu: track-plane",
 "B.Cu: via-plane",
+"B.Cu: via-track",
+"B.Cu: via-via",
 "F.Cu: C703.2-track",
-"F.Cu: C712.1-plane",
-"F.Cu: J71.3-via",
-"F.Cu: J71.4-plane",
-"F.Cu: J71.4-via"
+"F.Cu: C705.2-via"
 ],
 "GND + G_VF": [
 "F.Cu: C702.1-plane",
@@ -572,7 +542,6 @@
 ],
 "GND + LASER_EN": [
 "F.Cu: R50.1-plane",
-"F.Cu: U30.42-plane",
 "F.Cu: track-plane"
 ],
 "GND + MID_PU": [
@@ -622,22 +591,22 @@
 "F.Cu: U9.5-plane"
 ],
 "GND + PWR_MON_HI": [
-"B.Cu: U31.18-track",
 "B.Cu: track-plane",
 "B.Cu: via-plane",
 "B.Cu: via-track",
 "F.Cu: BT1.2-track",
-"F.Cu: BT1.2-via"
+"F.Cu: BT1.2-via",
+"F.Cu: R61.2-plane"
 ],
 "GND + R_A": [
 "F.Cu: C810.1-plane",
 "F.Cu: J81.1-plane",
+"F.Cu: Q83.2-plane",
 "F.Cu: track-plane"
 ],
 "GND + R_AG": [
 "F.Cu: Q81.1-plane",
 "F.Cu: R814.2-plane",
-"F.Cu: R814.2-via",
 "F.Cu: track-plane"
 ],
 "GND + R_AO": [
@@ -649,20 +618,20 @@
 "In2.Cu: via-plane"
 ],
 "GND + R_BG": [
+"B.Cu: track-plane",
 "B.Cu: via-plane",
-"F.Cu: C808.2-via",
+"B.Cu: via-track",
 "F.Cu: Q83.1-plane",
 "F.Cu: R813.2-plane",
-"F.Cu: R815.2-plane",
-"F.Cu: track-plane"
+"F.Cu: R813.2-via"
 ],
 "GND + R_BO": [
 "B.Cu: via-plane",
+"F.Cu: C809.2-plane",
 "F.Cu: R813.1-plane",
-"In1.Cu: via-plane",
-"In2.Cu: track-plane",
-"In2.Cu: via-plane",
-"In3.Cu: via-plane"
+"F.Cu: U82.7-plane",
+"F.Cu: track-plane",
+"In1.Cu: via-plane"
 ],
 "GND + R_CLD": [
 "F.Cu: Q82.3-plane",
@@ -675,18 +644,17 @@
 "F.Cu: track-plane"
 ],
 "GND + R_FBN": [
-"F.Cu: C809.1-plane",
 "F.Cu: R707.2-track",
-"F.Cu: R816.2-plane",
+"F.Cu: U82.6-plane",
 "F.Cu: track-plane"
 ],
 "GND + R_FLT": [
+"B.Cu: track-plane",
+"B.Cu: via-plane",
+"B.Cu: via-track",
 "F.Cu: C801.2-track",
 "F.Cu: D71.1-track",
-"F.Cu: Q72.2-track",
-"F.Cu: R804.2-plane",
-"F.Cu: U30.40-plane",
-"F.Cu: U81.3-U81.4"
+"F.Cu: Q72.2-track"
 ],
 "GND + R_ILIM": [
 "F.Cu: U81.8-U81.11"
@@ -725,12 +693,12 @@
 "In1.Cu: JP8.1-plane"
 ],
 "GND + R_MIR": [
-"B.Cu: via-plane",
 "F.Cu: C807.2-plane",
 "F.Cu: Q81.3-plane",
 "F.Cu: Q81.3-via",
 "F.Cu: R809.2-plane",
-"F.Cu: U82.5-plane"
+"F.Cu: U82.5-plane",
+"F.Cu: track-plane"
 ],
 "GND + R_REFS": [
 "B.Cu: via-plane",
@@ -741,25 +709,25 @@
 "F.Cu: track-plane"
 ],
 "GND + R_SET": [
+"B.Cu: U71.11-track",
 "B.Cu: track-plane",
 "B.Cu: via-plane",
-"F.Cu: R806.1-plane",
-"In1.Cu: via-plane",
-"In2.Cu: via-plane",
-"In3.Cu: via-plane"
+"B.Cu: via-track",
+"B.Cu: via-via",
+"F.Cu: R806.1-plane"
 ],
 "GND + R_SP": [
 "F.Cu: C805.1-plane",
+"F.Cu: C805.1-via",
 "F.Cu: C805.2-track",
 "F.Cu: R806.2-plane",
 "F.Cu: R807.1-plane",
-"F.Cu: R808.1-plane",
-"F.Cu: U82.3-plane"
+"F.Cu: R808.1-plane"
 ],
 "GND + R_SRC": [
 "B.Cu: via-plane",
+"F.Cu: Q83.3-plane",
 "F.Cu: R812.2-plane",
-"F.Cu: R816.1-plane",
 "F.Cu: U83.4-plane",
 "F.Cu: U83.4-via",
 "F.Cu: track-plane"
@@ -770,15 +738,15 @@
 "B.Cu: via-track",
 "B.Cu: via-via",
 "F.Cu: C812.2-track",
-"F.Cu: J81.3-plane"
+"F.Cu: J71.MP-track"
 ],
 "GND + R_VF": [
 "F.Cu: C801.1-plane",
+"F.Cu: R801.2-plane",
 "F.Cu: U81.1-U81.11",
 "F.Cu: U81.1-plane",
 "F.Cu: U81.11-track",
-"F.Cu: U81.2-U81.11",
-"F.Cu: U81.2-U81.3"
+"F.Cu: U81.2-U81.11"
 ],
 "GND + V_A": [
 "F.Cu: C910.1-plane",
@@ -790,10 +758,10 @@
 "GND + V_AG": [
 "B.Cu: via-plane",
 "F.Cu: Q91.1-plane",
+"F.Cu: R914.2-plane",
 "F.Cu: track-plane",
 "F.Cu: via-plane",
-"In1.Cu: via-plane",
-"In2.Cu: track-plane"
+"In1.Cu: via-plane"
 ],
 "GND + V_AO": [
 "F.Cu: R914.1-plane",
@@ -801,12 +769,12 @@
 "F.Cu: track-plane"
 ],
 "GND + V_BG": [
-"B.Cu: track-plane",
 "B.Cu: via-plane",
-"B.Cu: via-track",
+"F.Cu: D92.2-track",
+"F.Cu: J91.MP-track",
+"F.Cu: J91.MP-via",
 "F.Cu: Q93.1-plane",
-"F.Cu: R913.2-plane",
-"F.Cu: R915.2-plane"
+"F.Cu: R913.2-plane"
 ],
 "GND + V_BO": [
 "F.Cu: R913.1-plane",
@@ -815,7 +783,6 @@
 ],
 "GND + V_CLD": [
 "F.Cu: Q92.3-plane",
-"F.Cu: R908.2-plane",
 "F.Cu: track-plane"
 ],
 "GND + V_DVDT": [
@@ -829,42 +796,42 @@
 "GND + V_FLT": [
 "B.Cu: track-plane",
 "B.Cu: via-plane",
+"F.Cu: C1016.2-track",
+"F.Cu: C1016.2-via",
 "F.Cu: C901.2-track",
-"F.Cu: Q92.2-track",
-"F.Cu: R811.2-track",
-"F.Cu: R811.2-via"
+"F.Cu: Q92.2-track"
 ],
 "GND + V_ILIM": [
-"B.Cu: track-plane",
 "B.Cu: via-plane",
-"F.Cu: R902.1-plane",
+"F.Cu: R902.2-track",
 "F.Cu: R902.2-via",
 "F.Cu: U91.8-U91.11",
+"F.Cu: track-plane",
 "F.Cu: via-plane"
 ],
 "GND + V_IM": [
 "B.Cu: via-plane",
+"F.Cu: C23.2-track",
+"F.Cu: C908.2-track",
 "F.Cu: R917.1-plane",
 "F.Cu: R917.1-track",
-"F.Cu: R918.1-plane",
-"F.Cu: U93.1-plane",
-"F.Cu: U93.2-track"
+"F.Cu: R918.1-plane"
 ],
 "GND + V_IMON": [
-"B.Cu: U71.11-track",
 "B.Cu: track-plane",
 "B.Cu: via-plane",
-"B.Cu: via-track",
 "B.Cu: via-via",
-"F.Cu: C911.1-plane"
+"F.Cu: C911.1-plane",
+"F.Cu: C911.2-track",
+"F.Cu: D91.1-via"
 ],
 "GND + V_IOCP": [
-"B.Cu: via-plane",
+"F.Cu: R902.2-track",
 "F.Cu: R903.1-plane",
-"F.Cu: U91.11-via",
+"F.Cu: R903.2-track",
 "F.Cu: U91.9-U91.11",
-"F.Cu: U91.9-plane",
-"F.Cu: track-plane"
+"F.Cu: track-plane",
+"F.Cu: via-track"
 ],
 "GND + V_LAS": [
 "B.Cu: via-plane",
@@ -885,34 +852,34 @@
 "GND + V_MIR": [
 "B.Cu: via-plane",
 "F.Cu: Q91.3-plane",
+"F.Cu: R909.2-plane",
+"F.Cu: U92.5-plane",
 "F.Cu: track-plane",
-"F.Cu: via-plane",
-"In1.Cu: via-plane",
-"In2.Cu: track-plane"
+"F.Cu: via-plane"
 ],
 "GND + V_REFS": [
+"B.Cu: track-plane",
 "B.Cu: via-plane",
 "F.Cu: C904.2-track",
 "F.Cu: C904.2-via",
 "F.Cu: C906.2-plane",
-"F.Cu: Q91.2-plane",
-"F.Cu: R910.1-plane"
+"F.Cu: Q91.2-plane"
 ],
 "GND + V_SET": [
 "B.Cu: track-plane",
 "B.Cu: via-plane",
-"B.Cu: via-track",
 "F.Cu: C704.2-via",
 "F.Cu: R906.1-plane",
-"F.Cu: U82.4-via"
+"F.Cu: U82.4-via",
+"F.Cu: track-plane"
 ],
 "GND + V_SP": [
 "B.Cu: via-plane",
-"B.Cu: via-via",
 "F.Cu: C905.1-plane",
 "F.Cu: C905.1-via",
 "F.Cu: C905.2-via",
-"F.Cu: R906.2-plane"
+"F.Cu: R906.2-plane",
+"F.Cu: R907.1-plane"
 ],
 "GND + V_SRC": [
 "B.Cu: track-plane",
@@ -926,13 +893,13 @@
 "B.Cu: U71.11-track",
 "B.Cu: track-plane",
 "B.Cu: via-plane",
-"B.Cu: via-track",
+"B.Cu: via-via",
 "F.Cu: C912.1-plane",
 "F.Cu: C912.2-track"
 ],
 "GND + V_VF": [
+"B.Cu: via-plane",
 "F.Cu: C901.1-plane",
-"F.Cu: C901.1-via",
 "F.Cu: C902.1-plane",
 "F.Cu: U91.1-U91.11",
 "F.Cu: U91.11-track",
@@ -960,32 +927,37 @@
 "F.Cu: Q71.1-track",
 "F.Cu: Q71.2-track"
 ],
-"G_AG + R_TEMP": [
+"G_AG + R_IMON": [
+"F.Cu: R714.2-via"
+],
+"G_AG + V6_MON": [
 "F.Cu: R714.2-via"
 ],
 "G_AO + G_REFS": [
 "B.Cu: via-via",
 "F.Cu: C706.2-track",
-"F.Cu: R714.1-track",
 "F.Cu: U72.1-track",
 "F.Cu: via-via",
-"In1.Cu: via-via"
+"In1.Cu: via-via",
+"In2.Cu: via-via"
 ],
 "G_AO + G_SP": [
 "F.Cu: C705.1-track"
+],
+"G_AO + R_IMON": [
+"F.Cu: R714.1-via"
+],
+"G_AO + V6_MON": [
+"F.Cu: U72.1-via",
+"F.Cu: track-via"
+],
+"G_AO + V9_MON": [
+"In2.Cu: via-track"
 ],
 "G_BG + G_BO": [
 "F.Cu: R713.1-via"
 ],
 "G_BG + R_IMON": [
-"B.Cu: via-track",
-"B.Cu: via-via",
-"F.Cu: via-via",
-"In1.Cu: via-via",
-"In2.Cu: via-via",
-"In3.Cu: via-via"
-],
-"G_BG + R_TEMP": [
 "In2.Cu: via-track"
 ],
 "G_BO + G_FBN": [
@@ -999,14 +971,16 @@
 "G_BO + G_MIR": [
 "F.Cu: U72.5-via"
 ],
-"G_BO + SDO_1": [
-"B.Cu: via-track"
-],
-"G_BO + SDO_2": [
-"B.Cu: via-track"
-],
 "G_BO + V12_MON": [
-"B.Cu: via-track"
+"In2.Cu: via-track"
+],
+"G_BO + V9_MON": [
+"B.Cu: via-track",
+"B.Cu: via-via",
+"F.Cu: via-via",
+"In1.Cu: via-via",
+"In2.Cu: track-via",
+"In2.Cu: via-via"
 ],
 "G_CLD + R_FLT": [
 "F.Cu: Q72.3-track"
@@ -1028,12 +1002,11 @@
 "G_FBN + G_MIR": [
 "F.Cu: U72.6-track"
 ],
-"G_FBN + SDO_2": [
-"B.Cu: via-track"
+"G_FBN + V6_MON": [
+"F.Cu: R716.2-via"
 ],
-"G_FBN + V12_MON": [
-"In2.Cu: track-track",
-"In2.Cu: via-track"
+"G_FBN + V9_MON": [
+"F.Cu: C709.1-via"
 ],
 "G_FLT + HV_EN": [
 "F.Cu: U30.38-U30.39",
@@ -1059,12 +1032,12 @@
 "F.Cu: track-track",
 "F.Cu: track-via"
 ],
-"G_FLT + SDO_5": [
-"F.Cu: track-via"
-],
 "G_FLT + UART_PM": [
 "F.Cu: U30.33-track",
 "F.Cu: track-track",
+"F.Cu: track-via"
+],
+"G_FLT + V_FLT": [
 "F.Cu: track-via"
 ],
 "G_FLT + unconnected-(U30-PB13-Pad35)": [
@@ -1084,46 +1057,38 @@
 "G_IM + G_IMON": [
 "F.Cu: R718.2-track"
 ],
-"G_IM + V12_MON": [
-"F.Cu: U73.1-via",
-"F.Cu: track-via"
-],
-"G_IMON + G_SET": [
-"B.Cu: via-track"
+"G_IM + G_TEMP": [
+"F.Cu: R717.1-via"
 ],
 "G_IMON + G_TEMP": [
-"F.Cu: TP72.1-track",
-"In2.Cu: track-track",
-"In2.Cu: via-track"
+"F.Cu: TP72.1-track"
 ],
 "G_IMON + PUMP_MON": [
-"B.Cu: via-track"
+"F.Cu: TP72.1-via",
+"F.Cu: track-via"
 ],
 "G_IMON + R_IMON": [
-"B.Cu: via-via",
 "F.Cu: U30.12-U30.13",
 "F.Cu: U30.12-track",
+"F.Cu: U30.12-via",
 "F.Cu: U30.13-track",
-"F.Cu: track-track",
 "F.Cu: track-via"
 ],
 "G_IMON + SDO_5": [
 "F.Cu: U31.9-track"
 ],
-"G_IMON + UART_PM": [
-"In2.Cu: track-track",
-"In2.Cu: via-track"
-],
 "G_IMON + V12_MON": [
 "F.Cu: U30.11-U30.12",
 "F.Cu: U30.11-track",
 "F.Cu: U30.12-track",
-"F.Cu: track-track",
-"F.Cu: track-via",
-"F.Cu: via-track"
+"F.Cu: track-track"
 ],
 "G_IMON + V6_MON": [
-"B.Cu: via-track"
+"F.Cu: track-via"
+],
+"G_IMON + V_IMON": [
+"F.Cu: U30.14-track",
+"F.Cu: track-via"
 ],
 "G_IOCP + G_LAS": [
 "F.Cu: U71.10-track",
@@ -1131,68 +1096,75 @@
 "F.Cu: U71.9-track",
 "F.Cu: track-track"
 ],
-"G_LAS + R_IMON": [
-"F.Cu: U73.5-via"
+"G_LOW + G_TEMP": [
+"In2.Cu: JP7.1-track"
 ],
-"G_MIR + SDO_2": [
-"F.Cu: R709.2-via",
-"F.Cu: U72.5-via",
+"G_MIR + R_IMON": [
 "F.Cu: track-via"
+],
+"G_MIR + SDO_3": [
+"F.Cu: U72.5-via"
+],
+"G_MIR + V12_MON": [
+"F.Cu: U72.5-track",
+"F.Cu: U72.5-via"
 ],
 "G_REFS + G_SP": [
 "F.Cu: U72.3-track",
 "F.Cu: U72.3-via"
 ],
-"G_REFS + R_TEMP": [
-"F.Cu: Q71.2-track",
-"F.Cu: track-track",
+"G_REFS + R_BG": [
+"B.Cu: via-via",
+"F.Cu: via-via",
+"In1.Cu: via-via",
+"In2.Cu: via-via",
+"In3.Cu: via-via",
+"In4.Cu: via-via"
+],
+"G_REFS + R_IMON": [
 "F.Cu: track-via"
 ],
-"G_REFS + V12_MON": [
+"G_REFS + V_IMON": [
 "B.Cu: via-track"
 ],
 "G_SET + G_TEMP": [
-"B.Cu: track-via",
-"B.Cu: via-via",
-"F.Cu: track-via",
-"F.Cu: via-track",
-"F.Cu: via-via",
-"In1.Cu: via-via"
+"B.Cu: track-track",
+"B.Cu: via-track"
 ],
 "G_SET + PWR_MON": [
 "F.Cu: U30.17-U30.18",
 "F.Cu: U30.17-track",
-"F.Cu: U30.18-track"
+"F.Cu: U30.17-via",
+"F.Cu: U30.18-track",
+"F.Cu: U30.18-via"
 ],
 "G_SET + R_SET": [
+"B.Cu: track-via",
+"B.Cu: via-via",
 "F.Cu: U30.18-U30.19",
 "F.Cu: U30.18-track",
-"F.Cu: U30.19-track"
+"F.Cu: U30.19-track",
+"F.Cu: U30.19-via"
 ],
-"G_SET + SDO_5": [
-"B.Cu: U31.9-track"
+"G_SET + SDO_6": [
+"B.Cu: U31.10-track"
 ],
-"G_SET + V6_MON": [
+"G_SET + V_SET": [
 "B.Cu: track-track",
-"B.Cu: track-via",
-"B.Cu: via-track",
-"B.Cu: via-via",
-"F.Cu: track-via",
-"F.Cu: via-via"
+"B.Cu: track-via"
 ],
-"G_TEMP + PUMP_MON": [
-"B.Cu: via-track"
+"G_SP + R_BG": [
+"F.Cu: U72.3-via"
 ],
 "G_TEMP + PWR_MON_HI": [
 "B.Cu: via-via",
 "F.Cu: track-via",
 "F.Cu: via-via",
 "In1.Cu: via-via",
-"In2.Cu: track-track",
-"In2.Cu: via-track"
+"In2.Cu: via-track",
+"In2.Cu: via-via"
 ],
-"G_TEMP + R_SET": [
-"B.Cu: via-track",
+"G_TEMP + R_IMON": [
 "In2.Cu: track-via"
 ],
 "G_TEMP + R_TEMP": [
@@ -1201,58 +1173,48 @@
 "F.Cu: U30.24-via",
 "F.Cu: U30.25-track"
 ],
-"G_TEMP + SDO_3": [
-"F.Cu: track-track",
+"G_TEMP + SDO_2": [
 "In2.Cu: via-track"
-],
-"G_TEMP + SDO_4": [
-"In2.Cu: via-track"
-],
-"G_TEMP + SDO_5": [
-"B.Cu: U31.9-via",
-"F.Cu: C712.1-track",
-"F.Cu: U31.9-track",
-"F.Cu: U31.9-via",
-"F.Cu: track-track",
-"In1.Cu: U31.9-via"
 ],
 "G_TEMP + SDO_6": [
-"In2.Cu: U31.10-track"
+"In2.Cu: via-track"
 ],
 "G_TEMP + V12_MON": [
 "In2.Cu: track-via"
 ],
 "G_TEMP + V6_MON": [
-"F.Cu: track-via"
+"In2.Cu: track-via"
+],
+"G_TEMP + V9_MON": [
+"In2.Cu: track-via"
 ],
 "G_TEMP + V_SET": [
 "F.Cu: track-track",
-"F.Cu: track-via",
 "F.Cu: via-track"
 ],
 "G_TEMP + unconnected-(U30-PC5-Pad23)": [
 "F.Cu: U30.23-U30.24",
 "F.Cu: U30.23-track"
 ],
-"G_VF + SDO_3": [
+"G_VF + SDO_1": [
 "F.Cu: C702.1-via",
 "F.Cu: track-via"
 ],
 "HV_MON + PWR_MON": [
 "In2.Cu: track-track"
 ],
-"HV_MON + R_FLT": [
-"B.Cu: via-track"
+"HV_MON + V_FLT": [
+"In2.Cu: via-track"
 ],
 "I2C2_SCL + PWR_MON": [
 "In2.Cu: via-track"
 ],
 "I2C2_SCL + PWR_MON_HI": [
-"B.Cu: U31.20-track"
+"F.Cu: U31.20-track"
 ],
 "I2C2_SDA + PWR_MON_HI": [
-"B.Cu: U31.19-track",
-"B.Cu: track-track"
+"B.Cu: track-track",
+"B.Cu: track-via"
 ],
 "I2C_SDA + PWR_MON": [
 "F.Cu: R1014.2-track",
@@ -1280,16 +1242,7 @@
 "LASER_EN + V_FLT": [
 "F.Cu: U30.41-U30.42",
 "F.Cu: U30.41-track",
-"F.Cu: U30.42-track",
-"F.Cu: track-track",
-"F.Cu: track-via"
-],
-"LED_A + PWR_MON_HI": [
-"B.Cu: track-via",
-"In2.Cu: via-track"
-],
-"LED_B + PWR_MON_HI": [
-"F.Cu: track-via"
+"F.Cu: U30.42-track"
 ],
 "LED_B + R_FLT": [
 "B.Cu: via-via",
@@ -1298,14 +1251,6 @@
 "In2.Cu: via-via",
 "In3.Cu: via-via",
 "In4.Cu: via-via"
-],
-"LED_B + V_FLT": [
-"B.Cu: via-via",
-"F.Cu: via-via",
-"In1.Cu: via-via",
-"In2.Cu: track-via",
-"In2.Cu: via-via",
-"In3.Cu: via-via"
 ],
 "MON_FB + MON_REF": [
 "F.Cu: U9.6-track",
@@ -1338,58 +1283,70 @@
 "F.Cu: U9.7-track"
 ],
 "NRST + PWR_MON_HI": [
-"B.Cu: track-via",
 "B.Cu: via-track"
+],
+"NRST + V_FLT": [
+"B.Cu: via-track",
+"In2.Cu: track-track",
+"In2.Cu: track-via"
 ],
 "Net_D71 + R_FLT": [
 "F.Cu: D71.2-track"
 ],
-"Net_D91 + V_VF": [
-"F.Cu: D91.2-track",
-"F.Cu: R905.2-track"
-],
 "PUMP_EN + V_FLT": [
-"B.Cu: track-track",
-"B.Cu: track-via",
-"B.Cu: via-track",
-"B.Cu: via-via",
-"F.Cu: via-via",
-"In1.Cu: via-via"
+"B.Cu: track-track"
 ],
-"PUMP_MON + R_AO": [
-"B.Cu: track-via"
-],
-"PUMP_MON + R_BO": [
-"B.Cu: track-via"
-],
-"PUMP_MON + R_MIR": [
-"B.Cu: track-via"
+"PUMP_MON + R_IOCP": [
+"F.Cu: R803.1-via"
 ],
 "PUMP_MON + R_REFS": [
-"B.Cu: track-via"
+"In2.Cu: track-via"
 ],
-"PUMP_MON + V_ILIM": [
+"PUMP_MON + R_SET": [
 "B.Cu: track-track",
 "B.Cu: track-via"
 ],
 "PUMP_MON + V_IMON": [
+"B.Cu: track-via",
+"B.Cu: via-track"
+],
+"PUMP_MON + V_REFS": [
+"B.Cu: track-via"
+],
+"PUMP_MON + V_SET": [
+"F.Cu: R906.1-via"
+],
+"PUMP_MON + V_SP": [
+"F.Cu: R906.2-via",
+"F.Cu: via-track"
+],
+"PUMP_MON + V_TEMP": [
+"In2.Cu: via-track"
+],
+"PUMP_SET + R_REFS": [
+"B.Cu: track-via"
+],
+"PUMP_SET + R_SET": [
+"B.Cu: track-via"
+],
+"PUMP_SET + R_TEMP": [
+"B.Cu: track-via"
+],
+"PUMP_SET + V_TEMP": [
 "B.Cu: track-track",
 "B.Cu: track-via"
 ],
-"PUMP_SET + R_FLT": [
-"B.Cu: track-via",
-"B.Cu: via-track",
-"In2.Cu: track-track",
-"In2.Cu: track-via",
+"PUMP_SET + V_VF": [
+"F.Cu: R901.2-via",
+"F.Cu: via-track",
 "In2.Cu: via-track"
 ],
 "PWR_MON + PWR_MON_HI": [
-"F.Cu: U30.21-track",
-"F.Cu: U30.21-via",
-"In2.Cu: track-track"
+"In2.Cu: track-track",
+"In2.Cu: track-via"
 ],
 "PWR_MON + R_SET": [
-"F.Cu: U30.19-track"
+"F.Cu: U30.19-via"
 ],
 "PWR_MON + SD_MISO": [
 "F.Cu: U9.1-track",
@@ -1399,32 +1356,28 @@
 "PWR_MON + SD_SCK": [
 "In2.Cu: track-via"
 ],
-"PWR_MON + SWCLK": [
-"In2.Cu: track-via"
-],
-"PWR_MON + SWO": [
-"In2.Cu: track-track",
-"In2.Cu: track-via"
-],
 "PWR_MON + UART_MP": [
+"B.Cu: via-via",
 "F.Cu: track-via",
-"F.Cu: via-track"
+"F.Cu: via-track",
+"F.Cu: via-via",
+"In1.Cu: via-via",
+"In2.Cu: track-via"
 ],
-"PWR_MON + UART_PM": [
-"In2.Cu: via-track"
-],
-"PWR_MON + V9_MON": [
-"B.Cu: via-track"
-],
-"PWR_MON + V_SET": [
-"F.Cu: U30.20-track",
-"F.Cu: U30.20-via"
+"PWR_MON + V_IMON": [
+"F.Cu: U30.17-track",
+"F.Cu: track-track"
 ],
 "PWR_MON_HI + R_FLT": [
 "In2.Cu: track-via"
 ],
 "PWR_MON_HI + SD_CS": [
-"B.Cu: track-via"
+"B.Cu: track-via",
+"B.Cu: via-via",
+"F.Cu: via-track",
+"F.Cu: via-via",
+"In1.Cu: via-via",
+"In2.Cu: via-via"
 ],
 "PWR_MON_HI + SD_MOSI": [
 "B.Cu: track-track",
@@ -1435,24 +1388,21 @@
 "B.Cu: track-via"
 ],
 "PWR_MON_HI + SWCLK": [
-"B.Cu: via-via",
-"F.Cu: via-via",
-"In1.Cu: via-via",
-"In2.Cu: track-via",
-"In2.Cu: via-track",
-"In2.Cu: via-via"
+"In2.Cu: track-via"
 ],
 "PWR_MON_HI + SWO": [
-"B.Cu: track-via"
+"In2.Cu: track-via",
+"In2.Cu: via-track"
 ],
-"PWR_MON_HI + V_IMON": [
-"B.Cu: via-track"
+"PWR_MON_HI + V_FLT": [
+"In2.Cu: track-via"
 ],
 "PWR_MON_HI + V_SET": [
 "F.Cu: U30.20-U30.21",
 "F.Cu: U30.20-track",
 "F.Cu: U30.21-track",
-"F.Cu: track-track"
+"F.Cu: track-track",
+"F.Cu: via-track"
 ],
 "PWR_MON_HI + unconnected-(U30-PC4-Pad22)": [
 "F.Cu: U30.21-U30.22",
@@ -1462,8 +1412,8 @@
 "F.Cu: Q81.2-track"
 ],
 "R_AO + R_MIR": [
-"F.Cu: U82.1-track",
-"F.Cu: track-track"
+"F.Cu: track-track",
+"F.Cu: via-track"
 ],
 "R_AO + R_REFS": [
 "F.Cu: C806.1-via",
@@ -1482,15 +1432,26 @@
 "In2.Cu: track-track",
 "In2.Cu: via-track"
 ],
-"R_AO + V6_MON": [
+"R_AO + V9_MON": [
+"B.Cu: via-track"
+],
+"R_AO + V_TEMP": [
 "B.Cu: via-track"
 ],
 "R_BG + R_IMON": [
-"F.Cu: R818.2-via",
-"In2.Cu: track-via"
+"B.Cu: track-via",
+"B.Cu: via-via",
+"F.Cu: track-via",
+"F.Cu: via-track",
+"F.Cu: via-via",
+"In1.Cu: via-via"
 ],
-"R_BG + R_TEMP": [
-"B.Cu: via-track"
+"R_BG + R_LAS": [
+"F.Cu: U83.5-track",
+"F.Cu: U83.5-via"
+],
+"R_BG + V6_MON": [
+"In2.Cu: via-track"
 ],
 "R_BO + R_FBN": [
 "F.Cu: C809.2-track",
@@ -1500,11 +1461,8 @@
 "R_BO + R_LAS": [
 "F.Cu: U82.8-via"
 ],
-"R_BO + R_MIR": [
-"F.Cu: C809.2-via",
-"F.Cu: U82.7-track",
-"F.Cu: U82.7-via",
-"F.Cu: track-via"
+"R_BO + V_IMON": [
+"B.Cu: via-track"
 ],
 "R_CLD + R_REFS": [
 "F.Cu: R808.2-via"
@@ -1513,6 +1471,9 @@
 "F.Cu: R808.2-track",
 "F.Cu: R808.2-via"
 ],
+"R_CLD + V_TEMP": [
+"F.Cu: Q82.3-via"
+],
 "R_DVDT + R_ILIM": [
 "F.Cu: R802.1-track",
 "F.Cu: U81.7-U81.8",
@@ -1520,29 +1481,36 @@
 "F.Cu: U81.8-track",
 "F.Cu: track-track"
 ],
+"R_DVDT + R_SET": [
+"F.Cu: C803.1-via"
+],
 "R_DVDT + unconnected-(U81-IDLY-Pad6)": [
 "F.Cu: U81.6-U81.7",
 "F.Cu: U81.6-track"
 ],
-"R_FBN + R_MIR": [
-"F.Cu: U82.6-track",
-"F.Cu: U82.6-via"
+"R_FBN + V12_MON": [
+"F.Cu: C809.1-via"
+],
+"R_FBN + V9_MON": [
+"F.Cu: R816.2-via",
+"F.Cu: track-via"
 ],
 "R_FBN + V_SET": [
-"F.Cu: C809.1-track",
-"F.Cu: U82.6-track",
-"F.Cu: track-track"
+"F.Cu: C809.1-via",
+"F.Cu: track-via"
+],
+"R_FLT + SDO_5": [
+"In2.Cu: track-via"
 ],
 "R_FLT + SWO": [
 "In2.Cu: via-track"
 ],
 "R_FLT + V_FLT": [
-"B.Cu: via-track",
-"B.Cu: via-via",
 "F.Cu: U30.40-U30.41",
 "F.Cu: U30.40-track",
 "F.Cu: U30.40-via",
-"F.Cu: U30.41-track"
+"F.Cu: U30.41-track",
+"F.Cu: track-via"
 ],
 "R_ILIM + R_IOCP": [
 "F.Cu: R802.1-track",
@@ -1551,10 +1519,6 @@
 "F.Cu: U81.9-track",
 "F.Cu: track-track"
 ],
-"R_IM + R_IMON": [
-"F.Cu: R818.1-track",
-"F.Cu: R818.1-via"
-],
 "R_IM + R_MIR": [
 "F.Cu: R817.1-track"
 ],
@@ -1562,25 +1526,32 @@
 "F.Cu: U83.5-via"
 ],
 "R_IMON + R_SRC": [
-"F.Cu: U83.4-track"
+"F.Cu: U83.4-track",
+"F.Cu: U83.4-via"
 ],
 "R_IMON + R_TEMP": [
-"B.Cu: track-via"
+"F.Cu: TP82.1-via"
 ],
-"R_IMON + SDO_4": [
-"In2.Cu: U31.7-track"
-],
-"R_IMON + UART_MP": [
-"In2.Cu: via-track"
+"R_IMON + SDO_3": [
+"In2.Cu: U31.6-track"
 ],
 "R_IMON + V12_MON": [
-"In2.Cu: track-track"
+"In2.Cu: via-track"
+],
+"R_IMON + V6_MON": [
+"B.Cu: track-via",
+"B.Cu: via-track",
+"In2.Cu: via-track"
+],
+"R_IMON + V9_MON": [
+"B.Cu: track-via"
 ],
 "R_IMON + V_IMON": [
 "F.Cu: U30.13-U30.14",
 "F.Cu: U30.13-track",
-"F.Cu: U30.13-via",
-"F.Cu: U30.14-track"
+"F.Cu: U30.14-track",
+"F.Cu: track-track",
+"F.Cu: via-track"
 ],
 "R_IOCP + R_LAS": [
 "F.Cu: U81.10-track",
@@ -1588,173 +1559,160 @@
 "F.Cu: U81.9-track",
 "F.Cu: track-track"
 ],
-"R_IOCP + V_TEMP": [
-"F.Cu: R803.1-via"
-],
-"R_LAS + R_TEMP": [
-"F.Cu: U83.3-via"
-],
-"R_LOW + V_FLT": [
-"F.Cu: R811.1-track",
-"F.Cu: R811.1-via",
-"F.Cu: track-via"
-],
 "R_MIR + R_SET": [
-"B.Cu: via-track"
+"F.Cu: U82.5-via",
+"F.Cu: track-via"
 ],
 "R_MIR + R_TEMP": [
 "F.Cu: track-via"
 ],
-"R_MIR + V6_MON": [
-"B.Cu: via-track"
-],
 "R_MIR + V_SET": [
-"F.Cu: R809.2-track",
-"F.Cu: U82.5-track",
-"F.Cu: track-track"
+"F.Cu: U82.5-via",
+"F.Cu: track-via"
 ],
 "R_REFS + R_SP": [
 "F.Cu: R808.1-via",
 "F.Cu: U82.3-via"
 ],
-"R_REFS + V12_MON": [
-"B.Cu: via-track"
-],
-"R_REFS + V6_MON": [
-"B.Cu: via-track"
-],
-"R_REFS + V9_MON": [
-"B.Cu: via-track"
-],
 "R_REFS + V_SET": [
 "In2.Cu: track-via"
 ],
 "R_REFS + V_TEMP": [
-"In2.Cu: track-track",
-"In2.Cu: via-track"
+"B.Cu: via-track"
+],
+"R_SET + R_SP": [
+"F.Cu: track-track"
 ],
 "R_SET + R_TEMP": [
-"F.Cu: R806.1-via"
+"F.Cu: R806.1-via",
+"In2.Cu: via-track"
+],
+"R_SET + SDO_3": [
+"In2.Cu: via-track"
+],
+"R_SET + SDO_5": [
+"In2.Cu: via-track"
 ],
 "R_SET + SDO_6": [
-"B.Cu: U31.10-track"
+"In2.Cu: U31.10-track",
+"In2.Cu: track-track"
 ],
-"R_SET + V6_MON": [
+"R_SET + V12_MON": [
 "B.Cu: track-track"
 ],
 "R_SET + V_SET": [
 "B.Cu: track-track",
 "B.Cu: track-via",
+"B.Cu: via-track",
 "F.Cu: U30.19-U30.20",
 "F.Cu: U30.19-track",
-"F.Cu: U30.20-track",
-"F.Cu: U30.20-via"
+"F.Cu: U30.20-track"
 ],
 "R_SP + R_TEMP": [
 "F.Cu: R806.2-track",
 "F.Cu: R806.2-via"
 ],
-"R_SP + V12_MON": [
-"F.Cu: track-via"
-],
-"R_SP + V_IMON": [
-"F.Cu: C805.1-via"
-],
-"R_SP + V_SET": [
-"F.Cu: track-track",
-"F.Cu: track-via"
+"R_TEMP + SDO_1": [
+"In2.Cu: U31.4-track"
 ],
 "R_TEMP + SDO_2": [
 "In2.Cu: U31.5-track"
 ],
-"R_TEMP + SDO_3": [
-"In2.Cu: U31.6-track"
-],
 "R_TEMP + UART_MP": [
-"F.Cu: via-track",
-"In2.Cu: via-track"
+"F.Cu: via-track"
 ],
 "R_TEMP + UART_PM": [
 "In2.Cu: via-track"
 ],
 "R_TEMP + V6_MON": [
-"B.Cu: track-via"
-],
-"R_TEMP + V9_MON": [
-"B.Cu: via-track"
-],
-"R_TEMP + V_SET": [
-"In2.Cu: track-via"
+"In2.Cu: via-track"
 ],
 "R_TEMP + V_TEMP": [
 "F.Cu: U30.25-U30.26",
 "F.Cu: U30.25-track",
+"F.Cu: U30.25-via",
 "F.Cu: U30.26-track"
 ],
 "R_TEMP + unconnected-(U30-PC5-Pad23)": [
 "F.Cu: U30.23-track",
 "F.Cu: U30.23-via"
 ],
-"SDO_1 + V_SET": [
+"R_VF + SDO_3": [
+"F.Cu: C801.1-via"
+],
+"SDO_2 + V_FLT": [
+"B.Cu: track-track",
+"B.Cu: via-track"
+],
+"SDO_4 + V_IMON": [
 "In2.Cu: track-via"
 ],
-"SDO_6 + V_FLT": [
-"B.Cu: track-via"
+"SDO_4 + V_SET": [
+"In2.Cu: track-via"
+],
+"SDO_5 + V_FLT": [
+"In2.Cu: via-track"
+],
+"SDO_5 + V_IMON": [
+"F.Cu: U31.9-track"
+],
+"SDO_5 + V_SET": [
+"In2.Cu: track-via"
 ],
 "SDO_6 + V_SET": [
 "F.Cu: U31.10-track"
 ],
-"SDO_6 + V_TEMP": [
-"In2.Cu: track-via"
-],
 "UART_MP + V_IMON": [
-"B.Cu: via-track"
-],
-"UART_PM + V_FLT": [
-"B.Cu: via-track"
-],
-"V12_MON + V_IMON": [
-"F.Cu: track-via",
-"In2.Cu: via-track"
-],
-"V12_MON + V_REFS": [
 "F.Cu: via-track"
 ],
-"V12_MON + V_SP": [
-"B.Cu: track-via",
-"B.Cu: via-via",
-"F.Cu: C905.1-via",
-"F.Cu: via-via",
-"In1.Cu: via-via",
-"In2.Cu: via-via"
+"V12_MON + V_IMON": [
+"B.Cu: via-track"
+],
+"V12_MON + V_LOW": [
+"F.Cu: via-track"
+],
+"V6_MON + V_IMON": [
+"F.Cu: via-track"
+],
+"V6_MON + V_REFS": [
+"B.Cu: track-via"
+],
+"V6_MON + V_SP": [
+"F.Cu: U92.3-via"
+],
+"V9_MON + V_ILIM": [
+"B.Cu: track-via"
 ],
 "V9_MON + V_IMON": [
-"B.Cu: track-track"
+"B.Cu: via-track"
 ],
-"V9_MON + V_REFS": [
-"B.Cu: track-via"
-],
-"V9_MON + V_TEMP": [
-"B.Cu: track-via"
+"VBAT + V_FLT": [
+"In2.Cu: track-via"
 ],
 "V_AG + V_AO": [
 "F.Cu: R914.1-via"
 ],
+"V_AG + V_IMON": [
+"F.Cu: R914.2-via"
+],
 "V_AG + V_REFS": [
+"B.Cu: via-track",
+"B.Cu: via-via",
 "F.Cu: Q91.2-via",
-"F.Cu: R914.2-track"
+"F.Cu: R914.2-via",
+"F.Cu: track-via",
+"F.Cu: via-via"
 ],
 "V_AO + V_ILIM": [
 "F.Cu: C906.1-track",
 "F.Cu: C906.1-via"
 ],
 "V_AO + V_IOCP": [
-"F.Cu: C906.1-track",
-"F.Cu: track-via"
+"F.Cu: C906.1-track"
 ],
 "V_AO + V_REFS": [
 "F.Cu: C906.1-track",
-"F.Cu: U92.1-track"
+"F.Cu: U92.1-via"
 ],
 "V_BG + V_IMON": [
 "F.Cu: C911.1-track",
@@ -1762,12 +1720,7 @@
 "F.Cu: via-track"
 ],
 "V_BG + V_MIR": [
-"B.Cu: track-via",
-"B.Cu: via-via",
-"F.Cu: C907.2-via",
-"F.Cu: R909.2-via",
-"F.Cu: U92.5-via",
-"F.Cu: via-track"
+"In2.Cu: track-via"
 ],
 "V_BO + V_FBN": [
 "F.Cu: C909.1-track",
@@ -1777,6 +1730,10 @@
 ],
 "V_CLD + V_FLT": [
 "F.Cu: Q92.3-track"
+],
+"V_CLD + V_TEMP": [
+"F.Cu: R908.2-via",
+"F.Cu: track-via"
 ],
 "V_DVDT + V_ILIM": [
 "F.Cu: U91.7-U91.8",
@@ -1792,72 +1749,62 @@
 "F.Cu: U92.5-track",
 "F.Cu: U92.6-track"
 ],
-"V_ILIM + V_IMON": [
-"B.Cu: via-via",
-"F.Cu: via-via",
-"In1.Cu: via-via",
-"In2.Cu: via-via",
-"In3.Cu: via-via",
-"In4.Cu: via-via"
-],
 "V_ILIM + V_IOCP": [
-"B.Cu: track-via",
-"B.Cu: via-via",
 "F.Cu: R902.1-track",
-"F.Cu: R902.1-via",
 "F.Cu: U91.8-U91.9",
-"F.Cu: U91.8-track"
+"F.Cu: U91.8-track",
+"F.Cu: U91.9-track",
+"F.Cu: U91.9-via",
+"F.Cu: track-track"
+],
+"V_ILIM + V_LAS": [
+"F.Cu: U91.10-via"
 ],
 "V_ILIM + V_REFS": [
 "F.Cu: C906.2-track",
 "F.Cu: C906.2-via"
 ],
 "V_IM + V_IMON": [
-"B.Cu: via-track",
-"B.Cu: via-via",
 "F.Cu: R918.1-track",
-"F.Cu: R918.2-via",
-"F.Cu: track-via",
-"F.Cu: via-track"
-],
-"V_IM + V_LAS": [
-"F.Cu: U93.3-track"
+"F.Cu: R918.2-via"
 ],
 "V_IM + V_MIR": [
-"In2.Cu: track-via"
+"B.Cu: via-via",
+"F.Cu: R918.1-via",
+"F.Cu: track-via",
+"F.Cu: via-via",
+"In1.Cu: via-via",
+"In2.Cu: via-via"
 ],
 "V_IMON + V_REFS": [
-"F.Cu: C906.2-via",
-"F.Cu: R918.2-track",
-"F.Cu: via-track"
-],
-"V_IMON + V_SET": [
-"B.Cu: track-via"
+"B.Cu: via-track",
+"F.Cu: R918.2-via"
 ],
 "V_IMON + V_SP": [
+"F.Cu: C905.1-via",
+"In2.Cu: track-track",
 "In2.Cu: track-via"
 ],
 "V_IMON + V_TEMP": [
-"In2.Cu: via-track"
+"B.Cu: via-via",
+"F.Cu: via-via",
+"In1.Cu: via-via",
+"In2.Cu: via-track",
+"In2.Cu: via-via",
+"In3.Cu: via-via"
 ],
 "V_IOCP + V_LAS": [
 "F.Cu: U91.10-track",
 "F.Cu: U91.9-U91.10",
 "F.Cu: U91.9-track"
 ],
-"V_IOCP + V_REFS": [
-"F.Cu: R910.1-track",
-"F.Cu: R910.1-via"
-],
-"V_LOW + V_REFS": [
-"F.Cu: R910.2-track",
-"F.Cu: track-track"
-],
 "V_LOW + V_VF": [
 "F.Cu: C902.1-track",
-"F.Cu: R901.2-track"
+"F.Cu: R901.2-track",
+"F.Cu: track-track"
 ],
-"V_SET + V_TEMP": [
-"In2.Cu: via-track"
+"V_MIR + V_TEMP": [
+"F.Cu: C907.2-via",
+"F.Cu: R909.2-via"
 ]
 }

@@ -3366,7 +3366,16 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "LT8365EMSE#PBF"
+		(property "MPN" "LT8365JMSE#PBF"
+			(at 88.9 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Alt" "LT8365EMSE#PBF"
 			(at 88.9 68.58 0)
 			(effects
 				(font
