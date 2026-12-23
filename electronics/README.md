@@ -1,0 +1,85 @@
+# Electronics
+
+Two boards, drawn in KiCad 9. Both pass KiCad's rule checks. Neither has been
+built or tested.
+
+- `detector-board/`: 32 × 32 mm, 2 layers. Photodiode and amplifier.
+- `main-board/`: 90 × 60 mm, 4 layers. Microcontroller, two gain channels,
+  laser driver, pump supply, flow and air sensors, USB-C.
+- `analysis/`: amplifier noise and speed (`frontend.py`, needs numpy) and the
+  laser simulations (`laser_driver.cir`, `laser_interlock.cir` and
+  `laser_supply_ripple.cir`, run with `ngspice -b`), each with its output.
+- `openopc.kicad_sym`, `openopc.pretty/`: the photodiode symbol and footprints.
+
+Each board's `output/` folder holds a schematic PDF, assembly drawing, parts
+list, part positions, factory files (`-gerbers.zip`) and a 3D model. The 3D
+models have no bodies for the JST PH and USB-C connectors.
+
+**The laser circuit was checked only from drawings and simulation. No independent
+qualified person has checked it. The laser is class 3B and can injure an eye
+instantly.**
+
+## Before building
+
+- Solder the photodiode by hand on the back of the detector board. Fill its
+  holes with solder, including an unused one: the board seals the air chamber.
+- Leave C2 (detector), R12, R40 and R44 (main) empty. Fit 0 Ω at R40 only if the
+  second cover switch is left out, and at R44 only if the beam trap switch is.
+- Leave jumper JP1 off until the optics are aligned. Without it the laser gets
+  71 mA at most, with it 150 mA.
+- Never plug or unplug the laser while the board has power. It can kill the
+  diode.
+- Solder a 100 nF ceramic capacitor across the pump motor's terminals, twist
+  the pump wires, and keep them away from the detector cable.
+- Use low-current switches for the cover and the beam trap (Omron D2F-01 type). They carry about 3 mA.
+- The laser temperature sensor is a 10 kΩ (at 25 °C) NTC thermistor, 1%,
+  Vishay NTCLE413E2103F520L. Its beta is 3435 K: use that in the firmware.
+- Power it from a 5 V supply rated for 1 A or more. A pump at full load takes
+  the total to about 0.75 A, and a starting or stalled pump to about 1.1 A.
+- The laser is a class 3B part. Test the driver with a resistor in its place
+  first, and check that opening each of the three switches stops the current.
+- With the power off, measure from LASER_ARM to ground. It should be 1 kΩ. If
+  it is 2 kΩ, R18 or R47 is missing or badly soldered. Do not use the board.
+- The MONITOR socket (J12) is for an optional second BPW34 that watches the
+  laser. Cathode to pin 1, anode to pin 2.
+- Label the cables for COVER 2, TRAP and MONITOR: all three plugs are the
+  same. A monitor photodiode wired backwards and plugged into TRAP would act
+  like a closed switch. Unplug the trap switch once, with everything else
+  connected, and check that the laser stays off.
+
+## Revisions
+
+This folder holds detector board r3 and main board r4.
+
+- Detector r3: the output rests at 1.0 V and 1 µA of light current adds 0.5 V,
+  up to 4.5 µA. Calculated noise is 0.23 nA.
+- Main r4: two 2 kΩ resistors (R18, R47) hold the laser off, so one broken
+  resistor cannot leave it on after the cover opens.
+
+## Rules for the firmware
+
+- The laser is off at power-up. A watchdog must reset a hung program.
+- COVER_OK (PA9) is high only when LASER_EN is high, the beam trap is in place
+  and both cover switches are closed. When it goes low, drop LASER_EN. Closing
+  the cover must not restart the laser. It needs a new command.
+- After the cover opens, set LASER_EN low and read COVER_MID (PB9). High means
+  that both cover switches really opened. If it stays low, one of them is
+  stuck: refuse to start until COVER_MID has been seen high. This does not test
+  the beam trap switch.
+- PA9 and PB9 stay inputs, without the internal pull-up or pull-down.
+- Limit the laser to 130 mA until its light has been measured with a power
+  meter, then store a limit for that diode that keeps it below 100 mW.
+- JP1_SENSE (PA2) shows the jumper while current is set. At 25 mA, below the
+  level where the diode lases, it reads 0 V with the jumper on and about 0.2 V
+  with it off. No internal pull-up or pull-down.
+- PWR_MON (PA3) reads the MONITOR photodiode: 2 V per mA, 0 V with no light or
+  nothing plugged in. Use it to watch for changes, not as an absolute power.
+  It tops out near 3.5 mW. A reading stuck at the top (above about 3.0 V) is a
+  fault: the laser may be turned 90 degrees in its holder.
+- Turn the laser off when its thermistor reads too hot. The case limit is
+  75 °C.
+- Before turning the pump on (PUMP_EN), set PUMP_SET to its slowest speed
+  (highest voltage). Then speed up over about a second. If no flow appears
+  within 2 seconds, turn the pump off. Start the pump before the laser.
+- Take the air temperature for the flow from the SDP810, not the BME280, which
+  is warmed by the board.

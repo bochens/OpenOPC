@@ -1,0 +1,24 @@
+partdown 2
+part "Depth gauge (tool)" {
+  material "PETG"
+  color "#6b7078"
+  made by print(walls: 4, infill: 40)
+  // Sets the lens tube with the laser off. Push it in until the bar touches the block, with the bar's top level with the block's top.
+  // The origin is on the beam line, at the block's laser end.
+  sketch bar_plan on yz(-8) { bar = rect(60, 20, corner: 2) }
+  bar = extrude(bar_plan, 8)
+  sketch rod_plan on yz(-1) { rod = circle(d: 17.6) }
+  rod = extrude(rod_plan, 42)
+  // Tongue turns the lens tube with the bar.
+  sketch tongue_plan on yz(40) { tongue = rect(2.1, 2, center: [0, -7.6]) }
+  tongue = extrude(tongue_plan, 2.8)
+  // Recess on the back sets how far the laser stands out of the front of its sleeve: 2.0 mm. The deeper middle clears its lens.
+  sketch recess_plan on yz(-6) { recess = circle(d: 13) }
+  recess = cut(recess_plan, depth: 4)
+  sketch lens_room_plan on yz(0) { room = circle(d: 10.5) }
+  lens_room = cut(lens_room_plan, depth: 9)
+  sketch label_plan on yz(-7.4) { label = text("41.0", height: 5, font: bold, at: [-26, -2.5]) }
+  label_text = cut(label_plan, depth: 2)
+  frame print_bed = place(bar.start, at: [0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,64 @@
+Pull-down 1k, case 1, open switch (0 none, 3 both): 0
+v(arm) = 2.995390e+00
+v(mid) = 2.998383e+00
+v(enn) = 7.352030e-04
+Pull-down 1k, case 1, open switch (0 none, 3 both): 1
+v(arm) = 9.611775e-02
+v(mid) = 9.618183e-02
+v(enn) = 3.300000e+00
+Pull-down 1k, case 1, open switch (0 none, 3 both): 2
+v(arm) = 3.267618e-02
+v(mid) = 3.300000e+00
+v(enn) = 3.300000e+00
+Pull-down 1k, case 1, open switch (0 none, 3 both): 3
+v(arm) = 3.267618e-02
+v(mid) = 3.299837e+00
+v(enn) = 3.300000e+00
+Pull-down 1k, case 2, open switch (0 none, 3 both): 0
+v(arm) = 3.022335e-03
+v(mid) = 3.025354e-03
+v(enn) = 3.300000e+00
+Pull-down 1k, case 2, open switch (0 none, 3 both): 1
+v(arm) = 3.267938e-02
+v(mid) = 3.271206e-02
+v(enn) = 3.300000e+00
+Pull-down 1k, case 2, open switch (0 none, 3 both): 2
+v(arm) = 3.302993e-06
+v(mid) = 3.329969e-03
+v(enn) = 3.300000e+00
+Pull-down 1k, case 2, open switch (0 none, 3 both): 3
+v(arm) = 6.598997e-06
+v(mid) = 3.299340e+00
+v(enn) = 3.300000e+00
+Pull-down 2k, case 1, open switch (0 none, 3 both): 0
+v(arm) = 3.140326e+00
+v(mid) = 3.141894e+00
+v(enn) = 6.802772e-04
+Pull-down 2k, case 1, open switch (0 none, 3 both): 1
+v(arm) = 1.867948e-01
+v(mid) = 1.868571e-01
+v(enn) = 3.300000e+00
+Pull-down 2k, case 1, open switch (0 none, 3 both): 2
+v(arm) = 6.471159e-02
+v(mid) = 3.300000e+00
+v(enn) = 3.300000e+00
+Pull-down 2k, case 1, open switch (0 none, 3 both): 3
+v(arm) = 6.471159e-02
+v(mid) = 3.299838e+00
+v(enn) = 3.300000e+00
+Pull-down 2k, case 2, open switch (0 none, 3 both): 0
+v(arm) = 3.168855e-03
+v(mid) = 3.170437e-03
+v(enn) = 3.300000e+00
+Pull-down 2k, case 2, open switch (0 none, 3 both): 1
+v(arm) = 6.471781e-02
+v(mid) = 6.475016e-02
+v(enn) = 3.300000e+00
+Pull-down 2k, case 2, open switch (0 none, 3 both): 2
+v(arm) = 6.605974e-06
+v(mid) = 3.329969e-03
+v(enn) = 3.300000e+00
+Pull-down 2k, case 2, open switch (0 none, 3 both): 3
+v(arm) = 1.319797e-05
+v(mid) = 3.299340e+00
+v(enn) = 3.300000e+00

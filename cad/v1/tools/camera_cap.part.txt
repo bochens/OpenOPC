@@ -1,0 +1,34 @@
+partdown 2
+part "Camera cap (tool)" {
+  material "PETG"
+  color "#6b7078"
+  // why: print in black, because it closes the light path in place of the mirror.
+  made by print(walls: 5, infill: 100)
+  // rough: for the Arducam B0066-02 with its lens taken off. Its size is not published, so measure head_size and chip_depth, then change them here.
+  // Fit it only with the nozzle and outlet out and the two blank plugs in. The origin is where the air jet crosses the light.
+  param face_y: length = 8 in 5.7..11.7 "Chamber face to beam line"
+  param chip_x: length = 0.95 in -1..2 "Chip surface along the beam. The filter glass moves the focus this far"
+  param chip_depth: length = 2.5 in 0.5..4 "Camera's front rim to its chip, lens removed"
+  param head_size: length = 8.6 in 6..9.5 "Camera head, across"
+  let ledge = chip_x - chip_depth
+  sketch plate_plan on xz(-face_y) { outline = rect(40, 40, corner: 5) }
+  plate = extrude(plate_plan, 4, down: true)
+  // Arm reaches through the mirror opening and holds the filter and the camera on the beam, facing the laser.
+  sketch arm_plan on xy(-7) { arm = polygon([[ledge - 4.2, -7], [ledge + 7.5, -7], [ledge + 7.5, face_y + 1], [ledge - 4.2, face_y + 1]]) }
+  arm = extrude(arm_plan, 14)
+  // Round seat for a 12.5 mm black glass filter, up to 3.35 thick. Glue it with black silicone all round, so no light gets past it.
+  sketch filter_plan on yz(ledge - 0.8) { filter_seat = circle(d: 12.8) }
+  filter_seat = cut(filter_plan, depth: 10)
+  // Window between them is smaller than the filter.
+  sketch window_plan on yz(ledge + 1) { window = rect(7.4, 7.4) }
+  window = cut(window_plan, depth: 5)
+  // The camera goes in from behind until its rim touches the ledge. Close the back with black putty.
+  sketch pocket_plan on yz(ledge + 10) { pocket = rect(head_size + 0.2, head_size + 0.2) }
+  pocket = cut(pocket_plan, depth: 10)
+  // The flex cable leaves here. Close the slot with black putty.
+  sketch cable_plan on xy(4.5) { cable = rect(1.2, face_y + 8, center: [ledge + 5, face_y / 2 + 4]) }
+  cable = cut(cable_plan, depth: 9)
+  holes = hole(plate.end, at: grid(center: [0, 0], count: [2, 2], step: [31, 31]), d: 3.4)
+  frame print_bed = place(plate.end, at: [0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

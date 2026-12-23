@@ -1,0 +1,10 @@
+JP1 on, 150 mA range
+i_steady            =  1.475209e-01 from=  1.900000e-01 to=  2.000000e-01
+i_max_first         =  1.276737e-01 at=  5.989750e-02
+i_while_open        =  -2.772028e-07 at=  6.989750e-02
+i_max_reclose       =  1.479367e-01 at=  2.000000e-01
+JP1 off, 71 mA range (R26 + R43 = 1552 ohm)
+i_steady            =  6.957823e-02 from=  1.900000e-01 to=  2.000000e-01
+i_max_first         =  6.021722e-02 at=  5.989750e-02
+i_while_open        =  -2.772462e-07 at=  6.989750e-02
+i_max_reclose       =  6.977434e-02 at=  2.000000e-01

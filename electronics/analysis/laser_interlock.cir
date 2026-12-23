@@ -1,0 +1,62 @@
+* OpenOPC laser interlock: can a microcontroller pin defeat a cover switch?
+* Run: ngspice -b laser_interlock.cir
+* Models the enable line only. LASER_EN (PA8), COVER_OK (PA9) and COVER_MID
+* (PB9) are all driven to 3.3 V, the worst case. The load switch U6 (TPS22917)
+* is off for certain below 0.35 V and on for certain above 1.0 V.
+* The beam trap switch and cover switch 1 sit in the same part of the line, so
+* opening either one gives the same result here ("switch 1").
+* Case 1: all three pins driven to 3.3 V, the worst fault.
+* Case 2: LASER_EN low and the two sense pins left as inputs. This is how the
+* firmware checks that both cover switches really opened.
+.param ven=3.3 rpin=1 rsw1=1 rsw2=1 rpair=1k
+Ven en 0 {ven}
+Vok okp 0 3.3
+Vmid mdp 0 3.3
+Rpo okp ok {rpin}
+Rpm mdp md {rpin}
+R17 en a 100
+Rsw1 a mid {rsw1}
+Rsw2 mid arm {rsw2}
+R41 md mid 100k
+R42 io mid 100k
+R19 ok arm 100k
+* R18 and R47, 2k each. rpair = 2k shows what happens when one of them breaks.
+R18 arm 0 {rpair}
+* clamp transistor Q1 (BSS138): the current setting is held at zero while enn is high
+Vio io 0 3.3
+R24 io enn 10k
+M1 enn arm 0 0 NFET
+.model NFET NMOS(LEVEL=1 VTO=1.2 KP=0.25)
+.control
+foreach p 1k 2k
+alterparam rpair=$p
+foreach c 1 2
+  if $c = 1
+    alterparam ven=3.3
+    alterparam rpin=1
+  else
+    alterparam ven=0
+    alterparam rpin=1e9
+  end
+  foreach s 0 1 2 3
+    alterparam rsw1=1
+    alterparam rsw2=1
+    if $s = 1
+      alterparam rsw1=1e9
+    end
+    if $s = 2
+      alterparam rsw2=1e9
+    end
+    if $s = 3
+      alterparam rsw1=1e9
+      alterparam rsw2=1e9
+    end
+    reset
+    op
+    echo "Pull-down $p, case $c, open switch (0 none, 3 both): $s"
+    print v(arm) v(mid) v(enn)
+  end
+end
+end
+.endc
+.end

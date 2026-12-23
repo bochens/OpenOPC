@@ -1,0 +1,17 @@
+partdown 2
+part "Socket head screw" {
+  material "304 stainless"
+  color "#aeb4ba"
+  bought
+  param d: length = 3 in 2..4 "Thread"
+  param length: length = 8 in 4..20 "Length"
+  designation "ISO 4762 M{d} x {length}"
+  // The origin is under the head, the shank points down.
+  sketch head_plan on xy { head = circle(d: 1.83 * d) }
+  head = extrude(head_plan, d)
+  sketch shank_plan on xy(0.5) { shank = circle(d: d * 0.98) }
+  shank = extrude(shank_plan, length + 0.5, down: true)
+  sketch key_plan on head.end { key = ngon(6, across: 0.83 * d) }
+  key = cut(key_plan, depth: d * 0.5)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

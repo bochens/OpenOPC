@@ -1,0 +1,16 @@
+partdown 2
+part "Laser light (not a part)" {
+  mass 0.001 g
+  color "#ff4a3d"
+  // Shows the light path only: round from the laser, thinned to a sheet by the lens. Do not make this.
+  param lens_dist: length = 49.2 in 30..120 "Lens to jet"
+  sketch at_laser on yz(-lens_dist - 14) { s = rect(2.1, 1.1) }
+  sketch at_lens on yz(-lens_dist) { s = rect(2.1, 1.1) }
+  sketch at_jet on yz { s = rect(2.1, 0.1) }
+  sketch at_trap on yz(32) { s = rect(2.1, 0.7) }
+  sketch start_box on yz(-lens_dist - 14) { s = rect(2.1, 1.1) }
+  first = extrude(start_box, 14)
+  second = loft([at_lens, at_jet])
+  third = loft([at_jet, at_trap])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

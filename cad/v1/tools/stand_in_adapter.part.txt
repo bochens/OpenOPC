@@ -1,0 +1,19 @@
+partdown 2
+part "Stand-in laser adapter (tool)" {
+  material "PETG"
+  color "#5b6c80"
+  made by print(walls: 5, infill: 60)
+  // Holds a 7 x 21 mm class 2 laser in the 12 mm sleeve, so the optics can be tried before the real laser goes in.
+  // The origin is the front face, like the real laser holder. The small laser goes in from the back until it stops.
+  sketch body_plan on yz(-30) { body = circle(d: 12) }
+  body = extrude(body_plan, 30)
+  sketch bore_plan on yz(-1.5) { bore = circle(d: 7.15) }
+  bore = cut(bore_plan, depth: 29)
+  sketch front_plan on yz(1) { front = circle(d: 5) }
+  front = cut(front_plan, depth: 5)
+  // Slit lets the clamp screws close it on the laser. It starts 3 behind the front, so the ring stays whole.
+  sketch slit_plan on xz(-10) { slit = rect(30, 1, center: [-18, 0]) }
+  slit = cut(slit_plan, depth: 10)
+  frame print_bed = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

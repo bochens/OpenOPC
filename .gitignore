@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.FCBak
+*-backups/
+fp-info-cache
+*.kicad_prl
+# Vendor files: link to them, do not redistribute
+datasheet/
+cad/assets/

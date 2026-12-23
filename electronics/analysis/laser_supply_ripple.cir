@@ -1,0 +1,45 @@
+* OpenOPC: how much 5 V supply ripple reaches the laser current (generic parts)
+* Run: ngspice -b laser_supply_ripple.cir
+* Output is amps of laser ripple per volt of supply ripple, with R45, C42 and C43
+* (22 uF each, taken as 10 uF at 5 V).
+.model PFET PMOS(LEVEL=1 VTO=-0.9 KP=12 LAMBDA=0.02)
+.model NFET NMOS(LEVEL=1 VTO=1.2 KP=0.25)
+.model LD D(IS=1e-17 N=2.35 RS=1.6 CJO=50p)
+.subckt OP p n o
+E1 a 0 p n 2e5
+R1 a x 1k
+C1 x 0 3.18u
+E2 x2 0 x 0 1
+Ro x2 o 100
+Co o 0 5p
+.ends
+Vs vin 0 DC 5 AC 1
+Rf vin v5 1
+Cf v5 0 20u
+Vset set 0 1.1
+XA set sa ga OP
+Rga ga gan 100
+M1 ref gan sa 0 NFET
+Cna ga sa 100p
+Rb sa 0 732
+Ra v5 ref 100
+Ca v5 ref 100n
+XB ref nb gb OP
+Rgb gb gp 100
+Rpu gp v5 10k
+Cb gb nb 1n
+Rfb src nb 1k
+Rs v5 src 1
+M2 ld gp src src PFET
+Cgs gp src 630p
+Cgd gp ld 80p
+Vm ld ldx 0
+D1 ldx 0 LD
+C2 ldx 0 100n
+.nodeset v(ga)=2.5 v(gb)=3.5 v(sa)=1.1 v(ld)=2.5
+.ac dec 1 10 1meg
+.control
+ac dec 1 10 1meg
+print mag(i(vm))
+.endc
+.end

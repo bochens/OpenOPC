@@ -1,0 +1,11 @@
+partdown 2
+part "Flow tube, 600 x 1.6 mm bore" {
+  material "PTFE" (density: 0.0022 g/mm3)
+  color "#e6eef5"
+  bought
+  // Air loses pressure along this narrow tube in step with its flow. Five turns make 60 cm.
+  param turns: length = 5 in 3..8 "Turns"
+  coil = tube(along: helix(d: 38.2, pitch: 3.4, turns: turns), d: 3.2)
+  bore = cut(along: helix(d: 38.2, pitch: 3.4, turns: turns), d: 1.6)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

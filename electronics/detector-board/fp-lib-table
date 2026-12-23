@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "openopc")(type "KiCad")(uri "${KIPRJMOD}/../openopc.pretty")(options "")(descr "OpenOPC parts"))
+)

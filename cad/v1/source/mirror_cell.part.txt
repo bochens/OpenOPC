@@ -1,0 +1,25 @@
+partdown 2
+part "Mirror cell" {
+  material "PETG"
+  color "#5b6c80"
+  // why: print in black. Orange or pale plastic lets red laser light through.
+  made by print(walls: 5, infill: 40)
+  or made by machine, material "6061-T6"
+  // The origin is the mirror's vertex. The seat face is 6.3 in front of it.
+  sketch plate_plan on xz(6.3) { outline = rect(40, 40, corner: 5) }
+  plate = extrude(plate_plan, 4, down: true)
+  sketch cup_plan on xz(6.3) { cup = circle(d: 33) }
+  cup = extrude(cup_plan, 13.8, down: true)
+  // Pocket centres the mirror. The mirror's back rests on the inner edge of the shoulder, which sets the distance from the jet.
+  sketch pocket_plan on xz(6.3) { pocket = circle(d: 25.4) }
+  pocket = cut(pocket_plan, depth: 6.33)
+  // Room for the bulge on the back of the mirror.
+  sketch relief_plan on xz(6.3) { relief = circle(d: 21) }
+  relief = cut(relief_plan, depth: 11)
+  // Holes are 1 mm oversize so the cell can slide and centre the light.
+  holes = hole(plate.end, at: grid(center: [0, 0], count: [2, 2], step: [31, 31]), d: 4)
+  soft = chamfer(edges(cup.end, cup.sides), 1.5)
+  frame heads = axis(holes, at: plate.end)
+  frame print_bed = place(plate.start, at: [0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

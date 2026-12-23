@@ -1,0 +1,41 @@
+1. Share of mirror light on the photodiode, 0.8 mm jet, before nozzle shadow
+   CAD layout, FDS100   cone 52.8 deg    88%  0.5 um PSL: 0.0480 um2
+   CAD layout, BPW34    cone 52.8 deg    60%  0.5 um PSL: 0.0329 um2
+   proposed, FDS100     cone 46.1 deg   100%  0.5 um PSL: 0.0340 um2
+   proposed, BPW34      cone 46.1 deg   100%  0.5 um PSL: 0.0340 um2
+
+2. Photocurrent at 1.59e-06 W/um2
+    0.20 um      0.53 nA
+    0.25 um      1.70 nA
+    0.30 um      3.70 nA
+    0.35 um      6.55 nA
+    0.40 um      9.75 nA
+    0.50 um     11.88 nA
+    0.70 um     21.04 nA
+    1.00 um     50.74 nA
+    2.00 um    111.13 nA
+    3.00 um    248.32 nA
+    5.00 um    500.28 nA
+   10.00 um   1962.24 nA
+
+3. Noise (nA rms: Johnson, amplifier, shot, laser, total) and 5-sigma size
+   100k/1pF (schematic)  stray 1e-06 of 50 mW: [0.641 6.683 0.119 0.015 6.715] PSL 1.59: 0.83 um, 1.45: 0.95 um
+   100k/1pF (schematic)  stray 1e-05 of 50 mW: [0.641 6.683 0.367 0.148 6.726] PSL 1.59: 0.83 um, 1.45: 0.95 um
+   100k/1pF (schematic)  stray 1e-04 of 50 mW: [0.641 6.683 1.156 1.484 6.973] PSL 1.59: 0.84 um, 1.45: 0.96 um
+   1M/1pF                stray 1e-06 of 50 mW: [0.064 0.473 0.038 0.005 0.479] PSL 1.59: 0.27 um, 1.45: 0.31 um
+   1M/1pF                stray 1e-05 of 50 mW: [0.064 0.473 0.116 0.047 0.493] PSL 1.59: 0.28 um, 1.45: 0.31 um
+   1M/1pF                stray 1e-04 of 50 mW: [0.064 0.473 0.366 0.469 0.763] PSL 1.59: 0.31 um, 1.45: 0.35 um
+   no mirror, BPW34 5 mm from the jet: PSL 0.66 um
+
+4. Flow and overlap, 0.8 mm jet, 40 um thick sheet
+   1 cm3/s: 2.0 m/s, transit 20.1 us, 5% overlap at 2551 /cm3 ideal, 638 with 4x dead time
+   3 cm3/s: 6.0 m/s, transit 6.7 us, 5% overlap at 2551 /cm3 ideal, 638 with 4x dead time
+   5 cm3/s: 9.9 m/s, transit 4.0 us, 5% overlap at 2551 /cm3 ideal, 638 with 4x dead time
+
+5. Size read on a PSL scale for a particle of index 1.45
+   raw signal first falls with size at 1.00 um
+   0.3 um reads as 0.27 um
+   0.5 um reads as 0.38 um
+   1.0 um reads as 0.86 um
+   2.0 um reads as 2.01 um
+   5.0 um reads as 4.37 um

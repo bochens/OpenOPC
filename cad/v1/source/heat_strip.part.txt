@@ -1,0 +1,14 @@
+partdown 2
+part "Laser cooling strip" {
+  material "Aluminium" (density: 0.0027 g/mm3)
+  color "#c4c8cc"
+  made by saw
+  // One piece of 1 mm sheet, bent once. The tongue lies along the bottom of the laser holder and carries its heat to the upright plate.
+  // The origin is the laser's front face, like the sleeve. It is at the laser's voltage, so it must touch no other metal.
+  // Round off the edges and cover them, and the wire hole, with tape or heat-shrink. Glue it in only after the lens is locked.
+  sketch tongue_plan on xy(-7.05) { tongue = polygon([[-42, -3.5], [-8, -3.5], [-8, 3.5], [-42, 3.5]]) }
+  tongue = extrude(tongue_plan, 1)
+  sketch plate_plan on yz(-43) { plate = rect(30, 46, center: [0, 15.95], corner: 2) - circle(d: 9) }
+  plate = extrude(plate_plan, 1)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

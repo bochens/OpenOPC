@@ -1,0 +1,23 @@
+partdown 2
+part "Alignment plug (tool)" {
+  material "PETG"
+  color "#6b7078"
+  // Replaces the inlet nozzle. A 0.8 mm nylon fishing line through its middle stands in for the air jet, so the mirror can be centred
+  // with the class 2 practice laser. Never use it with the real laser. Let the line reach 23 mm below the flange.
+  made by print(walls: 5, infill: 100)
+  // The origin is on the chamber's face, the plug points down.
+  sketch flange_plan on xy {
+    ears = stroke([[-14.5, -5], [0, 0], [14.5, -5]], width: 9)
+    tip_a = circle(d: 9, center: [-14.5, -5])
+    tip_b = circle(d: 9, center: [14.5, -5])
+    middle = circle(d: 15.6)
+  }
+  flange = extrude(flange_plan, 3.5)
+  sketch plug_plan on xy(0.5) { plug = circle(d: 9.9) }
+  plug = extrude(plug_plan, 7, down: true)
+  sketch line_plan on xy(5) { line = circle(d: 0.95) }
+  line_hole = cut(line_plan, depth: 13)
+  screw_holes = hole(flange.end.near([14.5, -5, 3.5]), at: [[-14.5, -5], [14.5, -5]], d: 3.4)
+  frame print_bed = place(flange.end, at: [0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

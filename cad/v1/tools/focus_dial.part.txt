@@ -1,0 +1,16 @@
+partdown 2
+part "Focus dial (tool)" {
+  material "Black resin" (density: 0.00118 g/mm3)
+  color "#5b6c80"
+  made by print(process: "SLA")
+  // Pushed onto the M9 lens at the front of the laser holder, to turn it by known steps with the laser off. One mark is 8 degrees.
+  // rough: needs at least 2 mm of lens standing out of the holder. The origin is the holder's front face.
+  sketch disc_plan on yz(0.3) { disc = circle(d: 17) - circle(d: 9.1) }
+  disc = extrude(disc_plan, 3)
+  sketch marks_plan on yz(3.3) { marks = repeat(circle(d: 0.6), at: ring(center: [0, 0], d: 15.4, count: 45)) }
+  marks = cut(marks_plan, depth: 0.6)
+  sketch zero_plan on yz(3.3) { zero = rect(0.7, 3, center: [0, 6.9]) }
+  zero = cut(zero_plan, depth: 0.6)
+  frame print_bed = place(disc.start, at: [0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
