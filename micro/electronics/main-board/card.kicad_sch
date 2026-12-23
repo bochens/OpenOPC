@@ -7,7 +7,7 @@
 	(title_block 
 		(title "Memory card and air sensor") 
 		(date "2026-12-23") 
-		(rev "1") 
+		(rev "2") 
 		(company "OpenOPC")
 	) 
 	(lib_symbols 
@@ -1541,8 +1541,8 @@
 		(in_bom yes) 
 		(on_board yes) 
 		(dnp no) 
-		(uuid "31ea2e89-688c-51d9-b0c6-c2b0d5c78853") 
-		(property "Reference" "#PWR268" 
+		(uuid "f7aca52e-c869-5aa1-9ae6-1a43cc91eaee") 
+		(property "Reference" "#PWR273" 
 			(at 48.26 63.5 90) 
 			(effects 
 				(font 
@@ -1588,12 +1588,12 @@
 			)
 		) 
 		(pin "1" 
-			(uuid "5c453cee-4eef-588a-9f5f-7cc4c9457ff5")
+			(uuid "6e299f9b-5263-504b-a5bc-70605a233b8f")
 		) 
 		(instances 
 			(project "micro-main" 
 				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c/f49fe477-7f82-5c4c-9e2b-c961be5dcc1b" 
-					(reference "#PWR268") 
+					(reference "#PWR273") 
 					(unit 1)
 				)
 			)
@@ -1676,8 +1676,8 @@
 		(in_bom yes) 
 		(on_board yes) 
 		(dnp no) 
-		(uuid "1dd6f452-beaf-5283-b2a4-7dbbfdf30aab") 
-		(property "Reference" "#PWR269" 
+		(uuid "94675ae6-198b-5db2-85b4-a5b29369a9ec") 
+		(property "Reference" "#PWR274" 
 			(at 53.34 82.55 0) 
 			(effects 
 				(font 
@@ -1722,12 +1722,12 @@
 			)
 		) 
 		(pin "1" 
-			(uuid "b6f744dd-747f-5b04-af1f-b7db7dc40d3c")
+			(uuid "641d3e9d-8edf-5900-8395-309f01a32847")
 		) 
 		(instances 
 			(project "micro-main" 
 				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c/f49fe477-7f82-5c4c-9e2b-c961be5dcc1b" 
-					(reference "#PWR269") 
+					(reference "#PWR274") 
 					(unit 1)
 				)
 			)
@@ -1741,8 +1741,8 @@
 		(in_bom yes) 
 		(on_board yes) 
 		(dnp no) 
-		(uuid "64479b24-7abe-5fb0-a068-0fa65ead9c6b") 
-		(property "Reference" "#PWR270" 
+		(uuid "ad2316c7-67d2-5aea-abf5-fa5eff224a41") 
+		(property "Reference" "#PWR275" 
 			(at 86.36 68.58 90) 
 			(effects 
 				(font 
@@ -1788,12 +1788,12 @@
 			)
 		) 
 		(pin "1" 
-			(uuid "d2ca1e78-c637-5d96-ac9f-f70404cc09c3")
+			(uuid "62c6aa06-54c7-5037-8d25-18b50be3b4b8")
 		) 
 		(instances 
 			(project "micro-main" 
 				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c/f49fe477-7f82-5c4c-9e2b-c961be5dcc1b" 
-					(reference "#PWR270") 
+					(reference "#PWR275") 
 					(unit 1)
 				)
 			)
@@ -1807,8 +1807,8 @@
 		(in_bom yes) 
 		(on_board yes) 
 		(dnp no) 
-		(uuid "9b5d63d2-894b-5325-8abd-6e4e7d5ff92e") 
-		(property "Reference" "#PWR271" 
+		(uuid "b6946a3b-ea1d-5650-a23c-23872cd5d2e7") 
+		(property "Reference" "#PWR276" 
 			(at 137.16 78.74 90) 
 			(effects 
 				(font 
@@ -1854,12 +1854,12 @@
 			)
 		) 
 		(pin "1" 
-			(uuid "90dd6d32-6442-5586-8477-01e35a6ac142")
+			(uuid "14d9d3cd-6fab-5df0-ad38-dabb4198b8b4")
 		) 
 		(instances 
 			(project "micro-main" 
 				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c/f49fe477-7f82-5c4c-9e2b-c961be5dcc1b" 
-					(reference "#PWR271") 
+					(reference "#PWR276") 
 					(unit 1)
 				)
 			)
@@ -1942,8 +1942,8 @@
 		(in_bom yes) 
 		(on_board yes) 
 		(dnp no) 
-		(uuid "e6e0841a-b704-5c72-a83f-6257945caf15") 
-		(property "Reference" "#PWR272" 
+		(uuid "3f3b013d-f4e4-55ba-ae5a-545dbf04cc08") 
+		(property "Reference" "#PWR277" 
 			(at 38.1 96.52 0) 
 			(effects 
 				(font 
@@ -1988,12 +1988,12 @@
 			)
 		) 
 		(pin "1" 
-			(uuid "e19406fb-e477-5247-bba9-89dd32571511")
+			(uuid "d1ec86ca-dc8d-5aa2-a5e2-cc6f4dd88b83")
 		) 
 		(instances 
 			(project "micro-main" 
 				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c/f49fe477-7f82-5c4c-9e2b-c961be5dcc1b" 
-					(reference "#PWR272") 
+					(reference "#PWR277") 
 					(unit 1)
 				)
 			)
@@ -2076,8 +2076,8 @@
 		(in_bom yes) 
 		(on_board yes) 
 		(dnp no) 
-		(uuid "f7aca52e-c869-5aa1-9ae6-1a43cc91eaee") 
-		(property "Reference" "#PWR273" 
+		(uuid "5038227e-aaa9-56f5-8748-55513ad436c0") 
+		(property "Reference" "#PWR278" 
 			(at 53.34 96.52 0) 
 			(effects 
 				(font 
@@ -2122,12 +2122,12 @@
 			)
 		) 
 		(pin "1" 
-			(uuid "6e299f9b-5263-504b-a5bc-70605a233b8f")
+			(uuid "e3e132d3-36fa-57c4-9758-d363d2cd0b7e")
 		) 
 		(instances 
 			(project "micro-main" 
 				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c/f49fe477-7f82-5c4c-9e2b-c961be5dcc1b" 
-					(reference "#PWR273") 
+					(reference "#PWR278") 
 					(unit 1)
 				)
 			)
@@ -2225,8 +2225,8 @@
 		(in_bom yes) 
 		(on_board yes) 
 		(dnp no) 
-		(uuid "94675ae6-198b-5db2-85b4-a5b29369a9ec") 
-		(property "Reference" "#PWR274" 
+		(uuid "8e57857a-ac5b-50c0-8e3f-1913f739ac13") 
+		(property "Reference" "#PWR279" 
 			(at 220.98 55.88 0) 
 			(effects 
 				(font 
@@ -2271,12 +2271,12 @@
 			)
 		) 
 		(pin "1" 
-			(uuid "641d3e9d-8edf-5900-8395-309f01a32847")
+			(uuid "c8595f75-b377-55d8-acbb-ebdc00f175b5")
 		) 
 		(instances 
 			(project "micro-main" 
 				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c/f49fe477-7f82-5c4c-9e2b-c961be5dcc1b" 
-					(reference "#PWR274") 
+					(reference "#PWR279") 
 					(unit 1)
 				)
 			)
@@ -2290,8 +2290,8 @@
 		(in_bom yes) 
 		(on_board yes) 
 		(dnp no) 
-		(uuid "ad2316c7-67d2-5aea-abf5-fa5eff224a41") 
-		(property "Reference" "#PWR275" 
+		(uuid "abe2a9ed-6ae7-503c-890d-a70cc6c7c5d5") 
+		(property "Reference" "#PWR280" 
 			(at 220.98 76.2 0) 
 			(effects 
 				(font 
@@ -2336,12 +2336,12 @@
 			)
 		) 
 		(pin "1" 
-			(uuid "62c6aa06-54c7-5037-8d25-18b50be3b4b8")
+			(uuid "ca680cec-573a-5b82-8443-e90b15191ae6")
 		) 
 		(instances 
 			(project "micro-main" 
 				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c/f49fe477-7f82-5c4c-9e2b-c961be5dcc1b" 
-					(reference "#PWR275") 
+					(reference "#PWR280") 
 					(unit 1)
 				)
 			)
@@ -2424,8 +2424,8 @@
 		(in_bom yes) 
 		(on_board yes) 
 		(dnp no) 
-		(uuid "b6946a3b-ea1d-5650-a23c-23872cd5d2e7") 
-		(property "Reference" "#PWR276" 
+		(uuid "79fc55e3-8442-5b47-a384-967450da22a3") 
+		(property "Reference" "#PWR281" 
 			(at 243.84 60.96 0) 
 			(effects 
 				(font 
@@ -2470,12 +2470,12 @@
 			)
 		) 
 		(pin "1" 
-			(uuid "14d9d3cd-6fab-5df0-ad38-dabb4198b8b4")
+			(uuid "0d8f2bc8-c421-5a01-8ffb-dc813927b234")
 		) 
 		(instances 
 			(project "micro-main" 
 				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c/f49fe477-7f82-5c4c-9e2b-c961be5dcc1b" 
-					(reference "#PWR276") 
+					(reference "#PWR281") 
 					(unit 1)
 				)
 			)
@@ -2489,8 +2489,8 @@
 		(in_bom yes) 
 		(on_board yes) 
 		(dnp no) 
-		(uuid "3f3b013d-f4e4-55ba-ae5a-545dbf04cc08") 
-		(property "Reference" "#PWR277" 
+		(uuid "1596cdea-92d4-5adf-a104-7bc2cb7b7e4e") 
+		(property "Reference" "#PWR282" 
 			(at 243.84 71.12 0) 
 			(effects 
 				(font 
@@ -2535,12 +2535,12 @@
 			)
 		) 
 		(pin "1" 
-			(uuid "d1ec86ca-dc8d-5aa2-a5e2-cc6f4dd88b83")
+			(uuid "32eeb303-760b-5213-96d7-05804a3bdd39")
 		) 
 		(instances 
 			(project "micro-main" 
 				(path "/a834506b-b6d3-5595-8f56-f4610be52e3c/f49fe477-7f82-5c4c-9e2b-c961be5dcc1b" 
-					(reference "#PWR277") 
+					(reference "#PWR282") 
 					(unit 1)
 				)
 			)
