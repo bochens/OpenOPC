@@ -3,13 +3,13 @@ part "Main board" {
   material "FR4" (density: 0.00185 g/mm3)
   color "#2f6b4f"
   bought
-  // Main board revision 5, without its parts. They sit on it as separate pieces, placed by the routed board's own file.
+  // Main board revision 7, without its parts. They sit on it as separate pieces, placed by the routed board's own file.
   // The origin is the centre of the parts face, which looks along +Y.
   sketch board_plan on xz { outline = rect(82, 48, corner: 2) }
   board = extrude(board_plan, 1.6)
   screw_holes = hole(board.start, at: grid(center: [0, 0], count: [2, 2], step: [74, 40]), d: 3.2)
   sketch pin_holes_plan on xz(1.6) {
-    pins = repeat(circle(d: 1), at: row(from: [7.35, -21.4], to: [20.05, -21.4], count: 6)) + repeat(circle(d: 1), at: grid(center: [-6.2, -20], count: [6, 2], step: [2.54, 2.54])) + repeat(circle(d: 1), at: row(from: [-30.5, -15.27], to: [-30.5, -12.73], count: 2))
+    pins = repeat(circle(d: 1), at: row(from: [7.35, -21.4], to: [20.05, -21.4], count: 6)) + repeat(circle(d: 1), at: grid(center: [-6.2, -20], count: [6, 2], step: [2.54, 2.54])) + repeat(circle(d: 1), at: row(from: [15.5, -10.44], to: [15.5, -7.9], count: 2))
   }
   pin_holes = cut(pin_holes_plan, depth: 2)
   frame heads = axis(screw_holes, at: board.start)

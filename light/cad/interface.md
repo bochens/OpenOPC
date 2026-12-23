@@ -46,13 +46,15 @@ light when the mirror is a few tenths of a millimetre off.
 
 | Item | Value |
 | --- | --- |
-| Outline | 82 x 48 x 1.6, corners rounded 2. This is main board r6 (same outline as r5) |
+| Outline | 82 x 48 x 1.6, corners rounded 2. This is main board r7 (same outline and screws as r6) |
 | Plane | vertical, beside the laser, parts facing +Y (inward) |
 | Parts face | Y = -25.4. Centre X = -70, Z = -5. So X = -111 to -29, Z = -29 to 19 |
 | Mounting holes | 4 x M3 (3.2 dia) on 74 x 40, at X = -107 and -33, Z = -25 and 15 |
 | Part height | 9 at most. Within 10 of the X = -111 edge 6 at most above Z = -8, because the laser's cooling strip is near |
 | Back side | 4 clear in a 62 wide window centred on X = -70, from Z = -25 up. Only 1.8 clear outside it, where the frame runs |
-| USB-C | on the X = -111 short edge, centred at Z = -5, mouth level with the board edge or up to 1 past it |
+| USB-C | on the X = -111 short edge, centred at Z = -0.5, mouth level with the board edge or up to 1 past it |
+| Memory card | push-push micro-SD socket (Molex 503398-1892) on the same edge, card centred at Z = -15.1, 0.1 to 1.2 above the parts face. Pushed in, the card's edge is at X = -112.3, let out it is at -115.7 |
+| Clock battery | CR1220 in a Keystone 3000 holder, centred at X = -44.5, Z = -12 |
 | Other cables | from the top long edge (Z = 19, 23 clear to the cover) or upright on the parts face. The bottom edge has only 9 clear |
 
 Seen from the parts side (looking toward -Y), +X is on the left. So the USB edge is the right short edge when Z is up.
@@ -83,7 +85,7 @@ The cover and every part near the light path must be black, opaque plastic. Oran
 
 Inside: X = -112 to 58.5, Y = -32 to 50, Z = -38 to 42. Walls 3. Outside 176.5 x 88 x 86, plus feet and the inlet on top.
 
-## Main board connectors, r6 (same places as r5)
+## Main board connectors, r7 (same places as r6, except USB-C)
 
 Centres in instrument X, Z.
 
@@ -97,6 +99,7 @@ Centres in instrument X, Z.
 | J11 TRAP | -34.0 | 3.7 | JST PH, toward +Y |
 | J10 COVER REAR | -90.5 | 4.8 | JST GH, 2-pin, toward +Y |
 | J12 MONITOR | -33.2 | -6.0 | JST GH, 3-pin, toward +Y. BPW34 cathode to pin 1, anode to pin 3 |
-| J1 USB-C | -111 edge | -5 | out through the left wall |
+| J1 USB-C | -111 edge | -0.5 | out through the left wall, opening 8.6 x 13.2 |
+| J13 MEMORY CARD | -111 edge | -15.1 | out through the left wall, slot 1.8 x 11.8 |
 
 The headers and the Qwiic plug along the bottom edge are for the bench only. Leave them empty when the box is closed.

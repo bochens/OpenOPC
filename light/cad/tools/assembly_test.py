@@ -75,7 +75,9 @@ class Model:
         # The boards' parts come from other files and have no useful names, so name them by place.
         for p in self.parts:
             middle = p["box"].mean(0)
-            if p["name"].startswith("Open CASCADE") or p["name"].startswith("solid"):
+            if p["name"].startswith("solid"):
+                p["name"] = "Ground wire"          # drawn in two pieces, which lose their name in the STEP file
+            elif p["name"].startswith("Open CASCADE"):
                 p["name"] = "Part on the main board" if middle[0] < -27 else "Part on the detector board"
 
     def find(self, name, where=lambda c: True):
@@ -162,6 +164,7 @@ def steps(m):
         yield "Hose fitting with its steel tube", m.find("Hose fitting") + m.find("Hose tube, 1/4 inch steel"), [[0, 0, 60]], "both"
         yield "Hose fitting screws", screws(lambda c: abs(abs(c[0]) - 11.8) < 1 and c[2] > 42), [[0, 0, 40]], "both"
     yield "Cover screws", screws(lambda c: abs(c[2] + 34.5) < 1 and (c[0] < -105 or c[0] > 55)), "cover", "both"
+    yield "Memory card, through its slot", m.find("Micro-SD card"), [[-25, 0, 0]], "both"
 
 
 def free_length(screw, fixed, most=60):

@@ -30,7 +30,7 @@ The nozzle tips are part of the printed nozzle and outlet, so changing that gap 
 
 ## Sizes that are still guesses
 
-The circuit boards are the real, routed ones. Their JST PH sockets, their USB-C socket and the flow sensor are drawn from the makers'
+The circuit boards are the real, routed ones. Their JST PH sockets, their USB-C and memory card sockets and the flow sensor are drawn from the makers'
 drawings, which had no 3D shape we could include. The pump, filters, laser holder, lens, trap glass and cover switches are drawn from sizes in the sellers' listings or datasheets, not from
 parts in hand. These sizes were not listed anywhere we could read, so measure them before printing the parts that hold them:
 
@@ -147,8 +147,8 @@ Do steps 1 to 6 with no laser connected.
    Fit the detector board, nozzle and outlet with their O-rings. The outlet's barb points to the laser end. Slide the 17.4 mm steel tube into the nozzle until 4.9 mm shows above it (use a caliper), and seal it with epoxy all the way round. Air that leaks in there goes straight into the sample.
    Before the epoxy sets, wrap the bare end of the ground wire tightly twice round the steel tube just above the nozzle, and lay the wire in the groove in the nozzle's top.
    It must not stand higher than the nozzle, or the cover presses on it. Check with a meter that the tube and the wire's ring are connected.
-6. Base: fit the trap switch and the front cover switch to the front post, and the other cover switch to the rear post, with their cables soldered on. Lower the block straight down and screw it on from below. Then fit
-   the main board. Clamp the ring of the inlet's ground wire under the board screw nearest DETECTOR. The front cover switch plugs into COVER FRONT (J5) and the rear one into COVER REAR (J10), never the other
+6. Base: fit the trap switch and the front cover switch to the front post, and the other cover switch to the rear post, with their cables soldered on. Lower the block straight down and screw it on from below. Push the
+   clock battery (CR1220, plus side up) into its holder and fit the main board. Clamp the ring of the inlet's ground wire under the board screw nearest DETECTOR. The front cover switch plugs into COVER FRONT (J5) and the rear one into COVER REAR (J10), never the other
    way round. The cables of the trap switch and the front cover switch share a post, so put each in its own sleeve and tie each to its own pair of holes in the tab beside the post, one low and one high.
    Tie the rear switch's cable to its post in the same way, and lead it between the cooling plate and the block, never across the slanted screws. Tie the laser cable to the tab on top of the board's frame. The ties keep wires off metal edges and take the pull off the plugs. Turn the head of every tie away from the cover, because at the laser cable there is only about 0.4 mm of room behind the tab. With the plugs
    swapped, one crushed spot in both cables could bypass all three switches.
@@ -167,7 +167,7 @@ Do steps 1 to 6 with no laser connected.
 12. Drop the coiled flow tube over its spool and join it with the 15 mm hose. Tie the flow sensor on top, lying on its side with its ports to the left. Fit the last two hoses, then plug in the cables and
     do the leak test again.
 13. Check all three switches once more, as in step 7, because work on the pump and tubes can knock a switch or trap a cable.
-14. In a dark room, hold a bright torch against the rim of the printed funnel. If light shines through the plastic, print it again, solid or in a darker plastic. Then lower the
+14. In a dark room, hold a bright torch against the rim of the printed funnel, and also at the card slot, with no card in it. If light shines through the plastic, print it again, solid or in a darker plastic. Then lower the
     cover and push the funnel into the hole on top until it snaps under the cover's wall and lies flat. It slides over the end of the steel tube.
     To use tubing, fit the hose fitting instead (see Connecting a hose).
 15. Fit jumper JP1 for full laser power only after section 6 of the [safety checklist](../../SAFETY.md) has passed with every part in place, and
@@ -317,6 +317,17 @@ which could not be calculated reliably. It needs a test with a fan and smoke.
   Don't use a wider bore with the funnel, because it lets more laser light out.
 - Keep the inlet facing up. In a level 3.2 mm tube, 10 cm loses about 9% at 3 um, 23% at 5 um and 74% at 10 um.
 
+### Power and memory card
+
+<img src="../images/openopc-light-ports.png" width="480" alt="The left wall with the USB-C opening and, below it, the slot for the memory card">
+
+- Power: 5 V, 1 A or more, on the USB-C port at the left end. A computer, a phone charger or a power bank will do.
+- Power bank: Light should draw 0.3 to 0.4 A while it measures and less than 0.1 A when idle. Some power banks switch themselves off at such a small current,
+  so pick one with a low-current mode. A 10 Ah bank should last about 15 hours, by calculation.
+- Memory card: micro-SD. Push it into the slot with a fingernail until it clicks. Push it again and it springs out by 3.4 mm.
+- Take the card out, or leave it clicked in, before you lift the cover. A card that has sprung out half way holds the cover down and could break its socket.
+- The clock battery is a CR1220 coin cell on the main board. To change it, unplug USB, open the cover and take the board out.
+
 ### Connecting a hose
 
 ![The funnel and the hose fitting, from outside and cut through the middle](../images/openopc-light-inlets.png)
@@ -358,18 +369,18 @@ Everything here was checked in the 3D model or by calculation. Nothing was built
 | Parts overlap at the drawn position | Passed. None, with all hoses, cables and screws in place | |
 | Mirror screws, one turn in and out, 13 settings | Passed. Nearest part 0.18 mm away, screws 0.27 mm clear of their holes | `tools/mirror_motion.py` |
 | Focus wheel, one turn each way | Passed. The key swings 38 degrees and needs 30 | `tools/focus_motion.py` |
-| Laser safety, on paper | Passed for this housing, with the funnel and with the hose fitting. By calculation less than 1 uW comes out anywhere except up the air inlet | [safety checklist](../../SAFETY.md) |
+| Laser safety, on paper | Passed for this housing, with the funnel and with the hose fitting. By calculation less than 1 uW comes out anywhere except up the air inlet. Nothing came out of the card slot or the USB opening | [safety checklist](../../SAFETY.md) |
 | Laser tilted 1 degree in 8 directions | Passed. Nearest part 0.16 mm away | `tools/laser_aim_motion.py` |
 | Can the screws make up for printing errors? | 94.5% of 2000 calculated builds stay within the tested travel. The others need the mirror centred again | `light/analysis/alignment_budget.py` |
-| Put together in the order above, 33 steps, or 34 with the hose fitting | Passed. Every part has a clear path. Only the funnel's soft lip has to bend, by 0.3 mm. A straight key reaches every screw at its step | `tools/assembly_test.py`, and `checks/mechanical.py light` and `light_hose` |
-| Sizes off by up to 0.2 mm for printed and 0.1 mm for bought parts | 20 of 921 close pairs could touch, and the same 20 with the hose fitting. Most rest on each other anyway. The sleeve, lens tube, laser and trap glass could get tight, so try them early and sand if needed | `tools/tolerance_test.py` |
+| Put together in the order above, 34 steps, or 35 with the hose fitting | Passed. Every part has a clear path. Only the funnel's soft lip has to bend, by 0.3 mm. A straight key reaches every screw at its step | `tools/assembly_test.py`, and `checks/mechanical.py light` and `light_hose` |
+| Sizes off by up to 0.2 mm for printed and 0.1 mm for bought parts | 21 of 962 close pairs could touch, and the same 21 with the hose fitting. Most rest on each other anyway. The sleeve, lens tube, laser and trap glass could get tight, so try them early and sand if needed | `tools/tolerance_test.py` |
 | Openings in the air path wider than 0.2 mm | Passed. None in the light chamber, manifold, filters, pump or hoses | 3D air calculation, not in this folder yet |
 | Pressure the pump must make | Passed. 5.1 mbar at 17% of its speed. The filters can get 5.6 times as tight before the pump reaches its limit of 25 mbar | same |
 | Air stream at the light | Passed. 0.75 mm wide, less than 0.01 mm off centre | same |
 | Pump pulses | Passed with the air bottle. If the pump's flow swings by 10%, the air at the light swings by at most 9.5%, and the limit is 10%. Without the bottle it was 21%. **The pump's real pulse size is unknown** | same |
 | Printing without supports | Passed for the parts printed from filament | |
-| Dropped flat from 10 cm, or pressed with a thumb | Passed. 9.8 MPa at most, where the limit used is 12.5. The front wall bends 1.5 mm under a thumb | |
-| Cover lifted 110 mm in steps | Passed. It touches nothing. Its switches open after about 0.5 mm, while it still overlaps the base by 6.5 mm | |
+| Dropped flat from 10 cm, or pressed with a thumb | Passed. 10 MPa at most, where the limit used is 12.5. The front wall bends 1.3 mm under a thumb | |
+| Cover lifted 110 mm in steps, with a memory card left in | Passed. It touches nothing. Its switches open after about 0.5 mm, while it still overlaps the base by 6.5 mm | |
 | Plugs pulled with the cover off | Passed, with at least 3.7 mm of room. Cut the laser cable's tie before pulling its plug | |
 | O-rings squeezed when parts sit to one side and holes are printed 0.1 mm too large | Passed after a change. The first rings of the lens tube, nozzle and outlet would have left a gap, so they are thicker or larger now | `tools/parts_loads.py` |
 | Springs, hose bends, barbs, posts, tabs and the funnel's snap lip | Passed. The funnel goes in with about 28 N, a firm thumb. A 10 cm drop can still make the laser jump off its aiming screws and back, so check its aim after a drop | same |
@@ -383,7 +394,7 @@ Needs real parts: how the screws feel, whether the settings stay after shaking a
 
 ## Main board
 
-The housing is drawn for main board r6, 82 x 48 mm (r5 had the same outline but must not be built), which stands beside the laser. Older boards (90 x 60 mm) do not fit. The plugs in the model are rough
+The housing is drawn for main board r7, 82 x 48 mm, which stands beside the laser. r6 has the same outline, but its USB-C port sits 4.5 mm lower and would not meet the opening. r5 must not be built, and older boards (90 x 60 mm) do not fit. The plugs in the model are rough
 shapes. Trim the solder joints on the back of the board, because the housing's frame is only about 0.6 mm from the header pins.
 
 ## What sets the size

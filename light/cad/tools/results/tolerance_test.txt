@@ -1,8 +1,9 @@
-921 close pairs measured, 33 touch on purpose or by thread, 20 could close
+962 close pairs measured, 33 touch on purpose or by thread, 21 could close
   0.01 mm, errors up to 0.10: Detector board and Part on the detector board at [-0.7, -21.1, 1.3]
-  0.01 mm, errors up to 0.10: Main board and Part on the main board at [-98.2, -25.4, -2.3]
+  0.01 mm, errors up to 0.10: Main board and Part on the main board at [-62.7, -25.4, -2.0]
   0.02 mm, errors up to 0.10: Cover switch and Socket head screw at [44.4, -18.6, -0.9]
   0.02 mm, errors up to 0.20: Laser sleeve and Set screw at [-87.4, 5.8, 6.2]
+  0.02 mm, errors up to 0.10: Micro-SD card and Part on the main board at [-109.5, -25.2, -20.6]
   0.02 mm, errors up to 0.20: Concave mirror, 25 mm and Mirror cell at [10.5, 14.3, 0.0]
   0.05 mm, errors up to 0.20: Laser monitor photodiode and Optics block at [29.8, -2.1, 10.0]
   0.05 mm, errors up to 0.10: Laser cooling strip and Laser temperature sensor at [-104.5, -9.0, -6.5]
