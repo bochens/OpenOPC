@@ -149,7 +149,7 @@ commands. You can [try Light's program on a computer](firmware/README.md#try-it-
 
 ## Join in
 
-Questions, ideas and corrections are welcome as [issues](https://github.com/bochens/open-opc/issues), and changes as pull requests. Photos and
+Questions, ideas and corrections are welcome as [issues](https://github.com/bochens/OpenOPC/issues), and changes as pull requests. Photos and
 measurements from your own build help most of all.
 
 - If you change a housing, run `checks/mechanical.py` on it.
