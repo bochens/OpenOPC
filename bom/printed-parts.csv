@@ -10,7 +10,7 @@ Inlet collar,1,FDM,Black TPU,Top down,None,"3 walls, solid",Seals the inlet tube
 Inlet nozzle,1,SLA,Black resin,Tilted,"From the slicer, away from the tip and O-ring groove",Solid,Forms the narrow air jet
 Outlet elbow,1,SLA,Black resin,Tilted,"From the slicer, away from the tip and O-ring groove",Solid,Takes air out of the chamber
 Air manifold,1,SLA,Black resin,Tilted,From the slicer,Solid,Splits the clean air and joins the pairs of filters. Tap the valve hole M3
-Filter rack,1,FDM,Black PETG,See model,None,See model,Holds the four filters. Takes 25 to 29 mm across and up to about 52 mm long with their fittings
+Filter rack,1,FDM,Black PETG,"Flat side down, filter seats up",None,"4 walls, 30%",Holds the four filters. Takes 25 to 29 mm across and up to about 60 mm long with their fittings
 Tool: practice laser adapter,1,FDM,Black PETG,"Front face down, 0.2 mm layers",None,"5 walls, 60%",Fits the 7 mm practice laser into the 12 mm sleeve
 Tool: lens depth gauge,1,FDM,PETG,See model,See model,See model,"Sets the lens position in the dark, with no laser on"
 Tool: camera cap,1,FDM,Black PETG,See model,See model,See model,Use the newest file and measure the camera first. Replaces the mirror cell so a small camera can look at the light sheet with the light path closed
