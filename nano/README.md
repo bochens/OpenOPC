@@ -6,7 +6,9 @@ them into four wide size classes. It is not made for fine sizing.
 It is 42.6 x 33 x 12 mm, takes in and blows out air through one face, has one 8-pin plug for power and data, and is held by four M2 screws.
 The numbers on this page come from calculation and simulation.
 
-![Computer rendering of the closed black module, 42.6 x 33 x 12 mm, with a foam seal around the inlet and outlet](images/module.png)
+[![Computer rendering of the closed black module, 42.6 x 33 x 12 mm, with a foam seal around the inlet and outlet](images/module.png)](https://claude.ai/artifact/VdHGTb18e8AyjdnEJPx6jS)
+
+**[Open the 3D model of Nano](https://claude.ai/artifact/VdHGTb18e8AyjdnEJPx6jS)**
 
 ## Fitting it into your equipment
 

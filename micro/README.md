@@ -3,7 +3,9 @@
 A particle counter for 0.3 to 40 µm that needs no pump. A small fan draws the air in. The box is 105 x 43 x 45 mm,
 and one curved mirror collects the light. The numbers on this page come from calculation and simulation.
 
-![Computer rendering of the closed instrument, a flat black box with a round funnel for the air on top](images/closed.png)
+[![Computer rendering of the closed instrument, a flat black box with a round funnel for the air on top](images/closed.png)](https://claude.ai/artifact/2bt9B1JbNZkhzw89rGgCUX)
+
+**[Open the 3D model of Micro](https://claude.ai/artifact/2bt9B1JbNZkhzw89rGgCUX)**
 
 ## Fitting it into your equipment
 

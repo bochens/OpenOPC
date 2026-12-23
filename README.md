@@ -51,7 +51,9 @@ two cross the light together. Prices are for the parts of one instrument, in US 
 **A module that goes inside other equipment**, such as an air purifier, a weather station or a sensor box. It is 4.3 x 3.3 x 1.2 cm and
 connects with one 8-pin plug for power and data.
 
-<img src="nano/images/module.png" width="420" alt="The closed Nano module, a black block with an air inlet and an outlet on one side">
+<a href="https://claude.ai/artifact/VdHGTb18e8AyjdnEJPx6jS"><img src="nano/images/module.png" width="420" alt="The closed Nano module, a black block with an air inlet and an outlet on one side"></a>
+
+**[Open the 3D model of Nano](https://claude.ai/artifact/VdHGTb18e8AyjdnEJPx6jS)**
 
 ![Cut through Nano behind a wall with two openings, showing the fan, laser, glass rod, brass nozzle and the way of the air](nano/images/install.png)
 
@@ -69,7 +71,9 @@ It counts particles from 0.35 to 10 µm in four wide size classes and reports PM
 **A small box for a very wide range of sizes**, from 0.3 µm smoke particles to 40 µm coarse dust. It stands on its own or goes inside other
 equipment. A small fan moves the air, so it needs no pump.
 
-<img src="micro/images/closed.png" width="480" alt="The closed Micro, a flat black box with a round funnel for the air on top">
+<a href="https://claude.ai/artifact/2bt9B1JbNZkhzw89rGgCUX"><img src="micro/images/closed.png" width="480" alt="The closed Micro, a flat black box with a round funnel for the air on top"></a>
+
+**[Open the 3D model of Micro](https://claude.ai/artifact/2bt9B1JbNZkhzw89rGgCUX)**
 
 ![Upright cut through Micro along the laser, showing the inlet slot, the laser sheet, the main board and the duct to the fan](micro/images/air-path.png)
 
@@ -89,7 +93,9 @@ computer or your own device.
 steady, also with a long hose, a filter or a dryer in front. Filtered air around the sample keeps it in the middle of the light. Open air
 goes in through a funnel, or through a hose fitting when you connect tubing.
 
-<img src="light/images/closed.png" width="560" alt="The closed Light, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall, next to a soda can">
+<a href="https://claude.ai/artifact/DCKbmPZxLrd1c6Av4wA1UN"><img src="light/images/closed.png" width="560" alt="The closed Light, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall, next to a soda can"></a>
+
+**[Open the 3D model of Light](https://claude.ai/artifact/DCKbmPZxLrd1c6Av4wA1UN)**
 
 ![Cut through Light's optics block, seen from above, showing the laser, lens, curved mirror, photodiode and beam trap](light/images/light-path.png)
 
@@ -109,7 +115,9 @@ humidity, and a sensor inside measures air pressure. Results go to a memory card
 and violet. Its scatter in three colours and at several angles gives its size, within 4%, and clues about what it is made of. From
 about 0.5 µm up, its flight time between the lasers gives a second, independent size.
 
-<img src="trio/images/closed.png" width="420" alt="The closed Trio, a black box with the air inlet on top">
+<a href="https://claude.ai/artifact/YYovkTvBVShBkPWUU4fkpD"><img src="trio/images/closed.png" width="420" alt="The closed Trio, a black box with the air inlet on top"></a>
+
+**[Open the 3D model of Trio](https://claude.ai/artifact/YYovkTvBVShBkPWUU4fkpD)**
 
 ![Cut through Trio's optics, seen from above: three lasers, four mirrors, two lenses, the crossing point and six light sensors](trio/images/light-path.png)
 
