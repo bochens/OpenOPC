@@ -1,110 +1,110 @@
 With the heat pad
-Usual, film 8 W/m2/K, 2.87 W, air 58 C: board average 65.5, hottest 74.1 C
-  Q73  0.32 W  board  68.4  chip  72.2  limit 150  ok
-  Q83  0.39 W  board  69.1  chip  73.8  limit 150  ok
-  Q93  0.40 W  board  67.9  chip  72.8  limit 150  ok
-  U4   0.25 W  board  71.1  chip  74.8  limit 125  ok
-  U5   0.20 W  board  71.6  chip  74.6  limit 125  ok
-  U6   0.13 W  board  72.3  chip  82.7  limit 125  ok
-  U1   0.10 W  board  65.4  chip  69.4  limit 125  ok
-  U2   0.05 W  board  62.9  chip  64.9  limit 125  ok
-  U3   0.05 W  board  63.3  chip  65.3  limit 125  ok
-  L1   0.05 W  board  64.8  chip  66.3  limit 125  ok
+Usual, film 8 W/m2/K, 2.87 W, air 58 C: board average 65.6, hottest 74.2 C
+  Q73  0.32 W  board  68.5  chip  72.3  limit 150  ok
+  Q83  0.39 W  board  70.2  chip  74.9  limit 150  ok
+  Q93  0.40 W  board  68.5  chip  73.4  limit 150  ok
+  U4   0.25 W  board  71.4  chip  75.1  limit 125  ok
+  U5   0.20 W  board  71.3  chip  74.3  limit 125  ok
+  U6   0.13 W  board  72.0  chip  82.4  limit 125  ok
+  U1   0.10 W  board  65.5  chip  69.5  limit 125  ok
+  U2   0.05 W  board  63.1  chip  65.1  limit 125  ok
+  U3   0.05 W  board  63.4  chip  65.4  limit 125  ok
+  L1   0.05 W  board  64.9  chip  66.4  limit 125  ok
   L2   0.01 W  board  62.9  chip  63.2  limit 125  ok
   L3   0.06 W  board  63.5  chip  65.3  limit 125  ok
   U20  0.10 W  board  67.9  chip  69.9  limit 125  ok
   U21  0.10 W  board  67.8  chip  69.8  limit 125  ok
   U22  0.10 W  board  67.0  chip  69.0  limit 125  ok
-  U30  0.20 W  board  68.8  chip  72.8  limit 105  ok
-  U31  0.20 W  board  67.7  chip  73.7  limit 85  ok
-  U60  0.10 W  board  66.8  chip  67.8  limit 125  ok
-  BT1  0.00 W  board  66.8  chip  66.8  limit 85  ok
-  U33  0.00 W  board  65.6  chip  65.6  limit 85  ok
+  U30  0.20 W  board  69.0  chip  73.0  limit 105  ok
+  U31  0.20 W  board  67.8  chip  73.8  limit 85  ok
+  U60  0.10 W  board  66.9  chip  67.9  limit 125  ok
+  BT1  0.00 W  board  66.9  chip  66.9  limit 85  ok
+  U33  0.00 W  board  65.7  chip  65.7  limit 85  ok
   U32  0.00 W  board  65.9  chip  65.9  limit 85  ok
-  U11  0.01 W  board  65.7  chip  66.3  limit 125  ok
-  U12  0.01 W  board  66.0  chip  66.6  limit 125  ok
+  U11  0.01 W  board  65.8  chip  66.4  limit 125  ok
+  U12  0.01 W  board  66.1  chip  66.7  limit 125  ok
   U13  0.01 W  board  66.3  chip  66.9  limit 125  ok
   U14  0.01 W  board  65.9  chip  66.5  limit 125  ok
   U15  0.01 W  board  66.0  chip  66.6  limit 125  ok
   U16  0.01 W  board  65.7  chip  66.3  limit 125  ok
-Everything at its highest, film 8 W/m2/K, 4.33 W, air 58 C: board average 68.8, hottest 83.4 C
-  Q73  0.55 W  board  74.9  chip  81.5  limit 150  ok
-  Q83  0.58 W  board  74.8  chip  81.7  limit 150  ok
-  Q93  0.59 W  board  72.8  chip  79.9  limit 150  ok
-  U4   0.36 W  board  76.9  chip  82.3  limit 125  ok
-  U5   0.36 W  board  79.1  chip  84.5  limit 125  ok
-  U6   0.19 W  board  79.4  chip  94.6  limit 125  ok
-  U1   0.16 W  board  69.2  chip  75.6  limit 125  ok
-  U2   0.08 W  board  66.2  chip  69.4  limit 125  ok
+Everything at its highest, film 8 W/m2/K, 4.33 W, air 58 C: board average 68.9, hottest 83.2 C
+  Q73  0.55 W  board  75.0  chip  81.6  limit 150  ok
+  Q83  0.58 W  board  76.4  chip  83.4  limit 150  ok
+  Q93  0.59 W  board  73.7  chip  80.8  limit 150  ok
+  U4   0.36 W  board  77.3  chip  82.7  limit 125  ok
+  U5   0.36 W  board  78.5  chip  83.9  limit 125  ok
+  U6   0.19 W  board  78.9  chip  94.1  limit 125  ok
+  U1   0.16 W  board  69.4  chip  75.8  limit 125  ok
+  U2   0.08 W  board  66.4  chip  69.6  limit 125  ok
   U3   0.23 W  board  70.0  chip  79.2  limit 125  ok
-  L1   0.05 W  board  67.8  chip  69.3  limit 125  ok
-  L2   0.01 W  board  65.8  chip  66.1  limit 125  ok
+  L1   0.05 W  board  67.9  chip  69.4  limit 125  ok
+  L2   0.01 W  board  65.9  chip  66.2  limit 125  ok
   L3   0.06 W  board  66.9  chip  68.7  limit 125  ok
   U20  0.10 W  board  71.3  chip  73.3  limit 125  ok
   U21  0.10 W  board  70.8  chip  72.8  limit 125  ok
   U22  0.10 W  board  69.5  chip  71.5  limit 125  ok
-  U30  0.30 W  board  74.6  chip  80.6  limit 105  ok
-  U31  0.35 W  board  73.0  chip  83.5  limit 85  ok
+  U30  0.30 W  board  74.9  chip  80.9  limit 105  ok
+  U31  0.35 W  board  73.1  chip  83.6  limit 85  ok
   U60  0.10 W  board  69.4  chip  70.4  limit 125  ok
   BT1  0.00 W  board  70.5  chip  70.5  limit 85  ok
-  U33  0.00 W  board  68.5  chip  68.5  limit 85  ok
-  U32  0.00 W  board  68.9  chip  68.9  limit 85  ok
-  U11  0.01 W  board  68.7  chip  69.3  limit 125  ok
-  U12  0.01 W  board  68.9  chip  69.5  limit 125  ok
+  U33  0.00 W  board  68.6  chip  68.6  limit 85  ok
+  U32  0.00 W  board  69.0  chip  69.0  limit 85  ok
+  U11  0.01 W  board  68.8  chip  69.4  limit 125  ok
+  U12  0.01 W  board  69.0  chip  69.6  limit 125  ok
   U13  0.01 W  board  69.1  chip  69.7  limit 125  ok
   U14  0.01 W  board  68.5  chip  69.1  limit 125  ok
-  U15  0.01 W  board  68.4  chip  69.0  limit 125  ok
+  U15  0.01 W  board  68.5  chip  69.1  limit 125  ok
   U16  0.01 W  board  68.0  chip  68.6  limit 125  ok
-Highest, violet at its hardware limit after one fault, film 8 W/m2/K, 4.98 W, air 58 C: board average 69.5, hottest 87.2 C
-  Q73  0.55 W  board  75.8  chip  82.4  limit 150  ok
-  Q83  0.58 W  board  76.6  chip  83.6  limit 150  ok
-  Q93  1.24 W  board  83.7  chip  98.6  limit 150  ok
-  U4   0.36 W  board  77.4  chip  82.8  limit 125  ok
-  U5   0.36 W  board  79.7  chip  85.1  limit 125  ok
-  U6   0.19 W  board  79.9  chip  95.1  limit 125  ok
-  U1   0.16 W  board  70.4  chip  76.8  limit 125  ok
-  U2   0.08 W  board  67.5  chip  70.7  limit 125  ok
-  U3   0.23 W  board  70.9  chip  80.1  limit 125  ok
-  L1   0.05 W  board  68.7  chip  70.2  limit 125  ok
-  L2   0.01 W  board  67.0  chip  67.3  limit 125  ok
-  L3   0.06 W  board  67.8  chip  69.6  limit 125  ok
-  U20  0.10 W  board  71.9  chip  73.9  limit 125  ok
+Highest, violet at its hardware limit after one fault, film 8 W/m2/K, 4.98 W, air 58 C: board average 69.7, hottest 88.7 C
+  Q73  0.55 W  board  75.9  chip  82.5  limit 150  ok
+  Q83  0.58 W  board  78.3  chip  85.3  limit 150  ok
+  Q93  1.24 W  board  85.3  chip 100.2  limit 150  ok
+  U4   0.36 W  board  77.9  chip  83.3  limit 125  ok
+  U5   0.36 W  board  79.1  chip  84.5  limit 125  ok
+  U6   0.19 W  board  79.4  chip  94.6  limit 125  ok
+  U1   0.16 W  board  70.6  chip  77.0  limit 125  ok
+  U2   0.08 W  board  67.7  chip  70.9  limit 125  ok
+  U3   0.23 W  board  71.0  chip  80.2  limit 125  ok
+  L1   0.05 W  board  68.9  chip  70.4  limit 125  ok
+  L2   0.01 W  board  67.2  chip  67.5  limit 125  ok
+  L3   0.06 W  board  67.9  chip  69.7  limit 125  ok
+  U20  0.10 W  board  72.0  chip  74.0  limit 125  ok
   U21  0.10 W  board  71.3  chip  73.3  limit 125  ok
-  U22  0.10 W  board  69.8  chip  71.8  limit 125  ok
-  U30  0.30 W  board  75.2  chip  81.2  limit 105  ok
-  U31  0.35 W  board  73.6  chip  84.1  limit 85  ok
+  U22  0.10 W  board  69.9  chip  71.9  limit 125  ok
+  U30  0.30 W  board  75.5  chip  81.5  limit 105  ok
+  U31  0.35 W  board  73.7  chip  84.2  limit 85  ok
   U60  0.10 W  board  69.7  chip  70.7  limit 125  ok
   BT1  0.00 W  board  70.9  chip  70.9  limit 85  ok
-  U33  0.00 W  board  68.8  chip  68.8  limit 85  ok
-  U32  0.00 W  board  69.2  chip  69.2  limit 85  ok
-  U11  0.01 W  board  69.4  chip  70.0  limit 125  ok
-  U12  0.01 W  board  69.5  chip  70.1  limit 125  ok
+  U33  0.00 W  board  68.9  chip  68.9  limit 85  ok
+  U32  0.00 W  board  69.3  chip  69.3  limit 85  ok
+  U11  0.01 W  board  69.6  chip  70.2  limit 125  ok
+  U12  0.01 W  board  69.6  chip  70.2  limit 125  ok
   U13  0.01 W  board  69.6  chip  70.2  limit 125  ok
-  U14  0.01 W  board  68.9  chip  69.5  limit 125  ok
-  U15  0.01 W  board  68.8  chip  69.4  limit 125  ok
-  U16  0.01 W  board  68.3  chip  68.9  limit 125  ok
+  U14  0.01 W  board  69.0  chip  69.6  limit 125  ok
+  U15  0.01 W  board  68.9  chip  69.5  limit 125  ok
+  U16  0.01 W  board  68.4  chip  69.0  limit 125  ok
 
 Without the heat pad
-Usual, film 8 W/m2/K, 2.87 W, air 58 C: board average 74.6, hottest 91.1 C
+Usual, film 8 W/m2/K, 2.87 W, air 58 C: board average 74.6, hottest 91.7 C
   Q73  0.32 W  board  84.8  chip  88.7  limit 150  ok
-  Q83  0.39 W  board  87.5  chip  92.2  limit 150  ok
-  Q93  0.40 W  board  86.5  chip  91.3  limit 150  ok
-  U4   0.25 W  board  78.1  chip  81.9  limit 125  ok
-  U5   0.20 W  board  79.6  chip  82.6  limit 125  ok
-  U6   0.13 W  board  79.8  chip  90.2  limit 125  ok
-  U1   0.10 W  board  79.4  chip  83.4  limit 125  ok
-  U2   0.05 W  board  79.9  chip  81.9  limit 125  ok
-  U3   0.05 W  board  79.3  chip  81.3  limit 125  ok
-  L1   0.05 W  board  76.8  chip  78.3  limit 125  ok
+  Q83  0.39 W  board  88.4  chip  93.1  limit 150  ok
+  Q93  0.40 W  board  86.8  chip  91.6  limit 150  ok
+  U4   0.25 W  board  78.4  chip  82.1  limit 125  ok
+  U5   0.20 W  board  79.2  chip  82.2  limit 125  ok
+  U6   0.13 W  board  79.3  chip  89.7  limit 125  ok
+  U1   0.10 W  board  79.5  chip  83.5  limit 125  ok
+  U2   0.05 W  board  80.0  chip  82.0  limit 125  ok
+  U3   0.05 W  board  79.2  chip  81.2  limit 125  ok
+  L1   0.05 W  board  76.7  chip  78.2  limit 125  ok
   L2   0.01 W  board  79.0  chip  79.3  limit 125  ok
   L3   0.06 W  board  78.3  chip  80.1  limit 125  ok
   U20  0.10 W  board  75.7  chip  77.7  limit 125  ok
   U21  0.10 W  board  73.9  chip  75.9  limit 125  ok
   U22  0.10 W  board  71.8  chip  73.8  limit 125  ok
-  U30  0.20 W  board  78.8  chip  82.8  limit 105  ok
-  U31  0.20 W  board  78.2  chip  84.2  limit 85  ok
+  U30  0.20 W  board  79.0  chip  83.0  limit 105  ok
+  U31  0.20 W  board  78.3  chip  84.3  limit 85  ok
   U60  0.10 W  board  71.0  chip  72.0  limit 125  ok
-  BT1  0.00 W  board  72.4  chip  72.4  limit 85  ok
+  BT1  0.00 W  board  72.3  chip  72.3  limit 85  ok
   U33  0.00 W  board  70.1  chip  70.1  limit 85  ok
   U32  0.00 W  board  70.6  chip  70.6  limit 85  ok
   U11  0.01 W  board  74.7  chip  75.3  limit 125  ok
@@ -113,59 +113,59 @@ Usual, film 8 W/m2/K, 2.87 W, air 58 C: board average 74.6, hottest 91.1 C
   U14  0.01 W  board  71.8  chip  72.4  limit 125  ok
   U15  0.01 W  board  71.1  chip  71.7  limit 125  ok
   U16  0.01 W  board  70.4  chip  71.0  limit 125  ok
-Everything at its highest, film 8 W/m2/K, 4.33 W, air 58 C: board average 83.1, hottest 108.7 C
-  Q73  0.55 W  board 100.5  chip 107.1  limit 150  ok
-  Q83  0.58 W  board 103.5  chip 110.5  limit 150  ok
-  Q93  0.59 W  board 101.8  chip 108.8  limit 150  ok
-  U4   0.36 W  board  88.0  chip  93.4  limit 125  ok
-  U5   0.36 W  board  91.6  chip  97.0  limit 125  ok
-  U6   0.19 W  board  91.0  chip 106.2  limit 125  ok
-  U1   0.16 W  board  91.2  chip  97.6  limit 125  ok
-  U2   0.08 W  board  92.9  chip  96.1  limit 125  ok
-  U3   0.23 W  board  95.0  chip 104.2  limit 125  ok
-  L1   0.05 W  board  86.5  chip  88.0  limit 125  ok
+Everything at its highest, film 8 W/m2/K, 4.33 W, air 58 C: board average 83.1, hottest 109.7 C
+  Q73  0.55 W  board 100.6  chip 107.2  limit 150  ok
+  Q83  0.58 W  board 104.8  chip 111.8  limit 150  ok
+  Q93  0.59 W  board 102.2  chip 109.3  limit 150  ok
+  U4   0.36 W  board  88.3  chip  93.7  limit 125  ok
+  U5   0.36 W  board  90.9  chip  96.3  limit 125  ok
+  U6   0.19 W  board  90.3  chip 105.5  limit 125  ok
+  U1   0.16 W  board  91.4  chip  97.8  limit 125  ok
+  U2   0.08 W  board  93.0  chip  96.2  limit 125  ok
+  U3   0.23 W  board  95.1  chip 104.3  limit 125  ok
+  L1   0.05 W  board  86.4  chip  87.9  limit 125  ok
   L2   0.01 W  board  91.1  chip  91.4  limit 125  ok
-  L3   0.06 W  board  90.2  chip  92.0  limit 125  ok
+  L3   0.06 W  board  90.3  chip  92.1  limit 125  ok
   U20  0.10 W  board  83.4  chip  85.4  limit 125  ok
   U21  0.10 W  board  80.3  chip  82.3  limit 125  ok
   U22  0.10 W  board  77.0  chip  79.0  limit 125  ok
-  U30  0.30 W  board  90.3  chip  96.3  limit 105  ok
-  U31  0.35 W  board  89.4  chip  99.9  limit 85  TOO HOT
+  U30  0.30 W  board  90.5  chip  96.5  limit 105  ok
+  U31  0.35 W  board  89.5  chip 100.0  limit 85  TOO HOT
   U60  0.10 W  board  75.9  chip  76.9  limit 125  ok
   BT1  0.00 W  board  79.1  chip  79.1  limit 85  ok
   U33  0.00 W  board  75.5  chip  75.5  limit 85  ok
-  U32  0.00 W  board  76.3  chip  76.3  limit 85  ok
-  U11  0.01 W  board  82.8  chip  83.4  limit 125  ok
+  U32  0.00 W  board  76.4  chip  76.4  limit 85  ok
+  U11  0.01 W  board  82.7  chip  83.3  limit 125  ok
   U12  0.01 W  board  80.9  chip  81.5  limit 125  ok
   U13  0.01 W  board  79.3  chip  79.9  limit 125  ok
   U14  0.01 W  board  77.7  chip  78.3  limit 125  ok
-  U15  0.01 W  board  76.5  chip  77.1  limit 125  ok
+  U15  0.01 W  board  76.4  chip  77.0  limit 125  ok
   U16  0.01 W  board  75.4  chip  76.0  limit 125  ok
-Highest, violet at its hardware limit after one fault, film 8 W/m2/K, 4.98 W, air 58 C: board average 86.8, hottest 123.0 C
+Highest, violet at its hardware limit after one fault, film 8 W/m2/K, 4.98 W, air 58 C: board average 86.8, hottest 124.0 C
   Q73  0.55 W  board 106.4  chip 113.0  limit 150  ok
-  Q83  0.58 W  board 111.5  chip 118.5  limit 150  ok
-  Q93  1.24 W  board 119.3  chip 134.2  limit 150  ok
-  U4   0.36 W  board  90.9  chip  96.3  limit 125  ok
-  U5   0.36 W  board  94.9  chip 100.3  limit 125  ok
-  U6   0.19 W  board  94.0  chip 109.2  limit 125  ok
-  U1   0.16 W  board  97.4  chip 103.8  limit 125  ok
-  U2   0.08 W  board 100.3  chip 103.5  limit 125  ok
+  Q83  0.58 W  board 112.8  chip 119.8  limit 150  ok
+  Q93  1.24 W  board 120.3  chip 135.2  limit 150  ok
+  U4   0.36 W  board  91.2  chip  96.6  limit 125  ok
+  U5   0.36 W  board  94.1  chip  99.5  limit 125  ok
+  U6   0.19 W  board  93.3  chip 108.5  limit 125  ok
+  U1   0.16 W  board  97.5  chip 103.9  limit 125  ok
+  U2   0.08 W  board 100.5  chip 103.7  limit 125  ok
   U3   0.23 W  board 101.7  chip 110.9  limit 125  ok
-  L1   0.05 W  board  91.7  chip  93.2  limit 125  ok
-  L2   0.01 W  board  98.1  chip  98.4  limit 125  ok
+  L1   0.05 W  board  91.6  chip  93.1  limit 125  ok
+  L2   0.01 W  board  98.2  chip  98.5  limit 125  ok
   L3   0.06 W  board  96.5  chip  98.3  limit 125  ok
-  U20  0.10 W  board  86.8  chip  88.8  limit 125  ok
-  U21  0.10 W  board  82.9  chip  84.9  limit 125  ok
+  U20  0.10 W  board  86.7  chip  88.7  limit 125  ok
+  U21  0.10 W  board  82.8  chip  84.8  limit 125  ok
   U22  0.10 W  board  79.0  chip  81.0  limit 125  ok
-  U30  0.30 W  board  94.1  chip 100.1  limit 105  ok
-  U31  0.35 W  board  93.3  chip 103.8  limit 85  TOO HOT
-  U60  0.10 W  board  77.6  chip  78.6  limit 125  ok
+  U30  0.30 W  board  94.2  chip 100.2  limit 105  ok
+  U31  0.35 W  board  93.4  chip 103.9  limit 85  TOO HOT
+  U60  0.10 W  board  77.7  chip  78.7  limit 125  ok
   BT1  0.00 W  board  81.3  chip  81.3  limit 85  ok
-  U33  0.00 W  board  77.3  chip  77.3  limit 85  ok
+  U33  0.00 W  board  77.4  chip  77.4  limit 85  ok
   U32  0.00 W  board  78.3  chip  78.3  limit 85  ok
   U11  0.01 W  board  86.6  chip  87.2  limit 125  ok
-  U12  0.01 W  board  84.2  chip  84.8  limit 125  ok
+  U12  0.01 W  board  84.1  chip  84.7  limit 125  ok
   U13  0.01 W  board  82.1  chip  82.7  limit 125  ok
-  U14  0.01 W  board  80.2  chip  80.8  limit 125  ok
+  U14  0.01 W  board  80.1  chip  80.7  limit 125  ok
   U15  0.01 W  board  78.6  chip  79.2  limit 125  ok
   U16  0.01 W  board  77.4  chip  78.0  limit 125  ok

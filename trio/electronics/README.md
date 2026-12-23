@@ -7,7 +7,7 @@
 
 Two boards, drawn in KiCad 9.
 
-- `main-board/`: 120 × 90 mm, 6 layers, 475 parts. Three laser drivers with a shared cover-switch
+- `main-board/`: 120 × 90 mm, 6 layers, 482 parts. Three laser drivers with a shared cover-switch
   chain, six fast signal inputs, pump supply, sensor supply, air and flow sensors, memory card,
   clock and a Raspberry Pi Pico 2 on sockets.
 - `sensor-board/`: 2 layers, one light sensor with its amplifier. The instrument needs six.
@@ -37,7 +37,7 @@ switch. If any switch opens, all three lasers lose power. A small photodiode beh
 | Signal filter | passed: 0.96 to 1.08 MHz over 200 boards with random part errors, 5% overshoot |
 | Sensor supply | passed: 99 to 184 V, 98% of the way in 0.33 s, never above 187 V, ripple under 0.1 mV at the plug |
 | 12 V, 9 V, 6 V, 5 V and pump supplies | passed: 0.9 A from 12 V in normal use, 1.6 A at most |
-| One broken part or one solder bridge, about 330 cases for each laser | passed: at most 2.8 mA with a cover switch open. The lasers need tens of mA to start |
+| One broken part or one solder bridge, about 370 cases for each laser | passed: at most 2.7 mA with a cover switch open. The lasers need tens of mA to start |
 | Two faults at once | not finished |
 | Heat in 58 °C air | passed **only with the heat pad**. Without it the Pico gets too hot |
 | Laser safety check on paper | not done yet |
@@ -65,8 +65,9 @@ With everything closed, one broken part can raise a laser's current above its se
 ## Before building
 
 - **Heat pad.** The bare copper strip on the back (x 8 to 22 mm, y 28.5 to 81 mm from the top left
-  corner, seen from the front) must press on the metal plate through a soft, electrically insulating
-  pad: at least 3 W/m/K, 3 mm thick, so that it is squeezed a little. Leave a gap around the pins of `JP7`.
+  corner, seen from the front) must touch the metal plate through a soft, electrically insulating
+  pad: 2.5 mm thick, at least 3 W/m/K. Fill the last 0.1 mm with a thin layer of non-conducting heat putty. Do not use a
+  thicker pad: it would bend the board by about 0.3 mm and could crack parts. Leave a gap around the pins of `JP7`.
 - **Pins on the back.** The plate sits 2.6 mm behind the board. Trim every pin to under 1.5 mm. Trim the
   184 V plug `J17` to 1 mm and cover its joints with insulating tape.
 - **184 V.** The sensor supply stays charged for a while after power-off. Do not touch it. Its copper keeps at
@@ -75,8 +76,22 @@ With everything closed, one broken part can raise a laser's current above its se
 - **Current jumpers.** `FULL G`, `FULL R` and `FULL V` stay off for the first tests and for aiming. The
   current limits are then about 67, 71 and 92 mA instead of 133, 150 and 287 mA.
 - **Laser plugs.** Green has 5 pins, red 4 and violet 6, so they cannot be swapped.
-- **Switch plugs.** The two cover switches go to `SW1` (J3) and `SW4` (J6). `SW2` (J4) and `SW3` (J5) each get a plug with
-  a wire bridge. If any plug is missing, no laser runs.
+- **Switch plugs.** One cover switch goes to `SW1` (J3) and the other to `SW4` (J6). Only `SW2` (J4) and `SW3` (J5) may
+  get a plug with a wire bridge. The processor can tell `SW4` apart from the others, so this order lets it notice a
+  switch that sticks. If any plug is missing, no laser runs.
+
+### What the firmware must check before every start
+
+A broken part can stay hidden until a second one breaks. These checks find the hidden faults that matter most.
+None of this is written yet.
+
+1. With `LASER_EN` low, wait until `G_VMON`, `R_VMON` and `V_VMON` (PB13, PB14, PB15) all read under 0.3 V. If one stays
+   higher, its electronic fuse is stuck on. That can be one bad solder joint on U71, U81 or U91.
+2. `CLAMP_MON` (PC4) must be high with `LASER_EN` low, and low with `LASER_EN` high.
+3. After the cover was open, `COVER_OK` and `COVER_MID` must have shown both switches open.
+4. If any check fails, keep the lasers off until a person has looked.
+
+While a laser runs, switch everything off if its measured current is more than 10% above what was asked for.
 
 ### Fitting the sensor boards
 

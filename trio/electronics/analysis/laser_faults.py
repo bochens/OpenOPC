@@ -53,7 +53,7 @@ Rin p gn 1e10
 Rin2 n gn 1e10
 .ends
 """
-SENSE=[f'n_{CO}_IMON','n_COVER_OK','n_COVER_MID',f'n_{CO}_FLT']
+SENSE=[f'n_{CO}_IMON','n_COVER_OK','n_COVER_MID',f'n_{CO}_FLT',f'n_{CO}_VMON','n_CLAMP_MON']   # what the processor can read
 SW={'J3':1,'J4':2,'J5':3,'J6':4}
 RAILS={'n_12V':12,'n_9V':9.13,'n_6V':6.17,'n_5VA':5,'n_5VD':5,'n_3V3':3.3,'n_3_3VA':3.3}
 def volts(z):
@@ -87,7 +87,7 @@ def deck(parts,fault=None,sw=(1,1,1,1),jp=1,pins=None,extra='',also=None):
             pin,lv=k[5:].split('='); X.append(f'Vflt{nf} fs{nf} 0 {RAILS["n_"+RAIL[1:]] if lv=="hi" else 0}\nRflt{nf} fs{nf} {p[pin]} 20')
     o=['* '+str(fault),MODELS,*[f'V{k} {k} 0 '+(str(v) if v<4 else f'PWL(0 0 1m 0 1.5m {v})')+f'\nR0{k} {k} 0 1e6' for k,v in RAILS.items()],'Vpu pu 0 4.9','Ipu 0 n_LASER_ARM 20u','Dpu n_LASER_ARM pu LEDX']
     pins=pins or {}
-    for net,lv,rs in(('LASER_EN',3.3,30),(CO+'_SET',3.3,1),('COVER_OK',None,0),('COVER_MID',None,0)):
+    for net,lv,rs in(('LASER_EN',3.3,30),(CO+'_SET',3.3,1),('COVER_OK',None,0),('COVER_MID',None,0),(CO+'_VMON',None,0),('CLAMP_MON',None,0)):
         lv=pins.get(net,lv)
         o.append(f'Vp{net} p{net} 0 PWL(0 0 3m 0 3.1m {lv})\nRp{net} p{net} n_{net} {rs or 30}' if lv is not None else f'Rp{net} n_{net} 0 1e8')
     names={n for v,p in P.values() for n in p.values()}
@@ -128,7 +128,7 @@ def once(c):
     try: t=subprocess.run(['ngspice','-b',f.name],capture_output=True,text=True,timeout=90); t=t.stdout+t.stderr
     except subprocess.TimeoutExpired: t=''
     os.unlink(f.name); e=re.search(r'iend\s*=\s*(\S+)',t); m=re.search(r'imax\s*=\s*(\S+)',t)
-    v=[re.search(rf's{i}\s*=\s*(\S+)',t) for i in range(4)]
+    v=[re.search(rf's{i}\s*=\s*(\S+)',t) for i in range(len(SENSE))]
     return (float(e[1])*1e3,float(m[1])*1e3,*[float(q[1]) if q else 0 for q in v]) if e and m else None
 def faults(parts):
     for r,(v,p) in sorted(parts.items(),key=lambda a:(a[0][0],int(re.sub(r'\D','',a[0]))) ):
@@ -144,7 +144,7 @@ def faults(parts):
                 if abs(int(a)-int(b))==1 and '11' not in (a,b): yield (r,f'short{a}-{b}')
             for a in {'TLV9152':('1','7'),'INA168':('1',),'TPS1641':('10',)}.get(v[:7],()): yield (r,f'stuck{a}=hi'); yield (r,f'stuck{a}=lo')
 CABLE=[('bridge',f'{a} + {b}') for a in ('CHAIN_1','CHAIN_2','CHAIN_3','CHAIN_4','LASER_ARM',CO+'_A') for b in ('+9V','+5VD','+3V3')]
-PINS=[('pin',n,v) for n in ('LASER_EN',CO+'_SET','COVER_OK','COVER_MID') for v in (0,3.3)]
+PINS=[('pin',n,v) for n in ('LASER_EN',CO+'_SET','COVER_OK','COVER_MID',CO+'_VMON','CLAMP_MON') for v in (0,3.3)]
 STATES=[('closed, full power',dict()),('closed, jumper out',dict(jp=0))]+[(f'switch {i+1} open',dict(sw=tuple(int(j!=i) for j in range(4)))) for i in range(4)]
 def job(parts,f,k,also=None):
     a=dict(parts=parts,**k)
@@ -188,7 +188,7 @@ if __name__=='__main__':
         for s,_ in states:
             a,b=T[f][s],base[s]
             if a is None: return True
-            if abs(a[2]-b[2])>max(.15,.07*b[2]) or any(abs(a[i]-b[i])>.5 for i in (3,4)) or (abs(a[5]-b[5])>.5 and s in cl): return True
+            if abs(a[2]-b[2])>max(.15,.07*b[2]) or any(abs(a[i]-b[i])>.5 for i in (3,4,7)) or (abs(a[5]-b[5])>.5 and s in cl) or abs(a[6]-b[6])>.3: return True
         return f in RES
     RES={(r,k) for r in ('R53','R54') for k in ('open','short1-2','short2-1')}
     lat=[f for f in F[1:] if not seen(f)]

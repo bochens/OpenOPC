@@ -2085,14 +2085,36 @@
 	)
 	(wire
 		(pts
-			(xy 187.96 106.68)
-			(xy 187.96 109.22)
+			(xy 187.96 100.33)
+			(xy 187.96 102.87)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "d2ee8708-e6db-581b-a614-2c998fae85c6")
+		(uuid "681d5f9a-c698-5b91-b8e6-b47a8d2e67f3")
+	)
+	(wire
+		(pts
+			(xy 187.96 110.49)
+			(xy 187.96 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "58fcf9e4-79fd-52f6-8308-e3d61c4a63ee")
+	)
+	(wire
+		(pts
+			(xy 205.74 106.68)
+			(xy 205.74 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c8f1c418-d0f1-5aa2-a756-f3cc8fdc9a43")
 	)
 	(wire
 		(pts
@@ -2103,7 +2125,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c625298c-fa3d-5524-9fb5-e2227384a028")
+		(uuid "2641a53a-6baa-5e8f-bf34-54731d7ed6d6")
 	)
 	(wire
 		(pts
@@ -2114,7 +2136,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5134d41e-623e-5136-8fd0-80aa6b4a30e0")
+		(uuid "7f38773d-3dbb-5575-88c1-05637d90ceaf")
 	)
 	(wire
 		(pts
@@ -2125,7 +2147,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "fee34f77-977f-5ff0-8470-3eca2aecf056")
+		(uuid "b9ccdd58-5665-550b-b550-508ba6c99b28")
 	)
 	(wire
 		(pts
@@ -2136,7 +2158,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3da71d9e-bc4d-57b0-857f-dbcf117f086d")
+		(uuid "c476cd6e-6ded-5159-9709-cfbaa2b4ccf6")
 	)
 	(wire
 		(pts
@@ -2147,7 +2169,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3b1f671f-cc90-525c-b5c1-d8efcd86eada")
+		(uuid "5f18df21-06ff-578e-9659-0289e9e0362b")
 	)
 	(wire
 		(pts
@@ -2158,7 +2180,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9e4ea7b0-8b59-5db0-ae1c-986610450e51")
+		(uuid "2f4607ff-67ff-5751-89c1-3880c7b92e2e")
 	)
 	(wire
 		(pts
@@ -2169,7 +2191,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d3ba562d-57db-5835-b48a-9878b8a1d558")
+		(uuid "2eff9d03-d57d-58de-bed5-88601426145a")
 	)
 	(wire
 		(pts
@@ -2180,7 +2202,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5749f0f3-c5fb-5470-b70c-758eefe87839")
+		(uuid "fd990543-5bd4-559b-9d40-f1040b0d313a")
 	)
 	(wire
 		(pts
@@ -2191,7 +2213,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d337f98d-ef4c-57ab-af5e-0e2aa634f0b2")
+		(uuid "aacf405e-ad96-5bad-bc37-dee0c7df4cca")
 	)
 	(wire
 		(pts
@@ -2202,7 +2224,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "23a4d2ee-52aa-53c4-b1e8-f235a9129b10")
+		(uuid "02cd8803-aaf6-5c92-92b8-4ee0eafd8a7e")
 	)
 	(wire
 		(pts
@@ -2213,7 +2235,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "abd37a50-c474-5d43-b4df-23ff2ec1b64d")
+		(uuid "ac0c7638-4fd5-580a-9bb1-0fa06f8d3b63")
 	)
 	(wire
 		(pts
@@ -2224,7 +2246,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8d06768d-ea41-568a-b5e4-79cf48ede000")
+		(uuid "49c7cc2d-e48d-5253-92c5-3f62204b3374")
 	)
 	(wire
 		(pts
@@ -2235,7 +2257,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4fe4afca-50b9-5949-9b41-e603fec3fe76")
+		(uuid "e81b3d7d-ad87-53ff-abc3-0a896219fc0f")
 	)
 	(wire
 		(pts
@@ -2246,7 +2268,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00b80123-d3ba-5731-ae9f-e5439b64f1c1")
+		(uuid "b3618bb5-2a22-571d-838c-f0a5aba9c7f0")
 	)
 	(wire
 		(pts
@@ -2257,7 +2279,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "fbe47604-567a-510a-b271-f648af3e5edc")
+		(uuid "02ab664e-86be-5fee-9ffc-f92482fde44a")
 	)
 	(wire
 		(pts
@@ -2268,7 +2290,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9871e2ff-81fd-59a8-b611-a9cad1f1bfa1")
+		(uuid "a84b065e-7674-5c8e-9eb5-abe781f776de")
 	)
 	(wire
 		(pts
@@ -2279,7 +2301,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4abb0c9b-2491-50f1-b24c-9b24fdc6e65d")
+		(uuid "03fcf820-a8a4-50c3-8d62-e82da7c0f5ee")
 	)
 	(wire
 		(pts
@@ -2290,7 +2312,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6d2328c4-277e-54de-be43-e5c294eddc56")
+		(uuid "b9c11750-c6df-5813-9dbc-5c22f973cec6")
 	)
 	(wire
 		(pts
@@ -2301,7 +2323,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c090a5c2-8005-5529-a9b1-a4a1bf2459b0")
+		(uuid "56134690-6293-5bcd-9b0b-6a8a3d7687ce")
 	)
 	(wire
 		(pts
@@ -2312,7 +2334,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "36e26c83-ce32-5270-ae34-df78b47272a6")
+		(uuid "ee6a3222-93cd-5742-aa4c-5f4efa14a771")
 	)
 	(wire
 		(pts
@@ -2323,7 +2345,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0be0c3f5-77a1-5104-b216-33faeade49d2")
+		(uuid "32fbcfb6-aa05-519f-bf33-53527e8c3bbb")
 	)
 	(wire
 		(pts
@@ -2334,7 +2356,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "78f6e854-abe9-598c-9102-ed6808dbd912")
+		(uuid "6012a51a-6854-55a4-85cd-40b36db00a72")
 	)
 	(wire
 		(pts
@@ -2345,7 +2367,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a8195e25-6d21-5d23-b893-034519162300")
+		(uuid "6af62ca7-fc0e-5f5a-b492-f3932fdc516d")
 	)
 	(wire
 		(pts
@@ -2356,7 +2378,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3a8458f2-261d-59c9-a762-ce7d8c1e7beb")
+		(uuid "79f5b714-abca-5eac-8ef1-9cb783e80a0d")
 	)
 	(wire
 		(pts
@@ -2367,7 +2389,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f91e4b39-30e5-5a14-8d3b-b9d84c78b98c")
+		(uuid "5aea18c9-7451-50e3-b401-5068668b1cc8")
 	)
 	(wire
 		(pts
@@ -2378,7 +2400,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d5fd196e-baac-5ad7-96f8-f892752735b6")
+		(uuid "11fe79ae-fa32-5ca7-a54f-1672d8e252d2")
 	)
 	(wire
 		(pts
@@ -2389,7 +2411,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8a4d9737-1b4e-5f84-8f03-acca00f80e0a")
+		(uuid "cb932023-61fa-5d44-a38b-4068e67eee83")
 	)
 	(text "Laser cut-off: four switches in one line, for all three lasers"
 		(exclude_from_sim no)
@@ -2403,7 +2425,7 @@
 		)
 		(uuid "646e9e16-3036-5319-ac2d-533c1c45219c")
 	)
-	(text "LASER_EN runs through all four sockets to LASER_ARM. If any switch opens, the three electronic fuses cut the laser supplies AND Q1 lets Q2 of each\ndriver zero the setting, whatever the firmware does. Two cover switches; the other two sockets need their bridge plugs, or no laser runs.\nR53 and R54 are a pair, so the line still goes low if one breaks. R51 and R52: two in line, so one short cannot bypass a switch.\nR55 and R56 are 100k, so a processor pin driven high by mistake cannot turn a laser on.\nWith LASER_EN low and a switch open, COVER_MID is high only if switch 4 and one of the others really opened."
+	(text "LASER_EN runs through all four sockets to LASER_ARM. If any switch opens, the three electronic fuses cut the laser supplies AND Q1 lets Q2 of each\ndriver zero the setting, whatever the firmware does. The cover switches go to J3 and J6. J4 and J5 need plugs with a wire bridge, or no laser runs.\nR53 and R54 are a pair, so the line still goes low if one breaks. R51 and R52: two in line, so one short cannot bypass a switch.\nR55 and R56 are 100k, so a processor pin driven high by mistake cannot turn a laser on.\nWith LASER_EN low and a switch open, COVER_MID is high only if J6 and one of the others really opened.\nCLAMP_MON: with LASER_EN low it must be high, with LASER_EN high it must be low. Otherwise a laser setting may not be held at zero."
 		(exclude_from_sim no)
 		(at 15 21 0)
 		(effects
@@ -2678,16 +2700,38 @@
 		)
 		(uuid "3b0f5f23-7954-5030-9c61-3cd5715ead94")
 	)
-	(global_label "LASER_ARM"
+	(global_label "CLAMP"
 		(shape passive)
-		(at 187.96 109.22 270)
+		(at 187.96 100.33 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "b4844aef-ab3c-5fe4-ab02-f5d8629b5488")
+	)
+	(global_label "CLAMP_MON"
+		(shape passive)
+		(at 187.96 113.03 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right)
 		)
-		(uuid "45a7d5e6-442a-5589-9a35-4e23d63972ac")
+		(uuid "54c637f7-818b-5242-b9ef-d882f62af6c3")
+	)
+	(global_label "LASER_ARM"
+		(shape passive)
+		(at 205.74 109.22 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e2ea2b7e-bbb6-5c1f-b302-61e433e55368")
 	)
 	(global_label "MON_IN"
 		(shape passive)
@@ -2698,7 +2742,7 @@
 			)
 			(justify right)
 		)
-		(uuid "7556c1df-a904-5144-8a6a-13164809f4cd")
+		(uuid "fd72f655-e250-5d92-b9cf-96e3cd6c0fe7")
 	)
 	(global_label "MON_REF"
 		(shape passive)
@@ -2709,7 +2753,7 @@
 			)
 			(justify right)
 		)
-		(uuid "5c75b409-ee32-54c0-8dab-62e873e7525e")
+		(uuid "550d4ca0-c20e-5f71-9405-28b8770a3ae8")
 	)
 	(global_label "MON_IN"
 		(shape passive)
@@ -2720,7 +2764,7 @@
 			)
 			(justify right)
 		)
-		(uuid "fd72f655-e250-5d92-b9cf-96e3cd6c0fe7")
+		(uuid "cd9df141-1227-5014-8c1f-624d683b2c82")
 	)
 	(global_label "PWR_MON"
 		(shape passive)
@@ -2731,7 +2775,7 @@
 			)
 			(justify left)
 		)
-		(uuid "3400a54a-d5ea-51a9-943f-eb833a1da995")
+		(uuid "9337b6c7-7d1c-50e4-921c-e11d3bf6ce18")
 	)
 	(global_label "MON_IN"
 		(shape passive)
@@ -2742,7 +2786,7 @@
 			)
 			(justify left)
 		)
-		(uuid "cd9df141-1227-5014-8c1f-624d683b2c82")
+		(uuid "e4067a55-90a8-50c4-87b7-bafe71289131")
 	)
 	(global_label "PWR_MON"
 		(shape passive)
@@ -2753,7 +2797,7 @@
 			)
 			(justify right)
 		)
-		(uuid "9337b6c7-7d1c-50e4-921c-e11d3bf6ce18")
+		(uuid "55e65a02-1905-5fa9-aa00-c3a880964ea5")
 	)
 	(global_label "MON_IN"
 		(shape passive)
@@ -2764,7 +2808,7 @@
 			)
 			(justify left)
 		)
-		(uuid "e4067a55-90a8-50c4-87b7-bafe71289131")
+		(uuid "ad91ea21-5b98-5e08-aedc-647e57d61f11")
 	)
 	(global_label "PWR_MON"
 		(shape passive)
@@ -2775,7 +2819,7 @@
 			)
 			(justify right)
 		)
-		(uuid "55e65a02-1905-5fa9-aa00-c3a880964ea5")
+		(uuid "8de7f32d-60a6-5794-a71b-3406609626c8")
 	)
 	(global_label "MON_REF"
 		(shape passive)
@@ -2786,7 +2830,7 @@
 			)
 			(justify right)
 		)
-		(uuid "a69ef3d3-9365-53bb-860e-b31d6b143102")
+		(uuid "48319066-ae7f-55e3-9590-58cb645662f0")
 	)
 	(global_label "MON_REF"
 		(shape passive)
@@ -2797,7 +2841,7 @@
 			)
 			(justify left)
 		)
-		(uuid "ecd28043-ed67-5edf-b2c6-a58a850048b8")
+		(uuid "3e54bfbb-e73a-5edc-84d0-ea9a5b95057f")
 	)
 	(global_label "MON_REF"
 		(shape passive)
@@ -2808,7 +2852,7 @@
 			)
 			(justify left)
 		)
-		(uuid "48319066-ae7f-55e3-9590-58cb645662f0")
+		(uuid "1ebad369-c817-5e8e-b0d1-a39b4f4b1cc7")
 	)
 	(global_label "PWR_MON"
 		(shape passive)
@@ -2819,7 +2863,7 @@
 			)
 			(justify right)
 		)
-		(uuid "79873cd7-5966-5f58-a6a7-734bac1e87c9")
+		(uuid "15d56a80-215a-57b4-be8f-f671c3ce4a54")
 	)
 	(global_label "MON_FB"
 		(shape passive)
@@ -2830,7 +2874,7 @@
 			)
 			(justify right)
 		)
-		(uuid "7a775a6b-cce7-517a-9830-5c001a7cd317")
+		(uuid "04b0ba5a-2e83-570c-9517-66180f889431")
 	)
 	(global_label "PWR_MON_HI"
 		(shape passive)
@@ -2841,7 +2885,7 @@
 			)
 			(justify left)
 		)
-		(uuid "8c0149f0-9c0a-5730-a7e0-e7c899eae842")
+		(uuid "be177101-40ea-5fdb-81b2-04b2793e2975")
 	)
 	(global_label "MON_FB"
 		(shape passive)
@@ -2852,7 +2896,7 @@
 			)
 			(justify left)
 		)
-		(uuid "04b0ba5a-2e83-570c-9517-66180f889431")
+		(uuid "63569896-fe3a-53c7-8fc9-37b04b1ddd5b")
 	)
 	(global_label "PWR_MON_HI"
 		(shape passive)
@@ -2863,7 +2907,7 @@
 			)
 			(justify right)
 		)
-		(uuid "be177101-40ea-5fdb-81b2-04b2793e2975")
+		(uuid "4c7a039c-83b7-5284-a0b1-e3996d0f4b6e")
 	)
 	(global_label "MON_FB"
 		(shape passive)
@@ -2874,7 +2918,7 @@
 			)
 			(justify left)
 		)
-		(uuid "63569896-fe3a-53c7-8fc9-37b04b1ddd5b")
+		(uuid "9bc56e6b-d114-5493-af6d-3718bcf0a3f1")
 	)
 	(global_label "MON_REF"
 		(shape passive)
@@ -2885,7 +2929,7 @@
 			)
 			(justify right)
 		)
-		(uuid "78c57043-01ca-5ced-8b12-353cebb848cd")
+		(uuid "d3dcac64-99b6-58aa-b66a-a5cc57101b07")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -2974,7 +3018,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SWITCH 1"
+		(property "Value" "COVER SWITCH 1"
 			(at 50.34 57.76 0)
 			(effects
 				(font
@@ -3120,7 +3164,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SWITCH 2"
+		(property "Value" "WIRE BRIDGE"
 			(at 88.44 57.76 0)
 			(effects
 				(font
@@ -3266,7 +3310,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SWITCH 3"
+		(property "Value" "WIRE BRIDGE"
 			(at 126.54 57.76 0)
 			(effects
 				(font
@@ -3412,7 +3456,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SWITCH 4 OR BRIDGE"
+		(property "Value" "COVER SWITCH 2"
 			(at 164.64 57.76 0)
 			(effects
 				(font
@@ -4564,16 +4608,16 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:TestPoint")
+		(lib_id "Device:R")
 		(at 187.96 106.68 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "2d438535-ad6d-57fa-bb71-4cf65e0d888f")
-		(property "Reference" "TP9"
-			(at 189.46 97.08 0)
+		(uuid "7e9cce9f-c35f-5afd-ba81-ec76b920048b")
+		(property "Reference" "R63"
+			(at 190.26 105.41 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4581,8 +4625,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "LASER_ARM"
-			(at 189.46 99.28 0)
+		(property "Value" "100k"
+			(at 190.26 107.95 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4590,7 +4634,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 187.96 106.68 0)
 			(effects
 				(font
@@ -4608,8 +4652,77 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "test point"
+		(property "Description" "Resistor"
 			(at 187.96 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "e70bb160-ee15-5f28-ac44-927f957cc3de")
+		)
+		(pin "2"
+			(uuid "903bf2b2-e1b9-5a5a-bc7d-50578bc074e8")
+		)
+		(instances
+			(project "main-board"
+				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e/135832c1-ee36-5339-ba97-91f6aafb9280"
+					(reference "R63")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 205.74 106.68 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "2d438535-ad6d-57fa-bb71-4cf65e0d888f")
+		(property "Reference" "TP9"
+			(at 207.24 97.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "LASER_ARM"
+			(at 207.24 99.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+			(at 205.74 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 205.74 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "test point"
+			(at 205.74 106.68 0)
 			(effects
 				(font
 					(size 1.27 1.27)
