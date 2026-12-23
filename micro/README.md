@@ -19,9 +19,10 @@ about 0.3 µm up to coarse dust, in a box a little over half the volume of OpenO
 
 | | |
 | --- | --- |
-| Size | 99 x 114 x 68 mm. 138 mm long with the ears, 81 mm tall with the inlet |
+| Size | 99 x 114 x 68 mm. 138 mm long with the ears, 81 mm tall with the inlet, 105 mm with the wind head |
 | Mounting | flat base, four slotted ears for M4 screws, hole centres 73 x 126 mm, reached from above |
 | Air in | 14 mm round stem on top. It passes through a 16 mm hole in a panel up to 6 mm thick, and a soft collar seals against the panel from below. Mount it with the inlet pointing up |
+| Wind head | for outdoor use, pushes onto the stem above the panel. Leave it off indoors |
 | Air out | stub at the front for soft hose with a 10 mm bore. Lead it out of the enclosure, or the same air may be drawn in again |
 | Power and data | locking 6-way JST GH socket at the front: 5 V, ground, serial out, serial in, trigger out, ground |
 | USB-C | on the right side, for setting up and updates |
@@ -75,7 +76,9 @@ long, so the answer stays the same. In the simulation, a true 104 particles/cm³
 | Largest particle the light can measure | about 40 µm |
 | Largest particle drawn in properly, still air | about 33 µm for water-like particles, 20 µm for mineral dust |
 | Air through the light | 0.96 L/min for large particles, 0.28 L/min for small ones |
-| Pulses that overlap at 100, 300 and 1000 particles/cm³ | 2%, 6% and 18% |
+| Smoke, 1000 particles/cm³ above 0.3 µm | 5 to 7% of particles missed, within about 2% after correction |
+| Smoke, 4000 particles/cm³ | about 20% missed, within about 8% after correction |
+| 10 µm particles in a 2, 4 and 8 m/s wind, with the wind head | about 94%, 71% and 23% drawn in |
 | Parts for the first one, without boards | about $380 |
 
 The parts list is [parts.csv](parts.csv), with prices from December 2026. The photodiode
@@ -83,10 +86,14 @@ row's price is a guess, because no shop price was found.
 
 ## Known weak points
 
-- **Wind.** The bare slot loses large particles in a crosswind. In a 2 m/s wind it draws in about half
-  of the 10 µm particles, and at 4 m/s almost none. Outdoors it needs an inlet head that
-  shields the slot. That has not been designed.
-- **Thick smoke.** Above about 300 particles/cm³, pulses overlap often enough to need a correction.
+- **Wind.** The bare slot draws in about half of the 10 µm particles in a 2 m/s wind and almost none at
+  4 m/s. The wind head slows the air around the slot to about a quarter. Its numbers come from
+  textbook formulas for screens and rods, so they are rough. Particles of 20 µm are still
+  lost in wind.
+- **Thick smoke.** Flashes overlap. The program has to split them and correct for the rest,
+  as `analysis/overlap.py` does. That runs on a computer so far, not on the instrument. Overlap also
+  makes some particles look too large: about 6% of them at 1000 particles/cm³ and over
+  20% at 4000.
 - **Dark dust.** Particles that absorb light look smaller than they are: about 20% smaller at
   10 µm and 45% at 30 µm for the lightly absorbing dust in the model.
 - **Stray light and laser flicker** decide whether 0.3 µm is reachable. The first lens
@@ -102,6 +109,8 @@ row's price is a guess, because no shop price was found.
 
 - `analysis/model.py`: optics, noise, counting and airflow. It needs only Python and numpy.
   Its results are in `model_output.txt` and `pulse_height_table.csv`
+- `analysis/overlap.py`: simulated smoke, and how well overlapping flashes can be split.
+  Its results are in `overlap_output.txt`
 - `cad/openopc_micro.step`: the whole assembly, for any CAD program
 - `cad/source/`: the editable source, in Partdown, the text format of Claude's 3D Builds
   page. To open it, also copy the `board_main_*` files from `light/cad/source/`

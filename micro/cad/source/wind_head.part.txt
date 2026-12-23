@@ -1,0 +1,18 @@
+partdown 2
+part "Wind head" {
+  material "PETG"
+  color "#3b3d41"
+  made by print(walls: 3, infill: 40)
+  // Pushes onto the inlet stem, above the panel. Two rings of rods slow the wind before the air reaches the slot.
+  // Print it cap down.
+  sketch floor_plan on xy(36) { floor = circle(d: 48) - circle(d: 14.15) }
+  floor = extrude(floor_plan, 3)
+  sketch outer_plan on xy(38.5) { outer_rods = spin(circle(d: 3, center: [21, 0]), count: 24) }
+  outer_rods = extrude(outer_plan, 25)
+  sketch inner_plan on xy(38.5) { inner_rods = spin(circle(d: 3, center: [15.5, 0]), count: 18) }
+  inner_rods = extrude(inner_plan, 25)
+  sketch cap_plan on xy(63) { cap = circle(d: 52) }
+  cap = extrude(cap_plan, 3)
+  soft = fillet(edges(cap.end, cap.sides), 2)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

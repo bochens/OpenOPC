@@ -74,3 +74,8 @@
       4 m/s: 2.5 um 89%  5 um 58%  10 um 0%  20 um 0%
       8 m/s: 2.5 um 53%  5 um 0%  10 um 0%  20 um 0%
    stopping distance at 4 m/s: 10 um 1.2 mm, 40 um 20 mm
+
+11. Wind head: two rings of upright rods under a cap (rough: textbook screen and rod formulas)
+      2 m/s outside, 0.5 inside: 2.5 um 100%  5 um 100%  10 um 94%  20 um 48%
+      4 m/s outside, 1.1 inside: 2.5 um 100%  5 um 99%  10 um 71%  20 um 0%
+      8 m/s outside, 2.1 inside: 2.5 um 99%  5 um 86%  10 um 23%  20 um 0%
