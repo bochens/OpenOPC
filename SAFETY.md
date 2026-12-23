@@ -17,8 +17,8 @@ This list was written for OpenOPC Light. The other three have their own steps:
 
 | Instrument | Laser | Where its steps are |
 | --- | --- | --- |
-| Nano | red diode, up to 10 mW. Treat an open module as class 3B | [tests before the laser is fitted](nano/README.md#tests-for-builders-before-the-laser-is-fitted) and [firmware checks](nano/firmware/README.md#what-only-the-real-board-can-show) |
-| Micro | red diode, up to 10 mW. Treat an open instrument as class 3B | [tests before the laser is plugged in](micro/README.md#tests-for-builders-before-the-laser-is-plugged-in) and [firmware checks](micro/firmware/README.md#what-only-the-real-board-can-show) |
+| Nano | red diode, up to 10 mW. Treat an open module as class 3B | [tests before the laser is fitted](nano/README.md#tests-for-builders-before-the-laser-is-fitted) and [firmware checks](nano/firmware/README.md#checks-on-a-new-board) |
+| Micro | red diode, up to 10 mW. Treat an open instrument as class 3B | [tests before the laser is plugged in](micro/README.md#tests-for-builders-before-the-laser-is-plugged-in) and [firmware checks](micro/firmware/README.md#checks-on-a-new-board) |
 | Trio | three class 3B lasers: green, red and violet. The violet one, up to 200 mW, looks much dimmer than it is | [rules for the lasers](trio/cad/README.md#rules-for-the-lasers). Its boards and laser firmware are not finished, so it has no complete list yet |
 
 This project checked the housings of all three, and the boards of Nano and Micro, for laser safety on paper.
@@ -266,6 +266,10 @@ needs a controlled laser area and someone trained to run it.
 - [ ] I finished with `laser off`, `set hold_light 1`, `set laser_ma 120` and
       `save`. The firmware then has 10 mA of room to keep the light steady, and
       never goes above the 130 mA I tested.
+- [ ] I type `set autostart 1` only after everything above has passed. The laser
+      then comes on by itself a few seconds after every power-up. Before I repeat
+      any of sections 4 to 7, or change the laser, a switch, a cable or the trap,
+      I type `set autostart 0` and `save`.
 
 **Stop if** any reading is 0.2 mW or more.
 

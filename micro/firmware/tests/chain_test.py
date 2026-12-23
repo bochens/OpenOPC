@@ -2,7 +2,7 @@
 """Particles of known size through the calculated optics, the sensor board and the firmware's own counting code.
 
 The tests in C use simple pulses. This one takes the light of each particle, its speed and its place in the air stream from
-the sizing test of all instruments (checks/sizing). It sends the flashes and the noise through the response of the sensor
+the sizing test of all instruments (checks/sizing). It sends the scatter signals and the noise through the response of the sensor
 board (from its schematic) and gives the three signals to the firmware, compiled for this computer.
 Simulated, not measured.
 
@@ -62,7 +62,7 @@ def response(name, f):
 
 
 def signals(peak, sigma, at, seconds, rng):
-    """The three signals in counts for flashes of these heights in A, half lengths in s and times in s."""
+    """The three signals in counts for scatter signals of these heights in A, half lengths in s and times in s."""
     n = int(seconds * RATE) * OVER
     dt = 1 / RATE / OVER
     x = np.zeros(n)
@@ -71,7 +71,7 @@ def signals(peak, sigma, at, seconds, rng):
         x[i] += a * np.exp(-0.5 * ((i * dt - t) / s)**2)
     f = np.fft.rfftfreq(n, dt)
     power = sum(CHANNEL.find.parts[k] for k in ("light", "flicker", "amplifier"))              # A2 per Hz
-    x += np.sqrt(C.Q * np.maximum(x, 0) / dt) * rng.standard_normal(n)                    # the flash's own light noise
+    x += np.sqrt(C.Q * np.maximum(x, 0) / dt) * rng.standard_normal(n)                    # the light's own noise
     spectrum = np.fft.rfft(x) + np.fft.rfft(rng.standard_normal(n)) * np.sqrt(np.interp(f, sizing.F, power) / (2 * dt))
     slow = 1j * f / (1j * f + 15.9)                    # the capacitor before SIG_HI. The limit comes ahead of it
     v = np.fft.irfft(spectrum * response("high", f), n)
@@ -97,7 +97,7 @@ def firmware(sig, kind):
                 thrown=int((~good).sum()), noise=noise.value, live=live.value)
 
 
-def flashes(kind, d, rng, speed=None):
+def signals(kind, d, rng, speed=None):
     """Heights and half lengths for particles at random places in the stream"""
     lg = np.log(C.GRID)
     at = rng.integers(0, TABLES[kind].shape[1], len(d))
@@ -114,7 +114,7 @@ def row(kind, table, sizes, seed, speed=None, every=1.2e-3):
     """Equal particles, one after another, every so many seconds. Sizes spread by 3%, as for good calibration spheres."""
     rng = np.random.default_rng(seed)
     d = sizes * np.exp(0.03 * rng.standard_normal(len(sizes)))
-    peak, sigma = flashes(kind, d, rng, speed)
+    peak, sigma = signals(kind, d, rng, speed)
     t = 0.15 + np.arange(len(d)) * every + rng.random(len(d)) * 2e-4
     got = firmware(signals(peak, sigma, t, t[-1] + 0.01, rng), table)
     near = np.abs(got["start"][:, None] - t).argmin(1) if len(got["start"]) else np.zeros(0, int)
@@ -128,7 +128,7 @@ def say(ok, text):
 
 
 def pulses():
-    print("1. What the sensor board does to a flash of 1.2 um beads")
+    print("1. What the sensor board does to a scatter signal of 1.2 um beads")
     n = 600
     for speed in (1.9, 2.7, 3.8):
         peak, sigma, got, near = row("calibration spheres", SPHERES, np.full(n, 1.2), 3, speed)
@@ -136,8 +136,8 @@ def pulses():
         area = np.median(got["width"])**2
         back = sigma[0] * 1e6 * math.sqrt(2 * math.pi) / math.sqrt(area - SPREAD)
         say(abs(back - 1) < 0.05 and (speed != 2.7 or abs(kept - 1) < 0.03),
-            "%.1f m/s: height %.3f of the real one, air speed from the flash length %.3f of the real one" % (speed, kept, back))
-    print("\n2. From the most sensitive signal to the others: height read against real height, 10 us flashes")
+            "%.1f m/s: height %.3f of the real one, air speed from the scatter signal length %.3f of the real one" % (speed, kept, back))
+    print("\n2. From the most sensitive signal to the others: height read against real height, 10 us scatter signals")
     rng = np.random.default_rng(4)
     for na in (1, 10, 50, 100, 140, 170, 250, 500, 620, 700, 1000, 3000, 10000, 40000):
         t = 0.15 + np.arange(200) * 5e-3
@@ -183,7 +183,7 @@ def mix():
         for _ in range(parts):
             d = C.draw(groups, FLOW * seconds, rng, 0.12)
             t = np.sort(rng.random(len(d))) * (seconds - 0.2) + 0.15
-            peak, sigma = flashes(kind, d, rng)
+            peak, sigma = signals(kind, d, rng)
             got = firmware(signals(peak, sigma, t, seconds, rng), AIR)
             truth.append(d), found.append(got["um"]), live.append(got["live"])
         truth, found = np.concatenate(truth), np.concatenate(found)

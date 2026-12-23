@@ -1,40 +1,50 @@
 1. What the amplifier does to a pulse. The firmware assumes 0.949 of the height, and 3.8 us2 more spread
-   0.7 m/s, 1.2 um: 0.995 of the height, 3.18 us2, air speed from the flashes 0.70 m/s  ok
-   0.7 m/s, 3.0 um: 0.994 of the height, 3.83 us2, air speed from the flashes 0.70 m/s  ok
-   1.1 m/s, 1.2 um: 0.949 of the height, 3.71 us2, air speed from the flashes 1.10 m/s  ok
-   1.1 m/s, 3.0 um: 0.948 of the height, 3.83 us2, air speed from the flashes 1.10 m/s  ok
-   1.5 m/s, 1.2 um: 0.895 of the height, 3.72 us2, air speed from the flashes 1.51 m/s  ok
-   1.5 m/s, 3.0 um: 0.894 of the height, 3.73 us2, air speed from the flashes 1.50 m/s  ok
+   0.7 m/s, 1.2 um: 0.995 of the height, 3.18 us2, air speed from the scatter signals 0.70 m/s  ok
+   0.7 m/s, 3.0 um: 0.994 of the height, 3.83 us2, air speed from the scatter signals 0.70 m/s  ok
+   1.1 m/s, 1.2 um: 0.949 of the height, 3.71 us2, air speed from the scatter signals 1.10 m/s  ok
+   1.1 m/s, 3.0 um: 0.948 of the height, 3.83 us2, air speed from the scatter signals 1.10 m/s  ok
+   1.5 m/s, 1.2 um: 0.895 of the height, 3.72 us2, air speed from the scatter signals 1.51 m/s  ok
+   1.5 m/s, 3.0 um: 0.894 of the height, 3.73 us2, air speed from the scatter signals 1.50 m/s  ok
 
 2. Size classes: share of the counted particles in the right class, and off by more than one class
    beads     0.4 um: 500 of 500 counted, size 0.40 um, 100% right, 0% far off  ok
-   beads     0.7 um: 500 of 500 counted, size 0.47 um,  61% right, 0% far off  ok
-   beads     1.2 um: 500 of 500 counted, size 1.00 um,  94% right, 0% far off  ok
-   beads     2.0 um: 500 of 500 counted, size 1.88 um, 100% right, 0% far off  ok
-   beads     3.0 um: 500 of 500 counted, size 3.14 um, 100% right, 0% far off  ok
-   beads     5.0 um: 500 of 500 counted, size 4.99 um, 100% right, 0% far off  ok
-   beads     8.0 um: 500 of 500 counted, size 7.78 um, 100% right, 0% far off  ok
+   beads     0.7 um: 500 of 500 counted, size 0.47 um, 100% right, 0% far off  ok
+   beads     1.5 um: 500 of 500 counted, size 1.43 um, 100% right, 0% far off  ok
+   beads     2.0 um: 500 of 500 counted, size 1.97 um, 100% right, 0% far off  ok
+   beads     3.5 um: 500 of 500 counted, size 3.90 um, 100% right, 0% far off  ok
+   beads     7.0 um: 500 of 500 counted, size 6.87 um, 100% right, 0% far off  ok
    n = 1.50  0.4 um: 500 of 500 counted, size 0.40 um, 100% right, 0% far off  ok
-   n = 1.50  0.7 um: 500 of 500 counted, size 0.58 um,  84% right, 0% far off  ok
-   n = 1.50  1.2 um: 500 of 500 counted, size 1.23 um, 100% right, 0% far off  ok
-   n = 1.50  2.0 um: 500 of 500 counted, size 2.45 um,  62% right, 0% far off  ok
-   n = 1.50  3.0 um: 500 of 500 counted, size 2.98 um, 100% right, 0% far off  ok
-   n = 1.50  5.0 um: 500 of 500 counted, size 4.87 um, 100% right, 0% far off  ok
-   n = 1.50  8.0 um: 500 of 500 counted, size 8.33 um, 100% right, 0% far off  ok
+   n = 1.50  0.7 um: 500 of 500 counted, size 0.58 um, 100% right, 0% far off  ok
+   n = 1.50  1.5 um: 500 of 500 counted, size 1.52 um, 100% right, 0% far off  ok
+   n = 1.50  2.0 um: 500 of 500 counted, size 2.30 um,  60% right, 0% far off  ok
+   n = 1.50  3.5 um: 500 of 500 counted, size 3.60 um, 100% right, 0% far off  ok
+   n = 1.50  7.0 um: 500 of 500 counted, size 6.44 um, 100% right, 0% far off  ok
    n = 1.45  0.4 um: 500 of 500 counted, size 0.38 um, 100% right, 0% far off  ok
-   n = 1.45  0.7 um: 500 of 500 counted, size 0.51 um,  74% right, 0% far off  ok
-   n = 1.45  1.2 um: 500 of 500 counted, size 1.13 um, 100% right, 0% far off  ok
-   n = 1.45  2.0 um: 500 of 500 counted, size 1.81 um,  93% right, 0% far off  ok
-   n = 1.45  3.0 um: 500 of 500 counted, size 2.84 um, 100% right, 0% far off  ok
-   n = 1.45  5.0 um: 500 of 500 counted, size 4.46 um,  93% right, 0% far off  ok
-   n = 1.45  8.0 um: 500 of 500 counted, size 8.10 um, 100% right, 0% far off  ok
-   n = 1.53  0.4 um: 500 of 500 counted, size 0.42 um,  99% right, 0% far off  ok
-   n = 1.53  0.7 um: 500 of 500 counted, size 0.78 um,  91% right, 0% far off  ok
-   n = 1.53  1.2 um: 500 of 500 counted, size 1.20 um, 100% right, 0% far off  ok
-   n = 1.53  2.0 um: 500 of 500 counted, size 1.61 um,  57% right, 0% far off  ok
-   n = 1.53  3.0 um: 500 of 500 counted, size 3.08 um, 100% right, 0% far off  ok
-   n = 1.53  5.0 um: 500 of 500 counted, size 4.82 um, 100% right, 0% far off  ok
-   n = 1.53  8.0 um: 500 of 500 counted, size 8.57 um, 100% right, 0% far off  ok
+   n = 1.45  0.7 um: 500 of 500 counted, size 0.51 um, 100% right, 0% far off  ok
+   n = 1.45  1.5 um: 500 of 500 counted, size 1.27 um, 100% right, 0% far off  ok
+   n = 1.45  2.0 um: 500 of 500 counted, size 1.78 um, 100% right, 0% far off  ok
+   n = 1.45  3.5 um: 500 of 500 counted, size 3.34 um, 100% right, 0% far off  ok
+   n = 1.45  7.0 um: 500 of 500 counted, size 7.36 um, 100% right, 0% far off  ok
+   n = 1.53  0.4 um: 500 of 500 counted, size 0.42 um, 100% right, 0% far off  ok
+   n = 1.53  0.7 um: 500 of 500 counted, size 0.79 um, 100% right, 0% far off  ok
+   n = 1.53  1.5 um: 500 of 500 counted, size 1.67 um, 100% right, 0% far off  ok
+   n = 1.53  2.0 um: 500 of 500 counted, size 1.61 um, 100% right, 0% far off  ok
+   n = 1.53  3.5 um: 500 of 500 counted, size 3.58 um, 100% right, 0% far off  ok
+   n = 1.53  7.0 um: 500 of 500 counted, size 7.39 um, 100% right, 0% far off  ok
+
+3. PM values in ug/m3: true (of it, in particles above 0.35 um) -> reported
+   n = 1.45             city air  PM1  11.5 (  3.8) ->   4.1   PM2.5  13.8 (  6.1) ->   6.2   PM10  45.4 ( 37.7) ->  34.6  ok
+   n = 1.45             smoke     PM1 102.2 ( 47.5) ->  49.5   PM2.5 108.9 ( 54.1) ->  52.7   PM10 108.9 ( 54.2) ->  52.8  ok
+   n = 1.45             dust      PM1   3.0 (  1.4) ->   1.5   PM2.5  28.9 ( 27.3) ->  26.3   PM10 554.7 (553.2) -> 493.9  ok
+   n = 1.50             city air  PM1  11.5 (  3.8) ->   5.3   PM2.5  13.8 (  6.1) ->   7.4   PM10  45.4 ( 37.7) ->  39.0  ok
+   n = 1.50             smoke     PM1 102.2 ( 47.5) ->  61.8   PM2.5 108.9 ( 54.1) ->  66.1   PM10 108.9 ( 54.2) ->  66.2  ok
+   n = 1.50             dust      PM1   3.0 (  1.4) ->   1.6   PM2.5  28.9 ( 27.3) ->  25.5   PM10 554.7 (553.2) -> 543.9  ok
+   n = 1.53             city air  PM1  11.5 (  3.8) ->   6.0   PM2.5  13.8 (  6.1) ->   8.1   PM10  45.4 ( 37.7) ->  39.5  ok
+   n = 1.53             smoke     PM1 102.2 ( 47.5) ->  68.4   PM2.5 108.9 ( 54.1) ->  73.5   PM10 108.9 ( 54.2) ->  73.6  ok
+   n = 1.53             dust      PM1   3.0 (  1.4) ->   1.8   PM2.5  28.9 ( 27.3) ->  26.3   PM10 554.7 (553.2) -> 544.3  ok
+   dust, 1.53 + 0.003i  city air  PM1  11.5 (  3.8) ->   5.9   PM2.5  13.8 (  6.1) ->   8.0   PM10  45.4 ( 37.7) ->  31.2  ok
+   dust, 1.53 + 0.003i  smoke     PM1 102.2 ( 47.5) ->  67.8   PM2.5 108.9 ( 54.1) ->  72.4   PM10 108.9 ( 54.2) ->  72.5  ok
+   dust, 1.53 + 0.003i  dust      PM1   3.0 (  1.4) ->   1.8   PM2.5  28.9 ( 27.3) ->  26.6   PM10 554.7 (553.2) -> 407.5  ok
 
 noise that the firmware finds: 0.025 nA
 RESULT: pass

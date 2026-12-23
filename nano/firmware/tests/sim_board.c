@@ -255,7 +255,7 @@ static void step_ms(void)
     sim.speed += (v - sim.speed) / 300;
     sim.fan_count += turning ? 0.3f : 0;
     sim.signal.flow = fmaxf(sim.speed, 0.02f) * JET_MM2;
-    /* The amplifier lengthens each flash. 1.025: average over the jet in signal.c */
+    /* The amplifier lengthens each scatter signal. 1.025: average over the jet in signal.c */
     float sd = sim.sheet_um / 4 / fmaxf(sim.speed, 0.02f);
     sim.signal.width_us = 4 * sqrtf(sd * sd + AMP_SPREAD) / 1.025f * sim.signal.flow;
 

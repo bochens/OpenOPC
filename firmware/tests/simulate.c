@@ -1,9 +1,11 @@
 /* A simulated counter behind a serial port, to try the commands and
  * tools/openopc.py without a board. Linux and macOS.
  *
- *   build/host/simulate [particles per cm3]
+ *   build/host/simulate [particles per cm3 [CARD]]
  *
  * prints the name of the port, for openopc.py --port NAME. Runs in real time.
+ * With CARD, a simulated memory card is saved under that name every 10 s, as an
+ * image that mtools or a loop mount can read.
  */
 #define _GNU_SOURCE
 #include "sim_board.h"
@@ -42,6 +44,10 @@ int main(int argc, char **argv)
 
     memset(sim.flash, 0xFF, sizeof sim.flash);
     memset(sim.cover_log, 0xFF, sizeof sim.cover_log);
+    if (argc > 2) {
+        sim_card = (sim_card_t){.there = true, .busy_ms = 2};
+        sim_card_format(false, 0);
+    }
     sim_reset(1);
     sim_lift_cover();
     sim_clear();
@@ -61,6 +67,8 @@ int main(int argc, char **argv)
             }
         }
         sim_run(1);
+        if (argc > 2 && sim.ms % 10000 == 0)
+            sim_card_save(argv[2]);
         size_t n = strlen(sim_log), sent = 0;
         for (int tries = 0; sent < n && tries < 200;) {
             ssize_t k = write(port, sim_log + sent, n - sent);

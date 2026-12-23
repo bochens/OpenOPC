@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Runs Micro's compiled program, byte for byte, on an emulated processor (firmware/tests/emulator.py) with stand-ins for
-Micro's laser circuit, switches, fan, detector, air sensor and memory card.
+Micro's laser circuit, switches, fan, detector, air sensor, memory card and battery-backed clock.
 
 Needs unicorn and numpy.  Build for the board first, then run it from the folder above (about 10 minutes and 1 minute):
     python tests/emulate.py build/board/micro
@@ -13,129 +13,35 @@ import sys
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "firmware/tests"))
-from emulator import ADC1, ADC2, ADC3, ADC4, FLASH, GPIOA, GPIOB, MHZ, RCC, USART3, Chip, check, result
+from emulator import ADC1, ADC2, ADC3, ADC4, FLASH, GPIOA, GPIOB, MHZ, RCC, USART3, Card, Chip, Clock, check, crc, result
 
 ELF = sys.argv[1]
 SPI1, I2C1 = 0x40013000, 0x40005400
 
 
-def crc(data, bits, poly, value=0):
-    top = 1 << bits - 1
-    for byte in data:
-        for k in range(8):
-            value = (value << 1 & 2 * top - 1) ^ (poly if bool(value & top) != bool(byte << k & 128) else 0)
-    return value
-
-
-class Card:
-    """A memory card on SPI, formatted as FAT32"""
-
-    def __init__(self):
-        self.block, self.idle, self.tries, self.app = {}, True, 0, False
-        self.cmd, self.reply, self.data, self.at = bytearray(), bytearray(), None, 0
-        self.fastest_start, self.writes, self.busy = 0, 0, 0
-        fat, size = 640, 81920
-        boot = bytearray(512)
-        boot[0:11] = b"\xeb\x58\x90MSDOS5.0"
-        struct.pack_into("<HBHBHHBHHHII", boot, 11, 512, 1, 32, 2, 0, 0, 0xF8, 0, 63, 255, 0, size)
-        struct.pack_into("<IHHIHH", boot, 36, fat, 0, 0, 2, 1, 6)
-        boot[64], boot[66] = 0x80, 0x29
-        boot[82:90] = b"FAT32   "
-        boot[510:] = b"\x55\xaa"
-        self.block[0] = bytes(boot)
-        for k in (32, 32 + fat):
-            self.block[k] = struct.pack("<III", 0x0FFFFFF8, 0x0FFFFFFF, 0x0FFFFFFF) + bytes(500)
-        self.root = 32 + 2 * fat
-
-    def command(self):
-        c, v = self.cmd[0] & 63, int.from_bytes(self.cmd[1:5], "big")
-        assert self.cmd[5] == crc(self.cmd[:5], 7, 9) * 2 + 1, "wrong check byte for the card"
-        app, self.app, r = self.app, False, bytes([self.idle])
-        if c == 0:
-            self.idle, r = True, b"\x01"
-        elif c == 8:
-            r += bytes(self.cmd[1:5])
-        elif c == 55:
-            self.app = True
-        elif c == 41 and app:
-            self.tries += 1
-            self.idle = self.tries < 4
-            r = bytes([self.idle])
-        elif c == 58:
-            r += b"\xc0\xff\x80\x00"
-        elif c == 13:
-            r += b"\x00"
-        elif c == 17:
-            b = self.block.get(v, bytes(512))
-            r += b"\xff\xfe" + b + struct.pack(">H", crc(b, 16, 0x1021))
-        elif c == 24:
-            self.at, self.data = v, bytearray()
-        else:
-            r = b"\x04"
-        self.reply = bytearray(b"\xff" + r)
-
-    def byte(self, out, selected):
-        if not selected:
-            self.cmd.clear()
-            self.reply.clear()
-            return 0xFF
-        if self.reply:
-            return self.reply.pop(0)
-        if self.busy:
-            self.busy -= 1
-            return 0
-        if self.data is not None:
-            if self.data or out == 0xFE:
-                self.data.append(out)
-            if len(self.data) == 515:
-                b = bytes(self.data[1:513])
-                ok = crc(b, 16, 0x1021) == int.from_bytes(self.data[513:], "big")
-                self.block[self.at], self.data = b, None
-                self.reply = bytearray(b"\x05" if ok else b"\x0b")
-                self.writes, self.busy = self.writes + 1, 200
-            return 0xFF
-        if self.cmd or out & 0xC0 == 0x40:
-            self.cmd.append(out)
-            if len(self.cmd) == 6:
-                self.command()
-                self.cmd.clear()
-        return 0xFF
-
-    def file(self, number):
-        directory = self.block.get(self.root, bytes(512))
-        for k in range(0, 512, 32):
-            e = directory[k:k + 32]
-            if e[:11] == b"OPC%05dTXT" % number:
-                first = struct.unpack_from("<H", e, 26)[0] | struct.unpack_from("<H", e, 20)[0] << 16
-                size = struct.unpack_from("<I", e, 28)[0]
-                # the only file that grows: its blocks follow each other
-                return b"".join(self.block.get(self.root + first - 2 + i, bytes(512)) for i in range(size // 512 + 1))[:size]
-        return b""
-
-
 class Micro(Chip):
     """The instrument around the processor. The circuit is as in sim_board.c."""
     IRQ = {"DMA": 11, "COVER": 23, "USART": 39, "TIM7": 55}
-    RAM_SIZE = 96 * 1024
+    RAM_SIZE = 128 * 1024
     BLOCK = 1024
     USART = USART3
     COVER_LINE = 9
 
-    def __init__(self, flash=None, seed=1, reset=1 << 27):
-        self.trap = self.front = self.rear = True
+    def __init__(self, flash=None, seed=1, reset=1 << 27, clock=None):
+        self.loop = self.trap = self.front = self.rear = True
         self.load = "laser"
         self.stray_na, self.per_cm3 = 20.0, 1000.0
-        self.c31 = self.ma = self.mw = self.speed = 0.0
-        self.sense_driven = self.trigger = 0
-        self.card, self.spi_in, self.wire = Card(), 0xFF, bytearray()
+        self.c31 = self.ma = self.mw = self.speed = self.ms = 0.0
+        self.sense_driven = 0
+        self.card, self.clock, self.spi_in, self.wire = Card(), clock or Clock(), 0xFF, bytearray()
         super().__init__(ELF, flash, seed)
         self.reg[RCC + 0x94] = reset                           # why the chip started
 
     def written(self, a, v):
+        if self.clock.write(self, a, v):
+            return
         if a in (GPIOA, GPIOB):
-            self.sense_driven += self.mode(GPIOA, 9) == 1 or self.mode(GPIOB, 9) == 1
-        elif a == GPIOB + 0x18 and v & 1 << 6:
-            self.trigger += 1
+            self.sense_driven += self.mode(GPIOA, 9) == 1 or self.mode(GPIOB, 9) == 1 or self.mode(GPIOB, 6) == 1
         elif a == SPI1 + 0x0C:
             assert self.mode(GPIOB, 3) == self.mode(GPIOB, 4) == self.mode(GPIOB, 5) == 2, "card pins not set up"
             assert self.r(GPIOB + 0x20) >> 12 & 0xFFF == 0x555, "card pins on the wrong part of the chip"
@@ -161,13 +67,13 @@ class Micro(Chip):
             return 0x6A | (4 if self.wire else 0)              # always ready, never an error
         if a == I2C1 + 0x24:
             return self.wire.pop(0) if self.wire else 0
-        return None
+        return self.clock.read(self, a)
 
     def pins(self, port):
         if port == GPIOA:
             return self.arm << 9
         line = bool(self.level(GPIOA, 8))
-        return (line if self.trap and self.front else not self.rear) << 9
+        return (line if self.loop and self.trap and self.front else not self.rear) << 9 | (line and self.loop) << 6
 
     def adc(self, base, channel):
         temp = 0.999 if self.load != "laser" else 0.5
@@ -176,7 +82,8 @@ class Micro(Chip):
         return int(min(4095, max(0, volts / 3.3 * 4095 + self.rng.normal(0, 0.7))))
 
     def circuit(self, ms):
-        arm = bool(self.level(GPIOA, 8)) and self.trap and self.front and self.rear
+        self.ms += ms
+        arm = bool(self.level(GPIOA, 8)) and self.loop and self.trap and self.front and self.rear
         if self.arm and not arm:
             self.edge(9, "COVER")
         self.arm = arm
@@ -208,10 +115,10 @@ def bench():
     check(n.ma < 0.1, "waits 5 s before it drives anything")
     n.run(1000)
     check(n.ma > 30 and n.sense_driven > 0, "drives all lines: %.0f mA with everything closed" % n.ma)
-    for name in ("trap", "front", "rear"):
+    for name in ("loop", "trap", "front", "rear"):
         setattr(n, name, False)
         n.run(100)
-        check(n.level(GPIOA, 8) is True and n.ma < 0.1, name + " switch open: it still drives, and no current flows")
+        check(n.level(GPIOA, 8) is True and n.ma < 0.1, name + (" open" if name == "loop" else " switch open") + ": it still drives, and no current flows")
         setattr(n, name, True)
     n.load = "laser"
     n.run(50)
@@ -229,6 +136,10 @@ def main():
     check(b'"micro ' in n.out, "starts, and answers on the serial lines")
     check(b'"memory card","message":"ready"' in n.out, "finds the memory card, clock at %.0f kHz at first" % (1000 * n.card.fastest_start))
     check(n.card.fastest_start <= 0.4, "the card starts at 400 kHz or less")
+    n.run(1000)
+    n.say("time 1800000000")
+    n.run(50)
+    check(b"time set" in n.out, "sets the clock")
     n.front = n.rear = False
     n.run(400)
     n.front = n.rear = True
@@ -255,9 +166,17 @@ def main():
     print("      ", bytes(n.out).decode(errors="replace").strip().splitlines()[-1][:1100])
     check(b'"result"' in n.out, "gives results, laser at %.2f mW" % n.mw)
     check(b'"air_c":23.0,"humidity":45' in n.out, "reads the air sensor")
-    check(n.trigger >= 2, "%d pulses on the trigger line" % n.trigger)
+    check(b'"utc":"2027-01-15T08:0' in n.out, "results carry the date and time")
     n.say("pulses raw")
     n.run(1000)
+    n.loop = False
+    n.run(3)
+    check(n.level(GPIOA, 8) is not True and n.dac(1) is None, "the host's loop opened: both laser pins off within 3 ms")
+    n.loop = True
+    check(n.until("loop is open", 1500), "says that it was the loop")  # after the pulses that wait in the queue
+    n.out.clear()
+    n.say("start")
+    check(n.until('"counting"', 30000), "starts again without the cover being opened")
     n.rear = False
     n.run(3)
     check(n.level(GPIOA, 8) is not True and n.dac(1) is None, "cover switch opened: both laser pins off within 3 ms")
@@ -272,7 +191,8 @@ def main():
     n.print_times()
     check(n.longest_feed < 125000 * MHZ, "longest time between watchdog signals %.0f ms of 250" % (n.longest_feed / MHZ / 1000))
     check(n.flash_errors == 0, "flash written only where it was erased")
-    check(n.sense_driven == 0, "the two sense pins were never outputs")
+    check(n.sense_driven == 0, "the three sense pins were never outputs")
+    check(n.clock.charging == 0, "the chip never charges the clock's battery")
 
     # The power comes back, first as after a restart by the watchdog
     n.front = n.rear = False
@@ -283,8 +203,12 @@ def main():
     m = Micro(flash=bytearray(flash), seed=2, reset=1 << 29)
     m.run(9500)
     check(m.level(GPIOA, 10) is False and m.ma < 0.5, "after a restart by the watchdog it does not start by itself")
-    m = Micro(flash=flash, seed=3)
+    n.clock.set_at -= n.ms + 86400e3                           # a day without power: only the battery
+    m = Micro(flash=flash, seed=3, clock=n.clock)
     check(m.until("laser on", 20000), "after a power cut it does, with the stored light: %.2f mW" % m.mw)
+    m.say("status")
+    m.run(300)
+    check(b'"utc":"2027-01-16T08:0' in m.out, "the clock went on for a day without power")
     return result()
 
 

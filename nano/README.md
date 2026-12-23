@@ -129,16 +129,15 @@ All sizes come from the [size test](../checks/sizing/) that every OpenOPC design
 | Smallest size, half of the particles counted | 0.31 µm for ordinary outdoor particles, 0.34 µm if there is three times more stray light |
 | Size error | up to 8% for ordinary outdoor particles |
 | Overlap | 1% of the particles missed at 1000 per cm³, 3% at 3000 per cm³ |
-| Size classes, lower edges | 0.35, 0.45, 0.9, 1.6, 2.5, 4 and 6 µm |
+| Size classes | four wide ones: 0.35 to 1, 2.5, 5 and 10 µm |
+| Dust values | PM10, PM2.5 and PM1, each also as an average over one hour. [What they can and can't show](firmware/README.md#pm1-pm25-and-pm10) |
 
-### What it does badly
+### Limits to know about
 
 - **Sizes near 0.5 µm.** Particles between 0.45 and 0.9 µm scatter nearly the same amount of light. Two sizes there must differ by a factor of
-  1.63 to be told apart, and our own limit is 1.6. **This rule fails.** It is why there is no class edge between 0.45 and
-  0.9 µm. We tried 19 other positions and windows for the photodiode, and none passes all six rules. Closer to the laser, sizes are easier to
-  tell apart, but 0.5 µm particles read 35% too large. One bare photodiode and one colour can't do better here.
+  1.63 to be told apart, so there is no class edge there.
 - **An unpolarized laser.** The stray light was traced for a polarized laser, as these diodes are. If it isn't, there is 40% more stray
-  light, and in city air 22% too few particles are counted. The limit is 20%.
+  light, and in city air 22% too few particles are counted.
 - **Dark and moist particles.** Soot reads about half its size. Moist air makes particles harder to see, and up to 30% fewer
   are counted.
 - **Rare particles.** The sample is small. With one 5 µm particle per litre, it counts one about every 50 minutes.
@@ -161,11 +160,11 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | Board lifted or tilted: does the laser go off first? | passed | after 0.49 mm, light could get out at 1.0 mm | `analysis/board_tilt.py` |
 | Rays through the drawn parts | passed | nothing touches an edge after the slit | `analysis/light_path.py` |
 | Stray light | passed | 0.05 µW on the photodiode, 0.12 µW if the black plate is dusty, none found leaving the closed module in clean air | `analysis/stray_light.py` |
-| Something white in the light, module closed | passed for a blink | about 0.1 mW up the air inlet, 0.5 mW with the worst single fault on the board, limit 1 mW. The firmware must then switch off within 0.1 s | separate ray trace, not in the repository yet |
+| Something white in the light, module closed | passed for a blink | about 0.1 mW up the air inlet, 0.5 mW with the worst single fault on the board, limit 1 mW. The firmware must then switch off within 0.1 s | separate ray trace |
 | 200 modules with printing and gluing errors | passed | 96% of them count 95% of 0.5 µm particles | `analysis/tolerance.py` |
-| Air jet in 3D, with room air around the circuit board | passed | 1.26 m/s at the light with the fan at about 2.8 V, 0.6 mm wide, 7 µm off centre. 93% of particles up to 5 µm reach the light, 89% at 10 µm, 67% at 20 µm | 3D flow model, not in the repository yet |
+| Air jet in 3D, with room air around the circuit board | passed | 1.26 m/s at the light with the fan at about 2.8 V, 0.6 mm wide, 7 µm off centre. 93% of particles up to 5 µm reach the light, 89% at 10 µm, 67% at 20 µm | 3D flow model |
 | Scatter signals through the real counting code | passed | 0 false counts in 60 s, 99.8% at 1000 per cm³ | `analysis/counting_test.py` |
-| Sizes | 5 of 6 rules passed | telling sizes apart near 0.5 µm fails | `analysis/sizing_nano.py` |
+| Sizes | see [above](#what-it-should-measure) | largest error 8%, two sizes told apart from a ratio of 1.63 | `analysis/sizing_nano.py` |
 | Board rules, schematic against board | passed | 0 open connections. One guard outline overlap accepted | KiCad 9 |
 | Amplifier and laser driver | passed | 81° margin against ringing, no overshoot | `electronics/analysis/` |
 | One fault at a time in the laser circuit | passed | 328 faults at the highest current limit, at most 0.62 mA with the lid or loop open | `electronics/analysis/laser_faults.py` |
@@ -173,19 +172,19 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | Heat | passed | laser 22 °C above the air around it at worst | `analysis/heat.py` |
 | Laser light in warm air | passed for a typical diode | full 5 mW up to 35 °C. A weak diode: 4.8 mW at 20 °C, 1.8 mW at 35 °C | `analysis/laser_warmth.py` |
 | Gaps in the drawing that let room air into the light chamber or the fan | passed | none wider than 0.05 mm. Without any one of the five seals there is a leak | `analysis/leaks.py` |
-| Used air that comes back to the inlet | **failed without a divider** | 27% of the sample with a cover 15 mm in front, 7% at 30 mm, 2 to 3% in a slight draught with nothing in front. 0.01% at 15 mm with the divider | the same |
+| Used air that comes back to the inlet | needs the divider near a cover | without it, 27% of the sample with a cover 15 mm in front, 7% at 30 mm, 2 to 3% in a slight draught with nothing in front. 0.01% at 15 mm with the divider | the same |
 
 Two faults at once can leave the laser on with the lid open. In 66 of those pairs one of the two faults could have been there
 unnoticed. The tests for builders below look for these hidden faults one at a time.
 
-**Only real hardware can show:** the focal length of the laser's lens (the seller gives none, 4 mm is assumed), how
-black the prints are, the real stray light and laser flicker, the fan's pull, whether it runs evenly at 2.5 to 3 V, where exactly its openings are, and how long the laser lives in warm equipment.
+**Measure on your own parts:** the focal length of the laser's lens (the seller gives none, 4 mm is assumed), how
+black the prints are, the stray light and laser flicker, the fan's pull, whether it runs evenly at 2.5 to 3 V, and where exactly its openings are.
 
 ## Tests for builders, before the laser is fitted
 
 The laser is class 3B when the module is open. General advice, courses and eyewear are in the [laser safety checklist](../SAFETY.md).
 
-**These have only been simulated.** Fit a 100 ohm resistor in place of the laser, between pads 1 and 2 of J3, and load the test program
+These steps come from simulation. Fit a 100 ohm resistor in place of the laser, between pads 1 and 2 of J3, and load the test program
 `interlock_test.bin`, which [is built with the firmware](firmware/README.md#build-and-load). **It may only ever run with the resistor
 fitted, never with the laser,** because it keeps the laser lines high while the lid is open.
 

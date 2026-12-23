@@ -1,5 +1,7 @@
 #include "instrument.h"
 #include "board_api.h"
+#include "card.h"
+#include "clock.h"
 #include "config.h"
 #include "offset.h"
 #include "pump.h"
@@ -20,6 +22,8 @@
 #define FAST_MS 100u           /* flow, pump, stray light */
 #define DEAD_MS 100u
 #define COVER_RETRY_MS 1000u
+#define AUTOSTART_MS 5000u
+#define CARD_WAIT_MS 15000u     /* a card should have been found by then */
 /* Pulse and burst lines leave this much room in the USB queue, for one result
  * and a few short messages. */
 #define KEEP_FREE 2048
@@ -83,6 +87,13 @@ static struct {
     bool cover_stored;           /* what flash says about must_see_open */
     bool cover_failed;
     uint32_t cover_ms;
+    bool autostart;              /* still to do after this power-up */
+    card_state_t shown_card;
+    uint32_t card_ms;            /* of the last change */
+    uint32_t card_lost;          /* results the card did not take */
+    bool clock_ok;
+    char later[4][COMMAND_MAX];  /* commands that came while the card was busy */
+    int later_n;
 } s;
 
 static report_t rep, kept;
@@ -144,6 +155,9 @@ void instrument_init(void)
     s.air_found = board_read_air_cal(a, b);
     if (s.air_found)
         bme_parse_cal(&s.air_cal, a, b);
+    s.autostart = s.cfg.autostart && board_power_up();
+    s.clock_ok = clock_now() != 0;
+    card_init();
 }
 
 /* ---- interrupts ---- */
@@ -204,6 +218,40 @@ void instrument_cover_interrupt(void) { laser_cover_interrupt(&s.laser); }
 
 /* ---- messages ---- */
 
+/* Seconds since power-up. The count of samples lasts for ages, that of
+ * milliseconds only for 49 days. */
+static double clock_s(void)
+{
+    uint32_t key = board_lock();
+    uint64_t n = s.det.samples;
+    board_unlock(key);
+    return (double)n / DET_SAMPLE_HZ;
+}
+
+static void report_time(void)
+{
+    char utc[24] = "";
+    uint32_t t = clock_now();
+    s.clock_ok = t != 0;
+    if (t) {
+        date_t d = date_from_unix(t);
+        snprintf(utc, sizeof utc, "%04d-%02d-%02dT%02d:%02d:%02dZ", d.year, d.month, d.day,
+                 d.hour, d.minute, d.second);
+    }
+    report_num(&rep, "time_s", clock_s(), 1);
+    report_num(&rep, "unix_s", t ? (double)t : NAN, 0);
+    report_text(&rep, "utc", utc);
+}
+
+/* To the computer, if there is one, and to the card */
+static bool send_and_save(void)
+{
+    bool sent = report_send(&rep);
+    if (!rep.full && !card_queue(rep.text, rep.len + 2) && card_state() == CARD_READY)
+        s.card_lost++;
+    return sent;
+}
+
 static void say(const char *type, const char *msg)
 {
     report_begin(&rep, type);
@@ -214,9 +262,23 @@ static void say(const char *type, const char *msg)
 static void event(const char *what, const char *msg)
 {
     report_begin(&rep, "event");
+    report_time();
     report_text(&rep, "what", what);
     report_text(&rep, "message", msg);
-    report_send(&rep);
+    send_and_save();
+}
+
+static void settings_report(void)
+{
+    report_begin(&rep, "settings");
+    for (int i = 0; i < config_item_count; i++)
+        report_num(&rep, config_items[i].name, (double)config_get(&s.cfg, &config_items[i]), 3);
+    report_num(&rep, "laser_limit_ma", s.cfg.laser_limit_ma, 1);
+    report_num(&rep, "laser_limit_mw", s.cfg.laser_limit_mw, 1);
+    report_num(&rep, "stray_ref_na", s.cfg.stray_ref_na, 1);
+    report_num(&rep, "stray_ref_ma", s.cfg.stray_ref_ma, 1);
+    report_list(&rep, "monitor_ma", s.cfg.monitor_ma, (int)s.cfg.monitor_n, 1);
+    report_list(&rep, "monitor_v", s.cfg.monitor_v, (int)s.cfg.monitor_n, 3);
 }
 
 /* NULL means it worked */
@@ -228,7 +290,7 @@ static void answer(const char *error)
         say("ok", "");
 }
 
-/* Particles at the edge of the jet flash 11% weaker than average, and noise
+/* Particles at the edge of the jet scatter 11% less light than average, and noise
  * takes off some more. So all are found only this far above the threshold. */
 #define ALL_FOUND 1.3f
 
@@ -314,6 +376,19 @@ static void drain_pulses(uint32_t end)
     }
 }
 
+static void card_warnings(void)
+{
+    card_state_t c = card_state();
+    if (c == CARD_FAULT)
+        report_word(&rep, "memory card stopped working: nothing is saved");
+    if (c == CARD_FULL)
+        report_word(&rep, "memory card full: nothing is saved");
+    if (c == CARD_READY && s.card_lost)
+        report_word(&rep, "memory card too slow: some results were not saved");
+    if (c == CARD_READY && !s.clock_ok)
+        report_word(&rep, "clock not set: send the time");
+}
+
 static void send_result(void)
 {
     uint32_t key = board_lock();
@@ -339,7 +414,7 @@ static void send_result(void)
     if (s.result_waiting)
         s.results_lost++; /* the one before never got through: replace it */
     report_begin(&rep, "result");
-    report_num(&rep, "time_s", s.ms / 1000.0, 1);
+    report_time();
     report_num(&rep, "seconds", seconds, 2);
     report_num(&rep, "per_cm3", concentration(total, volume, live), 3);
     report_num(&rep, "per_cm3_error", concentration(1, volume, live) * sqrtf((float)total), 3);
@@ -406,8 +481,9 @@ static void send_result(void)
         report_word(&rep, "pulses lost");
     if (s.pulse_mode != P_OFF && s.raws_lost != s.start_lines_lost)
         report_word(&rep, "USB too slow: not every pulse was sent");
+    card_warnings();
     report_words_end(&rep);
-    s.result_waiting = !report_send(&rep) && board_write_room() >= 0;
+    s.result_waiting = !send_and_save() && board_write_room() >= 0;
     if (s.result_waiting)
         kept = rep;
 }
@@ -457,6 +533,8 @@ static void poll_measuring(void)
             begin_interval();
             enter(M_COUNT);
             event("counting", "");
+            settings_report(); /* so that saved results explain themselves */
+            send_and_save();
         } else if (t > SETTLE_MAX_MS) {
             abort_measuring("detector level did not settle");
         }
@@ -532,6 +610,7 @@ static void poll_events(void)
     bool stopped = stops != s.shown_stops;
     if (now == LASER_OFF ? stopped : now == LASER_ON && s.shown_laser != LASER_ON) {
         report_begin(&rep, "event");
+        report_time();
         report_text(&rep, "what", now == LASER_ON ? "laser on" : "laser off");
         report_text(&rep, "message", now == LASER_ON ? "" : laser_reason_text(s.laser.reason));
         if (now == LASER_ON) {
@@ -540,7 +619,7 @@ static void poll_events(void)
         } else {
             s.fault |= s.laser.reason > LASER_TIME_UP;
         }
-        report_send(&rep);
+        send_and_save();
     }
     s.shown_laser = now;
     s.shown_stops = stops;
@@ -591,26 +670,99 @@ static void poll_burst(void)
     event("burst done", "");
 }
 
-void instrument_poll(void)
+static const char *start_measuring(void)
 {
-    uint32_t now = board_ms();
+    if (s.measuring != M_IDLE)
+        return "already measuring";
+    if (!laser_is_off())
+        return "laser is on: switch it off first";
+    s.fault = false;
+    s.shown_pump = s.pump.fault = PUMP_OK;
+    pump_start(&s.pump, s.cfg.flow_target, s.cfg.pump_start_v);
+    enter(M_PUMP);
+    return NULL;
+}
+
+/* Without a command the laser may only start on an instrument that went
+ * through its whole setup. */
+static const char *autostart_ready(void)
+{
+    if (s.cfg.monitor != MONITOR_FITTED || !s.cfg.monitor_n)
+        return "autostart needs the trap photodiode and its stored signal: laser monitor store";
+    return NULL;
+}
+
+/* Once after a power-up, and never again after a stop */
+static void poll_autostart(uint32_t now)
+{
+    if (!s.autostart || now < AUTOSTART_MS)
+        return;
+    s.autostart = false;
+    if (s.measuring != M_IDLE)
+        return;
+    const char *e = autostart_ready();
+    if (!e)
+        e = start_measuring();
+    s.fault |= e != NULL;
+    event("autostart", e ? e : "");
+}
+
+static void poll_card(uint32_t now)
+{
+    card_poll();
+    card_state_t c = card_state();
+    if (c == s.shown_card)
+        return;
+    s.shown_card = c;
+    s.card_ms = now;
+    s.card_lost = 0;
+    event("memory card", card_state_text(c));
+    if (c == CARD_READY && s.measuring == M_COUNT) {
+        settings_report();
+        send_and_save();
+    }
+}
+
+/* Without a computer the lights are all there is to see. So the fault light
+ * also tells that results are not kept, or not with their time. */
+static bool not_saved(uint32_t now)
+{
+    card_state_t c = card_state();
+    if (c == CARD_FAULT || c == CARD_FULL)
+        return true;
+    return s.cfg.autostart && ((c == CARD_NONE && now - s.card_ms > CARD_WAIT_MS) || !s.clock_ok);
+}
+
+void instrument_drain(void)
+{
     if (s.want_jp1 && !s.jp1_fresh) {
         s.jp1_v = board_read_jp1_v();
         s.jp1_fresh = true;
     }
-    poll_cover(now);
-    poll_result();
     drain_pulses(s.pulse_in);
     while (s.raw_out != s.raw_in) {
         const raw_pulse_t *r = &s.raws[s.raw_out % RAW_RING];
         list_pulse(&r->pulse, r);
         s.raw_out++;
     }
+}
+
+void instrument_poll(void)
+{
+    uint32_t now = board_ms();
+    poll_cover(now);
+    poll_result();
+    instrument_drain();
     poll_sensors(now);
     poll_measuring();
+    poll_autostart(now);
     poll_events();
     poll_burst();
-    board_leds(s.measuring == M_COUNT, s.fault);
+    poll_card(now);
+    for (int i = 0; i < s.later_n; i++)
+        instrument_command(s.later[i]);
+    s.later_n = 0;
+    board_leds(s.measuring == M_COUNT, s.fault || not_saved(now));
 }
 
 /* ---- commands ---- */
@@ -628,6 +780,7 @@ static const char help[] =
     "# pump on | pump off\n"
     "# pulses off|list|raw     send every pulse, raw adds its samples\n"
     "# burst                   send 8192 samples in a row\n"
+    "# time SECONDS            set the clock: seconds since 1970 (date +%s)\n"
     "# get | set NAME VALUE | save | defaults\n";
 
 static void send_status(void)
@@ -636,6 +789,7 @@ static void send_status(void)
                                         "settling", "counting"};
     report_begin(&rep, "status");
     report_text(&rep, "version", FIRMWARE_VERSION);
+    report_time();
     report_text(&rep, "state", names[s.measuring]);
     report_text(&rep, "size_table", s.sizing.table->name);
     report_text(&rep, "laser", laser_state_text(s.laser.state));
@@ -667,6 +821,9 @@ static void send_status(void)
     report_num(&rep, "noise_na", noise_na(), 3);
     report_num(&rep, "smallest_um", sizing_um(&s.sizing, threshold_na()), 2);
     report_num(&rep, "pulse_lines_lost", s.raws_lost + s.cap.lost, 0);
+    report_text(&rep, "card", card_state_text(card_state()));
+    if (card_state() == CARD_READY)
+        report_num(&rep, "card_file", card_file_number(), 0);
     report_send(&rep);
 }
 
@@ -762,20 +919,21 @@ static const char *run(char **w, int n)
 {
     if (!strcmp(w[0], "laser"))
         return laser_command(w, n);
-    if (!strcmp(w[0], "start")) {
-        if (s.measuring != M_IDLE)
-            return "already measuring";
-        if (!laser_is_off())
-            return "laser is on: switch it off first";
-        s.fault = false;
-        s.shown_pump = s.pump.fault = PUMP_OK;
-        pump_start(&s.pump, s.cfg.flow_target, s.cfg.pump_start_v);
-        enter(M_PUMP);
-        return NULL;
-    }
+    if (!strcmp(w[0], "start"))
+        return start_measuring();
     if (!strcmp(w[0], "stop")) {
         stop_all();
-        s.fault = false;
+        s.fault = s.autostart = false;
+        return NULL;
+    }
+    if (!strcmp(w[0], "time") && n == 2) {
+        char *end;
+        unsigned long long t = strtoull(w[1], &end, 10);
+        if (*end || t < CLOCK_MIN || t > CLOCK_MAX)
+            return "give the seconds since 1970, as from: date +%s";
+        if (!clock_set((uint32_t)t))
+            return "the clock does not run: its crystal is missing or broken";
+        event("time set", "");
         return NULL;
     }
     if (!strcmp(w[0], "pump") && n == 2) {
@@ -810,7 +968,9 @@ static const char *run(char **w, int n)
             return "measuring: stop first";
         if (!laser_is_off()) /* settings such as monitor change its checks */
             return "laser is on: switch it off first";
-        const char *e = config_set(&s.cfg, it, v);
+        const char *e = v > 0 && !strcmp(w[1], "autostart") ? autostart_ready() : NULL;
+        if (!e)
+            e = config_set(&s.cfg, it, v);
         if (!e)
             apply_config();
         return e;
@@ -844,18 +1004,22 @@ void instrument_command(char *line)
     } else if (!strcmp(w[0], "status")) {
         send_status();
     } else if (!strcmp(w[0], "get")) {
-        report_begin(&rep, "settings");
-        for (int i = 0; i < config_item_count; i++)
-            report_num(&rep, config_items[i].name,
-                       (double)config_get(&s.cfg, &config_items[i]), 3);
-        report_num(&rep, "laser_limit_ma", s.cfg.laser_limit_ma, 1);
-        report_num(&rep, "laser_limit_mw", s.cfg.laser_limit_mw, 1);
-        report_num(&rep, "stray_ref_na", s.cfg.stray_ref_na, 1);
-        report_num(&rep, "stray_ref_ma", s.cfg.stray_ref_ma, 1);
-        report_list(&rep, "monitor_ma", s.cfg.monitor_ma, (int)s.cfg.monitor_n, 1);
-        report_list(&rep, "monitor_v", s.cfg.monitor_v, (int)s.cfg.monitor_n, 3);
+        settings_report();
         report_send(&rep);
     } else {
         answer(run(w, n));
     }
+}
+
+bool instrument_busy_room(void) { return s.later_n < (int)(sizeof s.later / sizeof *s.later); }
+
+void instrument_busy_command(const char *line)
+{
+    char a[8] = "", b[8] = "";
+    sscanf(line, "%7s %7s", a, b);
+    if (!strcmp(a, "stop") || (!strcmp(a, "laser") && !strcmp(b, "off"))) {
+        s.later_n = 0; /* what came before must not start the laser again */
+        stop_all();
+    }
+    snprintf(s.later[s.later_n++], COMMAND_MAX, "%s", line);
 }

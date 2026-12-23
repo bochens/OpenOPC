@@ -13,6 +13,7 @@ import atexit
 import ctypes
 import math
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -28,7 +29,7 @@ from netlist import read
 HERE = pathlib.Path(__file__).resolve().parent
 CORE = HERE.parent / "firmware/core"
 STEP = HERE.parent / "light/cad/openopc_light.step"
-BINS = 10
+BINS = 11                # as in firmware/core/sizing.h
 FLOW, SPEED = 1.0, 1.0 / (math.pi * 0.04**2) / 100      # cm3/s, m/s in a 0.8 mm jet
 GRID = np.geomspace(0.1, 12, 150)
 N = 1 << 20
@@ -137,7 +138,7 @@ if __name__ == "__main__":
     chain = response(det, main, f)
     # noise above 500 kHz folds back into the band when sampled
     T = o.seconds
-    jobs = [(f"spheres {d}", "spheres", tables[1.59], chain, 4, 0, T / 2, i, 1.0, 0) for i, d in enumerate((0.15, 0.17, 0.18, 0.2, 0.25, 0.3, 0.35, 0.5, 0.8, 1.2, 2.0, 3.0, 5.0, 8.0))]
+    jobs = [(f"spheres {d}", "spheres", tables[1.59], chain, 4, 0, T / 2, i, 1.0, 0) for i, d in enumerate((0.15, 0.17, 0.18, 0.2, 0.21, 0.25, 0.3, 0.35, 0.5, 0.8, 1.2, 2.0, 3.0, 5.0, 8.0))]
     # spheres use the table for spheres (0), air the table for outdoor particles (1), as the user would set it
     for air, times, seed in (("city air", 3, 20), ("smoke", 1, 21), ("dust", 3, 22), ("clean room", 30, 23)):
         for k in (("dust",) if air == "dust" else (1.50,) if air == "clean room" else (1.45, 1.50, 1.53, "soot")):
@@ -157,7 +158,7 @@ if __name__ == "__main__":
             print(f"  {d:5.2f} um   {100 * r[:BINS + 2].sum() / r[BINS + 4] / n:4.0f}%   {np.median(um) if len(um) else 0:.3f} um   {right}")
     print(f"noise {rows[1][3][BINS + 5]:.3f} nA in the counting filter\n")
     print("Mixed air: particles per cm3 in each size class, true and reported")
-    print(f"{'':44}" + "".join(f"{a:.2g}-{b:.2g}".rjust(12) for a, b in zip(edges, edges[1:])) + "   all > 0.3")
+    print(f"{'':44}" + "".join(f"{a:.2g}-{b:.2g}".rjust(12) for a, b in zip(edges, edges[1:])) + f"   all > {edges[0]:.2g}")
     for name, index, truth, r, um, t in rows:
         if name.startswith("spheres"):
             continue

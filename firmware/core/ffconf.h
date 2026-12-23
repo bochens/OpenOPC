@@ -39,7 +39,11 @@
 
 #define FF_FS_TINY 0
 #define FF_FS_EXFAT 0 /* so cards of 32 GB or less, as they are sold */
-#define FF_FS_NORTC 1 /* the board has no clock: every file gets this date */
+/* 1: the board has a clock (card.c), 0: every file gets the date below */
+#ifndef FILE_DATES
+#define FILE_DATES 0
+#endif
+#define FF_FS_NORTC (!FILE_DATES)
 #define FF_NORTC_MON 1
 #define FF_NORTC_MDAY 1
 #define FF_NORTC_YEAR 2026

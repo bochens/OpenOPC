@@ -1,0 +1,36 @@
+  ok   starts and answers
+  ok   finds the memory card, clock at 332 kHz at first
+  ok   the card starts at 400 kHz or less
+  ok   says that the clock is not set
+  ok   takes the time
+  ok   reads the air sensor
+  ok   laser on at 71 mA, trap signal stored, off
+  ok   laser on at 81 mA, trap signal stored, off
+  ok   laser on at 91 mA, trap signal stored, off
+  ok   laser on at 101 mA, trap signal stored, off
+  ok   laser on at 111 mA, trap signal stored, off
+  ok   laser on at 121 mA, trap signal stored, off
+  ok   laser on at 130 mA, trap signal stored, off
+  ok   settings taken and saved
+  ok   pump and laser start: 120.0 mA, 1.00 cm3/s
+       {"type":"result","time_s":65.0,"unix_s":1800000063,"utc":"2027-01-15T08:01:03Z","seconds":1.00,"per_cm3":331.397,"per_cm3_error":18.298,"size_table":"outdoor air, index 1.50","edges_um":[0.20,0.30,0.40,0.55,0.75,1.00,1.50,2.50,3.50,5.00,7.00,10.00],"bins_per_cm3":[0.000,0.000,1.010,329.376,1.010,0.000,0.000,0.000,0.000,0.000,0.000],"bin_counts":[0,0,1,326,1,0,0,0,0,0,0],"below":0,"above":0,"spikes":0,"too_long":0,"flow_cm3_s":1.000,"volume_cm3":1.00,"live":0.9894,"air_c":25.0,"board_c":25.1,"pressure_hpa":1006.5,"humidity":40,"laser_ma":120.4,"laser_c":28.2,"stray_na":171.7,"trap_v":1.028,"light":1.001,"laser_trim_ma":-0.03,"noise_na":0.056,"smallest_um":0.19,"width_us":11.7,"gain_ratio":null,"pump_v":2.60,"supply_v":5.00,"results_lost":0,"warnings":["size not calibrated","flow not calibrated"]}
+  ok   4 results
+  ok   no warning about clock, card or lost pulses
+  ok   cover opened: both laser pins off within 3 ms
+  ok   stays off when the switch closes again
+  ok   7307 bytes in the file on the card, 5 results
+  ok   their times are 1 s apart: [1800000060, 1800000061, 1800000062, 1800000063, 1800000064]
+  ok   the file has today's date
+  ok   stack: 36504 of 38992 bytes never used
+       COVER       8 times, longest    2 us, mean    1 us
+       DMA     75980 times, longest 1702 us, mean  519 us
+       TIM7    78533 times, longest   18 us, mean    9 us
+  ok   longest time between watchdog signals 41 ms of 250
+  ok   flash written only where it was erased
+  ok   the two sense pins were never outputs
+  ok   after a restart by the watchdog it does not start by itself
+  ok   the clock went on for a day without power
+  ok   after a power cut it does: 120.0 mA
+  ok   a board without a crystal still measures, and says so
+  ok   never charges the battery
+RESULT: pass

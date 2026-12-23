@@ -62,6 +62,8 @@ typedef enum {
     LASER_STOPPED,        /* by command */
     LASER_TIME_UP,        /* end of focus or test time */
     LASER_COVER_OPEN,     /* seen before starting */
+    LASER_LOOP_OPEN,      /* the host's loop: seen before starting, or opened */
+    LASER_LOOP_LINE,      /* LOOP_OK low although COVER_OK is high */
     LASER_INTERLOCK,      /* COVER_OK dropped: a switch opened */
     LASER_SWITCH_STUCK,   /* the switches must be seen open first */
     LASER_LINE_STUCK,     /* COVER_OK reads high with the line low */
@@ -110,7 +112,7 @@ typedef enum {
 } hold_t;
 
 typedef struct {
-    bool cover_ok, cover_mid;
+    bool cover_ok, cover_mid, loop_ok;
     float current_ma;     /* LASER_IMON */
     float temp_ratio;     /* LASER_TEMP / supply */
     float monitor_v;      /* the trap's photodiode, volts at the pin */
@@ -131,7 +133,7 @@ typedef struct {
 typedef struct {
     laser_cfg_t cfg;
     /* written by the main program, read by the tick */
-    volatile bool start_request, stop_request, cover_dropped;
+    volatile bool start_request, stop_request, cover_dropped, loop_fell;
     volatile float request_ma;
     volatile laser_mode_t request_mode;
     volatile bool must_see_open;  /* the cover switches must be seen open first */
@@ -149,7 +151,7 @@ typedef struct {
     laser_mode_t mode;
     float target_ma, set_ma;      /* laser current */
     float scale;                  /* setting / current, 1 with JP1 on */
-    uint32_t t, total_ms, open_ms, high_ms, wrong_ms, stray_ms, bright_ms, jump_ms, dark_ms;
+    uint32_t t, total_ms, open_ms, high_ms, wrong_ms, stray_ms, bright_ms, jump_ms, dark_ms, loop_ms;
     float dark_na, slow_na, monitor_dark_v, light_v, light_slow_v, step_sum;
     float x[FIT_POINTS], y[FIT_POINTS]; /* the last steps: current, trap signal */
     int n;
@@ -165,8 +167,9 @@ void laser_init(laser_t *l, const laser_cfg_t *cfg, bool must_see_open);
  * started: watch the state. */
 const char *laser_start(laser_t *l, laser_mode_t mode, float ma);
 void laser_stop(laser_t *l);
-/* Call from the COVER_OK interrupt, after dropping LASER_EN. */
-void laser_cover_interrupt(laser_t *l);
+/* Call from the COVER_OK interrupt, after dropping LASER_EN. loop: LOOP_OK fell
+ * too while LASER_EN was still high, so the host's loop opened and no switch. */
+void laser_cover_interrupt(laser_t *l, bool loop);
 
 void laser_tick(laser_t *l, const laser_in_t *in, laser_out_t *out);
 

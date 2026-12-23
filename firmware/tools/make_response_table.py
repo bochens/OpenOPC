@@ -9,7 +9,7 @@ rise with size, which a size table needs.
 import csv
 import sys
 
-EDGES = (0.3, 0.4, 0.55, 0.75, 1.0, 1.5, 2.5, 3.5, 5, 7, 10)
+EDGES = (0.2, 0.3, 0.4, 0.55, 0.75, 1.0, 1.5, 2.5, 3.5, 5, 7, 10)
 # In the order of particles_t in sizing.h: column, name shown in the results
 TABLES = (("smoothed_nA", "polystyrene spheres, index 1.59"),
           ("smoothed_index_1.50_nA", "outdoor air, index 1.50"))

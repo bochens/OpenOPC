@@ -5,8 +5,10 @@ for the parts of the chip around the processor. That finds crashes, endless loop
 memory. It can't show that the stand-ins behave as the real chip does. USB is left out. Interrupts come at random moments,
 also inside each other, as on the chip.
 
-An instrument makes a subclass of Chip with its own circuit: see nano/firmware/tests/emulate.py. Needs unicorn and numpy.
+An instrument makes a subclass of Chip with its own circuit: see emulate.py here and in nano/firmware/tests.
+Needs unicorn and numpy.
 """
+import datetime
 import struct
 import subprocess
 
@@ -21,6 +23,7 @@ ADC1, ADC2, ADC3, ADC4 = 0x50000000, 0x50000100, 0x50000400, 0x50000500
 DAC, TIM3, TIM6, TIM7 = 0x50000800, 0x40000400, 0x40001000, 0x40001400
 RCC, FLASH_REG, EXTI, DMA = 0x40021000, 0x40022000, 0x40010400, 0x40020000
 USART1, USART3 = 0x40013800, 0x40004800
+RTC, PWR = 0x40002800, 0x40007000
 FREE = 0xA5A5A5A5
 
 
@@ -276,6 +279,157 @@ class Chip:
     def print_times(self):
         for k, v in sorted(self.busy.items()):
             print("       %-6s %6d times, longest %4.0f us, mean %4.0f us" % (k, len(v), max(v) / MHZ, np.mean(v) / MHZ))
+
+
+def crc(data, bits, poly, value=0):
+    top = 1 << bits - 1
+    for byte in data:
+        for k in range(8):
+            value = (value << 1 & 2 * top - 1) ^ (poly if bool(value & top) != bool(byte << k & 128) else 0)
+    return value
+
+
+def bcd(v):
+    return v // 10 << 4 | v % 10
+
+
+class Clock:
+    """The clock in the chip. It has its own battery, so it outlives a Chip. The Chip counts its time in ms."""
+
+    def __init__(self, crystal=True):
+        self.crystal, self.reg, self.set_to, self.set_at, self.locked = crystal, {}, None, 0.0, True
+        self.charging = 0
+
+    def write(self, chip, a, v):
+        """True if the register is one of the clock's"""
+        if a == PWR + 0x0C:
+            self.charging += v >> 8 & 1
+        elif a == RCC + 0x90:
+            assert chip.r(PWR) >> 8 & 1, "clock domain is still locked"
+            self.reg["bdcr"] = v
+        elif RTC <= a < RTC + 0x40:
+            assert chip.r(RCC + 0x58) >> 10 & 1 and chip.r(PWR) >> 8 & 1, "the clock is locked"
+            self.write_rtc(chip, a - RTC, v)
+        else:
+            return False
+        return True
+
+    def write_rtc(self, chip, a, v):
+        if a == 0x24:
+            self.locked = not (self.reg.get("key") == 0xCA and v == 0x53)
+            self.reg["key"] = v
+            return
+        assert not self.locked, "clock written without its key"
+        if a in (0, 4, 0x10):
+            assert self.reg.get(0x0C, 0) & 0x80, "clock written while it runs"
+        if a == 0x0C and self.reg.get(a, 0) & 0x80 and not v & 0x80:
+            assert self.reg[0x10] == 127 << 16 | 255, "wrong division of 32768 Hz"
+            t, d = self.reg[0], self.reg[4]
+            num = [(x >> 4) * 10 + (x & 15) for x in (d >> 16 & 255, d >> 8 & 31, d & 63, t >> 16 & 63, t >> 8 & 127, t & 127)]
+            self.set_to, self.set_at = datetime.datetime(2000 + num[0], *num[1:]), chip.ms
+            assert d >> 13 & 7 == self.set_to.isoweekday(), "wrong day of the week"
+        self.reg[a] = v
+
+    def read(self, chip, a):
+        """None if the register is not one of the clock's"""
+        if a == RCC + 0x90:                                    # the crystal takes a second to start
+            v = self.reg.get("bdcr", 0)
+            self.reg.setdefault("on", chip.ms) if v & 1 else self.reg.pop("on", None)
+            return v & ~2 | (2 if v & 1 and self.crystal and (self.set_to or chip.ms - self.reg["on"] > 1000) else 0)
+        if a == RTC + 0x0C:
+            v = self.reg.get(0x0C, 0)
+            return v & 0x80 | v >> 1 & 0x40 | (0x10 if self.set_to else 0)
+        if a in (RTC, RTC + 4) and self.set_to:
+            t = self.set_to + datetime.timedelta(seconds=int((chip.ms - self.set_at) / 1000))
+            return (bcd(t.hour) << 16 | bcd(t.minute) << 8 | bcd(t.second) if a == RTC else
+                    bcd(t.year - 2000) << 16 | t.isoweekday() << 13 | bcd(t.month) << 8 | bcd(t.day))
+        return None
+
+
+class Card:
+    """A memory card on SPI, formatted as FAT32"""
+
+    def __init__(self):
+        self.block, self.idle, self.tries, self.app = {}, True, 0, False
+        self.cmd, self.reply, self.data, self.at = bytearray(), bytearray(), None, 0
+        self.fastest_start, self.writes, self.busy = 0, 0, 0
+        fat, size = 640, 81920
+        boot = bytearray(512)
+        boot[0:11] = b"\xeb\x58\x90MSDOS5.0"
+        struct.pack_into("<HBHBHHBHHHII", boot, 11, 512, 1, 32, 2, 0, 0, 0xF8, 0, 63, 255, 0, size)
+        struct.pack_into("<IHHIHH", boot, 36, fat, 0, 0, 2, 1, 6)
+        boot[64], boot[66] = 0x80, 0x29
+        boot[82:90] = b"FAT32   "
+        boot[510:] = b"\x55\xaa"
+        self.block[0] = bytes(boot)
+        for k in (32, 32 + fat):
+            self.block[k] = struct.pack("<III", 0x0FFFFFF8, 0x0FFFFFFF, 0x0FFFFFFF) + bytes(500)
+        self.root = 32 + 2 * fat
+
+    def command(self):
+        c, v = self.cmd[0] & 63, int.from_bytes(self.cmd[1:5], "big")
+        assert self.cmd[5] == crc(self.cmd[:5], 7, 9) * 2 + 1, "wrong check byte for the card"
+        app, self.app, r = self.app, False, bytes([self.idle])
+        if c == 0:
+            self.idle, r = True, b"\x01"
+        elif c == 8:
+            r += bytes(self.cmd[1:5])
+        elif c == 55:
+            self.app = True
+        elif c == 41 and app:
+            self.tries += 1
+            self.idle = self.tries < 4
+            r = bytes([self.idle])
+        elif c == 58:
+            r += b"\xc0\xff\x80\x00"
+        elif c == 13:
+            r += b"\x00"
+        elif c == 17:
+            b = self.block.get(v, bytes(512))
+            r += b"\xff\xfe" + b + struct.pack(">H", crc(b, 16, 0x1021))
+        elif c == 24:
+            self.at, self.data = v, bytearray()
+        else:
+            r = b"\x04"
+        self.reply = bytearray(b"\xff" + r)
+
+    def byte(self, out, selected):
+        if not selected:
+            self.cmd.clear()
+            self.reply.clear()
+            return 0xFF
+        if self.reply:
+            return self.reply.pop(0)
+        if self.busy:
+            self.busy -= 1
+            return 0
+        if self.data is not None:
+            if self.data or out == 0xFE:
+                self.data.append(out)
+            if len(self.data) == 515:
+                b = bytes(self.data[1:513])
+                ok = crc(b, 16, 0x1021) == int.from_bytes(self.data[513:], "big")
+                self.block[self.at], self.data = b, None
+                self.reply = bytearray(b"\x05" if ok else b"\x0b")
+                self.writes, self.busy = self.writes + 1, 200
+            return 0xFF
+        if self.cmd or out & 0xC0 == 0x40:
+            self.cmd.append(out)
+            if len(self.cmd) == 6:
+                self.command()
+                self.cmd.clear()
+        return 0xFF
+
+    def file(self, number):
+        directory = self.block.get(self.root, bytes(512))
+        for k in range(0, 512, 32):
+            e = directory[k:k + 32]
+            if e[:11] == b"OPC%05dTXT" % number:
+                first = struct.unpack_from("<H", e, 26)[0] | struct.unpack_from("<H", e, 20)[0] << 16
+                size = struct.unpack_from("<I", e, 28)[0]
+                # the only file that grows: its blocks follow each other
+                return b"".join(self.block.get(self.root + first - 2 + i, bytes(512)) for i in range(size // 512 + 1))[:size]
+        return b""
 
 
 failed = 0

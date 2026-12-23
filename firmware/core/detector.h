@@ -17,7 +17,7 @@
 
 #define DET_SAMPLE_HZ 1000000u
 #define DET_HISTORY 16
-/* Lengths of the two filters, as powers of two. Shorter flashes need shorter
+/* Lengths of the two filters, as powers of two. Shorter pulses need shorter
  * filters: another instrument's design.h can set its own. */
 #ifndef DET_FIND_BITS
 #define DET_FIND_BITS 3    /* two running sums of 8 samples */

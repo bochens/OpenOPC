@@ -3372,13 +3372,24 @@
 	(wire 
 		(pts 
 			(xy 27.94 38.1) 
-			(xy 29.21 38.1)
+			(xy 27.94 36.83)
 		) 
 		(stroke 
 			(width 0) 
 			(type default)
 		) 
 		(uuid "05a04cf3-c39a-5053-805c-0c55159bce22")
+	) 
+	(wire 
+		(pts 
+			(xy 29.21 45.72) 
+			(xy 29.21 55.88)
+		) 
+		(stroke 
+			(width 0) 
+			(type default)
+		) 
+		(uuid "32f574f5-2eec-5234-94cd-7068847d747d")
 	) 
 	(wire 
 		(pts 
@@ -5339,6 +5350,28 @@
 		) 
 		(uuid "97153dc5-054b-50f3-9c43-29bbd9ccc13c")
 	) 
+	(global_label "LOOP_MID" 
+		(shape passive) 
+		(at 29.21 55.88 270) 
+		(effects 
+			(font 
+				(size 1.27 1.27)
+			) 
+			(justify right)
+		) 
+		(uuid "858f6cde-449e-55e7-8d1e-b226dbbde94f")
+	) 
+	(global_label "LOOP_OUT" 
+		(shape passive) 
+		(at 27.94 36.83 90) 
+		(effects 
+			(font 
+				(size 1.27 1.27)
+			) 
+			(justify left)
+		) 
+		(uuid "166045f9-4dd7-5729-bcb7-1d0bf3c4bf25")
+	) 
 	(global_label "COVER_MID" 
 		(shape passive) 
 		(at 60.96 53.34 270) 
@@ -5789,7 +5822,7 @@
 				(justify right)
 			)
 		) 
-		(property "Footprint" "micro:SW_Omron_D2F-01F-A" 
+		(property "Footprint" "micro:SW_Omron_D2F-01F-A1" 
 			(at 33.02 26.67 90) 
 			(effects 
 				(font 
@@ -5816,7 +5849,7 @@
 				(hide yes)
 			)
 		) 
-		(property "MPN" "D2F-01F-A" 
+		(property "MPN" "D2F-01F-A1" 
 			(at 33.02 26.67 90) 
 			(effects 
 				(font 

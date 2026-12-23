@@ -115,3 +115,9 @@ LOADS = [
          push=[(((-89, -22, -38.1), (-79, 22, -37.9)), (0, 0, -115)), (((36, -22, -38.1), (46, 22, -37.9)), (0, 0, -115)), (((18, 27, -38.1), (52, 45, -37.9)), (0, 0, -40))]),
 ]
 LOAD_NOTES = ["The optics block with its parts weighs 230 g and the pump 40 g"]
+
+# For shaking.py. Materials by name, first match wins. Positions and lengths in mm, light along x, air along z, mirror toward +y.
+MATERIALS = [("Concave mirror", "glass"), ("Mirror seal|Corner O-rings", "rubber"), (r"cable|wire|hose$|hose #|[Hh]ose \w+ to|Short hose|Outlet hose|Pump hose|O-ring #|Cable tie|not a part|Micro-SD|temperature|slot pad|chips|capacitors", "skip"),
+             ("foot", "rubber"), ("O-ring|seal", "rubber"), ("funnel", "tpu"), ("manifold|bottle|nozzle|elbow|Focus wheel|fitting", "resin"),
+             ("cooling|Metal", "aluminium"), ("glass|lens, ", "glass"), ("[Ss]crew|plunger|steel", "steel"), ("Laser module", "brass"),
+             ("[Bb]oard|photodiode", "board"), ("switch|sensor|filter|Flow tube", "plastic"), ("pump", "skip"), (".*", "petg")]

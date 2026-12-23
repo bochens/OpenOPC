@@ -84,9 +84,9 @@ static run_t run(signal_t *s, double seconds) { return run_with(s->kind, s, seco
 
 static void sizes_of(particles_t kind)
 {
-    static const double um[] = {0.3, 0.35, 0.47, 0.65, 0.87, 1.25, 2, 3, 4.2, 6, 8.5, 10};
+    static const double um[] = {0.2, 0.25, 0.3, 0.35, 0.47, 0.65, 0.87, 1.25, 2, 3, 4.2, 6, 8.5, 10};
     printf("%s\nsize um  found  median um  in its bin  live\n", response_tables[kind].name);
-    for (int i = 0; i < 12; i++) {
+    for (int i = 0; i < 14; i++) {
         signal_t s;
         signal_init(&s, (uint64_t)i);
         s.um = um[i];
@@ -111,7 +111,7 @@ static void sizes(void)
     sizes_of(PARTICLES_AIR);
 }
 
-/* Below the first size class: how small can it still count? */
+/* How small can it still count? */
 static void small(void)
 {
     static const double um[] = {0.16, 0.18, 0.20, 0.22, 0.25};

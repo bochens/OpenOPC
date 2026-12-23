@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write core/response_table.c: how high a flash is for each particle size. Calculated, not measured.
+"""Write core/response_table.c: how high a scatter signal is for each particle size. Calculated, not measured.
 
 The light comes from the same model as the sizing test of all instruments (checks/sizing), so both always agree. A perfect
 ball has very sharp peaks in its light, only 1% wide in size. Real particles don't show them one by one, so each point of
@@ -48,7 +48,7 @@ def lines(values, form):
 def main():
     power = [v for what, v, *_ in micro.ins.inputs if what == "laser power at the air"][0]
     print("/* Made by tools/make_response_table.py from the model in checks/sizing.")
-    print(" * Heights of light flashes in nA with %.1f mW of laser light at the air (8.5 mW" % (power * 1e3))
+    print(" * Heights of the scatter signals in nA with %.1f mW of laser light at the air (8.5 mW" % (power * 1e3))
     print(" * from the diode). Calculated, not measured. */")
     print('#include "sizing.h"\n#include "air.h"\n')
     print("const float response_um[RESPONSE_POINTS] = {")
