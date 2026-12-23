@@ -10,7 +10,7 @@ import numpy as np
 POWER = 120.0   # mW, pessimistic for an ML101J25 (100 mW absolute maximum)
 FAULT = 160.0   # mW, estimate for the worst single fault on main board r6
 # Inlet from bottom to top: (start, end, radius at start, radius at end, wall), in mm above the beam.
-INLET = [(2.5, 12, 0.85, 0.85, "resin"), (12, 24, 0.85, 3.4, "resin"), (24, 64, 1.08, 1.08, "steel")]
+INLET = [(2.5, 12, 0.85, 0.85, "resin"), (12, 24, 0.85, 3.4, "resin"), (24, 64, 0.875, 0.875, "steel")]
 INDEX = {"resin": 1.55, "steel": 2.9 + 4.0j}   # refractive index near 658 nm, rough values
 
 

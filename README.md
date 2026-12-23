@@ -63,7 +63,7 @@ which ends inside the box, and leaves through slots in the floor. The box has no
 | Size range | 0.3 to 10 µm, and smaller if possible. By calculation, half of ordinary outdoor particles are still counted at 0.18 µm |
 | Sample flow | 1 cm³/s, measured to within 5% |
 | Concentration | up to about 600 particles/cm³ |
-| Parts cost, without the assembled board | about $559 for the first one |
+| Parts cost, without the assembled board | about $517 for the first one |
 
 ## What is here
 

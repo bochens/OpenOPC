@@ -54,7 +54,7 @@ def diffusion(d, bore, length):
 
 # Nozzle bore, mm: straight tip, then a cone up to the end of the sample tube.
 TIP_R, TIP_TOP, TUBE_END, TUBE_END_R = 0.85, 12.0, 24.0, 3.4
-TIP_END, TUBE_ID, TUBE_OD = 2.5, 2.16, 3.18
+TIP_END, TUBE_ID, TUBE_OD = 2.5, 1.75, 3.18
 
 
 def bore_radius(z):
@@ -141,15 +141,15 @@ def track(d, flow, start):
 
 if __name__ == "__main__":
     print("1. Share lost before the beam, percent (vertical tubes, grounded steel)")
-    print("   size um   needle: hub to 0.84 mm bore   steel tube: 3.2 mm soft tubing to 2.16 mm   tube on its own")
+    print("   size um   needle: hub to 0.84 mm bore   steel tube: 3.2 mm soft tubing to 1.75 mm   tube on its own")
     for s in SIZES:
         a = contraction(s, 4.0, 0.84, 27)
-        b = contraction(s, 3.2, 2.16, 90)
-        da, db = diffusion(s, 0.84, 50), diffusion(s, 2.16, 60)
+        b = contraction(s, 3.2, TUBE_ID, 90)
+        da, db = diffusion(s, 0.84, 50), diffusion(s, TUBE_ID, 60)
         print("   %7.1f   %11.1f to %4.1f   %27.1f to %4.1f   %22.2f" % (
             s, 100 * (a[0] + da), 100 * (a[1] + da), 100 * (b[0] + db), 100 * (b[1] + db), 100 * db))
     print("\n2. Share lost by settling per 10 cm of level tubing, percent")
-    for bore in (2.16, 3.2, 4.8):
+    for bore in (TUBE_ID, 3.2, 4.8):
         print("   %.2f mm bore: " % bore + "  ".join("%g um %.1f" % (s, 100 * settling(s, bore, 100)) for s in SIZES))
     print("\n3. Clean-air nozzle, %.1f mm bore tip: sample at the laser" % (2 * TIP_R))
     edge = TUBE_ID / 2 * 0.98
