@@ -1,18 +1,18 @@
 OpenOPC Trio
 Inputs that are guesses:
-  finding filter: matched  (digital filter shaped like the flash, not written yet)
+  finding filter: matched  (digital filter shaped like the scatter signal, not written yet)
 Light collected from all directions: violet lens 14.1%, ring 0.5%, 45 degrees 1.1%, 90 degrees 1.1%, 135 degrees 1.1%, tilted 1.1%
 Stray light traced in the drawn parts, nW: violet lens 0.8, ring 41, 45 degrees 41, 90 degrees 41, 135 degrees 41, tilted 41
 
-good case: violet lens, violet, stray 16.9 nW, noise 0.0936 nA (light 39%, flicker 0%, amplifier 55%, converter 6%), threshold 0.582 nA or 6.2 noise widths (6.2 would do), flash 0.37 us
+good case: violet lens, violet, stray 16.9 nW, noise 0.0936 nA (light 39%, flicker 0%, amplifier 55%, converter 6%), threshold 0.582 nA or 6.2 noise widths (6.2 would do), scatter signal 0.37 us
   smallest size, um: calibration spheres 0.094, outdoor 0.100, sulfate-like 0.098, moist 0.103, mineral dust 0.098, soot-like 0.076
   largest size, um: calibration spheres 26.3, outdoor 29.6
-  flash over noise, outdoor: 0.1 um 6.4, 0.15 um 59.1, 0.2 um 202.0, 0.3 um 604.3, 0.5 um 1368.0, 1.0 um 4839.7, 2.5 um 18952.5, 5.0 um 67123.6, 10.0 um 251249.5
+  scatter over noise, outdoor: 0.1 um 6.4, 0.15 um 59.1, 0.2 um 202.0, 0.3 um 604.3, 0.5 um 1368.0, 1.0 um 4839.7, 2.5 um 18952.5, 5.0 um 67123.6, 10.0 um 251249.5
 
-expected case: violet lens, violet, stray 169 nW, noise 0.19 nA (light 81%, flicker 0%, amplifier 16%, converter 2%), threshold 1.19 nA or 6.3 noise widths (6.3 would do), flash 0.37 us
+expected case: violet lens, violet, stray 169 nW, noise 0.19 nA (light 81%, flicker 0%, amplifier 16%, converter 2%), threshold 1.19 nA or 6.3 noise widths (6.3 would do), scatter signal 0.37 us
   smallest size, um: calibration spheres 0.106, outdoor 0.113, sulfate-like 0.111, moist 0.117, mineral dust 0.111, soot-like 0.086
   largest size, um: calibration spheres 26.3, outdoor 29.6
-  flash over noise, outdoor: 0.1 um 3.1, 0.15 um 29.1, 0.2 um 99.5, 0.3 um 297.8, 0.5 um 674.2, 1.0 um 2385.1, 2.5 um 9340.2, 5.0 um 33079.8, 10.0 um 123820.6
+  scatter over noise, outdoor: 0.1 um 3.1, 0.15 um 29.1, 0.2 um 99.5, 0.3 um 297.8, 0.5 um 674.2, 1.0 um 2385.1, 2.5 um 9340.2, 5.0 um 33079.8, 10.0 um 123820.6
   size error %, middle (16 to 84 of 100 particles)
     calibration spheres  0.1:   +6 (+1 to +11)  0.15:   +8 (+7 to +9)  0.2:   +4 (+1 to +6)  0.3:   +0 (-1 to +1)  0.5:   +0 (-1 to +0)  1.0:   +1 (+1 to +1)  2.5:  +18 (-0 to +18)  5.0:   -3 (-4 to +17)  10.0:   +0 (-0 to +2)
     outdoor              0.1:  -   (- to -)  0.15:   -0 (-1 to +1)  0.2:   +2 (-2 to +6)  0.3:   -1 (-3 to +0)  0.5:   -0 (-1 to +1)  1.0:   +1 (+1 to +1)  2.5:   +2 (+2 to +2)  5.0:   -4 (-4 to -4)  10.0:   -0 (-0 to -0)
@@ -37,10 +37,10 @@ expected case: violet lens, violet, stray 169 nW, noise 0.19 nA (light 81%, flic
     smoke                    PM1   -3% of  101.9 ug/m3 (0%, 0%)   PM2.5   -3% of  108.3 ug/m3 (0%, 1%)   PM10   -3% of  108.4 ug/m3 (0%, 1%)
     dust                     PM1   -2% of    2.9 ug/m3 (0%, 3%)   PM2.5   -0% of   28.3 ug/m3 (1%, 5%)   PM10   +1% of  563.9 ug/m3 (1%, 9%)
 
-bad case: violet lens, violet, stray 1.69e+03 nW, noise 0.769 nA (light 48%, flicker 51%, amplifier 1%, converter 0%), threshold 4.82 nA or 6.3 noise widths (6.3 would do), flash 0.37 us
+bad case: violet lens, violet, stray 1.69e+03 nW, noise 0.769 nA (light 48%, flicker 51%, amplifier 1%, converter 0%), threshold 4.82 nA or 6.3 noise widths (6.3 would do), scatter signal 0.37 us
   smallest size, um: calibration spheres 0.136, outdoor 0.146, sulfate-like 0.143, moist 0.152, mineral dust 0.143, soot-like 0.112
   largest size, um: calibration spheres 26.3, outdoor 28.6
-  flash over noise, outdoor: 0.1 um 0.8, 0.15 um 7.2, 0.2 um 24.6, 0.3 um 73.6, 0.5 um 166.5, 1.0 um 589.1, 2.5 um 2307.1, 5.0 um 8171.2, 10.0 um 30585.4
+  scatter over noise, outdoor: 0.1 um 0.8, 0.15 um 7.2, 0.2 um 24.6, 0.3 um 73.6, 0.5 um 166.5, 1.0 um 589.1, 2.5 um 2307.1, 5.0 um 8171.2, 10.0 um 30585.4
   size error %, middle (16 to 84 of 100 particles)
     calibration spheres  0.1:  -   (- to -)  0.15:   +8 (+5 to +10)  0.2:   +4 (+2 to +6)  0.3:   +0 (-1 to +1)  0.5:   +0 (-1 to +0)  1.0:   +1 (+1 to +1)  2.5:  +17 (-0 to +18)  5.0:   -3 (-4 to +25)  10.0:   +0 (-0 to +2)
     outdoor              0.1:  -   (- to -)  0.15:   -0 (-3 to +3)  0.2:   +2 (-2 to +7)  0.3:   -1 (-3 to +0)  0.5:   -0 (-1 to +0)  1.0:   +1 (+1 to +1)  2.5:   +2 (+2 to +2)  5.0:   -4 (-4 to -4)  10.0:   -0 (-0 to -0)

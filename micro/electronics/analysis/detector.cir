@@ -1,4 +1,4 @@
-* OpenOPC Micro detector board: one flash through all three signals
+* OpenOPC Micro detector board: one scatter signal through all three signals
 * Run: ngspice -b detector.cir . The amplifiers are simple models: OPA365 50 MHz and 25 V/us, TLV9062 10 MHz and 6.5 V/us,
 * both with outputs from 0.02 to 3.28 V. Nothing here is measured. IPK is the peak current of the photodiode.
 .param IPK=1u T0=300u
@@ -32,7 +32,7 @@ R8 a2 cath 1k
 C6 cath 0 1n
 Cpd cath an 25p
 .model bav d(is=3e-15 n=1.05 rs=1 cjo=1.5p)
-* 10 us flash (1/e2 full width): sigma 2.5 us
+* 10 us scatter signal (1/e2 full width): sigma 2.5 us
 Bp cath an I=IPK*exp(-((time-T0)/2.5u)^2/2)
 X1 vmid an tia amp
 R1 an tia 1meg

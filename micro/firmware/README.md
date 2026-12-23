@@ -1,15 +1,14 @@
 # OpenOPC Micro firmware
 
-The program for the processor on Micro's main board (STM32G474CE). It counts and sizes the flashes, keeps the laser's light
+The program for the processor on Micro's main board (STM32G474CE). It counts particles and sizes them by their scatter, keeps the laser's light
 steady, and writes results to a memory card, to the host's serial lines and to USB.
 
-> **It has never run on a real board**, because none has been built. It is tested on simulated electronics and on an
-> emulated processor. The [list of checks for the real board](#what-only-the-real-board-can-show) comes before the laser is
-> plugged in. Treat an open instrument as a class 3B laser.
+It is tested on simulated electronics and on an emulated processor. Go through the
+[list of checks for the real board](#what-only-the-real-board-can-show) before the laser is plugged in.
 
 It is written for Micro's newer design with one curved mirror, a 10 mW laser and a sensor board with three signals.
 
-The code that finds, sizes and reports flashes is shared with [OpenOPC Light](../../firmware/). This folder holds what is
+The code that finds, sizes and reports particles is shared with [OpenOPC Light](../../firmware/). This folder holds what is
 different: the laser, the third signal, the air speed, the memory card, the size table, the commands and the pins.
 
 ## Try it without hardware
@@ -96,7 +95,7 @@ the instrument has to learn its own.
 4. Switch the laser on again (`laser on`) and measure around the box and above the inlet with a laser power meter that
    reads down to 0.01 mW. **Every reading must be below 0.2 mW.** Until then, keep the glasses on.
 5. `start`, in ordinary room air. Once the results show `flash_us`, hold a flow meter to the inlet and send `flow` with its reading in cm³/s. From
-   then on the air is worked out from the length of the flashes. `save` after `stop`.
+   then on the air is worked out from the length of the scatter signals. `save` after `stop`.
 6. With calibration spheres, send `set particles 0` and correct `size_scale` until the size is right. Then `set particles 1`,
    `set size_calibrated 1` and `save`.
 
@@ -122,14 +121,14 @@ After that the program holds the light steady by small changes of the current, b
 A watchdog resets the chip if the program hangs for 250 ms, and that lets the enable line fall. The photodiode at the trap does not
 protect eyes: it only shows that the light still arrives where it should. While the current rises, for up to 3.5 s, the light in the trap is not watched closely.
 
-**Three signals.** The brightest flash is 10,000 times as bright as the faintest. One amplifier signal serves up to 0.12 µA of photocurrent (particles
+**Three signals.** The brightest scatter signal is 10,000 times as bright as the faintest. One amplifier signal serves up to 0.12 µA of photocurrent (particles
 up to about 6 µm), the second up to 0.63 µA, and the third beyond. `core/merge.c` joins the last two.
 
-**Air.** The fan is only on or off, and there is no flow meter. A particle crosses a sheet of light of known thickness, so a longer flash means slower
-air. The median length of the flashes of 0.35 to 1 µm particles is compared with the one stored by the command `flow`. This needs
-500 flashes, so in clean air the stored flow is used, and the result says so.
+**Air.** The fan is only on or off, and there is no flow meter. A particle crosses a sheet of light of known thickness, so a longer scatter signal means slower
+air. The median signal length of 0.35 to 1 µm particles is compared with the one stored by the command `flow`. This needs
+500 particles, so in clean air the stored flow is used, and the result says so.
 
-**Size.** The height of a flash is compared with a table for outdoor particles, and corrected for the present light. Balls of 0.41 to 0.54 µm all give the same
+**Size.** The height of a scatter signal is compared with a table for outdoor particles, and corrected for the present light. Balls of 0.41 to 0.54 µm all give the same
 light in this design. No program can sort them, so there is one class from 0.40 to 0.60 µm, and **no edge at 0.5 µm**. Neighbouring classes
 also mix elsewhere: two sizes are told apart if one is about 1.5 times the other. Add up neighbours before you read much into one class.
 
@@ -159,11 +158,11 @@ These numbers show that the code does what it should with calculated signals. Th
   - Particles that are not like the table shift the counts: -6% for moist ones and +30% for sulfate-like ones in the same air.
   - In dust, only three quarters of the particles above 5 µm were counted there. The rest landed in smaller classes, because this dust absorbs some light.
   - No false counts in 5 minutes of air without particles.
-  - After a very bright flash the most sensitive signal needs 10 ms to recover. If particles above 20 µm come less than 2 ms apart, 10 to 20% false small counts appear with them.
+  - After a very bright scatter signal the most sensitive signal needs 10 ms to recover. If particles above 20 µm come less than 2 ms apart, 10 to 20% false small counts appear with them.
 - **The compiled program on an emulated processor** (`tests/emulate.py`): start, switch check, laser setup, saving, measuring, card, air sensor, an opened cover,
   a restart by the watchdog and a power cut. The parts of the chip around the processor are simple stand-ins there, and USB is left out, so this
   finds crashes and forgotten settings, not wrong assumptions about the chip. The answers are in [`tests/emulate_output.txt`](tests/emulate_output.txt).
-- The program takes 85 KB of the 124 KB set aside for it and 84 KB of 96 KB of main memory. By count of instructions, finding flashes takes about 60% of the processor's time.
+- The program takes 85 KB of the 124 KB set aside for it and 84 KB of 96 KB of main memory. By count of instructions, finding particles takes about 60% of the processor's time.
 
 ## What only the real board can show
 

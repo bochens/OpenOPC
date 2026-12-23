@@ -30,7 +30,7 @@ CLASSES = (0.2, 0.3, 0.5, 1.0, 2.5, 5.0, 10.0)         # um, edges for the mixtu
 #        A detector then gets it in proportion to how much of the sphere it sees, as it does for particle light.
 # traced: a detector may also bring "stray_traced_w", the stray light from a ray trace of its drawn parts. The test uses
 #        this many times that value if it is more than the share above. So a trace can make a result worse, never better.
-# flicker: laser power noise, dB/Hz, the same at every frequency the flash uses.
+# flicker: laser power noise, dB/Hz, the same at every frequency the scatter signal uses.
 CASES = {
     "good": dict(stray=1e-6, traced=1, flicker=-140.0),
     "expected": dict(stray=1e-5, traced=1, flicker=-130.0),

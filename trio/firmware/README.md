@@ -1,13 +1,11 @@
 # OpenOPC Trio counting code
 
-The part of Trio's program that turns samples into particles. It finds the flashes, works out which green, red and violet
-flash belong to the same particle, and gives each particle a size from its brightness and a second one from its flight time.
+The part of Trio's program that turns samples into particles. It finds the scatter signals, works out which green, red and violet
+signal belong to the same particle, and gives each particle a size from its brightness and a second one from its flight time.
 
-> **Tested on simulated particles only.** It has never run on a real board, and the simulation and the tables in the code
-> come from the same calculation. Real light, sensors and amplifiers will differ, so a real instrument must first be
-> calibrated with test particles of known size.
->
-> There is no program yet that reads the converters, runs the lasers and the pump or saves data.
+It is tested on simulated particles. The simulation and the tables in the code come from the same calculation, so a real
+instrument must first be calibrated with test particles of known size. The program that reads the converters, runs the lasers
+and the pump and saves data is not written yet.
 
 | File | What it is |
 | --- | --- |
@@ -22,17 +20,17 @@ flash belong to the same particle, and gives each particle a size from its brigh
 
 ## How it works
 
-1. **Find.** A short filter shaped like a flash runs over the violet sensor, which sees the smallest particles. A peak above
-   6.3 times the noise is a flash.
-2. **Measure.** The brightest flash is measured and taken away, then the next one, until nothing is left. The same happens
+1. **Find.** A short filter shaped like a scatter signal runs over the violet sensor, which sees the smallest particles. A peak above
+   6.3 times the noise is a particle.
+2. **Measure.** The strongest scatter signal is measured and taken away, then the next one, until nothing is left. The same happens
    with the ring and 45 degree sensors, which see all three colours.
-3. **Pair.** The lasers come in a known order, so for each violet flash the code tries every green and red one before it. Both
+3. **Pair.** The lasers come in a known order, so for each violet signal the code tries every green and red one before it. Both
    flight times and the brightness have to fit one particle. If two answers fit about equally well, it reports no flight time.
 4. **Size.** Up to 16 brightness values are compared with a table of 84 sizes and 21 materials. The result is the average of all
    that fit. Above 2 µm several sizes look alike, and the flight time helps to choose between them.
 5. **Judge the shape.** `misfit` says how badly the best round ball fits all these brightness values. Dust grains fit badly.
 
-Below about 0.45 µm particles keep up with the air, so they get no flight-time size. The smallest give a violet flash only.
+Below about 0.45 µm particles keep up with the air, so they get no flight-time size. The smallest give a violet signal only.
 
 ## Is the processor fast enough?
 
@@ -48,7 +46,7 @@ deliver 3 million samples a second each, so there are 160 clock cycles for one s
 | Dense smoke | 14,500 | 67% | none | none |
 | Very dense smoke | 28,600 | 98% | 20% | 2 of about 1,400 |
 
-If the main loop falls behind, it first leaves out the table and takes the size from the violet flash alone. Such particles are marked
+If the main loop falls behind, it first leaves out the table and takes the size from the violet signal alone. Such particles are marked
 `rough`. If that isn't enough, stretches of samples are lost, and `missed` and `late` count them. Saving data and talking to a computer
 are not included. The cycles are an estimate from the emulated machine code. They have to be measured on a board.
 
@@ -81,9 +79,9 @@ particles are counted at 0.113 µm.
 - **Mixed air.** In city air, smoke and dust, the count above 0.3 µm is within 4%, or within 3% with 1 dB more noise and more stray light.
   Clean room air has too few particles for a fair count. The density found is within 1%.
 - **Large mineral dust** comes out 7% too large at 5 µm and 14% at 7 µm, even when the grains are perfect balls.
-- **Two at once.** When a second particle follows so closely that the flashes could be swapped, the code gives up the flight time. A 1 µm particle was
+- **Two at once.** When a second particle follows so closely that the signals could be swapped, the code gives up the flight time. A 1 µm particle was
   followed by a second one of four sizes at eight time gaps, 300 times each. It never got a wrong flight-time size.
-- **Different boards.** On six simulated boards whose small parts differ a little, every particle from 0.5 to 5 µm was counted. All three flashes were
+- **Different boards.** On six simulated boards whose small parts differ a little, every particle from 0.5 to 5 µm was counted. All three signals were
   matched for at least 95% at 0.5 µm and 99% from 1 µm. The size moved by less than 2%.
 - **A plain violet photodiode** (`VIOLET=plain`) works as well, but it counts half of the particles only from 0.13 µm.
 

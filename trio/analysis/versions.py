@@ -1,7 +1,7 @@
 """Cheaper versions of Trio: what does each saving lose?
 
-For each set of sensors: violet flash over noise at 0.10 and 0.12 um, time stamp error, flight-time
-size error, and how well optical size and refractive index are recovered from the brightness of all flashes.
+For each set of sensors: violet scatter over noise at 0.10 and 0.12 um, time stamp error, flight-time
+size error, and how well optical size and refractive index are recovered from the brightness of all scatter signals.
 Clear and absorbing spheres; dim end = 10th percentile over index 1.40 to 1.60. Calculation only.
 
     python versions.py [strong | cool | cooler]

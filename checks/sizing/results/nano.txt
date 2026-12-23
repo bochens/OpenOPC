@@ -5,15 +5,15 @@ Inputs that are guesses:
 Light collected from all directions: photodiode 3.0%
 Stray light traced in the drawn parts, nW: photodiode 50
 
-good case: photodiode, stray 50 nW, noise 0.0286 nA (light 49%, flicker 0%, amplifier 45%, converter 6%), threshold 0.162 nA or 5.7 noise widths (5.7 would do), flash 19 us
+good case: photodiode, stray 50 nW, noise 0.0286 nA (light 49%, flicker 0%, amplifier 45%, converter 6%), threshold 0.162 nA or 5.7 noise widths (5.7 would do), scatter signal 19 us
   smallest size, um: calibration spheres 0.292, outdoor 0.311, sulfate-like 0.303, moist 0.324, mineral dust 0.304, soot-like 0.261
   largest size, um: calibration spheres 17.0, outdoor 18.2
-  flash over noise, outdoor: 0.1 um 0.0, 0.15 um 0.1, 0.2 um 0.5, 0.3 um 4.7, 0.5 um 29.7, 1.0 um 86.8, 2.5 um 310.7, 5.0 um 1076.6, 10.0 um 4261.2
+  scatter over noise, outdoor: 0.1 um 0.0, 0.15 um 0.1, 0.2 um 0.5, 0.3 um 4.7, 0.5 um 29.7, 1.0 um 86.8, 2.5 um 310.7, 5.0 um 1076.6, 10.0 um 4261.2
 
-expected case: photodiode, stray 50 nW, noise 0.0286 nA (light 49%, flicker 0%, amplifier 45%, converter 6%), threshold 0.163 nA or 5.7 noise widths (5.7 would do), flash 19 us
+expected case: photodiode, stray 50 nW, noise 0.0286 nA (light 49%, flicker 0%, amplifier 45%, converter 6%), threshold 0.163 nA or 5.7 noise widths (5.7 would do), scatter signal 19 us
   smallest size, um: calibration spheres 0.292, outdoor 0.311, sulfate-like 0.304, moist 0.324, mineral dust 0.304, soot-like 0.261
   largest size, um: calibration spheres 17.0, outdoor 18.2
-  flash over noise, outdoor: 0.1 um 0.0, 0.15 um 0.1, 0.2 um 0.5, 0.3 um 4.7, 0.5 um 29.6, 1.0 um 86.7, 2.5 um 310.2, 5.0 um 1075.1, 10.0 um 4255.1
+  scatter over noise, outdoor: 0.1 um 0.0, 0.15 um 0.1, 0.2 um 0.5, 0.3 um 4.7, 0.5 um 29.6, 1.0 um 86.7, 2.5 um 310.2, 5.0 um 1075.1, 10.0 um 4255.1
   size error %, middle (16 to 84 of 100 particles)
     calibration spheres  0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   +6 (+1 to +11)  0.5:  +61 (-7 to +65)  1.0:   +6 (+2 to +11)  2.5:  +10 (-9 to +11)  5.0:   +1 (-3 to +11)  10.0:   +6 (-2 to +13)
     outdoor              0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   -0 (-7 to +5)  0.5:   -2 (-11 to +62)  1.0:   -0 (-9 to +2)  2.5:   -8 (-10 to +10)  5.0:   -5 (-15 to +0)  10.0:   -1 (-6 to +6)
@@ -39,10 +39,10 @@ expected case: photodiode, stray 50 nW, noise 0.0286 nA (light 49%, flicker 0%, 
     dust                     PM1  -43% of    2.9 ug/m3 (1%, 6%)   PM2.5  -12% of   28.2 ug/m3 (1%, 7%)   PM10  -30% of  557.8 ug/m3 (1%, 10%)
   outdoor particles in the right class: 0.35 to 1.0 um 98%, 1.0 to 2.5 um 94%, 2.5 to 5.0 um 89%, 5.0 to 10.0 um 90%
 
-bad case: photodiode, stray 150 nW, noise 0.0449 nA (light 57%, flicker 22%, amplifier 18%, converter 2%), threshold 0.254 nA or 5.7 noise widths (5.7 would do), flash 19 us
+bad case: photodiode, stray 150 nW, noise 0.0449 nA (light 57%, flicker 22%, amplifier 18%, converter 2%), threshold 0.254 nA or 5.7 noise widths (5.7 would do), scatter signal 19 us
   smallest size, um: calibration spheres 0.319, outdoor 0.340, sulfate-like 0.331, moist 0.355, mineral dust 0.332, soot-like 0.310
   largest size, um: calibration spheres 16.2, outdoor 17.6
-  flash over noise, outdoor: 0.1 um 0.0, 0.15 um 0.1, 0.2 um 0.3, 0.3 um 3.0, 0.5 um 18.9, 1.0 um 55.3, 2.5 um 197.9, 5.0 um 685.7, 10.0 um 2713.9
+  scatter over noise, outdoor: 0.1 um 0.0, 0.15 um 0.1, 0.2 um 0.3, 0.3 um 3.0, 0.5 um 18.9, 1.0 um 55.3, 2.5 um 197.9, 5.0 um 685.7, 10.0 um 2713.9
   size error %, middle (16 to 84 of 100 particles)
     calibration spheres  0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   +7 (-0 to +13)  0.5:  +62 (-7 to +65)  1.0:   +6 (+2 to +11)  2.5:  +10 (-9 to +11)  5.0:   +1 (-3 to +11)  10.0:   +6 (-2 to +13)
     outdoor              0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:  -   (- to -)  0.5:   +0 (-11 to +62)  1.0:   -0 (-8 to +2)  2.5:   -8 (-10 to +10)  5.0:   -5 (-15 to -2)  10.0:   -1 (-6 to +6)

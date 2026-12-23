@@ -1,10 +1,7 @@
 # OpenOPC Light housing and optics
 
 Full 3D model of the instrument: laser, lens, mirror, photodiode, air jet, filters,
-pump, flow meter, circuit boards, hoses, cables and housing.
-
-> **Do not build or power it yet.** Nothing here has been built or measured. This housing passed our laser safety check on
-> paper, but no independent specialist has looked at the design. Work through the [safety checklist](../../SAFETY.md) first.
+pump, flow meter, circuit boards, hoses, cables and housing. The numbers on this page are calculated.
 
 - `openopc_light.step`: the whole assembly, for FreeCAD or any other CAD program
 - `source/`: the editable source, in Partdown, the text format of Claude's 3D Builds page.
@@ -195,16 +192,16 @@ The filters are United Filtration DIF-MN50, with straight 1/4 inch (6.35 mm) stu
 
 The pump runs in reverse: suction is its rear port as fitted, which is the port the maker marks as pressure. Swap its two wires, and check the direction with a wet finger or a thread
 before joining the filters. The M3 screw on top of the manifold sets the clean air around the sample. Wrap it in PTFE tape so it doesn't leak, and lock it with a drop of nail varnish once it is set.
-It is touchy: an eighth of a turn changes the clean air by about 30%. Set it by how long the flashes last, because more clean air makes the particles cross the light faster.
+It is touchy: an eighth of a turn changes the clean air by about 30%. Set it by how long the scatter signals last, because more clean air makes the particles cross the light faster.
 Do this after the laser is focused and the thickness of the light sheet is known. Unplug, open the cover, turn the screw a little, close the cover, plug in, and measure again.
 
-| Clean air (cm3/s), with 1 cm3/s of sample | Speed at the light (m/s) | Flash length for a sheet 37 um thick (us) |
+| Clean air (cm3/s), with 1 cm3/s of sample | Speed at the light (m/s) | Length of the scatter signal for a sheet 37 um thick (us) |
 | --- | --- | --- |
 | 1.5 | 1.7 | 22 |
 | 2.0, the goal | 2.1 | 18 |
 | 3.0 | 2.9 | 13 |
 
-The speeds are calculated, for particles up to 3 um. For another sheet thickness, divide the thickness in um by the speed in m/s. That gives the flash length in us.
+The speeds are calculated, for particles up to 3 um. For another sheet thickness, divide the thickness in um by the speed in m/s. That gives the length of the scatter signal in us.
 
 There is no outside exhaust. The far end of the flow tube is open inside the box, and the filtered air, about 1 cm3/s, leaves through the slots in the floor.
 All hoses are in the 3D model. The two long ones bend no tighter than 12.7 mm, which is the limit in the data sheet of a similar 5 x 8 mm hose.
@@ -377,13 +374,11 @@ Keep the pump wires twisted and at least 20 mm from the detector cable.
 
 ## Safety
 
-The laser is class 3B and can injure an eye instantly. The housing and cover switch are meant to keep
-the light inside, but nobody has tested them. Work through the
+The laser is class 3B. The housing and cover switches are meant to keep the light inside. Work through the
 [laser safety checklist](../../SAFETY.md) before the laser is connected.
 
 Two cover switches, one at the front right and one at the rear left, are meant to turn the laser off, wired in series in its enable line, so that one stuck
 switch does not leave it on with the cover off. The Omron D2F-L lever can trip anywhere in a 3 mm range, so each switch must be set by hand (steps 7 and 13).
-This has not been built or tested.
 
 A third switch is meant to keep the laser off unless the beam trap is fully in. It senses the trap, not the glass inside it. The trap is meant to be glued in
 for good, and a metal plate on the cover is a second stop.

@@ -5,15 +5,15 @@ Inputs that are guesses:
 Light collected from all directions: photodiode 10.5%
 Stray light traced in the drawn parts, nW: photodiode 3.8
 
-good case: photodiode, stray 3.8 nW, noise 0.0499 nA (light 4%, flicker 0%, amplifier 96%, converter 0%), threshold 0.289 nA or 5.8 noise widths (5.8 would do), flash 10 us
+good case: photodiode, stray 3.8 nW, noise 0.0499 nA (light 4%, flicker 0%, amplifier 96%, converter 0%), threshold 0.289 nA or 5.8 noise widths (5.8 would do), scatter signal 10 us
   smallest size, um: calibration spheres 0.245, outdoor 0.261, sulfate-like 0.255, moist 0.273, mineral dust 0.255, soot-like 0.201
   largest size, um: calibration spheres 45.0, outdoor 45.0
-  flash over noise, outdoor: 0.1 um 0.0, 0.15 um 0.3, 0.2 um 1.5, 0.3 um 10.2, 0.5 um 23.6, 1.0 um 126.1, 2.5 um 497.7, 5.0 um 1376.7, 10.0 um 4605.0
+  scatter over noise, outdoor: 0.1 um 0.0, 0.15 um 0.3, 0.2 um 1.5, 0.3 um 10.2, 0.5 um 23.6, 1.0 um 126.1, 2.5 um 497.7, 5.0 um 1376.7, 10.0 um 4605.0
 
-expected case: photodiode, stray 7.79 nW, noise 0.0505 nA (light 6%, flicker 0%, amplifier 94%, converter 0%), threshold 0.293 nA or 5.8 noise widths (5.8 would do), flash 10 us
+expected case: photodiode, stray 7.79 nW, noise 0.0505 nA (light 6%, flicker 0%, amplifier 94%, converter 0%), threshold 0.293 nA or 5.8 noise widths (5.8 would do), scatter signal 10 us
   smallest size, um: calibration spheres 0.246, outdoor 0.262, sulfate-like 0.255, moist 0.274, mineral dust 0.256, soot-like 0.201
   largest size, um: calibration spheres 45.0, outdoor 45.0
-  flash over noise, outdoor: 0.1 um 0.0, 0.15 um 0.3, 0.2 um 1.5, 0.3 um 10.1, 0.5 um 23.3, 1.0 um 124.6, 2.5 um 491.9, 5.0 um 1360.7, 10.0 um 4551.2
+  scatter over noise, outdoor: 0.1 um 0.0, 0.15 um 0.3, 0.2 um 1.5, 0.3 um 10.1, 0.5 um 23.3, 1.0 um 124.6, 2.5 um 491.9, 5.0 um 1360.7, 10.0 um 4551.2
   size error %, middle (16 to 84 of 100 particles)
     calibration spheres  0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   +8 (+2 to +14)  0.5:  +13 (-19 to +16)  1.0:  +13 (+9 to +16)  2.5:  +27 (+6 to +33)  5.0:   -7 (-21 to +2)  10.0:   -8 (-14 to -6)
     outdoor              0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   -1 (-6 to +4)  0.5:  -18 (-26 to +12)  1.0:   +9 (-8 to +12)  2.5:   +5 (-2 to +18)  5.0:   +3 (-4 to +6)  10.0:   -7 (-10 to +4)
@@ -38,10 +38,10 @@ expected case: photodiode, stray 7.79 nW, noise 0.0505 nA (light 6%, flicker 0%,
     smoke                    PM1  -25% of  102.4 ug/m3 (0%, 0%)   PM2.5  -21% of  109.5 ug/m3 (0%, 0%)   PM10  -21% of  109.5 ug/m3 (0%, 0%)
     dust                     PM1  -20% of    2.9 ug/m3 (0%, 2%)   PM2.5   -5% of   28.0 ug/m3 (0%, 2%)   PM10  -16% of  536.4 ug/m3 (0%, 3%)
 
-bad case: photodiode, stray 77.9 nW, noise 0.0619 nA (light 31%, flicker 6%, amplifier 63%, converter 0%), threshold 0.358 nA or 5.8 noise widths (5.8 would do), flash 10 us
+bad case: photodiode, stray 77.9 nW, noise 0.0619 nA (light 31%, flicker 6%, amplifier 63%, converter 0%), threshold 0.358 nA or 5.8 noise widths (5.8 would do), scatter signal 10 us
   smallest size, um: calibration spheres 0.257, outdoor 0.274, sulfate-like 0.267, moist 0.288, mineral dust 0.268, soot-like 0.211
   largest size, um: calibration spheres 45.0, outdoor 45.0
-  flash over noise, outdoor: 0.1 um 0.0, 0.15 um 0.2, 0.2 um 1.2, 0.3 um 8.2, 0.5 um 19.0, 1.0 um 101.7, 2.5 um 401.4, 5.0 um 1110.2, 10.0 um 3713.6
+  scatter over noise, outdoor: 0.1 um 0.0, 0.15 um 0.2, 0.2 um 1.2, 0.3 um 8.2, 0.5 um 19.0, 1.0 um 101.7, 2.5 um 401.4, 5.0 um 1110.2, 10.0 um 3713.6
   size error %, middle (16 to 84 of 100 particles)
     calibration spheres  0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   +8 (+2 to +14)  0.5:  +13 (-20 to +17)  1.0:  +13 (+9 to +16)  2.5:  +26 (+6 to +33)  5.0:   -7 (-21 to +2)  10.0:   -8 (-14 to -6)
     outdoor              0.1:  -   (- to -)  0.15:  -   (- to -)  0.2:  -   (- to -)  0.3:   -0 (-6 to +5)  0.5:  -18 (-26 to +13)  1.0:   +9 (-8 to +12)  2.5:   +5 (-2 to +18)  5.0:   +3 (-4 to +6)  10.0:   -7 (-10 to +4)

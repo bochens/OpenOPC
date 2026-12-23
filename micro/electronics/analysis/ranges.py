@@ -57,7 +57,7 @@ def size_at(current):
 
 
 if __name__ == "__main__":
-    print(f"First amplifier: phase margin {margin:.0f} degrees, height kept for a 10 us flash {100 * light.pulse_height(AMP, C_PD, RF, CF, 10e-6):.0f}%")
+    print(f"First amplifier: phase margin {margin:.0f} degrees, height kept for a 10 us scatter signal {100 * light.pulse_height(AMP, C_PD, RF, CF, 10e-6):.0f}%")
     print(f"Noise: amplifier, its resistor and stray light {own * 1e9:.2f} nA, sense resistor through the photodiode {back * 1e9:.2f} nA")
     print("\nsignal   noise nA   full scale uA   5-sigma size um   largest size um (PSL)")
     for name in noise:
