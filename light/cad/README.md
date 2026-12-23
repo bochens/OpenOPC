@@ -303,7 +303,7 @@ smooth cone, so particles should never reach a narrow wall. `light/analysis/part
 "Lost now" includes a soft tube of 3.2 mm bore pushed over the inlet. Without it, the loss is about 0.2% at every size here. The table assumes still air and a centred tube.
 
 - Set the clean air to 1.5 to 2 cm3/s with the manifold screw.
-- Use 1/8 inch stainless tube with a 0.069 inch (1.75 mm) bore, as sold in hardware shops, or 0.085 inch (2.16 mm). Both fit the nozzle. Cut it square deburr it, and wire it to circuit ground.
+- Use 1/8 inch stainless tube with a 0.069 inch (1.75 mm) bore, as sold in hardware shops, or 0.085 inch (2.16 mm). Both fit the nozzle. Cut it square, deburr it, and wire it to circuit ground.
 - For a longer inlet use the same steel tube, or carbon-filled conductive silicone. Avoid PTFE and PVC, which hold charge.
   Conductive silicone gives off siloxane vapour that can coat particles, so keep it short.
 - Use it in still air for now. In wind above 0.5 m/s it undercounts particles larger than 3 um, because air enters the tube at only 0.42 m/s and large particles can't turn into it.
