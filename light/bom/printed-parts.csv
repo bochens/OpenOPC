@@ -16,7 +16,7 @@ Air manifold,1,SLA,Black resin,"Standing, open back facing up",From the slicer,S
 Air manifold lid,1,SLA,Black resin,Flat,From the slicer,Solid,Glued on the open back of the manifold with epoxy after the inside is washed and cured and the steel tubes are in
 Pump link,1,SLA,Black resin,Tilted,"From the slicer, away from the two barbs",Solid,Leads the air from the lower pump to the upper one
 Pump spacer,1,FDM,Black PETG,"Rear face down, standing",A small one under the front hook,"5 walls, 100%",Makes one block of the two pumps. Its ears catch them in a drop
-Pump deck,1,FDM,Black PETG,Flat top down,None,"5 walls, 40%","Presses the foam onto the pumps and carries the flow sensor"
+Pump deck,1,FDM,Black PETG,Flat top down,None,"5 walls, 100%","Presses the foam onto the pumps and carries the flow sensor"
 Tool: practice laser adapter,1,FDM,Black PETG,"Front face down, 0.2 mm layers",None,"5 walls, 60%",Fits the 7 mm practice laser into the 12 mm sleeve
 Tool: lens depth gauge,1,FDM,PETG,See model,See model,See model,"Sets the lens position in the dark, with no laser on"
 Tool: camera cap,1,FDM,Black PETG,See model,See model,See model,Use the newest file and measure the camera first. Replaces the mirror cell so a small camera can look at the light sheet with the light path closed
