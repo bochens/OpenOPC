@@ -44,6 +44,10 @@ the written step can't move.
 | `laser_faults.py MAIN.net` | One part broken at a time: does the laser stay dark with a cover open? |
 | `heat.py`, `air_light.py` | How warm does the laser get, and how hard does the pump work? |
 
+## Micro
+
+`amplifier_micro.py DETECTOR.net` runs its detector board, from 4 nA to 65 uA.
+
 ## Three-laser instrument
 
 `trio_numbers.py` checks what the third laser adds to aerodynamic sizing, whether a 0.10 um particle
