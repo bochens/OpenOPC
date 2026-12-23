@@ -1,11 +1,15 @@
 (version 1)
-# A solder bridge, a scratch or a flaw inside the board must not feed the laser past a cover switch.
+# A solder bridge, a scratch or a flaw inside the board must not feed the laser past a cover switch, or past the loop in the host plug.
 # Bridges to ground turn the laser off, so ground is left out. Pads are left out of the first rule, because the spacing
 # of a part's own pins is fixed. laser_bridges.py lists every close pair, on all four layers.
 (rule "switch line keeps its distance"
-  (condition "A.Type != 'Pad' && B.Type != 'Zone' && (A.NetName == '/Laser driver/LASER_ARM' || A.NetName == 'Net-(J10-Pin_1)' || A.NetName == 'Net-(J11-Pin_2)' || A.NetName == '/Laser driver/LASER_SRC' || A.NetName == '/Laser driver/LASER_A' || A.NetName == '/Laser driver/LASER_OUT') && A.NetName != B.NetName && B.NetName != 'GND' && A.NetName != 'GND'")
+  (condition "A.Type != 'Pad' && B.Type != 'Zone' && (A.NetName == '/Laser driver/LASER_ARM' || A.NetName == 'Net-(J10-Pin_1)' || A.NetName == 'Net-(J11-Pin_2)' || A.NetName == '/Laser driver/LASER_SRC' || A.NetName == '/Laser driver/LASER_A' || A.NetName == '/Laser driver/LASER_OUT' || A.NetName == 'LOOP_OUT' || A.NetName == '/Power and USB/LOOP_IN' || A.NetName == 'LOOP_MID') && A.NetName != B.NetName && B.NetName != 'GND' && A.NetName != 'GND'")
   (constraint clearance (min 0.38mm)))
 (rule "supply planes keep 1 mm from the switch line and the laser"
-  (condition "A.Type != 'Zone' && B.Type == 'Zone' && (A.NetName == '/Laser driver/LASER_ARM' || A.NetName == 'Net-(J10-Pin_1)' || A.NetName == 'Net-(J11-Pin_2)' || A.NetName == '/Laser driver/LASER_SRC' || A.NetName == '/Laser driver/LASER_A' || A.NetName == '/Laser driver/LASER_OUT' || A.NetName == '/Laser driver/+5V_LAS') && B.NetName != 'GND' && A.NetName != B.NetName")
+  (condition "A.Type != 'Zone' && B.Type == 'Zone' && (A.NetName == '/Laser driver/LASER_ARM' || A.NetName == 'Net-(J10-Pin_1)' || A.NetName == 'Net-(J11-Pin_2)' || A.NetName == '/Laser driver/LASER_SRC' || A.NetName == '/Laser driver/LASER_A' || A.NetName == '/Laser driver/LASER_OUT' || A.NetName == '/Laser driver/+5V_LAS' || A.NetName == 'LOOP_OUT' || A.NetName == '/Power and USB/LOOP_IN' || A.NetName == 'LOOP_MID') && B.NetName != 'GND' && A.NetName != B.NetName")
   (constraint clearance (min 1.0mm))
   (constraint hole_clearance (min 1.0mm)))
+# The clock's battery is a supply that is always there, also with every cable pulled out.
+(rule "clock battery keeps 1 mm from the switch line and the laser"
+  (condition "A.NetName == 'VBAT' && (B.NetName == 'Net-(J11-Pin_2)' || B.NetName == 'Net-(J10-Pin_1)' || B.NetName == '/Laser driver/LASER_ARM' || B.NetName == '/Laser driver/LASER_SRC' || B.NetName == '/Laser driver/LASER_A' || B.NetName == '/Laser driver/LASER_OUT' || B.NetName == '/Laser driver/+5V_LAS')")
+  (constraint clearance (min 1.0mm)))

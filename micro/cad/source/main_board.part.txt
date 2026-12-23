@@ -3,19 +3,19 @@ part "Main board" {
   material "FR4" (density: 0.00185 g/mm3)
   color "#2f6b4f"
   bought
-  // rough: outline, holes and plug places only, until the routed board is imported. All its parts are on top.
+  // rough: outline, holes and plug places only, until the routed board is imported. All its parts are on top, except the clock's battery.
   sketch plan on xy(15.6) { outline = rect(96.1, 36, center: [-23.85, -6.2], corner: 1) - circle(d: 13.2) - rect(3.6, 5, center: [-70.5, 6.6]) - rect(15, 3.8, center: [0, 10]) - rect(2, 7, center: [24.5, -4]) - rect(2.8, 10.4, center: [-60.6, -19.0]) }
   board = extrude(plan, 1.6)
   frame top = place(origin: [0, 0, 17.2], z: [0, 0, 1], x: [1, 0, 0])
   holes = hole(top, at: [[-57, 6.2], [-37.8, 6.2], [20.6, 5.6], [9.5, -17], [-37.1, -20.4]], d: 2.7, depth: 1.6)
   // For the key that steers the laser.
-  key_hole = hole(top, at: [[-64.6, 0]], d: 3, depth: 1.6)
+  key_hole = hole(top, at: [[-64.6, 0]], d: 2.6, depth: 1.6)
   pin_holes = hole(top, at: [[-52.48, 8.6], [-47.4, 8.6], [-42.32, 8.6], [-25.08, -20.8], [-20, -20.8], [-14.92, -20.8], [15.2, -9.08], [15.2, -4], [15.2, 1.08]], d: 1.3, depth: 1.6)
   sketch usb_plan on xy(17.2) { usb = rect(7.3, 9, center: [-68.75, -17]) }
   usb = extrude(usb_plan, 3.2)
   color usb "#c9ccd0"
   sketch plugs_plan on xy(17.2) {
-    host = rect(6, 10.8, center: [-69, -4])
+    host = rect(6, 13.3, center: [-69, -3.75])
     laser = rect(8.6, 16, center: [-52.8, -5.4])
     fan = rect(5.8, 6.4, center: [-54.3, -18.8])
     sensor = rect(5.8, 9.8, center: [-14.8, 5.9])
@@ -23,6 +23,12 @@ part "Main board" {
   }
   plugs = extrude(plugs_plan, 4.1)
   color plugs "#d9d4c6"
+  // The clock's battery, 6.8 mm across, in its holder on the underside.
+  sketch cell_plan on xy(12.5) { cell = rect(8.8, 7.8, center: [18.8, -17.8], corner: 1) }
+  cell = extrude(cell_plan, 3.1)
+  sketch tabs_plan on xy(15.2) { tabs = rect(5.2, 11.4, center: [18.8, -17.8]) }
+  tabs = extrude(tabs_plan, 0.4)
+  color cell "#c9ccd0"
   sketch card_plan on xy(17.2) { card = rect(12, 11.5, center: [-0.4, -13.8]) }
   card = extrude(card_plan, 1.5)
   color card "#b9bdc2"

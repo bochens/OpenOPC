@@ -7,33 +7,54 @@ and one curved mirror collects the light. The numbers on this page come from cal
 
 ## Fitting it into your equipment
 
+![Micro inside another box: the wall above has a hole over the funnel with a foam ring, used air leaves through a vent on the left](images/install.png)
+
 | | |
 | --- | --- |
-| Air in | the funnel on top. Leave the space above it open |
-| Air out | the left end, beside the plugs. In the open, less than 1% of it comes back to the inlet |
+| Air in | the funnel on top |
+| Air out | the left end, beside the plugs, about 6 cm³/s |
 | Sample | 2.7 cm³/s by design. With the real fan 2.1 to 3.3 cm³/s, by an estimate of its pressure |
-| Mounting | three M3 threaded inserts in the bottom. Use screws that go in 5 mm at most |
+| Mounting | three M3 threaded inserts in the bottom |
 | Supply | 4.75 to 5.25 V, about 0.2 A, up to 0.33 A while the memory card writes. From USB-C or the host plug |
-| Air around it | up to 44 °C, or 34 °C in the worst case. The laser must stay below 60 °C |
-| Records without a computer | on a micro-SD card. The slot is inside, under the cover. There is no clock battery, so times are seconds since power-up until a computer sends the time |
+| Air around it | up to 44 °C, or 32 °C in the worst case, with 5.25 V, the memory card writing all the time and no moving air. The laser must stay below 60 °C and the clock battery below 85 °C |
+| Records without a computer | on a micro-SD card. The slot is inside, under the cover. A clock with its own small battery keeps the time for about half a year without power, by the data sheets. The firmware here does not use this clock yet, so until then a computer has to send the time after each start |
 
-Keep it upright and out of strong wind. Put no filter or mesh over the funnel, and keep the label **"LASER BELOW"** readable.
-Unplug USB and the host plug before you clean the funnel or open the box.
+1. Cut a round hole of 16 mm in the wall above, and drill three holes of 3.4 mm in the plate below. The drawing gives the places, and
+   [`cad/host_cutout.dxf`](cad/host_cutout.dxf) has them at full size.
+2. Lay a ring of soft closed-cell foam around the funnel, 14 mm inside, 22 mm outside and 2 mm thick. It keeps the air inside your
+   equipment out of the sample.
+3. Screw Micro down with three M3 screws. **They may go at most 5 mm into the box.** The wall sits 45.8 mm above the plate and squeezes the foam to 1.2 mm.
+4. Leave 15 mm free on the left for the plugs. Give the used air a vent of at least 2 cm², away from the hole above the funnel.
+5. The foam covers the label "LASER BELOW". Write this on your wall, beside the hole: **"Laser below. Unplug before cleaning the inlet."**
+
+![Drawing of the hole above the funnel and of the three screw points, in millimetres](images/mounting.png)
+
+Standing free, Micro needs none of this. Leave the space above the funnel open, and keep the label **"LASER BELOW"** readable. Less than 1% of the used air comes back to the funnel.
+
+Keep it upright and out of strong wind. Put no filter or mesh over the funnel. Unplug USB and the host plug before you clean the funnel or open the box.
+How a wall above the funnel changes the number of particles that get in has not been calculated.
 
 ### Host plug
 
-JST GH, 6 pins, 1.25 mm apart, with a lock. The cable side is GHR-06V-S.
+The plug and its pins are the same as on [OpenOPC Nano](../nano/README.md#plug), so one cable fits both: JST GH, 8 pins, 1.25 mm apart, with a lock.
+The cable side is GHR-08V-S.
 
 | Pin | Name | What it does |
 | --- | --- | --- |
-| 1 | 5V | supply |
+| 1 | 5V | supply, 4.75 to 5.25 V. Allow 350 mA |
 | 2 | GND | ground |
 | 3 | TX | serial data out, 3.3 V, 115200 baud |
 | 4 | RX | serial data in, 3.3 V |
-| 5 | TRIG OUT | a 3.3 V pulse of 10 ms at the end of each result |
-| 6 | GND | ground |
+| 5 | USB D- | the same data over USB, for a computer |
+| 6 | USB D+ | |
+| 7 | LOOP OUT | join to pin 8 to allow the laser. Open means that the laser has no power |
+| 8 | LOOP IN | the other end of the loop. It is not ground |
 
-This is not the same plug as on [OpenOPC Nano](../nano/README.md#plug).
+**Micro always needs this plug, also when it runs from USB-C.** For simple use, join pins 7 and 8 in it and leave the others empty. If your equipment has
+a door, put its switch in this loop, and the laser goes off when the door opens or the cable breaks. **Keep pins 7 and 8 away from everything else.** If they
+touch each other, or if pin 8 touches 3.3 or 5 V, your door switch no longer turns the laser off. The three switches inside Micro still do.
+
+Use USB in one place at a time, at the USB-C socket or at pins 5 and 6. The two are joined on the board.
 
 ## How it works
 
@@ -89,8 +110,8 @@ This holds from 0.75 to 1.3 times the design air speed. We claim nothing for fas
 
 ## What has been tested, and how
 
-Everything below was tested on drawings, circuit files and code. The versions are STEP file `10a31255a895` and main board
-`029a3492` (the first digits of each file's SHA-256). The laser safety check on paper was done on these two as well. Change either, and it has to be done again.
+Everything below was tested on drawings, circuit files and code. The versions are STEP file `9562ac65ead7` and main board
+`80b1bc17` (the first digits of each file's SHA-256). The laser safety check on paper was done on these two as well. Change either, and it has to be done again.
 
 | Test | Result | Main number | Script |
 | --- | --- | --- | --- |
@@ -109,12 +130,12 @@ Everything below was tested on drawings, circuit files and code. The versions ar
 | Air stream in 3D | passed | all particles from 0.3 to 30 µm cross the light | 3D flow model, not in the repository yet |
 | Particles that get through the inlet, still air | **failed at 40 µm** | 88% at 30 µm, 68% at 40 µm, goal 80% | the same |
 | Scatter signals through the real counting code | passed | 95% of 0.30 µm particles found, no false counts in 5 minutes | [`firmware/tests`](firmware/README.md) |
-| Board rules, schematic against board | passed | no errors, 5 warnings about lettering and outlines | KiCad 9 |
+| Board rules, schematic against board | passed | no errors, 3 warnings about part outlines on the main board | KiCad 9 |
 | Sensor board's three signals | passed | cover 0.3 to over 40 µm | `electronics/analysis/` |
-| One fault at a time in the laser circuit | passed | 271 faults, at most 3 mA with a switch open | circuit simulation, not in the repository yet |
-| Two faults at once | see below | 60 of 19,295 pairs leave the laser on | the same |
+| One fault at a time in the laser circuit | passed | 292 faults, at most 1 mA with a switch open | `electronics/analysis/laser_faults.py` |
+| Two faults at once | see below | 61 of 22,095 pairs leave the laser on | the same, with `--pairs` |
 | Laser light that leaves the closed box | passed | about 0.08 mW at most up the slot, with something white in the beam. Limit 0.2 mW | separate ray trace, not in the repository yet |
-| Heat | passed | laser 16 °C above the room, 26 °C at worst | `analysis/laser_heat.py` |
+| Heat | passed | laser 16 °C above the room, 26 °C at worst. Clock battery 27 °C above the room, 53 °C at worst | `analysis/laser_heat.py`, board heat map not in the repository yet |
 
 Two faults at once can leave the laser on with the cover open, and so can a damaged cable that joins a supply wire to a switch line. The tests for builders
 look for hidden faults one at a time.
@@ -142,6 +163,9 @@ Both lie in the pocket under the main board, beside the fan.
 **Main board.** Trim the pins of the cover switches J5 and J10 under the board to 1.5 mm or less, cover them with neutral silicone, and let it set.
 R40 and R44 must stay empty.
 
+**Clock battery.** Solder its holder BT1 to the back of the main board, and slide in the cell with its plus side facing you. The wrong way round it can destroy the processor. Use only the rechargeable MS621T, because the board
+charges it. A cell that cannot be recharged can leak or burst, and the similar MS621FE may only be 60 °C warm. This one gets about 71 °C when Micro runs in a room of 44 °C.
+
 1. Press the threaded inserts into the base.
 2. Slide the **cylinder lens** into the block from the laser's end. Glue it in all the way round, because the glue also seals the air path.
 3. Put in the **spring** and its cap. Push in the laser with its sleeve and focus wheel, and fit the three nylon screws.
@@ -166,11 +190,13 @@ The laser is class 3B when the box is open. General advice, courses and eyewear 
 **These have only been simulated.** Fit a 47 ohm, 1/4 W resistor in place of the laser, between pins 1 and 3 of J6, and load `interlock_test.bin`, which
 is built with the [firmware](firmware/README.md). **It may only ever run with the resistor, never with the laser,** because it keeps the laser lines switched on.
 
+The host plug with pins 7 and 8 joined must be in for all of these tests. Without it nothing gets power, and a dead circuit would seem to pass.
+
 1. Cover open, 10 kohm from TP4 to ground: TP4 must read below 0.5 V, and the red light D4 must stay dark.
 2. Cover open, 5 V fed into TP4 through 10 ohm: the voltage across the 47 ohm resistor must stay below 0.1 V. Take the wire off afterwards.
-3. Cover closed, current flowing: open each cover switch by itself, then the trap switch. The current must stop each time. Repeat this whenever the trap has been out,
+3. Cover closed, current flowing: open each cover switch by itself, then the trap switch, then the loop between pins 7 and 8 of the host plug. The current must stop each time. Repeat this whenever the trap has been out,
    because the program can't notice a trap switch that is stuck.
-4. Power off, meter across each part: R19 and R41 above 20 kohm, R42 and R49 above 10 kohm.
+4. Power off, meter across each part: R19 and R41 above 20 kohm, R42 and R49 above 10 kohm, R31 above 0.9 kohm.
 5. Meter on each switch: pins 1 and 2 must connect when it is pressed.
 6. Lift the cover slowly and measure right above each cover switch. Each must open before the cover has risen **1.7 mm** there.
 7. The trap switch must be closed with the trap in place, and must open when the trap's arm is bent away by 1.7 mm. Repeat this too whenever the trap has been out. If a switch doesn't close, a thin shim under its pad is allowed.
@@ -196,13 +222,13 @@ trust the counts.
 
 ## Cost
 
-About $265 for one and $109 each for 100, without shipping and tax. The mirror is the most expensive part, at $54.50. Many prices are estimates, marked in
+About $272 for one and $113 each for 100, without shipping and tax. The mirror is the most expensive part, at $54.50. Many prices are estimates, marked in
 [`parts.csv`](parts.csv) and [`electronics/board-parts.csv`](electronics/board-parts.csv). The price for one assumes that you solder the boards yourself. Factory
 soldering of the smallest order adds about $100 to $150.
 
 ## Files
 
-- `cad/openopc_micro.step`: the whole instrument. `cad/print/`: the eleven printed parts. `cad/source/`: editable source, in Partdown, the text format of
+- `cad/openopc_micro.step`: the whole instrument. `cad/host_cutout.dxf`: the holes for your equipment. `cad/print/`: the eleven printed parts. `cad/source/`: editable source, in Partdown, the text format of
   Claude's 3D Builds page
 - `electronics/`: schematics and routed boards for KiCad 9, main board and sensor board, with factory files
 - `firmware/`: the program for the main board and its tests

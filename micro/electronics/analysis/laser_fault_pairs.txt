@@ -1,0 +1,63 @@
+Two faults at once, at 5.5 V: each fault that nothing can notice, together with every other fault. Every pair ran with each of the three switches open.
+22095 pairs, every simulation gave an answer. 61 pairs leave more than 5 mA with a switch open (mA):
+  Q1 short2-3 + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  Q2 open2 + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  Q2 open1 + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  Q2 open3 + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  Q2 short2-1 + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  bridge +3V3 + COVER_OK + R19 short1-2: trap switch open 35, front switch open 35, rear switch open 35
+  bridge +5V + COVER_OK + R19 short1-2: trap switch open 35, front switch open 35, rear switch open 35
+  bridge COVER_OK + FAN_EN + R19 short1-2: trap switch open 35, front switch open 35, rear switch open 35
+  bridge COVER_OK + LASER_EN + R19 short1-2: trap switch open 35, front switch open 35, rear switch open 35
+  bridge COVER_OK + SD_CS + R19 short1-2: trap switch open 35, front switch open 35, rear switch open 35
+  bridge COVER_OK + UART_RX + R19 short1-2: trap switch open 35, front switch open 35, rear switch open 35
+  bridge COVER_OK + UART_TX + R19 short1-2: trap switch open 35, front switch open 35, rear switch open 35
+  bridge COVER_OK + USB_DN + R19 short1-2: trap switch open 35, front switch open 35, rear switch open 35
+  pin COVER_OK 3.3 + R19 short1-2: trap switch open 35, front switch open 35, rear switch open 35
+  R23 open + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  U6 stuck6=hi + R24 open: trap switch open 27, front switch open 27, rear switch open 27
+  bridge +3V3 + Net-(U7B--) + R31 short2-1: trap switch open 15, front switch open 15, rear switch open 15
+  bridge +3.3VA + COVER_MID + R41 short2-1: trap switch open 35, front switch open 35
+  bridge +3V3 + COVER_MID + R41 short2-1: trap switch open 35, front switch open 35
+  R41 short2-1 + bridge /Detector signals/SIG_BIG_IN + COVER_MID: trap switch open 35, front switch open 35
+  R41 short2-1 + bridge BOOT0 + COVER_MID: trap switch open 35, front switch open 35
+  bridge COVER_MID + LASER_EN + R41 short2-1: trap switch open 35, front switch open 35
+  bridge COVER_MID + SD_CS + R41 short2-1: trap switch open 35, front switch open 35
+  R41 short2-1 + pin COVER_MID 3.3: trap switch open 35, front switch open 35
+  R49 short2-1 + R42 short1-2: trap switch open 35, front switch open 35
+  Q1 short1-3 + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  Q2 short1-3 + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  Q3 short3-1 + U6 stuck6=hi: trap switch open 25, front switch open 25, rear switch open 25
+  Q3 short3-2 + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  Q4 open1 + U6 stuck6=hi: trap switch open 28, front switch open 28, rear switch open 28
+  Q4 short3-2 + U6 stuck6=hi: trap switch open 28, front switch open 28, rear switch open 28
+  Q4 short3-1 + U6 stuck6=hi: trap switch open 20, front switch open 20, rear switch open 20
+  U6 stuck6=hi + R21 short1-2: trap switch open 27, front switch open 27, rear switch open 27
+  R26 short2-1 + U6 stuck6=hi: trap switch open 20, front switch open 20, rear switch open 20
+  U6 stuck6=hi + R27 open: trap switch open 29, front switch open 29, rear switch open 29
+  R30 short1-2 + U6 stuck6=hi: trap switch open 29, front switch open 29, rear switch open 29
+  U7 open8 + U6 stuck6=hi: trap switch open 28, front switch open 28, rear switch open 28
+  U7 open5 + U6 stuck6=hi: trap switch open 28, front switch open 28, rear switch open 28
+  U7 open2 + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  U7 short4-5 + U6 stuck6=hi: trap switch open 20, front switch open 20, rear switch open 20
+  U7 short5-6 + U6 stuck6=hi: trap switch open 28, front switch open 28, rear switch open 28
+  U7 stuck1=hi + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  U6 stuck6=hi + U7 stuck7=lo: trap switch open 28, front switch open 28, rear switch open 28
+  U8 short3-4 + U6 stuck6=hi: trap switch open 29, front switch open 29, rear switch open 29
+  U8 short5-4 + U6 stuck6=hi: trap switch open 29, front switch open 29, rear switch open 29
+  bridge +3V3 + Net-(Q3-G) + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  bridge +3V3 + Net-(Q4-G) + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  bridge +3V3 + Net-(U7A-+) + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  bridge +5V + Net-(U7A-+) + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  bridge GND + Net-(C32-Pad2) + U6 stuck6=hi: trap switch open 28, front switch open 28, rear switch open 28
+  U6 stuck6=hi + bridge GND + Net-(Q1-D): trap switch open 27, front switch open 27, rear switch open 27
+  bridge GND + Net-(Q3-D) + U6 stuck6=hi: trap switch open 20, front switch open 20, rear switch open 20
+  bridge GND + Net-(Q3-S) + U6 stuck6=hi: trap switch open 20, front switch open 20, rear switch open 20
+  bridge GND + Net-(Q4-G) + U6 stuck6=hi: trap switch open 28, front switch open 28, rear switch open 28
+  bridge LASER_EN + Net-(U7A-+) + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  bridge LASER_SET + Net-(U7A-+) + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  bridge Net-(C30-Pad1) + Net-(U7A-+) + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  bridge Net-(Q3-G) + SIG_HI + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  bridge Net-(U7A-+) + SIG_HI + U6 stuck6=hi: trap switch open 27, front switch open 27, rear switch open 27
+  U6 stuck6=hi + bridge Net-(U7A-+) + SIG_LO: trap switch open 27, front switch open 27, rear switch open 27
+  U7 stuck7=hi + Q4 short3-1: trap switch open 10, front switch open 10, rear switch open 10
