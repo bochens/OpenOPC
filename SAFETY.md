@@ -91,8 +91,17 @@ don't count.
 - [ ] The trap is glued into the block and I can't pull it out.
 - [ ] The aluminium plate is glued inside the cover, in line with the beam.
 - [ ] The laser and its sleeve don't slide when I pull gently.
+- [ ] The cover reaches at least 4 mm down past the lip of the base all the way
+      round, including behind the pump.
 - [ ] Each cover switch opens before the cover has risen 1 mm, checked with a
       meter on one switch at a time.
+- [ ] When I set the trap switch, it closed only as its lever met the glued trap.
+      I then moved it 0.5 mm further and tightened it.
+- [ ] The front cover switch is plugged into COVER FRONT (J5), the rear one into
+      COVER REAR (J10) and the trap switch into TRAP (J11). J10 takes a smaller
+      plug than the other two, so the rear cable can't be swapped with them.
+- [ ] The cables of the trap switch and the front cover switch each have their own
+      sleeve and run down opposite sides of their post.
 - [ ] The switch cables are tied down where neither the cover nor the cooling
       strip can crush or cut them.
 - [ ] If there is no laser monitor photodiode, there is no hole for one either.
@@ -106,7 +115,8 @@ Connect a 10 ohm, 1 W resistor between pin 1 or 2 and pin 3 or 4 of J6. Leave
 pins 5 and 6 empty. Every 1.0 V across the resistor means 100 mA. Plug and unplug
 J6 only while USB is unplugged.
 
-- [ ] The main board is revision 4 or later, and R40 and R44 are empty.
+- [ ] The main board is revision 5, and R40 and R44 are empty. Revisions 1 to 3
+      are unsafe, and revision 4 doesn't fit the housing.
 - [ ] With the power off, resistor R18 measures 1 kohm from end to end. If it is
       2 kohm, R18 or R47 is missing.
 - [ ] With JP1 fitted and the `interlock_test` program from `firmware/` loaded,
@@ -119,16 +129,17 @@ J6 only while USB is unplugged.
 | Test | Voltage across the resistor |
 | --- | --- |
 | Both cover switches pressed, trap switch closed | 1.4 to 1.5 V. If it is 0 V, the rest proves nothing |
-| Only cover switch 1 pressed | 0 V |
-| Only cover switch 2 pressed | 0 V |
+| Only the front cover switch pressed | 0 V |
+| Only the rear cover switch pressed | 0 V |
 | Neither pressed | 0 V |
 | Both pressed, trap switch unplugged | 0 V |
 | Neither pressed, BOOT held while you tap RESET. Tap RESET alone afterwards | 0 V |
 | Both pressed again, trap switch closed, blue light on | 1.4 to 1.5 V. If not, repeat the whole table |
 
 - [ ] In the "neither pressed" and BOOT lines, I also measured the LASER_ARM line
-      against ground. Its test point is the end of R18 that faces the board edge
-      with J6. It stays below 0.35 V.
+      against ground. Its test point is the end of R47 nearest the board edge with
+      J6. It stays below 0.35 V. With both cover switches pressed it reads about
+      3 V. If it reads 0 V then too, I am touching the wrong end.
 
 - [ ] With JP1 removed and both switches pressed, the resistor shows 0.71 V or
       less.
@@ -161,6 +172,8 @@ JP1 stays off, which limits the laser to 71 mA, typically about 6 mW.
 - [ ] No reading rises by more than 3 uA over the reading with the laser off.
 - [ ] I repeated the search after any part in the light path was changed, for
       example after a focusing camera was taken out.
+- [ ] If I focused the laser before the pump, filters and tubes went in, I repeated
+      the switch and cable checks from section 4 and this leak search afterwards.
 
 **Stop if** a reading rises by more than 3 uA, if you see red light anywhere, or
 if the stray light reading jumps. Switch off, unplug, then look for the cause.
