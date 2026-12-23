@@ -3,6 +3,7 @@
 #include "air.h"
 #include "card.h"
 #include "check.h"
+#include "climate.h"
 #include "config.h"
 #include "instrument.h"
 #include "sim_board.h"
@@ -107,8 +108,9 @@ static void measuring(void)
         CHECK_NEAR(sim_value("flow_cm3_s"), 2.69, 0.001);
         CHECK_NEAR(sim_value("light"), 1, 0.02);
         CHECK_NEAR(sim_value("stray_na"), 20, 4);
-        CHECK_NEAR(sim_value("air_c"), 23.0, 0.3);
-        CHECK_NEAR(sim_value("humidity"), 45, 1);
+        CHECK_NEAR(sim_value("air_c"), 23.0, 0.1);
+        CHECK_NEAR(sim_value("board_c"), 31, 0.1);
+        CHECK_NEAR(sim_value("pressure_hpa"), 845.3, 0.1);
         CHECK(sim_value("smallest_um") > 0.2 && sim_value("smallest_um") < 0.3 && !sim_saw("too noisy") &&
               !sim_saw("rejected as"), "smallest %g um, noise %g nA", sim_value("smallest_um"),
               sim_value("noise_na"));
@@ -130,7 +132,7 @@ static void measuring(void)
 static void room_air(void)
 {
     fresh(5, 300, 0);
-    sim.largest_um = 38;
+    sim.largest_um = 36.5f;
     start(4);
     double got[BINS] = {0}, n[BINS] = {0}, volume = 0;
     for (int k = 0; k < 30; k++) {
@@ -142,10 +144,10 @@ static void room_air(void)
     }
     /* sim_board.c makes sizes with this share above d: (0.25 / d)^2.5. The
      * classes are narrow and heights spread by 25%, so look at groups. */
-    static const int group[] = {0, 3, 6, 9, 13, 18, 23};
+    static const int group[] = {0, 2, 4, 6, 8, 9, 13};
     for (int g = 0; g < 6; g++) {
         double made, found = 0, a = (double)bin_edges_um[group[g]], b = (double)bin_edges_um[group[g + 1]];
-        made = 300 * volume * (pow(0.25 / a, 2.5) - (b > 39 ? 0 : pow(0.25 / b, 2.5)));
+        made = 300 * volume * (pow(0.25 / a, 2.5) - (b > 36 ? 0 : pow(0.25 / b, 2.5)));
         for (int k = group[g]; k < group[g + 1]; k++)
             found += got[k];
         printf("%5.2f to %5.2f um: %6.0f made, %6.0f found\n", a, b, made, found);
@@ -227,7 +229,7 @@ static void warm_sizes(void)
     list("bin_counts", n, BINS);
     for (int b = 0; b < BINS; b++)
         all += n[b];
-    CHECK(n[5] + n[6] + n[7] > 0.95 * all, "0.95 um particles in other classes: %s", sim_log);
+    CHECK(n[3] + n[4] + n[5] > 0.95 * all, "0.95 um particles in other classes: %s", sim_log);
 }
 
 static char file[1 << 20];
@@ -282,6 +284,73 @@ static void card(void)
         if (kind == 0 && getenv("CARD_IMAGE")) /* to look at with other programs */
             sim_card_save(getenv("CARD_IMAGE"));
     }
+}
+
+/* Air sensors: cold, warm, broken, and a board that gets too hot */
+static void climate(void)
+{
+    float t, p;
+    uint8_t cold[6] = {0, 0x80, 0xF6, 0, 0, 0x61}; /* -9.5 C, 99328 Pa */
+    CHECK(bmp581_parse(cold, &t, &p) && t < -9.49f && t > -9.51f && p > 99327 && p < 99329, "%g C, %g Pa", (double)t, (double)p);
+    uint8_t none[6] = {0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F}, zero[6] = {0}, ones[6] = {255, 255, 255, 255, 255, 255};
+    CHECK(!bmp581_parse(none, &t, &p) && !bmp581_parse(zero, &t, &p) && !bmp581_parse(ones, &t, &p), "no reading was taken for one");
+    CHECK_NEAR(thermistor_c(0.5f), 25, 0.01);
+    CHECK_NEAR(thermistor_c(47.0f / (47.0f + 4.75f)), 85, 1.5); /* 4.75k at 85 C, data sheet */
+
+    sim_card = (sim_card_t){.there = true, .busy_ms = 2};
+    sim_card_format(true, 0);
+    config_t c = good();
+    c.interval_s = 1;
+    power_up(31, c);
+    sim_lift_cover();
+    sim.per_cm3 = 300, sim.um = 0.5;
+    sim.air_c = -5, sim.board_c = 4;
+    start(3);
+    one_result();
+    CHECK_NEAR(sim_value("air_c"), -5, 0.1);
+    int writes = sim_card.writes;
+    sim_run(30000);
+    int often = sim_card.writes - writes;
+
+    sim.air_c = 45, sim.board_c = 76;
+    sim_run(15000);
+    one_result();
+    CHECK(sim_saw("too hot") && sim.lamp, "%s", sim_log);
+    int bursts = 0, last_ms = -99999, shortest = 99999;
+    for (int i = 0; i < 40000; i++) {
+        writes = sim_card.writes;
+        sim_run(1);
+        if (sim_card.writes == writes)
+            continue;
+        int gap = (int)sim.ms - last_ms;
+        if (gap > 500) {
+            bursts++;
+            if (last_ms > 0 && gap < shortest)
+                shortest = gap;
+        }
+        last_ms = (int)sim.ms;
+    }
+    printf("cool: %d blocks written in 30 s; too hot: %d times in 40 s, at least %.1f s apart\n", often, bursts, shortest / 1000.0);
+    CHECK(shortest >= 5000 && bursts <= 8, "written too often");
+    sim.board_c = 71;
+    sim_run(3000);
+    one_result();
+    CHECK(sim_saw("too hot"), "%s", sim_log);
+    sim.board_c = 69;
+    sim_run(3000);
+    one_result();
+    CHECK(!sim_saw("too hot") && !sim_saw("does not take data"), "%s", sim_log);
+
+    /* one part fails after the other: the counting goes on */
+    sim.thermistor = false;
+    sim_run(2000);
+    one_result();
+    CHECK(sim_saw("\"air_c\":null") && !sim_saw("\"pressure_hpa\":null") && sim_saw("a sensor does not answer"), "%s", sim_log);
+    sim.thermistor = true;
+    sim.air_sensor = false;
+    sim_run(2000);
+    one_result();
+    CHECK(sim_saw("\"air_c\":null") && sim_saw("\"pressure_hpa\":null") && sim_saw("a sensor does not answer") && sim.lamp, "%s", sim_log);
 }
 
 static void card_trouble(void)
@@ -606,7 +675,7 @@ int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*f)(void); } part[] = {
         {"measuring", measuring}, {"room_air", room_air}, {"air", air}, {"warm_sizes", warm_sizes},
-        {"card", card}, {"card_trouble", card_trouble},
+        {"climate", climate}, {"card", card}, {"card_trouble", card_trouble},
         {"busy_stop", busy_stop}, {"clock", clock_time}, {"autostart", autostart},
         {"two_ports", two_ports}, {"lines", lines}, {"memory", memory},
     };

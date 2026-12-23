@@ -71,19 +71,20 @@ static void measuring(void)
  * particles are missed, and not just show a lower count. */
 static void noisy(void)
 {
-    static const struct { double flicker, hum; const char *warning; } t[] = {
-        {0, 2, "too noisy"}, {0.03, 0, "rejected as too short"},
+    static const struct { double flicker, noise; const char *warning; } t[] = {
+        {0, 0.4, "too noisy"}, {0.03, 0, "rejected as too short"},
     };
     for (int i = 0; i < 2; i++) {
         fresh(10, 100);
         sim.signal.flicker = t[i].flicker;
-        sim.signal.hum_na = t[i].hum;
+        if (t[i].noise > 0)
+            sim.signal.white_na = t[i].noise;
         sim_command("start");
         sim_run(22000);
         sim_clear();
         sim_run(5200);
-        printf("flicker %g, hum %g nA: smallest %.2f um, %.1f of 100 per cm3 counted\n",
-               t[i].flicker, t[i].hum, sim_value("smallest_um"), sim_value("per_cm3"));
+        printf("flicker %g, noise %g nA: smallest %.2f um, %.1f of 100 per cm3 counted\n",
+               t[i].flicker, t[i].noise, sim_value("smallest_um"), sim_value("per_cm3"));
         CHECK(sim_saw(t[i].warning), "%s", sim_log);
     }
 }

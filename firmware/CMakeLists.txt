@@ -49,7 +49,7 @@ else()
       add_test(NAME ${name}.${p} COMMAND ${name} ${p})
     endforeach()
   endfunction()
-  parts(test_detector sizes wrong_table small quiet crowded speeds spikes jumps relearn raw)
+  parts(test_detector sizes wrong_table small quiet swings still crowded speeds spikes jumps relearn raw)
   parts(test_laser starting cover stuck_switch remembered current limits jumper temperature
         resistor stray trap_monitor trap_steps hold hold_misled random1 random2 random3 random4)
   parts(test_instrument measuring noisy faults lines slow_usb card card_trouble busy_stop clock autostart)

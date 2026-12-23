@@ -7,6 +7,7 @@
  * PA3  PWR_MON      ADC1_IN4     PB4  SD_OUT       SPI1, from the card
  * PA4  LED_A                     PB5  SD_IN        SPI1, to the card
  * PA5  LASER_SET    DAC1_OUT2    PB6  LOOP_OK      input, never an output
+ * PA6  AIR_TEMP     ADC2_IN3
  * PA7  V5_MON       ADC2_IN4     PB7  I2C_SDA      I2C1, AF4
  * PA8  LASER_EN                  PB9  COVER_MID    input, never an output
  * PA9  COVER_OK     input, never an output
@@ -41,6 +42,7 @@
 #define CH_JP1_SENSE 3   /* ADC1 */
 #define CH_PWR_MON 4     /* ADC1 */
 #define CH_SIG_LO 2      /* ADC2 */
+#define CH_AIR_TEMP 3    /* ADC2 */
 #define CH_V5_MON 4      /* ADC2 */
 #define CH_LASER_IMON 12 /* ADC3 */
 #define CH_LASER_TEMP 1  /* ADC3 */

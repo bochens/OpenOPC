@@ -2,6 +2,7 @@
  * Names and bits follow ST's reference manual RM0440. "ES0430" is the chip's
  * list of known faults. */
 #include "board.h"
+#include "climate.h"
 #include "cover_log.h"
 #include "pins.h"
 #include "sdcard.h"
@@ -250,7 +251,8 @@ void sampling_start(void)
     /* 6.5 clocks of sampling; 24.5 for the pins with a high resistance */
     ADC1->SMPR1 = sample_time(CH_SIG_HI, 1) | sample_time(CH_PWR_MON, 1) |
                   sample_time(CH_JP1_SENSE, 3);
-    ADC2->SMPR1 = sample_time(CH_SIG_LO, 1) | sample_time(CH_V5_MON, 3);
+    ADC2->SMPR1 = sample_time(CH_SIG_LO, 1) | sample_time(CH_V5_MON, 3) |
+                  sample_time(CH_AIR_TEMP, 3);
     ADC4->SMPR1 = sample_time(CH_SIG_BIG, 1);
     sampler(ADC1, CH_SIG_HI, DMA1_Channel1, DMAMUX1_Channel0, 5, dma_hi,
             DMA_CCR_HTIE | DMA_CCR_TCIE);
@@ -294,6 +296,7 @@ static float average_of_8(ADC_TypeDef *a, int channel)
 }
 
 float board_read_jp1_v(void) { return average_of_8(ADC1, CH_JP1_SENSE); }
+float board_read_thermistor(void) { return average_of_8(ADC2, CH_AIR_TEMP) / VREF; }
 float board_read_5v(void) { return 2.0f * average_of_8(ADC2, CH_V5_MON); }
 
 void board_read_laser(laser_in_t *in)
@@ -433,12 +436,24 @@ fail:
 #undef I2C_WAIT
 }
 
-bool board_read_air(uint8_t raw[6])
+bool board_read_pressure(uint8_t raw[6])
 {
-    static bool asked;
-    const uint8_t measure = SHT_MEASURE;
-    bool ok = asked && i2c_transfer(SHT_ADDR, NULL, 0, raw, 6);
-    asked = i2c_transfer(SHT_ADDR, &measure, 1, NULL, 0);
+    /* Registers: 0x01 chip, 0x15 what counts as an event, 0x1D first of the
+     * readings, 0x27 events, 0x36 averaging, 0x37 mode. Its interrupt pin is
+     * tied to ground on the board and stays switched off, as after power-up. */
+    static bool ready, asked;
+    static const uint8_t id = 0x01, first = 0x1D, events = 0x27;
+    static const uint8_t new_data[] = {0x15, 0x01};
+    static const uint8_t average[] = {0x36, 0x40 | 4 << 3 | 1}; /* pressure on, 16 times, temperature twice */
+    static const uint8_t measure[] = {0x37, 0x80 | 2};          /* once, 30 ms */
+    uint8_t v = 0;
+    bool ok = asked && i2c_transfer(BMP_ADDR, &events, 1, &v, 1) && (v & 1) &&
+              i2c_transfer(BMP_ADDR, &first, 1, raw, 6);
+    if (!ready || (asked && !ok))
+        ready = i2c_transfer(BMP_ADDR, &id, 1, &v, 1) && v == BMP_ID &&
+                i2c_transfer(BMP_ADDR, new_data, 2, NULL, 0) &&
+                i2c_transfer(BMP_ADDR, average, 2, NULL, 0);
+    asked = ready && i2c_transfer(BMP_ADDR, measure, 2, NULL, 0);
     return ok;
 }
 

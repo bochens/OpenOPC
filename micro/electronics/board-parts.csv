@@ -53,7 +53,11 @@ Main,820,,1,R_0603_1608Metric,R43,0.05,0.010,"Assumed, a common part"
 Main,AP2112K-3.3,AP2112K-3.3TRG1,1,SOT-23-5,U2,0.45,0.150,"Assumed, a common part"
 Main,INA180A1,INA180A1IDBVR,1,SOT-23-5,U8,0.60,0.300,100: LCSC. 1: assumed
 Main,LP5907MFX-3.3,LP5907MFX-3.3/NOPB,1,SOT-23-5,U3,0.66,0.350,"DigiKey, Oct 2026. 100: assumed"
-Main,SHT40-AD1B,SHT40-AD1B-R2,1,Sensirion_DFN-4_1.5x1.5mm_SHT4x_NoCentralPad,U13,3.00,1.600,"Assumed, a common part"
+Main,BMP581,BMP581,1,Bosch_BMP581_LGA-10_2x2mm,U13,3.30,2.300,"Mouser, Dec 2026. 100: assumed"
+Main,47k thermistor,NTCS0402E3473FXT,1,R_0402_1005Metric,TH1,0.52,0.360,"DigiKey, Dec 2026"
+Main,47k 0.1%,ERA-2AEB473X,1,R_0402_1005Metric,R57,0.30,0.100,"Assumed, a common part"
+Main,1k,,1,R_0402_1005Metric,R58,0.05,0.010,"Assumed, a common part"
+Main,100n,,2,C_0402_1005Metric,C53 C54,0.05,0.010,"Assumed, a common part"
 Main,STM32G474CET6,STM32G474CBT6,1,LQFP-48_7x7mm,U4,8.39,5.100,"Mouser, not in stock there. LCSC had 115 for 3.22 in Nov 2026"
 Main,TLV9062ID,TLV9062IDR,1,SOIC-8_3.9x4.9mm,U7,0.60,0.100,LCSC 0.06 in quantity. 1: assumed
 Main,TPS2116DRL,TPS2116DRLR,1,SOT-583-8,U11,1.10,0.600,"Assumed, a common part"

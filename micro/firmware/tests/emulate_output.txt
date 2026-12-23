@@ -6,22 +6,23 @@ $ python tests/emulate.py build/board/micro
   ok   laser on in setup: 21.0 mA, 7.5 mW
   ok   laser off by command
   ok   air and laser start
-       {"type":"result","time_s":27.7,"unix_s":1800000026,"utc":"2027-01-15T08:00:26Z","seconds":1.00,"per_cm3":1026.609,"per_cm3_error":20.265,"size_table":"outdoor air, index 1.50","edges_um":[0.30,0.35,0.40,0.60,0.72,0.86,1.00,1.25,1.50,1.80,2.20,2.50,3.00,3.70,4.50,5.50,6.60,8.00,10.00,12.50,16.00,20.00,28.00,40.00],"bins_per_cm3":[0.000,0.000,0.000,0.000,0.000,0.000,990.665,9.305,6.878,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,19.761],"bin_counts":[0,0,0,0,0,0,2487,23,17,0,0,0,0,0,0,0,0,0,0,0,0,0,41],"below":0,"above":0,"spikes":1,"too_long":0,"air_c":23.0,"humidity":45,"flow_cm3_s":2.690,"scatter_us":null,"live":0.9552,"light":0.999,"laser_ma":20.99,"laser_c":25.0,"stray_na":20.3,"noise_na":0.0430,"smallest_um":0.27,"gain_ratio":null,"supply_v":5.02,"results_lost":0,"warnings":["size not calibrated","flow not calibrated"]}
+       {"type":"result","time_s":27.7,"unix_s":1800000026,"utc":"2027-01-15T08:00:26Z","seconds":1.00,"per_cm3":1014.749,"per_cm3_error":20.259,"size_table":"outdoor air, index 1.50","edges_um":[0.30,0.37,0.60,0.69,0.88,1.60,3.10,3.90,4.90,10.00,14.00,20.00,28.00,37.00],"bins_per_cm3":[0.000,0.000,0.000,0.000,986.477,5.660,0.000,0.000,0.000,0.000,0.000,0.000,22.611],"bin_counts":[0,0,0,0,2447,14,0,0,0,0,0,0,49],"below":0,"above":0,"spikes":2,"too_long":0,"air_c":24.2,"board_c":31.0,"pressure_hpa":845.3,"flow_cm3_s":2.690,"scatter_us":null,"live":0.9558,"light":0.999,"laser_ma":21.00,"laser_c":25.0,"stray_na":20.1,"noise_na":0.0460,"smallest_um":0.27,"gain_ratio":null,"supply_v":5.02,"results_lost":0,"warnings":["size not calibrated","flow not calibrated"]}
   ok   gives results, laser at 7.50 mW
-  ok   reads the air sensor
+  ok   reads the thermistor and the pressure sensor
   ok   results carry the date and time
   ok   the host's loop opened: both laser pins off within 3 ms
   ok   says that it was the loop
   ok   starts again without the cover being opened
-  ok   cover switch opened: both laser pins off within 3 ms
+  ok   the pressure sensor stops answering: says so, and measures on
+  ok   cover switch opened meanwhile: both laser pins off within 3 ms
   ok   stays off when the switch closes again
-  ok   4304 bytes in the file on the card, 4 results
-  ok   stack: 49320 of 52896 bytes never used
+  ok   7178 bytes in the file on the card, 8 results
+  ok   stack: 49432 of 52952 bytes never used
        COVER       3 times, longest   50 us, mean   17 us
-       DMA     51980 times, longest 1245 us, mean  599 us
-       TIM7    53287 times, longest   15 us, mean    9 us
-       USART   11096 times, longest    3 us, mean    2 us
-  ok   longest time between watchdog signals 24 ms of 250
+       DMA     55363 times, longest 1333 us, mean  635 us
+       TIM7    56745 times, longest   15 us, mean    9 us
+       USART   14813 times, longest  645 us, mean    2 us
+  ok   longest time between watchdog signals 25 ms of 250
   ok   flash written only where it was erased
   ok   the three sense pins were never outputs
   ok   the chip never charges the clock's battery

@@ -97,7 +97,7 @@ def firmware(sig, kind):
                 thrown=int((~good).sum()), noise=noise.value, live=live.value)
 
 
-def signals(kind, d, rng, speed=None):
+def particles(kind, d, rng, speed=None):
     """Heights and half lengths for particles at random places in the stream"""
     lg = np.log(C.GRID)
     at = rng.integers(0, TABLES[kind].shape[1], len(d))
@@ -114,7 +114,7 @@ def row(kind, table, sizes, seed, speed=None, every=1.2e-3):
     """Equal particles, one after another, every so many seconds. Sizes spread by 3%, as for good calibration spheres."""
     rng = np.random.default_rng(seed)
     d = sizes * np.exp(0.03 * rng.standard_normal(len(sizes)))
-    peak, sigma = signals(kind, d, rng, speed)
+    peak, sigma = particles(kind, d, rng, speed)
     t = 0.15 + np.arange(len(d)) * every + rng.random(len(d)) * 2e-4
     got = firmware(signals(peak, sigma, t, t[-1] + 0.01, rng), table)
     near = np.abs(got["start"][:, None] - t).argmin(1) if len(got["start"]) else np.zeros(0, int)
@@ -183,7 +183,7 @@ def mix():
         for _ in range(parts):
             d = C.draw(groups, FLOW * seconds, rng, 0.12)
             t = np.sort(rng.random(len(d))) * (seconds - 0.2) + 0.15
-            peak, sigma = signals(kind, d, rng)
+            peak, sigma = particles(kind, d, rng)
             got = firmware(signals(peak, sigma, t, seconds, rng), AIR)
             truth.append(d), found.append(got["um"]), live.append(got["live"])
         truth, found = np.concatenate(truth), np.concatenate(found)
