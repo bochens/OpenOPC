@@ -1,6 +1,6 @@
 Board,Value,Part number,Qty,Package,References,Fit,Stock seen
-Main,10u,,5,C 0805 2012Metric,"C1, C4, C7, C27, C39",Yes,
-Main,100n,,20,C 0603 1608Metric,"C2, C8, C9, C10, C11, C13, C15, C17, C20, C24, C28, C31, C33, C34, C35, C36, C38, C40, C41, C44",Yes,
+Main,10u,,6,C 0805 2012Metric,"C1, C4, C7, C27, C39, C46",Yes,
+Main,100n,,22,C 0603 1608Metric,"C2, C8, C9, C10, C11, C13, C15, C17, C20, C24, C28, C31, C33, C34, C35, C36, C38, C40, C41, C44, C47, C48",Yes,
 Main,1u,,7,C 0603 1608Metric,"C3, C5, C6, C14, C16, C23, C25",Yes,
 Main,4.7u,,4,C 0805 2012Metric,"C12, C18, C29, C37",Yes,
 Main,470p C0G,,2,C 0603 1608Metric,"C19, C22",Yes,
@@ -33,7 +33,7 @@ Main,BSS138,BSS138,3,SOT-23,"Q1, Q2, Q3",Yes,Not checked
 Main,AO3401A,AO3401A,1,SOT-23,Q4,Yes,Not checked
 Main,5.1k,,2,R 0603 1608Metric,"R1, R2",Yes,
 Main,1k,,7,R 0603 1608Metric,"R3, R7, R8, R15, R20, R31, R32",Yes,
-Main,10k,,9,R 0603 1608Metric,"R4, R5, R6, R16, R22, R24, R29, R38, R46",Yes,
+Main,10k,,13,R 0603 1608Metric,"R4, R5, R6, R16, R22, R24, R29, R38, R46, R50, R51, R52, R53",Yes,
 Main,4.7k,,2,R 0603 1608Metric,"R9, R10",Yes,
 Main,750,,1,R 0603 1608Metric,R11,Yes,
 Main,1.8k,,1,R 0603 1608Metric,R12,Leave empty,
@@ -81,3 +81,7 @@ Detector,49.9,,1,R 0603 1608Metric,R5,Yes,
 Detector,OPA365AID,OPA365AIDR,1,SOIC-8 3.9x4.9mm P1.27mm,U1,Yes,"DigiKey: 5,904, $2.96"
 Detector,LP5907MFX-3.3,LP5907MFX-3.3/NOPB,1,SOT-23-5,U2,Yes,"DigiKey: 172,560 in Oct, $0.66. LCSC has only 5. TPS7A2033PDBVR also fits (LCSC: 51,530)"
 Main,Jumper cap for JP1,,1,2.54 mm,JP1,Yes,
+Main,CR1220,Keystone 3000,1,BatteryHolder Keystone 3000 1x12mm,BT1,Yes,Not checked
+Main,9p C0G,,2,C 0603 1608Metric,"C49, C50",Yes,Not checked
+Main,MEMORY CARD,503398-1892,1,MicroSD Molex 503398-1892,J13,Yes,Not checked
+Main,"32.768 kHz, 7 pF",ECS-.327-7-34B-C-TR,1,Crystal SMD 3215-2Pin 3.2x1.5mm,Y1,Yes,Not checked

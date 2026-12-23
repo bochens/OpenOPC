@@ -1,9 +1,8 @@
 # Electronics
 
-This folder holds main board r7. Don't order r5 or older: breaking one part at a time in simulation
-showed two faults in r5 that can leave the laser on with a cover open. r6 fixed them, and r7 has the same
-laser circuit. Do the tests in section 5 of [SAFETY.md](../SAFETY.md) before any laser is connected. Any
-change to the laser page, its tracks or its plugs needs a new laser safety check.
+Main board r7 and detector board r3 of OpenOPC Light. Do the tests in section 5 of
+[SAFETY.md](../SAFETY.md) before any laser is connected. Any change to the laser page, its
+tracks or its plugs needs a new laser safety check.
 
 Two boards, drawn in KiCad 9. Both pass KiCad's rule checks.
 
@@ -98,7 +97,8 @@ closed and with each switch open.
   Vishay NTCLE413E2103F520L. Its beta is 3435 K: use that in the firmware.
 - Buy a CR1220 cell that is rated to 85 °C, because the board gets to about 66 °C
   there on a 40 °C day. The holder's open side faces the MONITOR plug. Slide the
-  cell out that way, with the lid off. It keeps only the clock running.
+  cell out that way, with the lid off and USB unplugged. It keeps only the clock
+  running.
 - Power it through USB-C from a 5 V supply rated for 1 A or more. A pump at full
   load takes the total to about 0.75 A, and a starting or stalled pump to about
   1.1 A.
@@ -111,6 +111,9 @@ closed and with each switch open.
 - With the power off, measure from the end of R47 nearest the LASER plug to
   ground. That end is LASER_ARM. It should read 1 kΩ. Near 0 Ω means a wrong
   spot or a short. If it is 2 kΩ, R18 or R47 is missing or badly soldered. Do not use the board.
+- With the power off and the switch cables unplugged, R19 and R41 each measure
+  above 20 kΩ, R42 and R49 above 10 kΩ, and R31 above 0.9 kΩ. A lower value means a
+  shorted resistor that nothing else shows. Do not use the board.
 - The MONITOR socket (J12) is for the second BPW34, which watches the
   laser. Cathode to pin 1, anode to pin 3. Pin 2 is empty.
 - TRAP and COVER FRONT use 2-pin JST PH plugs (2 mm). COVER REAR (2-pin) and
@@ -141,7 +144,8 @@ This folder holds detector board r3 and main board r7.
   became two resistors (R42 and R49), and U6 is a switch that also limits the
   current (TPS2553, 175 to 231 mA, set by R39). The tracks of the switch line and
   of the laser stay 0.38 mm or more from other live tracks.
-- Main r5: don't order it, see the top of this page. Smaller board, 82 × 48 mm, and new plugs for COVER REAR and MONITOR.
+- Main r5: replaced by r6, because breaking one part at a time in simulation showed two
+  faults that can leave the laser on with a cover open. Smaller board, 82 × 48 mm, and new plugs for COVER REAR and MONITOR.
   Its circuit, part values and microcontroller pins are the same as r4.
 - Main r4: two 2 kΩ resistors (R18, R47) hold the laser off, so one broken
   resistor cannot leave it on after the cover opens.
