@@ -44,7 +44,7 @@ int signal_ideal_base(const signal_t *s)
 static void add_particle(signal_t *s, double t)
 {
     /* Room air: many small particles, few large ones */
-    double um = s->um > 0 ? s->um : 0.25 * pow(signal_random(s), -1 / 2.5);
+    double um = s->um > 0 ? s->um : 0.20 * pow(signal_random(s), -1 / 2.5);
     if (um > 11)
         um = 11;
     if (s->np == 64)

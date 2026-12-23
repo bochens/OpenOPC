@@ -11,7 +11,7 @@ the CC-BY-SA 4.0 license.
 
 The firmware contains no code from others. Its build downloads TinyUSB (MIT),
 ST's device files for the STM32G4 (Apache 2.0) and Arm's CMSIS 6 (Apache 2.0).
-Micro's firmware also downloads FatFs by ChaN, in ST's copy (a license like BSD
-with one clause). `micro/firmware/core/ffconf.h` holds FatFs's settings, under the
+The firmware of Light and Micro also downloads FatFs by ChaN, in ST's copy (a license
+like BSD with one clause). `firmware/core/ffconf.h` holds FatFs's settings, under the
 names that FatFs gives them. A compiled program contains parts of TinyUSB, ST's files and
 FatFs, so anyone who hands out compiled files must include those licenses.

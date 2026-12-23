@@ -1,7 +1,8 @@
-/* The firmware for main board r4. */
+/* The firmware for main board r6 and r7. */
 #include "board.h"
 #include "instrument.h"
 #include "pins.h"
+#include "sdcard.h"
 
 static volatile bool cover_fell;
 
@@ -50,6 +51,33 @@ void DMA1_Channel1_IRQHandler(void)
     GPIOB->BSRR = 1u << (PIN_TRIG_OUT + 16);
 }
 
+/* Fed only while both the main loop and the laser's timer run. */
+static void feed(void)
+{
+    static uint32_t fed;
+    if (board_ticks != fed) {
+        fed = board_ticks;
+        watchdog_feed();
+    }
+}
+
+/* The memory card is busy. One wait takes half a second at most, but writing
+ * can need many of them, a few seconds together with a slow card. Each has its
+ * own time limit, so feeding the watchdog here can't hide an endless loop. The
+ * cover switches and the laser's checks run in interrupts and don't wait. Nor
+ * does a stop command. */
+void card_wait(void)
+{
+    usb_poll();
+    if (instrument_busy_room()) {
+        char *line = usb_line();
+        if (line)
+            instrument_busy_command(line);
+    }
+    instrument_drain();
+    feed();
+}
+
 int main(void)
 {
     watchdog_start();
@@ -61,17 +89,12 @@ int main(void)
     sampling_start();
     cover_interrupt_start();
     ms_timer_start();
-    uint32_t fed = 0;
     for (;;) {
         usb_poll();
         char *line = usb_line();
         if (line)
             instrument_command(line);
         instrument_poll();
-        /* Fed only while both this loop and the laser's timer run. */
-        if (board_ticks != fed) {
-            fed = board_ticks;
-            watchdog_feed();
-        }
+        feed();
     }
 }

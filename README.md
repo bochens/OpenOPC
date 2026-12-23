@@ -37,7 +37,7 @@ Calculated for ordinary outdoor particles. All four go through the [same size te
 | Laser power at the air | 2 mW | 7 mW | 54 mW | 25, 45 and 120 mW |
 | Light sensors | 1 | 1, with a curved mirror | 1, with a curved mirror | 6, at different angles |
 | **Data** | | | | |
-| Counts by size | 7 classes | 23 classes | 10 classes | a size for every particle |
+| Counts by size | 7 classes | 23 classes | 11 classes | a size for every particle |
 | Signal of every particle | yes | yes | yes | yes, in three colours |
 | Also measures | | temperature, humidity | temperature, humidity, air pressure | temperature, humidity, air pressure |
 | Connection | USB or serial | USB-C or serial | USB-C | USB-C |

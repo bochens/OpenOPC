@@ -41,6 +41,8 @@ static uint32_t get(const uint8_t *b, int n)
 void sim_card_format(bool mbr, int free_clusters)
 {
     memset(disk, 0, sizeof disk);
+    if (free_clusters < 0)
+        return;
     part = mbr ? 2048 : 0;
     uint32_t size = BLOCKS - part;
     if (mbr) {
