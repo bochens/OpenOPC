@@ -25,7 +25,7 @@ Calculated for ordinary outdoor particles. All four go through the [same size te
 | **Air** | | | | |
 | Air sampled per minute | 20 cm³ | 160 cm³ | 60 cm³ | 25 cm³ |
 | Volume lit by the laser | 0.006 mm³ | 0.03 mm³ | 0.02 mm³ | 0.0002 mm³ for each laser |
-| Air moved by | fan | fan | rotary vane pump | rotary vane pump |
+| Air moved by | fan | fan | two rotary vane pumps | rotary vane pump |
 | Air flow measured by | speed of the particles | speed of the particles | flow sensor | flow sensor |
 | Filtered air around the sample | no | no | yes | yes |
 | **Light** | | | | |
@@ -37,11 +37,11 @@ Calculated for ordinary outdoor particles. All four go through the [same size te
 | Signal of every particle | yes | yes | yes | yes, in three colours |
 | Also measures | PM10 | temperature, air pressure | temperature, humidity, air pressure | temperature, humidity, air pressure |
 | Connection | USB or serial | USB-C or serial | USB-C | USB-C |
-| Data goes to | computer or host device | memory card, computer or host device | computer | computer |
+| Data goes to | computer or host device | memory card, computer or host device | memory card or computer | computer |
 | **Box** | | | | |
 | Size | 4.3 x 3.3 x 1.2 cm | 10.5 x 4.3 x 4.5 cm | 17.7 x 8.8 x 9 cm | 18.4 x 10.4 x 10.8 cm |
-| Power | 5 V, 1 W | 5 V, 1 W | 5 V, 2 W | 12 V, 11 W |
-| Parts cost | $95 | $274 | $517 plus circuit boards | $3,300 to $4,200 |
+| Power | 5 V, 1 W | 5 V, 1 W | 5 V, 2.5 W | 12 V, 11 W |
+| Parts cost | $95 | $274 | $645 plus circuit boards | $3,300 to $4,200 |
 
 Size accuracy is the largest error for ordinary outdoor particles. At the highest concentration, about one particle in ten is missed because
 two cross the light together. Prices are for the parts of one instrument, in US dollars, from December 2026.
@@ -85,9 +85,9 @@ computer or your own device.
 
 ## OpenOPC Light
 
-**An accurate counter for a desk or the field**, from 0.2 to 10 µm. A pump and a flow sensor keep the air flow
-steady, and filtered air around the sample keeps it in the middle of the light. Open air goes in through a funnel, or through a
-hose fitting when you connect tubing.
+**An accurate counter for a desk or the field**, from 0.2 to 10 µm. Two small pumps and a flow sensor keep the air flow
+steady, also with a long hose, a filter or a dryer in front. Filtered air around the sample keeps it in the middle of the light. Open air
+goes in through a funnel, or through a hose fitting when you connect tubing.
 
 <img src="light/images/closed.png" width="560" alt="The closed Light, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall, next to a soda can">
 
@@ -97,8 +97,8 @@ The sampled air flows down, away from you in this cut, as a jet 0.8 mm wide with
 brightest part of the laser sheet. A curved mirror gathers the scatter onto a photodiode, and a trap absorbs the rest of the
 beam. A second photodiode watches the laser, so that the firmware can keep its brightness steady.
 
-It gives counts by size, the signal of every particle on request, and temperature, humidity and air pressure. It runs from
-USB-C, also from a power bank.
+It sorts particles into 20 size classes and gives the signal of every particle on request. A probe outside the box measures temperature and
+humidity, and a sensor inside measures air pressure. Results go to a memory card or a computer. It runs from USB-C, also from a power bank.
 
 [Light's page](light/README.md) · [3D model and building steps](light/cad/README.md) · [circuit boards](electronics/README.md) ·
 [firmware](firmware/README.md) · [parts list](light/bom/README.md)
