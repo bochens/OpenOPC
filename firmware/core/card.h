@@ -22,6 +22,8 @@ void card_poll(void);
 /* true: write only once in 10 s, all that has come in since. Sooner only if the
  * 8 KB kept for it are nearly full. */
 void card_spare(bool on);
+/* Write everything now: the supply is failing. */
+void card_flush(void);
 card_state_t card_state(void);
 const char *card_state_text(card_state_t s);
 int card_file_number(void);

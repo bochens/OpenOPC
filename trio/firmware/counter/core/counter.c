@@ -1,0 +1,438 @@
+#include "counter.h"
+#include "card.h"
+#include "clock.h"
+#include "counter_board.h"
+#include "gate.h"
+#include "link.h"
+#include "raw.h"
+#include "report.h"
+#include "results.h"
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+#define SAMPLE_HZ 3e6f
+#define SENSORS_MS 10u         /* the control processor hears from us this often */
+#define SILENT_MS 1000u        /* longer without a word from it is a fault */
+#define NEARLY_FULL (WAITING - 4u)
+#define TOO_OLD (HISTORY / 4u * 3u)
+#define FIND_AT 6.3f           /* noise widths, see scatter.c */
+#define SMALLEST_OK 0.13f      /* um. More noise than that gets a warning */
+#define LIVE_LOW 0.9f          /* of the time that could count */
+
+int16_t counter_past[SENSORS][HISTORY];
+
+static struct {
+    finder find;
+    gate_t gate;
+    results_t now;
+    hour_t hour;
+    link_t link;
+    link_air_t air;
+    char host[200];
+    uint32_t host_n;
+    bool heard, silent, measuring, close, closed, looking;
+    uint32_t air_ms, sensors_ms, begun_ms;
+    uint32_t live_from, open_from; /* blocks at the begin of the result */
+    uint32_t missed;           /* stretches lost so far */
+    uint32_t restarts, results_lost;
+    double flow_ms, flow_sum, speed_sum; /* averages over the result */
+    uint32_t averaged_ms;
+} s;
+static report_t rep;
+
+/* The clock is the control processor's. */
+bool board_clock_read(date_t *d)
+{
+    if (!s.heard || !s.air.unix_s)
+        return false;
+    *d = date_from_unix(s.air.unix_s + (board_ms() - s.air_ms) / 1000);
+    return true;
+}
+
+bool board_clock_write(const date_t *d)
+{
+    (void)d;
+    return false;
+}
+
+static void found(const particle *p, void *user)
+{
+    (void)user;
+    uint64_t sample = p->time >> 8;
+    if (!s.measuring || !gate_at(&s.gate, sample))
+        return;
+    results_add(&s.now, p, !(s.air.flags & AIR_SPEED_FAR));
+    raw_add(p, &s.find, (uint32_t)s.air.raw, s.air.unix_s);
+}
+
+static void begin_finder(void)
+{
+    finder_start(&s.find, &trio_design, counter_past, found, NULL);
+    if (s.heard && s.air.speed > 0.5f && s.air.speed < 1.5f)
+        s.find.speed = s.air.speed;
+    gate_clear(&s.gate);
+}
+
+void counter_init(void)
+{
+    memset(&s, 0, sizeof s);
+    card_init();
+    raw_init();
+    begin_finder();
+}
+
+static void begin_result(void)
+{
+    results_clear(&s.now);
+    s.begun_ms = s.averaged_ms = board_ms();
+    s.live_from = gate_live(&s.gate);
+    s.open_from = s.gate.opened;
+    s.flow_ms = s.flow_sum = s.speed_sum = 0;
+}
+
+void counter_restart(void)
+{
+    s.restarts++;
+    s.missed = 0;
+    begin_finder();
+    begin_result(); /* the one begun is lost */
+}
+
+void counter_block(uint64_t taken, bool counts)
+{
+    gate_block(&s.gate, taken - BLOCK, counts);
+    finder_search(&s.find, taken);
+}
+
+/* ---- text ---- */
+
+/* To the computer and the card. False if neither took it. */
+static bool send_report(void)
+{
+    bool sent = report_send(&rep);
+    return (!rep.full && card_queue(rep.text, rep.len + 2)) || sent;
+}
+
+static void stamp(const char *type)
+{
+    uint32_t t = clock_now();
+    report_begin(&rep, type);
+    report_num(&rep, "unix_s", t ? (double)t : NAN, 0);
+}
+
+static void event(const char *what, const char *message)
+{
+    stamp("event");
+    report_text(&rep, "what", what);
+    report_text(&rep, "message", message);
+    send_report();
+}
+
+/* ---- results ---- */
+
+/* Size of the smallest particles that are found in the present noise */
+static float smallest_um(void)
+{
+    const instrument *ins = s.find.ins;
+    float want = logf(FIND_AT * s.find.found_noise);
+    int i = 1;
+    while (i < ins->steps - 1 && ins->small_log[i] < want)
+        i++;
+    float part = (want - ins->small_log[i - 1]) / (ins->small_log[i] - ins->small_log[i - 1]);
+    part = part < 0 ? 0 : part > 1 ? 1 : part;
+    return ins->small_um[i - 1] + part * (ins->small_um[i] - ins->small_um[i - 1]);
+}
+
+/* The highest steady level of the plain sensors, and that of the violet one, as
+ * shares of their range */
+static void steady_light(float *plain, float *violet)
+{
+    float most = 0;
+    for (int c = 0; c < VIOLET; c++)
+        most = fmaxf(most, s.find.base[c]);
+    *plain = most / (float)s.find.ins->limit;
+    *violet = s.find.base[VIOLET] / (float)s.find.ins->limit;
+}
+
+/* The flow and the speed, averaged over the time of a result */
+static void average(void)
+{
+    uint32_t now = board_ms(), ms = now - s.averaged_ms;
+    s.averaged_ms = now;
+    if (isfinite(s.air.sample_cm3_s) && isfinite(s.air.speed)) {
+        s.flow_ms += ms;
+        s.flow_sum += (double)ms * (double)s.air.sample_cm3_s;
+        s.speed_sum += (double)ms * (double)s.air.speed;
+    }
+}
+
+static void warnings(float live, float small, float plain, float violet)
+{
+    static const struct { uint32_t flag; const char *text; } t[] = {
+        {AIR_NOT_CALIBRATED, "not calibrated"},
+        {AIR_SPEED_FAR, "air speed far off: no flight times, doubtful counts"},
+        {AIR_SPEED_OFF, "air speed off target"},
+        {AIR_NO_PRESSURE, "nozzle pressure sensor not answering"},
+        {AIR_NO_FLOW, "sample flow unknown"},
+        {AIR_NO_WEATHER, "air temperature and pressure guessed"},
+        {AIR_PUMP_HIGH, "pump near full speed: filters are filling up"},
+        {AIR_LIGHT_ODD, "laser light far from the stored value"},
+        {AIR_LIGHT_UNKNOWN, "no stored value for the laser light"},
+        {AIR_VIOLET_OFF, "supply of the violet sensor not right"},
+        {AIR_CLOCK_UNSET, "clock not set"},
+    };
+    report_words(&rep, "warnings");
+    for (unsigned i = 0; i < sizeof t / sizeof *t; i++)
+        if (s.air.flags & t[i].flag)
+            report_word(&rep, t[i].text);
+    if (live < LIVE_LOW)
+        report_word(&rep, "so many particles that some of the time was left out");
+    if (small > SMALLEST_OK)
+        report_word(&rep, "too noisy: smallest particles are missed");
+    if (plain > 0.5f || violet > 0.5f)
+        report_word(&rep, "much stray light");
+    report_words_end(&rep);
+}
+
+static void send_result(void)
+{
+    const results_t *r = &s.now;
+    float edge[CLASSES + 1], per_cm3[CLASSES], count[CLASSES], plain, violet;
+    average();
+    float seconds = (float)(s.averaged_ms - s.begun_ms) / 1000;
+    uint32_t opened = s.gate.opened - s.open_from, looked = gate_live(&s.gate) - s.live_from;
+    float live_s = (float)looked * BLOCK / SAMPLE_HZ;
+    float share = opened ? (float)looked / (float)opened : 1;
+    float flow = s.flow_ms > 0 ? (float)(s.flow_sum / s.flow_ms) : NAN;
+    float cm3 = live_s * flow;
+    if (!(cm3 > 0)) /* nothing counted, or no flow: concentrations are unknown */
+        cm3 = NAN;
+    for (int i = 0; i <= CLASSES; i++)
+        edge[i] = results_edge(i);
+    for (int i = 0; i < CLASSES; i++) {
+        count[i] = (float)r->count[i];
+        per_cm3[i] = count[i] / cm3;
+    }
+    uint32_t total = results_total(r), in_range = total - r->below;
+    float found_density = results_density(r);
+    float density = isfinite(found_density) ? found_density : s.air.density;
+    mass_t mass = results_mass(r, density, cm3), hour;
+
+    stamp("result");
+    if (clock_now()) {
+        date_t d = date_from_unix(clock_now());
+        char utc[40];
+        snprintf(utc, sizeof utc, "%04d-%02d-%02dT%02d:%02d:%02dZ", d.year, d.month, d.day, d.hour, d.minute, d.second);
+        report_text(&rep, "utc", utc);
+    } else {
+        report_text(&rep, "utc", "");
+    }
+    report_num(&rep, "seconds", (double)seconds, 2);
+    report_num(&rep, "counted_s", (double)live_s, 3);
+    report_num(&rep, "looked_at", (double)share, 4);
+    report_num(&rep, "per_cm3", (double)((float)in_range / cm3), 3);
+    report_num(&rep, "per_cm3_error", (double)(sqrtf((float)in_range) / cm3), 3);
+    report_list(&rep, "edges_um", edge, CLASSES + 1, 3);
+    report_list(&rep, "bins_per_cm3", per_cm3, CLASSES, 3);
+    report_list(&rep, "bin_counts", count, CLASSES, 0);
+    report_num(&rep, "below", r->below, 0);
+    report_num(&rep, "above", r->above, 0);
+    report_num(&rep, "timed", r->timed, 0);
+    report_num(&rep, "unclear", r->unclear, 0);
+    report_num(&rep, "damaged", r->damaged, 0);
+    report_num(&rep, "rough", r->rough, 0);
+    report_num(&rep, "not_round", r->shaped ? (double)r->odd / r->shaped : (double)NAN, 3);
+    report_num(&rep, "density", (double)found_density, 2);
+    report_num(&rep, "density_used", (double)density, 2);
+    report_num(&rep, "pm1", (double)(mass.pm1 / cm3), 2);
+    report_num(&rep, "pm2_5", (double)(mass.pm2_5 / cm3), 2);
+    report_num(&rep, "pm10", (double)(mass.pm10 / cm3), 2);
+    report_num(&rep, "pm10_error", (double)mass_error(&mass), 2);
+    if (isfinite(cm3))
+        hour_add(&s.hour, &mass, seconds);
+    float hour_s = hour_sum(&s.hour, &hour);
+    report_num(&rep, "pm2_5_hour", (double)(hour.pm2_5 / hour.cm3), 2);
+    report_num(&rep, "pm10_hour", (double)(hour.pm10 / hour.cm3), 2);
+    report_num(&rep, "hour_minutes", (double)hour_s / 60, 1);
+    report_num(&rep, "flow_cm3_s", (double)flow, 3);
+    report_num(&rep, "speed", s.flow_ms > 0 ? s.speed_sum / s.flow_ms : (double)NAN, 4);
+    report_num(&rep, "air_c", (double)s.air.temp_c, 1);
+    report_num(&rep, "pressure_hpa", (double)s.air.pressure_pa / 100, 1);
+    report_num(&rep, "humidity", (double)s.air.humidity, 0);
+    report_list(&rep, "laser_ma", s.air.laser_ma, 3, 1);
+    report_list(&rep, "light", s.air.light, 3, 3);
+    steady_light(&plain, &violet);
+    report_num(&rep, "stray", (double)plain, 3);
+    report_num(&rep, "stray_violet", (double)violet, 3);
+    float small = smallest_um();
+    report_num(&rep, "smallest_um", (double)small, 3);
+    report_num(&rep, "raw_kept", raw_kept(), 0);
+    report_num(&rep, "raw_lost", raw_lost(), 0);
+    report_num(&rep, "results_lost", s.results_lost, 0);
+    warnings(share, small, plain, violet);
+    s.results_lost += !send_report();
+}
+
+static void send_status(void)
+{
+    stamp("counter");
+    report_num(&rep, "samples", (double)s.find.n, 0);
+    report_list(&rep, "level", s.find.base, SENSORS, 1);
+    report_list(&rep, "noise", s.find.noise, SENSORS, 2);
+    report_num(&rep, "smallest_um", (double)smallest_um(), 3);
+    report_num(&rep, "missed", s.find.missed + s.find.late, 0);
+    report_num(&rep, "restarts", s.restarts, 0);
+    report_num(&rep, "link_errors", s.link.bad, 0);
+    report_text(&rep, "card", card_state_text(card_state()));
+    report_num(&rep, "card_file", card_file_number(), 0);
+    report_num(&rep, "raw_kept", raw_kept(), 0);
+    report_num(&rep, "raw_lost", raw_lost(), 0);
+    report_send(&rep);
+}
+
+/* ---- link and computer ---- */
+
+static void take_air(const link_air_t *a)
+{
+    average();
+    bool was = s.measuring;
+    s.air = *a;
+    s.air_ms = board_ms();
+    s.heard = true;
+    s.closed = false; /* the supply is back */
+    if (s.silent) {
+        s.silent = false;
+        event("link", "the control processor answers again");
+    }
+    if (a->speed > 0.5f && a->speed < 1.5f)
+        s.find.speed = a->speed;
+    s.measuring = a->measuring != 0;
+    if (s.measuring && !was) {
+        hour_clear(&s.hour);
+        begin_result();
+    }
+}
+
+void counter_link_byte(uint8_t b)
+{
+    link_air_t a;
+    switch (link_feed(&s.link, b)) {
+    case LINK_AIR:
+        if (link_struct(&s.link, &a, sizeof a))
+            take_air(&a);
+        break;
+    case LINK_LINE:
+        board_write((const char *)s.link.data, s.link.length);
+        card_queue((const char *)s.link.data, s.link.length);
+        break;
+    case LINK_CLOSE:
+        s.close = true;
+        break;
+    default:
+        break;
+    }
+}
+
+void counter_host_byte(char b)
+{
+    static uint8_t packet[sizeof s.host + LINK_EXTRA];
+    if (b != '\n' && b != '\r') {
+        if (s.host_n < sizeof s.host)
+            s.host[s.host_n] = b;
+        s.host_n++;
+        return;
+    }
+    uint32_t n = s.host_n;
+    s.host_n = 0;
+    if (!n)
+        return;
+    const char *wrong = NULL;
+    if (n > sizeof s.host)
+        wrong = "line too long";
+    else if (s.silent || !s.heard)
+        wrong = "the control processor does not answer";
+    else if (!board_send(packet, link_pack(packet, LINK_COMMAND, s.host, (int)n)))
+        wrong = "busy, try again";
+    if (n == 6 && !memcmp(s.host, "status", 6))
+        send_status();
+    if (wrong) {
+        report_begin(&rep, "error");
+        report_text(&rep, "message", wrong);
+        report_send(&rep);
+    }
+}
+
+/* ---- main loop ---- */
+
+/* In very dense air there is no time for all particles. Then leave out a whole
+ * stretch of time, and don't count that time either. Leaving out single
+ * particles would make the air look cleaner than it is. */
+static void leave_out(void)
+{
+    finder *f = &s.find;
+    uint32_t put = __atomic_load_n(&f->put, __ATOMIC_ACQUIRE), got = f->got;
+    if (put == got)
+        return;
+    const stretch *first = &f->waiting[got % WAITING], *last = &f->waiting[(put - 1) % WAITING];
+    uint32_t newest = __atomic_load_n(&f->newest, __ATOMIC_ACQUIRE), missed = f->missed + f->late;
+    uint64_t to = last->count_to;
+    if (missed != s.missed) { /* some did not even fit in the row */
+        s.missed = missed;
+        to += newest - (uint32_t)to;
+    } else if (put - got < NEARLY_FULL && newest - (uint32_t)first->from < TOO_OLD)
+        return;
+    gate_lose(&s.gate, first->count_from, to);
+    __atomic_store_n(&f->got, put, __ATOMIC_RELEASE);
+}
+
+/* The work that can't wait, not even for the memory card */
+static void urgent(void)
+{
+    if (s.looking) /* it called itself */
+        return;
+    s.looking = true;
+    for (int i = 0; i < 4; i++) {
+        leave_out();
+        if (!finder_look(&s.find))
+            break;
+    }
+    s.looking = false;
+    uint32_t now = board_ms();
+    if (now - s.sensors_ms >= SENSORS_MS) {
+        static uint8_t packet[sizeof(link_sensors_t) + LINK_EXTRA];
+        link_sensors_t m = {.version = LINK_VERSION, .samples = (uint32_t)s.find.n};
+        s.sensors_ms = now;
+        steady_light(&m.stray, &m.violet);
+        board_send(packet, link_pack(packet, LINK_SENSORS, &m, sizeof m));
+    }
+    board_receive();
+    if (s.heard && !s.silent && now - s.air_ms > SILENT_MS) {
+        s.silent = true;
+        s.measuring = false;
+        event("link", "the control processor stopped answering");
+    }
+}
+
+/* Called while the memory card is busy */
+void card_wait(void) { urgent(); }
+
+void counter_poll(void)
+{
+    urgent();
+    if (s.measuring && (float)(board_ms() - s.begun_ms) >= s.air.interval_s * 1000) {
+        send_result();
+        begin_result();
+    }
+    if (s.close) {
+        s.close = false;
+        s.closed = true;
+        raw_flush();
+        card_flush();
+    }
+    if (!s.closed) {
+        card_poll();
+        raw_poll();
+    }
+    board_leds(s.measuring, s.silent || card_state() == CARD_FAULT);
+}

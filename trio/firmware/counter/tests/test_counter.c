@@ -1,0 +1,258 @@
+/* The counter's program on a simulated board. */
+#include "card.h"
+#include "check.h"
+#include "gate.h"
+#include "raw.h"
+#include "results.h"
+#include "sim.h"
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define CHECK_SHARE(a, b, tol) CHECK_NEAR((a) / (b), 1, tol)
+int checks_failed;
+
+static void gate(void)
+{
+    static gate_t g;
+    gate_clear(&g);
+    for (uint64_t n = 0; n < 5000; n++)
+        gate_block(&g, n * BLOCK, n % 10 < 5);
+    CHECK(gate_live(&g) == 2500, "%u", gate_live(&g));
+    CHECK(gate_at(&g, 4990 * BLOCK) && gate_at(&g, 4995 * BLOCK - 1) && !gate_at(&g, 4995 * BLOCK), "wrong block");
+    gate_lose(&g, 4980 * BLOCK + 5, 4991 * BLOCK);
+    CHECK(gate_live(&g) == 2500 - 7, "%u", gate_live(&g));
+    CHECK(!gate_at(&g, 4991 * BLOCK) && gate_at(&g, 4992 * BLOCK), "lost too much or too little");
+    gate_lose(&g, 4980 * BLOCK, 4991 * BLOCK);
+    CHECK(gate_live(&g) == 2500 - 7, "taken back twice");
+}
+
+static void density(void)
+{
+    static results_t r;
+    results_clear(&r);
+    particle p = {.kind = FULL, .um = 0.8f, .optical_um = 0.8f, .misfit = 5};
+    for (int i = 0; i < 100; i++) {
+        p.flight_um = 0.8f * sqrtf(1.2f + 0.008f * (float)i); /* 1.2 to 2.0 */
+        results_add(&r, &p, true);
+    }
+    CHECK_SHARE(results_density(&r), 1.65, 0.03);
+    mass_t m = results_mass(&r, 1, 100);
+    CHECK_SHARE(m.pm2_5 / 100, 0.5236 * 0.512 * 1.6 * 1.0, 0.03);
+    results_clear(&r);
+    p.kind = SMALL;
+    p.flight_um = 0;
+    p.um = p.optical_um = 0.3f;
+    for (int i = 0; i < 100; i++)
+        results_add(&r, &p, true);
+    CHECK(isnan(results_density(&r)), "a density from nothing");
+    m = results_mass(&r, 2, 1);
+    CHECK_SHARE(m.pm10, 100 * 0.5236 * 0.027 * 2, 0.04);
+    p.um = 0.05f;
+    results_add(&r, &p, true);
+    p.um = 20;
+    results_add(&r, &p, true);
+    CHECK(r.below == 1 && r.above == 1 && results_total(&r) == 102, "outside the classes");
+}
+
+/* Counts, mass and density of ordinary air */
+static void air(void)
+{
+    sim_start(1);
+    sim.per_s = 2000;
+    sim.air.interval_s = 4;
+    sim_run(0.2);
+    CHECK(!sim_saw("result"), "too early: %s", sim_log);
+    uint64_t made = sim.made;
+    double ug = sim.made_ug;
+    sim_run(4.05);
+    CHECK(sim_saw("\"type\":\"result\""), "no result: %s", sim_log);
+    double n = (double)(sim.made - made) / 4.05, pm = (sim.made_ug - ug) / 4.05 * 1e6;
+    printf("made %.0f per cm3, found %.0f. Mass %.1f ug/m3, found PM10 %.1f. Density %.2f, found %.2f. "
+           "Timed %.0f, not round %.3f, looked at %.4f, smallest %.3f um\n", n, sim_value("per_cm3"), pm,
+           sim_value("pm10"), sim.density, sim_value("density"), sim_value("timed"), sim_value("not_round"),
+           sim_value("looked_at"), sim_value("smallest_um"));
+    CHECK_SHARE(sim_value("per_cm3"), n, 0.03);
+    CHECK_SHARE(sim_value("pm10"), pm, 0.12);
+    CHECK_SHARE(sim_value("density"), sim.density, 0.08);
+    CHECK_SHARE(sim_value("flow_cm3_s"), 1, 0.001);
+    CHECK(sim_saw("\"warnings\":[]"), "%s", sim_log);
+    CHECK(sim_saw("\"utc\":\"2027-01-15T08:00:0"), "%s", sim_log);
+    CHECK_SHARE(sim_value("counted_s"), sim_value("seconds"), 0.01);
+    sim.air.flags = AIR_SPEED_FAR | AIR_NOT_CALIBRATED;
+    sim_run(8);
+    CHECK(sim_value("timed") == 0 && sim_saw("\"density\":null") && sim_value("density_used") == 1.65, "%s", sim_log);
+    CHECK(sim_saw("not calibrated") && sim_saw("air speed far off"), "%s", sim_log);
+    sim.air.sample_cm3_s = NAN;
+    sim_run(8);
+    CHECK(sim_saw("\"per_cm3\":null") && sim_value("per_cm3") != sim_value("per_cm3"), "%s", sim_log);
+}
+
+/* Too many particles for the processor: the time is cut, not the concentration. */
+static void dense(void)
+{
+    static const int looks[] = {1, -4, -12};
+    for (int i = 0; i < 3; i++) {
+        sim_start(5);
+        sim.per_s = 20000;
+        sim.um = 0.25;
+        sim.looks_per_block = looks[i];
+        sim_run(0.3);
+        uint64_t made = sim.made;
+        sim_run(4);
+        double n = (double)(sim.made - made) / 4;
+        printf("%.0f per s, main loop at 1/%d: found %.0f, looked at %.3f of the time\n", n, abs(looks[i]),
+               sim_value("per_cm3"), sim_value("looked_at"));
+        CHECK_SHARE(sim_value("per_cm3"), n, 0.04);
+        CHECK((sim_value("looked_at") < 0.9) == sim_saw("some of the time was left out"), "%s", sim_log);
+    }
+}
+
+/* The control processor drops TRIG when a moment does not count. */
+static void trig(void)
+{
+    sim_start(9);
+    sim.per_s = 3000;
+    sim.um = 0.3;
+    sim.air.interval_s = 2;
+    sim_run(0.2);
+    for (int i = 0; i < 100; i++) {
+        sim.trig = i & 1;
+        sim_run(0.02);
+    }
+    sim_run(0.1);
+    CHECK_SHARE(sim_value("per_cm3"), 3000, 0.05);
+    CHECK_SHARE(sim_value("counted_s"), 1.05, 0.12);
+    sim.trig = false;
+    sim_run(4);
+    CHECK(sim_value("counted_s") == 0 && isnan(sim_value("per_cm3")), "%s", sim_log);
+    CHECK(sim_saw("\"bin_counts\":[0,0,0,0,0,0,0,0,0,0"), "counted: %s", sim_log);
+    /* The converters stop and start again. */
+    sim.air.measuring = 0;
+    sim_run(0.3);
+    sim_clear();
+    sim_run(3);
+    CHECK(!sim_saw("result"), "a result nobody wants: %s", sim_log);
+}
+
+/* Results and raw signals on the card */
+static void files(void)
+{
+    static char text[1 << 18];
+    static uint8_t raw[1 << 20];
+    for (int slow = 0; slow < 2; slow++) {
+        sim_start(3);
+        sim.per_s = 2000;
+        sim.um = 1;
+        sim.card_wait_ms = slow ? 40 : 0;
+        sim_run(5);
+        sim_host("status");
+        printf("card busy for %d ms at each write: found %.0f per cm3, looked at %.3f, raw signals kept %.0f, lost %.0f\n",
+               sim.card_wait_ms, sim_value("per_cm3"), sim_value("looked_at"), sim_value("raw_kept"), sim_value("raw_lost"));
+        CHECK_SHARE(sim_value("per_cm3"), 2000, 0.06);
+        CHECK(sim_value("raw_kept") > 700, "%s", sim_log);
+        CHECK(sim_value("looked_at") > 0.98, "%s", sim_log);
+        sim_from_control(LINK_LINE, "{\"type\":\"event\",\"what\":\"hello\"}\n", 33);
+        sim_run(0.1);
+        sim_from_control(LINK_CLOSE, NULL, 0); /* the supply fails */
+        sim.air_on = false;
+        sim_run(0.5);
+        long n = sim_file("OPC00001.TXT", text, sizeof text - 1);
+        CHECK(n > 1000 && strstr(text, "hello") && strstr(text, "\"type\":\"result\""), "%ld bytes", n);
+        n = sim_file("OPC00001.R01", raw, sizeof raw);
+        CHECK(n > 100000, "%ld bytes", n);
+        int records = 0, elsewhere = 0; /* a much brighter neighbour is rare */
+        for (long i = 0; i < n && i < (long)sizeof raw - 5000; records++) {
+            raw_head_t h;
+            int16_t s[RAW_MOST][SENSORS];
+            memcpy(&h, raw + i, sizeof h);
+            if (memcmp(h.mark, "TRIO", 4) || h.bytes != sizeof h + h.samples * sizeof s[0]) {
+                CHECK(false, "record %d is broken", records);
+                break;
+            }
+            memcpy(s, raw + i + sizeof h, h.samples * sizeof s[0]);
+            int best = 0;
+            for (int k = 0; k < h.samples; k++)
+                if (s[k][VIOLET] > s[best][VIOLET])
+                    best = k;
+            /* The strongest one there, or as strong: a neighbour can be close */
+            int here = 0;
+            for (int k = h.violet_at - 1; k <= h.violet_at + 1; k++)
+                here = s[k][VIOLET] > here ? s[k][VIOLET] : here;
+            elsewhere += here < 0.6 * s[best][VIOLET];
+            CHECK(h.one_in == 10 && h.unix_s >= 1800000000u, "head");
+            CHECK(fabsf(h.um - 1) < 0.15f || h.kind != FULL, "%g um", (double)h.um);
+            i += h.bytes;
+        }
+        CHECK(records > 60 && elsewhere <= records / 50, "%d records, %d with the signal elsewhere", records, elsewhere);
+    }
+    /* A card with too little room for raw signals still takes the results. */
+    sim_start(4);
+    sim_run(0);
+    sim.per_s = 1000;
+    sim.card_blocks = 0; /* pulled out */
+    sim_run(1.5);
+    CHECK(sim_saw("\"type\":\"result\""), "%s", sim_log);
+}
+
+static void link(void)
+{
+    sim_start(6);
+    sim_run(0.5);
+    CHECK(sim.sensors_n > 40 && sim.sensors.samples > 1000000, "%u, %u", sim.sensors_n, sim.sensors.samples);
+    CHECK_SHARE(sim.sensors.stray, 300.0 / trio_design.limit, 0.02);
+    sim_host("laser on 66 80 90");
+    CHECK(!strcmp(sim.command, "laser on 66 80 90"), "%s", sim.command);
+    char longest[400];
+    memset(longest, 'x', sizeof longest);
+    longest[399] = 0;
+    sim_host(longest);
+    CHECK(sim_saw("line too long") && !strcmp(sim.command, "laser on 66 80 90"), "%s", sim.command);
+    sim_from_control(LINK_LINE, "{\"type\":\"ok\"}\n", 14);
+    sim_run(0.01);
+    CHECK(sim_saw("{\"type\":\"ok\"}\n"), "%s", sim_log);
+    sim_host("status");
+    CHECK(sim_saw("\"type\":\"counter\"") && !strcmp(sim.command, "status"), "%s", sim_log);
+    sim.air_on = false;
+    sim_run(1.5);
+    CHECK(sim_saw("stopped answering"), "%s", sim_log);
+    sim_clear();
+    sim_run(2);
+    CHECK(!sim_saw("result") && !sim_saw("stopped"), "%s", sim_log);
+    sim_host("start");
+    CHECK(sim_saw("does not answer"), "%s", sim_log);
+    sim.air_on = true;
+    sim_run(1.5);
+    CHECK(sim_saw("answers again") && sim_saw("result"), "%s", sim_log);
+}
+
+static void no_card(void)
+{
+    sim_start(7);
+    sim.card_blocks = 0;
+    sim.per_s = 500;
+    sim_run(2.5);
+    sim_host("status");
+    CHECK(sim_saw("\"card\":\"none\"") && sim_value("results_lost") == 0 && sim_value("raw_kept") == 0, "%s", sim_log);
+    sim.usb = false;
+    sim_run(2);
+    sim.usb = true;
+    sim_run(1);
+    CHECK(sim_value("results_lost") == 2, "%s", sim_log);
+}
+
+int main(int argc, char **argv)
+{
+    static const struct { const char *name; void (*run)(void); } parts[] = {
+        {"gate", gate}, {"density", density}, {"air", air}, {"dense", dense}, {"trig", trig},
+        {"files", files}, {"link", link}, {"no_card", no_card}};
+    int ran = 0;
+    for (unsigned i = 0; i < sizeof parts / sizeof *parts; i++)
+        if (argc < 2 || !strcmp(argv[1], parts[i].name)) {
+            printf("-- %s\n", parts[i].name);
+            parts[i].run();
+            ran++;
+        }
+    CHECK(ran, "no such part");
+    return CHECKS_DONE();
+}
