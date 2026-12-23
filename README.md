@@ -74,6 +74,8 @@ which ends inside the box, and leaves through slots in the floor. The box has no
 - `micro/`: the OpenOPC Micro concept: calculations, 3D model and parts list
 - `electronics/`: KiCad detector board and main board for Light, see its
   [README](electronics/README.md)
+- `checks/`: independent tests of the drawings, circuits and firmware, see
+  [checks/README.md](checks/README.md)
 - `firmware/`: program for Light's main board, tested only on simulated signals, see
   its [README](firmware/README.md)
 
