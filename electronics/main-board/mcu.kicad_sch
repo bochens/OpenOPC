@@ -7,7 +7,7 @@
 	(title_block
 		(title "Microcontroller")
 		(date "2026-12-23")
-		(rev "7")
+		(rev "8")
 		(company "OpenOPC")
 	)
 	(lib_symbols

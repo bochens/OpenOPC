@@ -91,8 +91,7 @@
 "In2.Cu: via-plane"
 ],
 "+5V + /Laser driver/+5V_LF": [
-"F.Cu: C43.1-track",
-"F.Cu: R45.2-track"
+"F.Cu: C43.1-track"
 ],
 "+5V + LASER_TEMP": [
 "F.Cu: track-via"
@@ -267,10 +266,10 @@
 "GND + LASER_TEMP": [
 "B.Cu: track-plane",
 "B.Cu: via-plane",
+"B.Cu: via-track",
+"B.Cu: via-via",
 "F.Cu: C35.1-plane",
-"F.Cu: C35.2-track",
-"F.Cu: J6.5-plane",
-"F.Cu: J6.6-track"
+"F.Cu: C35.2-track"
 ],
 "GND + Net-(C30-Pad1)": [
 "B.Cu: track-plane",
@@ -540,9 +539,6 @@
 "LASER_SET + V5_MON": [
 "B.Cu: via-track",
 "F.Cu: track-via"
-],
-"LASER_TEMP + Net-(D6-K)": [
-"F.Cu: D6.1-via"
 ],
 "LASER_TEMP + Net-(Q3-G)": [
 "F.Cu: via-track"

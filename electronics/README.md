@@ -1,6 +1,6 @@
 # Electronics
 
-Main board r7 and detector board r3 of OpenOPC Light. Do the tests in section 5 of
+Main board r8 and detector board r3 of OpenOPC Light. Do the tests in section 5 of
 [SAFETY.md](../SAFETY.md) before any laser is connected. Any change to the laser page, its
 tracks or its plugs needs a new laser safety check.
 
@@ -14,6 +14,7 @@ Two boards, drawn in KiCad 9. Both pass KiCad's rule checks.
   `laser_supply_ripple.cir`, run with `ngspice -b`), each with its output.
   `laser_faults.py` breaks one part at a time in the laser circuit, and
   `laser_bridges.py` lists the places where solder could bridge two tracks.
+  `pump_supply.py` works out the currents of the two pumps.
 - `openopc.kicad_sym`, `openopc.pretty/`: the photodiode symbol and footprints.
 
 Each board's `output/` folder holds a schematic PDF, assembly drawing, parts
@@ -47,7 +48,8 @@ Each instrument has its own main board, but they share circuits. The pages
 page, bridges neighbouring pins and tracks closer than 0.35 mm, and sets each
 microcontroller pin high or low. Bridges are looked for on all four copper layers,
 filled planes included. For r7 that is 301 single faults, each with every switch
-closed and with each switch open.
+closed and with each switch open. r8 has the same laser circuit and tracks, and one
+possible bridge fewer, so the list covers it too.
 
 - With any one switch open, no single fault leaves more than 2.4 mA in the laser.
   It needs tens of mA to lase.
@@ -80,12 +82,14 @@ closed and with each switch open.
   71 mA at most, with it 150 mA.
 - Never plug or unplug the laser while the board has power. It can kill the
   diode.
-- Solder a 100 nF ceramic capacitor across the pump motor's terminals, twist
+- Two pumps run together from the PUMP plug (J7): pin 1 is the plus of pump 1, pin 2
+  the plus of pump 2, and pin 3 the minus of both. The firmware sets one voltage for
+  both.
+- Solder a 100 nF ceramic capacitor across each pump motor's terminals, twist
   the pump wires, and keep them away from the detector cable.
-- Solder a 3.3 Ω, 1 W resistor into the pump's plus wire, away from plastic. It
-  takes over part of the heat of pump regulator U9. Without it U9 reaches a
-  calculated 130 °C in a warm room with still air, above its 125 °C limit; with it,
-  118 °C. The pump then gets up to 0.8 V less than the firmware reports.
+- Solder a 3.3 Ω, 2 W resistor into each pump's plus wire, away from plastic. If one
+  pump sticks or its wire is shorted, the other keeps running. Each pump gets up to
+  0.8 V less than the firmware reports.
 - Use low-current switches for the cover and the beam trap: Omron D2F-01L-D3, with
   "01" in the name. They carry about 3 mA. The plain D2F-L needs at least 100 mA to
   make reliable contact.
@@ -95,15 +99,16 @@ closed and with each switch open.
   you plug it in: no connection when the lever is free, a connection when it is pressed.
 - The laser temperature sensor is a 10 kΩ (at 25 °C) NTC thermistor, 1%,
   Vishay NTCLE413E2103F520L. Its beta is 3435 K: use that in the firmware.
-- Buy a CR1220 cell that is rated to 85 °C, because the board gets to about 66 °C
+- Buy a CR1220 cell that is rated to 85 °C, because the board gets to about 62 °C
   there on a 40 °C day. The holder's open side faces the MONITOR plug. Slide the
   cell out that way, with the lid off and USB unplugged. It keeps only the clock
   running.
-- Power it through USB-C from a 5 V supply rated for 1 A or more. A pump at full
-  load takes the total to about 0.75 A, and a starting or stalled pump to about
-  1.1 A.
-- An ordinary USB power bank works too. At about 2 W, one marked 10,000 mAh (37 Wh)
-  should last about 15 hours, by calculation. Some power banks switch off when
+- Power it through USB-C from a 5 V supply rated for 2 A or more. The board takes
+  about 0.5 A in normal use and up to 0.9 A with the laser and both pumps at their
+  highest. Two stuck pumps can take the total to about 1.8 A until the firmware
+  stops them after 3 seconds.
+- An ordinary USB power bank works too. At about 2.5 W, one marked 10,000 mAh (37 Wh)
+  should last about 12 hours, by calculation. Some power banks switch off when
   little current flows. The board takes 60 to 90 mA with the laser and pump off, so
   try yours.
 - The laser is a class 3B part. Test the driver with a resistor in its place
@@ -130,10 +135,14 @@ closed and with each switch open.
 
 ## Revisions
 
-This folder holds detector board r3 and main board r7.
+This folder holds detector board r3 and main board r8.
 
 - Detector r3: the output rests at 1.0 V and 1 µA of light current adds 0.5 V,
   up to 4.5 µA. Calculated noise is 0.23 nA.
+- Main r8: runs two pumps together from the same plug. The pump supply is now a
+  step-down converter (U9 and L1), which stays cooler with two pumps than the r7
+  regulator did with one. Pin 2 of J7, free before, is the second pump's plus. Fuse
+  F1 now holds 1.5 A. The laser circuit and its tracks, the outline, holes and plugs are the same as in r7.
 - Main r7: a micro-SD socket (J13), a clock crystal (Y1) and a CR1220 cell (BT1),
   so results can be saved with the right time and no computer. Same outline, holes
   and plugs. The laser circuit is the same as in r6, but every track is new, and

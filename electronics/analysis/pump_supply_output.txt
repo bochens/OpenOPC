@@ -1,0 +1,16 @@
+Both pumps at the same setting, J7 pins 1 and 2
+Normal, 2.2 V at each pump                      2.9 V  0.20 + 0.20  A  coil peak 0.80 A  U9 0.08 W  from 5 V 0.25 A  resistors 0.13 0.13 W | one linear regulator: 0.83 W, 0.40 A
+High, 3.5 V at each pump                        4.3 V  0.23 + 0.23  A  coil peak 0.64 A  U9 0.09 W  from 5 V 0.42 A  resistors 0.17 0.17 W | one linear regulator: 0.31 W, 0.46 A
+Highest setting                                 4.7 V  0.23 + 0.23  A  coil peak 0.52 A  U9 0.09 W  from 5 V 0.46 A  resistors 0.17 0.17 W | one linear regulator: 0.11 W, 0.46 A
+Both start at the 2.0 V setting, 4 ohm windings  2.0 V  0.27 + 0.27  A  coil peak 0.94 A  U9 0.10 W  from 5 V 0.25 A  resistors 0.25 0.25 W | one linear regulator: 1.60 W, 0.55 A
+Both start at the 2.0 V setting, 6 ohm windings  2.0 V  0.22 + 0.22  A  coil peak 0.83 A  U9 0.08 W  from 5 V 0.20 A  resistors 0.15 0.15 W | one linear regulator: 1.26 W, 0.43 A
+Both start at the 2.0 V setting, 10 ohm windings  2.0 V  0.15 + 0.15  A  coil peak 0.70 A  U9 0.06 W  from 5 V 0.14 A  resistors 0.07 0.07 W | one linear regulator: 0.89 W, 0.30 A
+Both stuck at the highest setting, 4 ohm        4.7 V  0.64 + 0.64  A  coil peak 1.29 A  U9 0.29 W  from 5 V 1.33 A  resistors 1.37 1.37 W | one linear regulator: 0.14 W, 1.29 A
+Both stuck at the highest setting, 6 ohm        4.7 V  0.51 + 0.51  A  coil peak 1.02 A  U9 0.21 W  from 5 V 1.03 A  resistors 0.84 0.84 W | one linear regulator: 0.15 W, 1.01 A
+Both stuck at the highest setting, 10 ohm       4.7 V  0.35 + 0.35  A  coil peak 0.74 A  U9 0.13 W  from 5 V 0.71 A  resistors 0.41 0.41 W | one linear regulator: 0.14 W, 0.71 A
+One stuck, 4 ohm, the other runs                3.5 V  0.48 + 0.20  A  coil peak 1.00 A  U9 0.13 W  from 5 V 0.52 A  resistors 0.76 0.13 W | one linear regulator: 0.95 W, 0.68 A
+One wire shorted, normal setting                2.9 V  0.88 + 0.20  A  coil peak 1.45 A  U9 0.21 W  from 5 V 0.72 A  resistors 2.55 0.13 W | one linear regulator: 2.09 W, 1.08 A
+One wire shorted, highest setting               4.7 V  1.42 + 0.23  A  coil peak 1.65 A  U9 0.43 W  from 5 V 1.75 A  resistors 6.69 0.17 W | one linear regulator: 0.09 W, 1.65 A
+One pump unplugged                              2.9 V  0.00 + 0.20  A  coil peak 0.60 A  U9 0.05 W  from 5 V 0.13 A  resistors 0.00 0.13 W | one linear regulator: 0.41 W, 0.20 A
+
+Setting range at J7: PUMP_SET 0.0 V gives 4.73 V, PUMP_SET 1.6 V gives 2.85 V, PUMP_SET 3.1 V gives 1.20 V, PUMP_SET 3.3 V gives 0.97 V

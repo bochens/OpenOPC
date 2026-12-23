@@ -7,7 +7,7 @@
 	(title_block
 		(title "Pump and air sensors")
 		(date "2026-12-23")
-		(rev "7")
+		(rev "8")
 		(company "OpenOPC")
 	)
 	(lib_symbols
@@ -837,6 +837,168 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:L"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "L"
+				(at -1.27 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "L"
+				(at 1.905 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Inductor"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "inductor choke coil reactor magnetic"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "Choke_* *Coil* Inductor_* L_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "L_0_1"
+				(arc
+					(start 0 2.54)
+					(mid 0.6323 1.905)
+					(end 0 1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 1.27)
+					(mid 0.6323 0.635)
+					(end 0 0)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 0)
+					(mid 0.6323 -0.635)
+					(end 0 -1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 -1.27)
+					(mid 0.6323 -1.905)
+					(end 0 -2.54)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "L_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:R"
 			(pin_numbers
 				(hide yes)
@@ -961,19 +1123,20 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Regulator_Linear:TLV75801PDRV"
+		(symbol "Regulator_Switching:TLV62568DRL"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "U"
-				(at -3.81 6.35 0)
+				(at -5.08 6.35 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					(justify left)
 				)
 			)
-			(property "Value" "TLV75801PDRV"
+			(property "Value" "TLV62568DRL"
 				(at 0 6.35 0)
 				(effects
 					(font
@@ -982,18 +1145,19 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"
-				(at 0 8.255 0)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
+				(at 1.27 -6.35 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 						(italic yes)
 					)
+					(justify left)
 					(hide yes)
 				)
 			)
-			(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv758p.pdf"
-				(at 0 1.27 0)
+			(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv62568.pdf"
+				(at -6.35 11.43 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1001,7 +1165,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "500mA Low-Dropout Linear Regulator, Adjustable Output, WSON-6"
+			(property "Description" "High Efficiency Synchronous Buck Converter, Adjustable Output 0.6V-5.5V, 1A, SOT-563-6"
 				(at 0 0 0)
 				(effects
 					(font
@@ -1010,7 +1174,7 @@
 					(hide yes)
 				)
 			)
-			(property "ki_keywords" "ldo positive"
+			(property "ki_keywords" "Step-Down Buck DC-DC Regulator Adjustable"
 				(at 0 0 0)
 				(effects
 					(font
@@ -1019,7 +1183,7 @@
 					(hide yes)
 				)
 			)
-			(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+			(property "ki_fp_filters" "SOT*563*"
 				(at 0 0 0)
 				(effects
 					(font
@@ -1028,10 +1192,10 @@
 					(hide yes)
 				)
 			)
-			(symbol "TLV75801PDRV_0_1"
+			(symbol "TLV62568DRL_0_1"
 				(rectangle
-					(start 5.08 -5.08)
-					(end -5.08 5.08)
+					(start -5.08 5.08)
+					(end 5.08 -5.08)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -1041,18 +1205,18 @@
 					)
 				)
 			)
-			(symbol "TLV75801PDRV_1_1"
+			(symbol "TLV62568DRL_1_1"
 				(pin power_in line
 					(at -7.62 2.54 0)
 					(length 2.54)
-					(name "IN"
+					(name "VIN"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "6"
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1070,7 +1234,7 @@
 							)
 						)
 					)
-					(number "4"
+					(number "5"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1088,26 +1252,7 @@
 							)
 						)
 					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -7.62 90)
-					(length 2.54)
-					(hide yes)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "7"
+					(number "2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1116,17 +1261,17 @@
 					)
 				)
 				(pin no_connect line
-					(at 5.08 0 180)
+					(at 5.08 -2.54 180)
 					(length 2.54)
 					(hide yes)
-					(name "DNC"
+					(name "NC"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "5"
+					(number "6"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1137,14 +1282,14 @@
 				(pin power_out line
 					(at 7.62 2.54 180)
 					(length 2.54)
-					(name "OUT"
+					(name "SW"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "1"
+					(number "4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1153,7 +1298,7 @@
 					)
 				)
 				(pin input line
-					(at 7.62 -2.54 180)
+					(at 7.62 0 180)
 					(length 2.54)
 					(name "FB"
 						(effects
@@ -1162,7 +1307,7 @@
 							)
 						)
 					)
-					(number "2"
+					(number "1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1822,9 +1967,15 @@
 		(color 0 0 0 0)
 		(uuid "08ab747e-d6c8-5793-88c3-f89cc00d92d9")
 	)
+	(junction
+		(at 215.9 58.42)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "22c40255-0ba6-5cc1-9271-c0f86d376276")
+	)
 	(no_connect
-		(at 218.44 60.96)
-		(uuid "64b8df25-f5bf-5f3a-8510-6a63383608c3")
+		(at 119.38 63.5)
+		(uuid "ec35e909-d12d-52f2-9f91-82bac3bd73db")
 	)
 	(wire
 		(pts
@@ -1939,13 +2090,24 @@
 	(wire
 		(pts
 			(xy 121.92 58.42)
+			(xy 123.19 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d453b327-b550-5aed-97a3-0fd830f0ac81")
+	)
+	(wire
+		(pts
+			(xy 130.81 58.42)
 			(xy 133.35 58.42)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "f0b31fea-4d6d-5636-aebe-46eea3fb0a53")
+		(uuid "ab65a2f1-f04f-5b47-84d5-27512d9c57ca")
 	)
 	(wire
 		(pts
@@ -1956,7 +2118,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5f24abd1-3f2b-5992-84c5-027cbdc047d3")
+		(uuid "5b8f6483-b8b0-5fa5-879e-a3997d64198c")
 	)
 	(wire
 		(pts
@@ -1967,7 +2129,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "44d6e241-53f0-55c8-8b9a-ac100d3daff3")
+		(uuid "c203c96a-2154-5555-a1c2-3441c33450a9")
 	)
 	(wire
 		(pts
@@ -1978,7 +2140,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ec186460-b09a-50da-912e-f63f7ef77f52")
+		(uuid "09ae440c-507c-5153-928d-ad78f5d46947")
 	)
 	(wire
 		(pts
@@ -1989,29 +2151,29 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1273af07-bbec-52df-a7d4-d5798849a71a")
+		(uuid "b026a347-6e7a-52b8-a56a-b0f79880635b")
 	)
 	(wire
 		(pts
-			(xy 121.92 63.5)
-			(xy 125.73 63.5)
+			(xy 121.92 60.96)
+			(xy 125.73 60.96)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "c4b33dc6-280d-578f-a567-b07ba2fc672a")
+		(uuid "bb746210-d55f-59bd-b9e9-29fb6c7a6aaa")
 	)
 	(wire
 		(pts
-			(xy 125.73 63.5)
+			(xy 125.73 60.96)
 			(xy 125.73 73.66)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "d78d1804-ee4e-5dfa-acf2-0c95ea4ff460")
+		(uuid "9452be96-8edd-5824-bb9e-87c7044a8833")
 	)
 	(wire
 		(pts
@@ -2022,7 +2184,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1459e4c2-dd04-5ff5-bc54-63e1987727c4")
+		(uuid "b5f494e7-ff72-5c77-83f7-1a83247df24c")
 	)
 	(wire
 		(pts
@@ -2033,7 +2195,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "45759376-73bb-53c7-b94b-12b383ea2f36")
+		(uuid "6d124446-4ff5-57ef-b3bf-6f8875973474")
 	)
 	(wire
 		(pts
@@ -2044,7 +2206,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "075a1814-a73a-5bed-994f-9a06bf30fa0f")
+		(uuid "3d815cb8-0fcf-5a90-8ce9-970b4d857289")
 	)
 	(wire
 		(pts
@@ -2055,7 +2217,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "facbe270-dc62-5751-a084-2d9d3f1c01f2")
+		(uuid "e597c59e-dde2-5b46-8850-0f2631529354")
 	)
 	(wire
 		(pts
@@ -2066,7 +2228,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "60567f74-6d18-5d78-a266-adfbe3ac66b2")
+		(uuid "d542b382-66f2-59da-88bc-1348790d57c7")
 	)
 	(wire
 		(pts
@@ -2077,7 +2239,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "181756f8-adce-537e-9635-31f60d074e97")
+		(uuid "d3668112-ed4f-5b52-b4f6-0e0b4b162a8e")
 	)
 	(wire
 		(pts
@@ -2088,7 +2250,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2a2c40b1-b345-58b4-9d5b-e46478b2c2be")
+		(uuid "b62546d5-ebc0-53ca-ba86-eadde64c153a")
 	)
 	(wire
 		(pts
@@ -2099,7 +2261,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3c3a0b26-2133-56d6-b62d-ecb1e9b767ec")
+		(uuid "4699ca80-ab59-55fb-827b-d1ecb56ab0c6")
 	)
 	(wire
 		(pts
@@ -2110,7 +2272,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "58042ab1-c7cf-5707-acfe-038289ff6ddf")
+		(uuid "2db1b713-4576-53e5-aea8-98790b55a777")
 	)
 	(wire
 		(pts
@@ -2121,7 +2283,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0e856dae-564b-5c5c-9170-645135ec0df2")
+		(uuid "47aa08c0-2d5d-564d-92c0-8b1ec3b53a75")
 	)
 	(wire
 		(pts
@@ -2132,7 +2294,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a41ad337-ec5c-5963-840e-ee01f4bf3139")
+		(uuid "4c68dbce-33fb-5ef7-bdb9-8ad14ea9bb60")
 	)
 	(wire
 		(pts
@@ -2143,7 +2305,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "944e9285-4744-5011-8dab-899a150e1798")
+		(uuid "340fa26a-915d-5095-9984-99b5f3a263e5")
 	)
 	(wire
 		(pts
@@ -2154,7 +2316,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ea1433c5-7e04-598c-b840-fd5fbb350466")
+		(uuid "8c2cd675-da06-5e38-9527-363ec2e39b73")
 	)
 	(wire
 		(pts
@@ -2165,18 +2327,51 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "54d06270-6cea-59c1-b1df-be65b6a9b06a")
+		(uuid "b841f7ce-9bfd-508b-82f8-e9303d355cce")
 	)
 	(wire
 		(pts
 			(xy 195.58 58.42)
+			(xy 215.9 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d7a08465-1957-5747-9be8-a04758755c6b")
+	)
+	(wire
+		(pts
+			(xy 215.9 58.42)
 			(xy 218.44 58.42)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "0b384f9d-b3b4-5bc7-bfe7-9e2a7c77fc1c")
+		(uuid "8e360208-1935-5fd2-8174-91a8ea351292")
+	)
+	(wire
+		(pts
+			(xy 215.9 58.42)
+			(xy 215.9 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cb2bb015-6de5-5d83-8f56-0bca96c00378")
+	)
+	(wire
+		(pts
+			(xy 215.9 60.96)
+			(xy 218.44 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "34408418-a238-5edb-983e-8ebc80034a5e")
 	)
 	(wire
 		(pts
@@ -2187,7 +2382,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ac16d63b-b366-5f2d-95b9-7b0ded516dbe")
+		(uuid "46629294-ef74-5836-8328-beb289865c1f")
 	)
 	(wire
 		(pts
@@ -2198,7 +2393,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a31f6395-77b6-5273-be3a-25db6feb3183")
+		(uuid "5072a440-5410-53f5-a16f-0d64c1af2028")
 	)
 	(wire
 		(pts
@@ -2209,7 +2404,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "fb114fbe-dc31-57ce-93c7-40626ca350b9")
+		(uuid "39bd6b55-59b8-58e3-b203-509b51219653")
 	)
 	(wire
 		(pts
@@ -2220,7 +2415,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ef64ab91-7c5d-59ca-889b-4557dec9f9e6")
+		(uuid "7d566d0d-325a-5f3f-812f-3f225a8afbfc")
 	)
 	(wire
 		(pts
@@ -2231,7 +2426,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "84d23e44-c196-53a5-a604-62abb9623379")
+		(uuid "5525bd59-f48c-5430-8dc8-bfe6c33f8347")
 	)
 	(wire
 		(pts
@@ -2242,7 +2437,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "cac002ce-a758-5721-93bb-18f3808c9ac2")
+		(uuid "dbe4cda1-a2f5-5ac5-abe1-f3541f8d52a9")
 	)
 	(wire
 		(pts
@@ -2253,7 +2448,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3fccbacd-fbce-5759-9a09-ab3b04ae4ea7")
+		(uuid "e2f9cb0f-657c-5898-8508-89825c2d87d9")
 	)
 	(wire
 		(pts
@@ -2264,7 +2459,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e9bb4a16-5f54-5e8a-b162-d3533406d716")
+		(uuid "ce277d7a-6af6-5ca9-91bd-3e620709e220")
 	)
 	(wire
 		(pts
@@ -2275,7 +2470,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "eed5f504-89c9-5342-9877-8beb4e9ae498")
+		(uuid "fcc98720-8341-5f2b-8940-a63212d637fc")
 	)
 	(wire
 		(pts
@@ -2286,7 +2481,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4f8cf0be-47e9-582e-abc2-cd71c2a8d2dc")
+		(uuid "2062e3a1-8566-5d1a-8552-bad7624dba77")
 	)
 	(wire
 		(pts
@@ -2297,7 +2492,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9b2dc1ee-319a-586f-8d12-23eb2d0d9e35")
+		(uuid "3d6c7210-cdfa-5a06-8484-39b09dac50c1")
 	)
 	(wire
 		(pts
@@ -2308,7 +2503,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7a2fd05f-6b12-519f-980c-983656081c3d")
+		(uuid "a4e4add3-266a-57a9-953a-468b7eb01049")
 	)
 	(wire
 		(pts
@@ -2319,7 +2514,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1f0567de-6c89-5423-b515-77e7e7292766")
+		(uuid "c2317948-6193-5d31-977a-445d898dac96")
 	)
 	(wire
 		(pts
@@ -2330,7 +2525,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d41d1056-f031-58e6-814e-10df95300464")
+		(uuid "b031f533-c6cd-52ca-ba1e-f5ed02c82309")
 	)
 	(wire
 		(pts
@@ -2341,7 +2536,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b86e48c8-0d59-5b13-adc4-6ff286bd107e")
+		(uuid "70272ea2-934b-5c7b-8ad7-6df2ce02e502")
 	)
 	(wire
 		(pts
@@ -2352,7 +2547,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a9aec08e-9567-57b6-bc39-bc78f2ebd5de")
+		(uuid "42b3fec1-fb03-5f37-93a9-6d67fd5e2a66")
 	)
 	(wire
 		(pts
@@ -2363,7 +2558,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1b3468b8-9fa8-5a62-96de-bd3204920128")
+		(uuid "2fd1e700-1922-5037-a20d-2aaba5828f28")
 	)
 	(wire
 		(pts
@@ -2374,7 +2569,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "cde57941-cc35-5e23-847a-80fd74086e21")
+		(uuid "5222a934-9b49-58cd-8dbe-db51a2446167")
 	)
 	(wire
 		(pts
@@ -2385,7 +2580,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f2c7b7e3-0fcf-51bf-a845-0520b1239854")
+		(uuid "254a23d6-9d8e-59e4-85df-20bf9545ed3a")
 	)
 	(wire
 		(pts
@@ -2396,7 +2591,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "96191b2c-2ca8-501e-b9bb-8341c9d55c09")
+		(uuid "b5c22c73-4669-5acd-b88e-9ee30536c5ad")
 	)
 	(wire
 		(pts
@@ -2407,7 +2602,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "35430508-5cc5-5817-bf70-3eff312858a0")
+		(uuid "a13780c4-2775-53f9-8df0-2bf1ac61b986")
 	)
 	(wire
 		(pts
@@ -2418,7 +2613,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "68e4759d-2f4e-500e-996d-6e05da430e22")
+		(uuid "13e96a09-77b4-5f38-bde7-1c0ea1aa2d87")
 	)
 	(wire
 		(pts
@@ -2429,7 +2624,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "52738de2-6721-5d06-b329-137f9ca7cf24")
+		(uuid "2c0e27dc-e626-5406-8309-aa40c931ceef")
 	)
 	(wire
 		(pts
@@ -2440,7 +2635,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3bb224cc-d081-5b24-a368-03e63626602d")
+		(uuid "c287c4af-5448-5186-b7cc-50afa65716b1")
 	)
 	(wire
 		(pts
@@ -2451,7 +2646,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "50b94b76-f7b4-5ee2-9c2a-4f85497923ea")
+		(uuid "e9212171-6acc-5210-9507-68137b9465b8")
 	)
 	(wire
 		(pts
@@ -2462,7 +2657,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a396b272-76b5-5c87-92ad-a211aac3fff4")
+		(uuid "baf77bff-7fab-55d0-9c28-cf0d5c8f8ac1")
 	)
 	(wire
 		(pts
@@ -2473,7 +2668,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f600f88a-4364-5ef1-8e36-83875efdc72a")
+		(uuid "3dc32a61-2465-5b92-a23a-e4703ed20ec8")
 	)
 	(text "Pump supply, flow sensor and air sensor"
 		(exclude_from_sim no)
@@ -2487,7 +2682,7 @@
 		)
 		(uuid "16bef9e3-b3d6-5037-861a-2b91b2eb6b1b")
 	)
-	(text "A linear regulator, not switching, so the pump adds little noise.\nPUMP_SET 0 to 3.3 V gives 4.7 to 1.0 V at the pump (more = slower).\nFirmware reads the flow sensor and adjusts PUMP_SET."
+	(text "One step-down converter runs both pumps together. It stays cool and draws less from USB.\nJ7: pin 1 pump 1 plus, pin 2 pump 2 plus, pin 3 both minus. Each plus wire has its own 3.3 ohm 2 W resistor.\nPUMP_SET 0 to 3.3 V gives 4.7 to 1.0 V at J7 (more = slower).\nFirmware reads the flow sensor and adjusts PUMP_SET."
 		(exclude_from_sim no)
 		(at 150 30 0)
 		(effects
@@ -2630,7 +2825,7 @@
 		(uuid "eeb405de-f7d2-57a2-b00e-e5958e56d232")
 	)
 	(symbol
-		(lib_id "Regulator_Linear:TLV75801PDRV")
+		(lib_id "Regulator_Switching:TLV62568DRL")
 		(at 114.3 60.96 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -2647,7 +2842,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TLV75801PDRV"
+		(property "Value" "TLV62568ADRL"
 			(at 108.3 54.36 0)
 			(effects
 				(font
@@ -2656,7 +2851,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
 			(at 114.3 60.96 0)
 			(effects
 				(font
@@ -2665,7 +2860,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv758p.pdf"
+		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlv62568.pdf"
 			(at 114.3 60.96 0)
 			(effects
 				(font
@@ -2674,7 +2869,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "500mA Low-Dropout Linear Regulator, Adjustable Output, WSON-6"
+		(property "Description" "High Efficiency Synchronous Buck Converter, Adjustable Output 0.6V-5.5V, 1A, SOT-563-6"
 			(at 114.3 60.96 0)
 			(effects
 				(font
@@ -2683,7 +2878,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "TLV75801PDRVR"
+		(property "MPN" "TLV62568ADRLR"
 			(at 114.3 60.96 0)
 			(effects
 				(font
@@ -2692,7 +2887,7 @@
 				(hide yes)
 			)
 		)
-		(property "Alt" "TLV75901PDRVR (same pins, higher current limit)"
+		(property "Alt" "TLV62569ADRLR (same pins, 2 A). Take the A types: they switch at a steady 1.5 MHz"
 			(at 114.3 60.96 0)
 			(effects
 				(font
@@ -2700,6 +2895,15 @@
 				)
 				(hide yes)
 			)
+		)
+		(pin "3"
+			(uuid "a715d7ee-d7c9-5a93-9f64-dd895a82dbfe")
+		)
+		(pin "5"
+			(uuid "4a5f25fa-5589-5c86-9582-7ba4e6f23dd4")
+		)
+		(pin "2"
+			(uuid "837a0d36-2990-5538-a683-b6287cab3285")
 		)
 		(pin "6"
 			(uuid "04a9afc3-3897-5837-8675-1a750cea10f4")
@@ -2707,20 +2911,8 @@
 		(pin "4"
 			(uuid "28766bc2-b25e-5b1e-8333-b6e7845e62b8")
 		)
-		(pin "3"
-			(uuid "a715d7ee-d7c9-5a93-9f64-dd895a82dbfe")
-		)
-		(pin "7"
-			(uuid "19824604-a627-5851-8cbf-17cbb9614530")
-		)
-		(pin "5"
-			(uuid "4a5f25fa-5589-5c86-9582-7ba4e6f23dd4")
-		)
 		(pin "1"
 			(uuid "9016989c-9aad-5687-b05a-689b51605a89")
-		)
-		(pin "2"
-			(uuid "837a0d36-2990-5538-a683-b6287cab3285")
 		)
 		(instances
 			(project "main-board"
@@ -3131,6 +3323,91 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:L")
+		(at 127 58.42 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "96bf52b9-fe3d-59f8-b76a-83458e947019")
+		(property "Reference" "L1"
+			(at 127 53.82 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1u"
+			(at 127 56.02 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Inductor_SMD:L_Changjiang_FNR3015S"
+			(at 127 58.42 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 127 58.42 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Inductor"
+			(at 127 58.42 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "SRN3015-1R0Y"
+			(at 127 58.42 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Alt" "1 uH, 3 x 3 x 1.5 mm, 2.1 A or more"
+			(at 127 58.42 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "bf2410e0-31fe-54db-a76b-0b190b0dc26d")
+		)
+		(pin "2"
+			(uuid "f2c0eafb-0465-5d2b-9b2c-c9cd363a51fa")
+		)
+		(instances
+			(project "main-board"
+				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e/5a1a4961-7600-5b84-b8fc-a73cd2e014f8"
+					(reference "L1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R")
 		(at 133.35 66.04 0)
 		(unit 1)
@@ -3217,7 +3494,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "8.66k"
+		(property "Value" "9.76k"
 			(at 135.65 82.55 0)
 			(effects
 				(font
@@ -3619,7 +3896,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10u"
+		(property "Value" "22u"
 			(at 167.4 66.04 0)
 			(effects
 				(font
@@ -3647,6 +3924,15 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
+			(at 165.1 64.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "CL21A226MAQNNNE"
 			(at 165.1 64.77 0)
 			(effects
 				(font
@@ -3976,7 +4262,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SS14"
+		(property "Value" "1N5819HW"
 			(at 198.58 66.04 90)
 			(effects
 				(font
@@ -3985,7 +4271,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SMA"
+		(property "Footprint" "Diode_SMD:D_SOD-123"
 			(at 195.58 64.77 90)
 			(effects
 				(font
@@ -4012,7 +4298,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "SS14"
+		(property "MPN" "1N5819HW-7-F"
 			(at 195.58 64.77 90)
 			(effects
 				(font
