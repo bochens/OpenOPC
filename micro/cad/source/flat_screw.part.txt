@@ -1,0 +1,14 @@
+partdown 2
+part "Countersunk screw" {
+  material "Steel"
+  color "#17181a"
+  bought
+  param length: length = 8 in 5..20 "Length, with the head"
+  designation "ISO 10642 M3 x {length}, black"
+  // The origin is the middle of the head's flat top, the shank points down.
+  sketch half_plan on xz { half = polygon(points: [[0, 0], [2.85, 0], [2.85, -0.51], [1.47, -1.89], [1.47, -length], [0, -length]]) }
+  body = revolve(half_plan, axis: y)
+  sketch key_plan on xy { key = ngon(6, across: 2) }
+  key = cut(key_plan, depth: 1.1)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

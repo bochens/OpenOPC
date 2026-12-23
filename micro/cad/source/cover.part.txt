@@ -11,15 +11,19 @@ part "Cover" {
   soft = fillet(edges(body.top, body.sides), 3)
   sketch inner_plan on xy(top_z - 2.4) { room = rect(100, 38.2, center: [-22.6, -6.6], corner: 1.4) }
   room = cut(inner_plan, depth: top_z + 13)
-  // Step that goes over the base's rim.
-  sketch step_plan on xy(-10.4) { step = rect(102.7, 40.9, center: [-22.6, -6.6], corner: 4.95) }
+  // Step that goes over the base's rim. It leaves the wall at full thickness round the two back screws, so their heads can sink in.
+  sketch step_plan on xy(-10.4) { step = rect(102.7, 40.9, center: [-22.6, -6.6], corner: 4.95) - rect(12, 3, center: [-48.6, 14]) - rect(12, 3, center: [12.9, 14]) }
   rim_step = cut(step_plan, depth: 5)
+  // Tabs that carry the wall down past the two back screws, into notches in the base.
+  sketch tab_plan on xy(-17.5) { tabs = rect(12, 1.7, center: [-48.6, 14.05]) + rect(12, 1.7, center: [12.9, 14.05]) }
+  tabs = extrude(tab_plan, 2.6)
   sketch inlet_plan on xy(top_z + 1) { inlet = circle(d: 12.6) }
   inlet = cut(inlet_plan, depth: 6)
   frame front = place(origin: [0, -28.1, 0], z: [0, -1, 0], x: [1, 0, 0])
-  front_hole = hole(front, at: [[-37.1, -8]], d: 3.4, depth: 3)
+  // The countersinks are 0.24 mm deeper than the screw heads, so no head stands out.
+  front_hole = hole(front, at: [[-37.1, -6.8]], d: 3.4, depth: 3, countersink_d: 7.2)
   frame back = place(origin: [0, 14.9, 0], z: [0, 1, 0], x: [-1, 0, 0])
-  back_holes = hole(back, at: [[48.6, -12.3], [-12.9, -12.3]], d: 3.4, depth: 3)
+  back_holes = hole(back, at: [[48.6, -12.3], [-12.9, -12.3]], d: 3.4, depth: 3, countersink_d: 7.2)
   // Openings for the USB-C plug, the host plug and the air outlet, all on the left end.
   frame left = place(origin: [-75, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
   sketch ports_plan on left {
@@ -48,8 +52,8 @@ part "Cover" {
   }
   name_text = cut(name_plan, depth: 0.6)
   sketch warn_plan on front {
-    line_a = text("CLASS 3B LASER INSIDE", height: 3.3, font: bold, at: [-69.6, -0.2])
-    line_b = text("Unplug both cables before opening", height: 2.1, font: sans, at: [-69.6, -4.4])
+    line_a = text("CLASS 3B LASER INSIDE", height: 3.3, font: bold, at: [-69.6, 5.6])
+    line_b = text("Unplug both cables before opening", height: 2.1, font: sans, at: [-69.6, 1.4])
   }
   warning_text = cut(warn_plan, depth: 0.6)
   color warning_text "#f0b92e"
