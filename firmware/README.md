@@ -1,0 +1,192 @@
+# Firmware
+
+The program for the main board (revision 4, STM32G474CE) with detector board
+revision 3. It finds the pulses, sizes and counts them, holds the air flow and
+controls the laser.
+
+> **It has never run on a real board.** It compiles, and it passes its tests
+> on a computer with simulated signals. Those signals come from the calculated
+> design, so the tests can't show how the real instrument behaves. Go through
+> [the list below](#what-only-the-real-board-can-show) before connecting a
+> laser. The code does not replace the cover switches or the hardware current
+> limit.
+
+## Try it without a board
+
+You need CMake and a C compiler, and Python with `pyserial` for the last step.
+
+```sh
+cd firmware
+cmake -B build/host && cmake --build build/host
+ctest --test-dir build/host -j4          # all tests, about 20 seconds
+build/host/simulate 300                  # a simulated counter in 300 particles/cm3 (Linux, macOS)
+```
+
+`simulate` prints the name of a serial port. In a second terminal:
+
+```sh
+python tools/openopc.py --port NAME send set monitor 2
+python tools/openopc.py --port NAME log data --pulses raw
+```
+
+## Build and load
+
+Install `arm-none-eabi-gcc` with newlib. The first build downloads three
+libraries at fixed versions, listed under [Outside code](#outside-code).
+
+```sh
+cmake -B build/board -DCMAKE_TOOLCHAIN_FILE=board/arm-gcc.cmake
+cmake --build build/board
+```
+
+1. **Unplug the laser from J6.** The chip's built-in loader uses some of the
+   same pins as this board's laser enable and cover lines.
+2. Hold BOOT, press and release RESET, release BOOT.
+3. `dfu-util -a 0 -s 0x08000000:leave -D build/board/openopc.bin`
+4. Press RESET. Plug the laser in only after `status` answers.
+
+Settings are kept in the last 2 KB of the program memory and survive this.
+
+## Commands
+
+The counter shows up as a serial port. Each command is a line of text, and each
+answer is one line of JSON. `help` prints the list.
+
+| Command | What it does |
+| --- | --- |
+| `start`, `stop` | Pump, laser, settling, then one result every `interval` seconds |
+| `status` | All readings, and why the laser is off |
+| `laser on MA` | Laser alone, with all checks |
+| `laser focus MA` | 25 to 71 mA for 30 s, JP1 must be off |
+| `laser test MA resistor` | For a resistor in place of the laser. Refuses if it sees the laser's temperature sensor |
+| `laser off` | |
+| `laser limit MA [MW]` | Highest current. Above 130 mA it wants the light power measured at that current, 40 to 90 mW |
+| `laser stray store` or `clear` | Remember the present stray light as normal |
+| `laser monitor store` or `clear` | The same for the photodiode at the beam trap |
+| `pump on`, `pump off` | |
+| `pulses off`, `list`, `raw` | Send every pulse; `raw` adds its samples |
+| `burst` | 8192 samples in a row, 8 ms |
+| `get`, `set NAME VALUE`, `save`, `defaults` | Settings. `save` keeps them after power-off |
+
+After every power-up, open and close the cover once before the first start. The
+program has to see both cover switches open, or it refuses to start.
+
+Settings can't be changed while the laser is on. Give plain numbers: `80mA` is
+refused.
+
+Before the laser may go above 71 mA you must say whether the optional
+photodiode at the beam trap is fitted: `set monitor 1` if it is, `set monitor 2`
+if not. If it is, store its signal at 71 mA and then in steps of 10 mA.
+
+**After changing the laser diode or its holder**, run `laser limit 130`,
+`laser stray clear`, `laser monitor clear`, then `save`. The stored values
+belong to the old diode.
+
+`tools/openopc.py` saves results, pulses and bursts as CSV files.
+
+## How it works
+
+**Pulses.** Both detector channels are read a million times a second. The
+steady level is a running median, and the noise is measured all the time. A
+filter as long as a pulse looks for anything above 6 times its noise. The
+height comes from the high-gain channel, or from the low-gain one when the
+first is full. Pulses too short or too long to be a particle are counted
+separately and not sized.
+
+**Size.** The height is compared with the calculated table made from
+`analysis/pulse_height_table.csv`, times `size_scale`.
+
+**Concentration.** Counts are divided by the measured air volume and by the
+share of time in which the detector was free to see a new particle.
+
+**Stray light.** The high-gain channel has little room, so BASE_SET follows the
+steady level and keeps the channel near its lower end.
+
+**Laser.** It is off after power-up and after every stop, and only a new
+command brings it back. Before each start the program checks that the enable
+line is really low. After power-up, and each time the cover was opened, it also
+insists on having seen both cover switches open. The current then rises in 5 mA steps, and the measured current has to
+follow. While on, it switches off if a cover opens, the current is wrong, the
+laser is below 0 or above 60 °C or its sensor is missing, the stray light jumps
+by 30%, the beam trap signal halves or doubles, or detector samples stop. A
+watchdog resets the chip if the program hangs for 250 ms.
+
+| Folder | Content |
+| --- | --- |
+| `core/` | Everything that doesn't touch the chip: pulses, sizes, flow, laser rules, commands |
+| `board/` | Pins, converters, USB. A new board should need changes only here |
+| `bench/` | A separate program that tries to defeat the cover switches, for use with a resistor only |
+| `tests/` | Tests and the simulated instrument |
+| `tools/` | Program for the computer, and the maker of the size table |
+
+## What the simulation shows
+
+These numbers show that the code does what it should with the calculated
+signals (noise 0.23 nA, pulses of 5.2 nA at 0.3 µm). They are not measurements.
+
+- Of single-size particles from 0.3 to 10 µm, 99.7 to 100.3% were found, with
+  the median size within 1%. At 0.3 µm about half fall below the first size
+  class, because that is its edge.
+- No false counts in 60 s of filtered air, in each of 7 cases with more stray
+  light, laser flicker, 100 Hz hum or amplifier noise.
+- Of 595 particles/cm³ it reports 594, of 5020 it reports 4924.
+- 538 of 538 electrical spikes were rejected.
+- The laser stopped in every simulated fault: covers, a stuck switch, wrong
+  current, heat, stray light, missing trap glass, lost samples. In 2 simulated
+  hours of random commands and faults it never came on without a new command.
+- The program takes 74 KB of the 126 KB set aside for it and 86 of 96 KB of
+  main memory.
+
+## What only the real board can show
+
+Do these in order. Steps 1 to 6 need no laser.
+
+1. **Clock and USB.** The port appears and `status` answers. The time in the
+   results should agree with a clock to 1%: the chip uses its internal
+   oscillator, and that error goes straight into the air volume.
+2. **Laser line at rest.** With J6 empty and all three switches closed, measure
+   LASER_ARM and LASER_SET through power-up and RESET. Both must stay near 0 V.
+   Look at them while loading a program too. They may rise there, which is why
+   the laser has to be unplugged.
+3. **Cover switches, with a 10 ohm, 1 W resistor on J6.** Load
+   `interlock_test.bin`, which drives the lines the wrong way on purpose. First
+   the control: with all three switches closed and JP1 on, there must be about
+   1.5 V across the resistor. Without it, a dead board would pass this test.
+   Then open the beam trap switch, cover switch 1 and cover switch 2, one at a
+   time with the other two closed. The current must be zero each time. After
+   that, load the normal program and check with `laser test 100 resistor` that
+   opening each switch stops the current, and that closing it does not bring it
+   back. Watch LASER_EN on a scope to see how fast the program follows.
+4. **Current.** Compare `laser_ma` with a meter at 25, 71 and 130 mA, and check
+   that JP1 is recognised both ways.
+5. **Watchdog.** Use the debugger you will really work with, attached before the
+   halt: some set the bit that freezes the watchdog when they halt the chip.
+   Halt the program while the resistor carries current. The current must stop
+   within about 0.3 s.
+6. **Processor load and noise.** TRIG_OUT is high while the program works on
+   samples. The estimate from counting instructions is 45% of the time; above
+   80% is a problem. Take a `burst` in the dark: the expected noise is 0.23 nA.
+   Look for steps every 1 ms, when the slow readings are taken between samples.
+7. **Air.** Compare the flow sensor and the BME280 with known values, check that
+   the pump settles, then calibrate `flow_r1` and `flow_r2` with a flow meter.
+   A tube bore wrong by 0.1 mm changes the flow by about 27%.
+8. **Settings.** `save`, unplug, plug in, `get`.
+9. **USB speed.** `pulses raw` in room air: "pulses lost" should not appear.
+10. **With the laser**, only after a qualified laser safety person has agreed:
+    stray light and its flicker, the beam trap photodiode, the pulse width
+    (about 18 µs expected), and then sizes with calibration spheres to set
+    `size_scale`.
+
+Until steps 7 and 10 are done, every result carries the warnings "flow not
+calibrated" and "size not calibrated". The USB id 1209:0001 is meant for
+testing only and has to be replaced before anyone sells or hands out boards.
+
+## Outside code
+
+Downloaded by the build, not stored here:
+
+| What | Version | Licence |
+| --- | --- | --- |
+| [TinyUSB](https://github.com/hathach/tinyusb) | 0.18.0 | MIT |
+| [ST device files for the STM32G4](https://github.com/STMicroelectronics/cmsis_device_g4) | 1.2.5 | Apache 2.0 |
+| [Arm CMSIS 6](https://github.com/ARM-software/CMSIS_6) | 6.1.0 | Apache 2.0 |

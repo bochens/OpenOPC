@@ -8,3 +8,8 @@ The board files and their outputs use symbols, footprints and 3D shapes from the
 under CC-BY-SA 4.0, with an exception that lets a design using them carry any
 license. Anyone who redistributes the library parts as a collection must keep
 the CC-BY-SA 4.0 license.
+
+The firmware contains no code from others. Its build downloads TinyUSB (MIT),
+ST's device files for the STM32G4 (Apache 2.0) and Arm's CMSIS 6 (Apache 2.0).
+A compiled program contains parts of the first two, so anyone who hands out
+compiled files must include those licenses.

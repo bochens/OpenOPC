@@ -31,6 +31,8 @@ the concentration. A built-in flow meter measures that volume.
 - `cad/v1/`: 3D model of the whole version 1 instrument, as STEP and editable source
 - `electronics/`: KiCad detector board and main board, see its
   [README](electronics/README.md)
+- `firmware/`: program for the main board, tested only on simulated signals, see
+  its [README](firmware/README.md)
 - `bom/`: parts list with prices from December 2026
 
 ### Run the model
