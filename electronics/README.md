@@ -50,6 +50,8 @@ instantly.**
   check that the laser stays off.
 - Ground the steel inlet tube with a ring terminal under the board screw next to
   the DETECTOR plug. All four screw pads are ground.
+- Trim the solder joints of the DEBUG and EXPANSION headers and JP1 flush on the
+  back. Untrimmed pins clear the housing frame by only about 0.6 mm.
 - The DEBUG, EXPANSION and I2C sockets are for the bench. Plugs there may be too
   tall for the closed box.
 
