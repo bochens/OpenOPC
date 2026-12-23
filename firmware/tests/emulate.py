@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Runs the compiled program, byte for byte, on an emulated processor (emulator.py) with stand-ins for the laser circuit,
-the cover switches, the pump, the detector, both air sensors, the memory card and the battery-backed clock.
+the cover switches, the pump, the detector, the air sensors in and outside the box, the memory card and the battery-backed clock.
 
 USB is not emulated: the five functions of board/usb.c are replaced, and everything else is the real program.
 
@@ -15,7 +15,7 @@ import tempfile
 
 import numpy as np
 
-from emulator import ADC1, ADC2, ADC3, FLASH, GPIOA, GPIOB, MHZ, RCC, Card, Chip, Clock, check, crc, result
+from emulator import ADC1, ADC2, ADC3, FLASH, GPIOA, GPIOB, MHZ, RCC, Card, Chip, Clock, OutsideSensor, check, crc, result
 
 ELF = sys.argv[1]
 SPI2, I2C1, DAC2 = 0x40003800, 0x40005400, 0x50000C00
@@ -56,6 +56,7 @@ class Light(Chip):
         self.sense_driven = 0
         self.card, self.spi_in, self.wire = card or Card(), 0xFF, bytearray()
         self.clock, self.sensor, self.text = clock or Clock(), 0, 0
+        self.outside = OutsideSensor()
         super().__init__(ELF, flash, seed)
         self.reg[RCC + 0x94] = reset                           # why the chip started
         self.u.mem_map(LINE, 4096)
@@ -66,6 +67,7 @@ class Light(Chip):
     def written(self, a, v):
         if self.clock.write(self, a, v):
             return
+        self.outside.write(self, a, v)
         if a in (GPIOA, GPIOB):
             self.sense_driven += self.mode(GPIOA, 9) == 1 or self.mode(GPIOB, 9) == 1
         elif a == USB + 4:
@@ -91,7 +93,7 @@ class Light(Chip):
         if not read:
             return
         if address == 0x25:                                    # the flow sensor, 1006.5 hPa and 25 C
-            pa = (69 * self.flow + 0.328 * self.flow**2) * 1006.5 / 966
+            pa = (37.98 * self.flow + 4.34 * self.flow**2) * 1006.5 / 966
             words = [struct.pack(">h", int(round(x))) for x in (pa * 240, 25 * 200, 240)]
             self.wire = bytearray(b"".join(w + bytes([crc(w, 8, 0x31, 255)]) for w in words))
             return
@@ -110,6 +112,8 @@ class Light(Chip):
             self.inbox = bytearray(rest)
             self.u.mem_write(LINE, line + b"\0")
             return LINE
+        if a == OutsideSensor.PORT + 0x10:
+            return self.outside.level(self)
         if a == SPI2 + 8:
             return 3                                           # sent and received
         if a == SPI2 + 0x0C:
@@ -146,7 +150,7 @@ class Light(Chip):
         pump = 0.0
         if self.level(GPIOA, 10):
             set_v = min(3.1, self.r(DAC2 + 8) / 4095 * 3.3)
-            pump = 0.55 + 56 * (0.55 / 8.66 - (set_v - 0.55) / 49.2)
+            pump = 0.6 + 56 * (0.6 / 9.76 - (set_v - 0.6) / 49.2)
         self.flow += (0.5 * max(0, pump - 0.6) - self.flow) * ms / 300
 
     def samples(self):
@@ -178,6 +182,19 @@ def main():
     n.run(100)
     check(b"time set" in n.out and b"2027-01-15T08:00:00Z" in n.out, "takes the time")
     check(b"pressure_hpa\":1006.5" in n.out, "reads the air sensor")
+    n.run(2000)
+    n.out.clear()
+    n.say("status")
+    n.run(100)
+    check(b'"air_c":12.0' in n.out and b'"humidity":60' in n.out and n.outside.readings, "reads the sensor outside the box")
+    check(n.outside.shortest >= 9.9, "its clock wire holds each level for %.0f us or more" % n.outside.shortest)
+    n.outside.fitted = False
+    n.run(2200)
+    n.out.clear()
+    n.say("status")
+    n.run(100)
+    check(b'"air_c":null' in n.out and b"is it plugged in?" in n.out, "says so when that sensor is pulled out")
+    n.outside.fitted = True
     n.front = n.rear = False
     n.run(400)
     n.front = n.rear = True

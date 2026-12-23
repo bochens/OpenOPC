@@ -4,6 +4,7 @@
 #include "clock.h"
 #include "config.h"
 #include "offset.h"
+#include "outside.h"
 #include "pump.h"
 #include "report.h"
 #include "sensors.h"
@@ -30,12 +31,18 @@
 #define FLOW_WAIT_MS 40000u
 #define SETTLE_MIN_MS 3000u    /* the laser's own stray light check needs 2 s */
 #define SETTLE_MAX_MS 20000u
+/* Zero test: filtered air first has to push out the room air that is still in
+ * the hose, the filter and the counter. */
+#define FLUSH_MS 60000u
+#define ZERO_MINUTES 10.0f
+#define ZERO_MOST_MINUTES 1440.0f
+#define ZERO_ALLOWED_S 300.0f  /* one false count in this time is allowed */
 /* The finding filter lowers an 18 us pulse to about 81% of its height. */
 #define FIND_LOSS 0.81f
 #define HI_FULL_COUNTS 3900
 #define LO_FULL_COUNTS 3950
 
-typedef enum { M_IDLE, M_PUMP, M_LASER, M_SETTLE, M_COUNT } measure_t;
+typedef enum { M_IDLE, M_PUMP, M_LASER, M_SETTLE, M_FLUSH, M_COUNT } measure_t;
 typedef enum { P_OFF, P_LIST, P_RAW } pulse_mode_t;
 
 static struct {
@@ -75,13 +82,14 @@ static struct {
     bool fault;
     bool air_found;
     bme_cal_t air_cal;
-    float flow, flow_temp, air_temp, air_pa, air_rh, v5;
+    float flow, flow_temp, board_temp, air_pa, air_temp, air_rh, v5; /* air_temp, air_rh: outside the box */
     counts_t counts;
     uint64_t start_samples, start_busy;
     uint32_t start_lost;
     float flow_sum;
     uint32_t flow_n;
     uint32_t start_lines_lost;
+    float zero_s;                /* length of the zero test, 0 if none runs */
     bool result_waiting;         /* in kept, until USB has room */
     uint32_t results_lost;
     bool cover_stored;           /* what flash says about must_see_open */
@@ -91,6 +99,8 @@ static struct {
     card_state_t shown_card;
     uint32_t card_ms;            /* of the last change */
     uint32_t card_lost;          /* results the card did not take */
+    bool saved;
+    uint32_t saved_ms;           /* when it took the last one */
     bool clock_ok;
     char later[4][COMMAND_MAX];  /* commands that came while the card was busy */
     int later_n;
@@ -149,7 +159,7 @@ void instrument_init(void)
     offset_init(&s.offset);
     apply_config();
     s.burst_sent = -1;
-    s.flow = s.flow_temp = s.air_temp = s.air_rh = s.v5 = NAN;
+    s.flow = s.flow_temp = s.board_temp = s.air_temp = s.air_rh = s.v5 = NAN;
     s.air_pa = NAN;
     uint8_t a[26], b[7];
     s.air_found = board_read_air_cal(a, b);
@@ -247,8 +257,12 @@ static void report_time(void)
 static bool send_and_save(void)
 {
     bool sent = report_send(&rep);
-    if (!rep.full && !card_queue(rep.text, rep.len + 2) && card_state() == CARD_READY)
+    if (!rep.full && card_queue(rep.text, rep.len + 2)) {
+        s.saved = true;
+        s.saved_ms = board_ms();
+    } else if (!rep.full && card_state() == CARD_READY) {
         s.card_lost++;
+    }
     return sent;
 }
 
@@ -413,9 +427,18 @@ static void send_result(void)
     }
     if (s.result_waiting)
         s.results_lost++; /* the one before never got through: replace it */
-    report_begin(&rep, "result");
+    bool noisy = threshold_na() * ALL_FOUND > s.sizing.edge_na[0];
+    bool flow_ok = fabsf(flow - s.cfg.flow_target) < 0.05f * s.cfg.flow_target;
+    report_begin(&rep, s.zero_s > 0 ? "zero" : "result");
     report_time();
     report_num(&rep, "seconds", seconds, 2);
+    if (s.zero_s > 0) {
+        /* A counter that is blind or gets no air counts nothing either */
+        float allowed = fmaxf(1, floorf(seconds / ZERO_ALLOWED_S + 0.01f));
+        report_bool(&rep, "pass", (float)total <= allowed && flow_ok && !noisy && !lost);
+        report_num(&rep, "false_counts", total, 0);
+        report_num(&rep, "allowed_counts", allowed, 0);
+    }
     report_num(&rep, "per_cm3", concentration(total, volume, live), 3);
     report_num(&rep, "per_cm3_error", concentration(1, volume, live) * sqrtf((float)total), 3);
     report_text(&rep, "size_table", s.sizing.table->name);
@@ -429,8 +452,9 @@ static void send_result(void)
     report_num(&rep, "flow_cm3_s", flow, 3);
     report_num(&rep, "volume_cm3", volume, 2);
     report_num(&rep, "live", live, 4);
-    report_num(&rep, "air_c", s.flow_temp, 1);
-    report_num(&rep, "board_c", s.air_temp, 1);
+    report_num(&rep, "air_c", s.air_temp, 1);
+    report_num(&rep, "flow_c", s.flow_temp, 1);
+    report_num(&rep, "board_c", s.board_temp, 1);
     report_num(&rep, "pressure_hpa", s.air_pa / 100, 1);
     report_num(&rep, "humidity", s.air_rh, 0);
     report_num(&rep, "laser_ma", s.laser.current_ma, 1);
@@ -451,13 +475,11 @@ static void send_result(void)
         report_word(&rep, "size not calibrated");
     if (!s.cfg.flow_calibrated)
         report_word(&rep, "flow not calibrated");
-    if (!(fabsf(flow - s.cfg.flow_target) < 0.05f * s.cfg.flow_target))
+    if (!flow_ok)
         report_word(&rep, "flow off target");
-    if (pump_weak(&s.pump))
-        report_word(&rep, "pump at full speed: check filters");
-    else if (pump_high(&s.pump))
+    if (pump_high(&s.pump))
         report_word(&rep, "pump near full speed: filters are filling up");
-    if (threshold_na() * ALL_FOUND > s.sizing.edge_na[0])
+    if (noisy)
         report_word(&rep, "too noisy: smallest particles are missed");
     if (c->spikes > 20 && c->spikes > total / 20)
         report_word(&rep, "many pulses rejected as too short: check laser flicker and electrical noise");
@@ -472,7 +494,9 @@ static void send_result(void)
     if (s.laser.stray_drifted)
         report_word(&rep, "stray light differs from setup");
     if (isnan(s.air_pa))
-        report_word(&rep, "no air sensor: assumed 1013 hPa");
+        report_word(&rep, "no pressure sensor: assumed 1013 hPa");
+    if (isnan(s.air_temp))
+        report_word(&rep, "no temperature and humidity: is the outside sensor plugged in?");
     if (s.air_rh > 75)
         report_word(&rep, "humid: particles are swollen");
     if (s.v5 < 4.5f)
@@ -492,6 +516,16 @@ static void poll_result(void)
 {
     if (s.result_waiting && (board_write_room() < 0 || board_write(kept.text, kept.len + 2)))
         s.result_waiting = false;
+}
+
+static void start_counting(void)
+{
+    s.v5 = board_read_5v();
+    begin_interval();
+    enter(M_COUNT);
+    event("counting", "");
+    settings_report(); /* so that saved results explain themselves */
+    send_and_save();
 }
 
 static void poll_measuring(void)
@@ -529,22 +563,31 @@ static void poll_measuring(void)
         break;
     case M_SETTLE:
         if (t > SETTLE_MIN_MS && s.offset.ready && !s.relearn && detector_ready(&s.det)) {
-            s.v5 = board_read_5v();
-            begin_interval();
-            enter(M_COUNT);
-            event("counting", "");
-            settings_report(); /* so that saved results explain themselves */
-            send_and_save();
+            if (s.zero_s > 0) {
+                enter(M_FLUSH);
+                event("flushing with filtered air", "");
+            } else {
+                start_counting();
+            }
         } else if (t > SETTLE_MAX_MS) {
             abort_measuring("detector level did not settle");
         }
+        break;
+    case M_FLUSH:
+        if (t > FLUSH_MS)
+            start_counting();
         break;
     case M_COUNT: {
         uint32_t key = board_lock();
         uint64_t samples = s.det.samples - s.start_samples;
         board_unlock(key);
-        if ((double)samples >= (double)s.cfg.interval_s * DET_SAMPLE_HZ) {
+        float seconds = s.zero_s > 0 ? s.zero_s : s.cfg.interval_s;
+        if ((double)samples >= (double)seconds * DET_SAMPLE_HZ) {
             send_result();
+            if (s.zero_s > 0) {
+                stop_all();
+                break;
+            }
             s.v5 = board_read_5v();
             begin_interval();
         }
@@ -589,14 +632,11 @@ static void poll_sensors(uint32_t now)
     if (now - s.slow_ms >= 1000) {
         s.slow_ms = now;
         uint8_t air[8];
-        float t, p, h;
-        if (s.air_found && board_read_air(air) && bme_parse(&s.air_cal, air, &t, &p, &h)) {
-            s.air_temp = t;
-            s.air_pa = p;
-            s.air_rh = h;
-        } else {
-            s.air_temp = s.air_pa = s.air_rh = NAN;
-        }
+        float inside; /* the humidity in the warm box, of no use */
+        if (!s.air_found || !board_read_air(air) || !bme_parse(&s.air_cal, air, &s.board_temp, &s.air_pa, &inside))
+            s.board_temp = s.air_pa = NAN;
+        if (!outside_read(&s.air_temp, &s.air_rh))
+            s.air_temp = s.air_rh = NAN;
     }
 }
 
@@ -670,15 +710,17 @@ static void poll_burst(void)
     event("burst done", "");
 }
 
-static const char *start_measuring(void)
+/* zero_s: length of a zero test, or 0 to measure until it is stopped */
+static const char *start_measuring(float zero_s)
 {
     if (s.measuring != M_IDLE)
         return "already measuring";
     if (!laser_is_off())
         return "laser is on: switch it off first";
     s.fault = false;
+    s.zero_s = zero_s;
     s.shown_pump = s.pump.fault = PUMP_OK;
-    pump_start(&s.pump, s.cfg.flow_target, s.cfg.pump_start_v);
+    pump_start(&s.pump, s.cfg.flow_target, s.cfg.pump_start_v, s.cfg.pump_normal_v);
     enter(M_PUMP);
     return NULL;
 }
@@ -702,7 +744,7 @@ static void poll_autostart(uint32_t now)
         return;
     const char *e = autostart_ready();
     if (!e)
-        e = start_measuring();
+        e = start_measuring(0);
     s.fault |= e != NULL;
     event("autostart", e ? e : "");
 }
@@ -723,7 +765,7 @@ static void poll_card(uint32_t now)
     }
 }
 
-/* Without a computer the lights are all there is to see. So the fault light
+/* Without a computer the lights are all there is to see. So the yellow light
  * also tells that results are not kept, or not with their time. */
 static bool not_saved(uint32_t now)
 {
@@ -731,6 +773,20 @@ static bool not_saved(uint32_t now)
     if (c == CARD_FAULT || c == CARD_FULL)
         return true;
     return s.cfg.autostart && ((c == CARD_NONE && now - s.card_ms > CARD_WAIT_MS) || !s.clock_ok);
+}
+
+/* Blue. Measuring: on, and off twice for a moment when a result went to the
+ * card. Ready: a short blink every 3 s. Yellow. Warning: a blink every second.
+ * Fault, it has stopped: four blinks a second. There is no red light on purpose:
+ * laser glasses block it, and it could hide a laser leak. */
+static void show_lights(uint32_t now)
+{
+    uint32_t saved = now - s.saved_ms;
+    bool blue = s.measuring == M_COUNT ? !(s.saved && saved < 600 && saved / 150 % 2 == 0)
+                                       : !s.fault && now % 3000 < 100;
+    bool no_air = now > 5000 && (isnan(s.air_temp) || isnan(s.air_pa));
+    bool yellow = s.fault ? now % 250 < 125 : (not_saved(now) || no_air) && now % 1000 < 500;
+    board_leds(blue, yellow);
 }
 
 void instrument_drain(void)
@@ -762,13 +818,14 @@ void instrument_poll(void)
     for (int i = 0; i < s.later_n; i++)
         instrument_command(s.later[i]);
     s.later_n = 0;
-    board_leds(s.measuring == M_COUNT, s.fault || not_saved(now));
+    show_lights(now);
 }
 
 /* ---- commands ---- */
 
 static const char help[] =
     "# start | stop            pump, laser and counting\n"
+    "# zero [MINUTES]          count false signals, with a particle filter on the inlet\n"
     "# status                  everything at a glance\n"
     "# laser on MA             laser alone, all checks (cover closed)\n"
     "# laser focus MA          30 s, 25 to 71 mA, JP1 off\n"
@@ -778,6 +835,7 @@ static const char help[] =
     "# laser stray store|clear remember today's stray light as normal\n"
     "# laser monitor store|clear  same for the trap photodiode, at a few currents\n"
     "# pump on | pump off\n"
+    "# pump store             remember today's pump voltage as normal\n"
     "# pulses off|list|raw     send every pulse, raw adds its samples\n"
     "# burst                   send 8192 samples in a row\n"
     "# time SECONDS            set the clock: seconds since 1970 (date +%s)\n"
@@ -786,11 +844,12 @@ static const char help[] =
 static void send_status(void)
 {
     static const char *const names[] = {"idle", "starting pump", "starting laser",
-                                        "settling", "counting"};
+                                        "settling", "flushing with filtered air", "counting"};
     report_begin(&rep, "status");
     report_text(&rep, "version", FIRMWARE_VERSION);
     report_time();
     report_text(&rep, "state", names[s.measuring]);
+    report_bool(&rep, "zero_test", s.measuring != M_IDLE && s.zero_s > 0);
     report_text(&rep, "size_table", s.sizing.table->name);
     report_text(&rep, "laser", laser_state_text(s.laser.state));
     if (s.laser.state == LASER_OFF)
@@ -809,12 +868,15 @@ static void send_status(void)
     }
     report_num(&rep, "flow_cm3_s", s.flow, 3);
     report_num(&rep, "pump_v", s.pump.state == PUMP_OFF ? 0 : s.pump.volts, 2);
+    report_num(&rep, "pump_normal_v", s.cfg.pump_normal_v > 0 ? s.cfg.pump_normal_v : NAN, 2);
     report_num(&rep, "pump_turned_v", s.pump.turned_v, 2);
     report_text(&rep, "pump_fault", pump_fault_text(s.pump.fault));
-    report_num(&rep, "air_c", s.flow_temp, 1);
-    report_num(&rep, "board_c", s.air_temp, 1);
+    report_num(&rep, "air_c", s.air_temp, 1);
+    report_num(&rep, "flow_c", s.flow_temp, 1);
+    report_num(&rep, "board_c", s.board_temp, 1);
     report_num(&rep, "pressure_hpa", s.air_pa / 100, 1);
     report_num(&rep, "humidity", s.air_rh, 0);
+    report_text(&rep, "outside_sensor", isnan(s.air_temp) ? "not answering: is it plugged in?" : "ok");
     report_num(&rep, "supply_v", s.measuring == M_COUNT ? s.v5 : board_read_5v(), 2);
     report_num(&rep, "hi_level", detector_hi_level(&s.det), 0);
     report_num(&rep, "lo_level", detector_lo_level(&s.det), 0);
@@ -920,7 +982,15 @@ static const char *run(char **w, int n)
     if (!strcmp(w[0], "laser"))
         return laser_command(w, n);
     if (!strcmp(w[0], "start"))
-        return start_measuring();
+        return start_measuring(0);
+    if (!strcmp(w[0], "zero") && n <= 2) {
+        float minutes = ZERO_MINUTES;
+        if (n == 2 && !number(w[1], &minutes))
+            return "give the minutes, such as: zero 10";
+        if (!(minutes >= 1 && minutes <= ZERO_MOST_MINUTES))
+            return "1 to 1440 minutes";
+        return start_measuring(minutes * 60);
+    }
     if (!strcmp(w[0], "stop")) {
         stop_all();
         s.fault = s.autostart = false;
@@ -936,13 +1006,19 @@ static const char *run(char **w, int n)
         event("time set", "");
         return NULL;
     }
+    if (!strcmp(w[0], "pump") && n == 2 && !strcmp(w[1], "store")) {
+        if (!pump_steady(&s.pump))
+            return "the flow is not steady: send pump on and wait a little";
+        s.cfg.pump_normal_v = s.pump.normal_v = s.pump.volts;
+        return NULL;
+    }
     if (!strcmp(w[0], "pump") && n == 2) {
         if (s.measuring != M_IDLE)
             return "measuring: stop first";
         if (!strcmp(w[1], "on")) {
             s.fault = false;
             s.shown_pump = s.pump.fault = PUMP_OK;
-            pump_start(&s.pump, s.cfg.flow_target, s.cfg.pump_start_v);
+            pump_start(&s.pump, s.cfg.flow_target, s.cfg.pump_start_v, s.cfg.pump_normal_v);
         } else {
             pump_stop(&s.pump);
         }

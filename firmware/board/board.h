@@ -1,4 +1,4 @@
-/* Low-level access to main board r6 and r7. The rest of board_api.h is in board.c
+/* Low-level access to main boards r6 to r9. The rest of board_api.h is in board.c
  * too; this adds what only the main programs use. */
 #ifndef BOARD_H
 #define BOARD_H

@@ -28,14 +28,15 @@ if(CMAKE_CROSSCOMPILING)
 else()
   enable_testing()
   find_library(M m)
-  add_library(sim OBJECT tests/signal.c tests/sim_board.c tests/sim_card.c)
+  add_library(sim OBJECT tests/signal.c tests/sim_board.c tests/sim_card.c tests/sim_wire.c)
   target_include_directories(sim PUBLIC tests)
   target_link_libraries(sim PUBLIC core)
   add_compile_options(-Wall -Wextra)
 
   add_executable(test_units tests/test_units.c core/config.c core/laser.c core/sensors.c
-    core/sizing.c core/response_table.c core/pump.c core/offset.c core/report.c core/clock.c)
-  target_include_directories(test_units PRIVATE core)
+    core/sizing.c core/response_table.c core/pump.c core/offset.c core/report.c core/clock.c
+    core/outside.c tests/sim_wire.c)
+  target_include_directories(test_units PRIVATE core tests)
   target_compile_options(test_units PRIVATE -fsanitize=address,undefined)
   target_link_options(test_units PRIVATE -fsanitize=address,undefined)
   target_link_libraries(test_units m)
@@ -52,7 +53,7 @@ else()
   parts(test_detector sizes wrong_table small quiet swings still crowded speeds spikes jumps relearn raw)
   parts(test_laser starting cover stuck_switch remembered current limits jumper temperature
         resistor stray trap_monitor trap_steps hold hold_misled random1 random2 random3 random4)
-  parts(test_instrument measuring noisy faults lines slow_usb card card_trouble busy_stop clock autostart)
+  parts(test_instrument measuring noisy zero faults outside lights lines slow_usb card card_trouble busy_stop clock autostart)
 
   add_executable(simulate tests/simulate.c)
   target_link_libraries(simulate core sim files m)

@@ -12,6 +12,7 @@ const config_item_t config_items[] = {
     {"flow_r1", offsetof(config_t, flow_r1), 10, 1000, "flow tube: Pa per cm3/s"},
     {"flow_r2", offsetof(config_t, flow_r2), 0, 20, "flow tube: Pa per (cm3/s)^2"},
     {"pump_start", offsetof(config_t, pump_start_v), PUMP_MIN_V, PUMP_MAX_V, "pump voltage to start at"},
+    {"pump_normal", offsetof(config_t, pump_normal_v), 0, PUMP_MAX_V, "pump voltage when all is well, 0 = not stored"},
     {"interval", offsetof(config_t, interval_s), 1, 3600, "seconds per result"},
     {"laser_ma", offsetof(config_t, laser_ma), LASER_MIN_MA, LASER_HW_MAX_MA, "laser current for measuring"},
     {"monitor", offsetof(config_t, monitor), 0, 2, "trap photodiode: 0 undecided, 1 fitted, 2 not fitted"},
@@ -64,6 +65,9 @@ const char *config_set(config_t *c, const config_item_t *it, float v)
         *(uint32_t *)(void *)p = (uint32_t)v;
     else
         *(float *)(void *)p = v;
+    if (it->offset == offsetof(config_t, flow_target) || it->offset == offsetof(config_t, flow_r1) ||
+        it->offset == offsetof(config_t, flow_r2))
+        c->pump_normal_v = 0; /* it belongs to one flow */
     return NULL;
 }
 

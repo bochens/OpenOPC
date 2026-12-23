@@ -36,7 +36,7 @@ float ntc_celsius(float ratio);
 
 /* Flow tube. Pressure drop = r1 * Q * viscosity + r2 * Q^2 * density, both
  * relative to dry air at 25 C and 1013.25 hPa. Q in cm3/s at tube conditions. */
-#define FLOW_R1_DEFAULT 69.0f  /* Pa per cm3/s: 60 cm long, 1.6 mm bore */
-#define FLOW_R2_DEFAULT 0.33f  /* ends of the tube, estimated */
+#define FLOW_R1_DEFAULT 37.98f /* Pa per cm3/s: steel tube, 25.4 mm long, 0.838 mm bore */
+#define FLOW_R2_DEFAULT 4.34f  /* ends of the tube, calculated */
 float flow_cm3_s(float sensor_pa, float temp_c, float air_pa, float r1, float r2);
 #endif

@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 #ifndef REPORT_MAX
-#define REPORT_MAX 1800
+#define REPORT_MAX 2200
 #endif
 typedef struct { char text[REPORT_MAX]; int len; bool full; } report_t;
 

@@ -1,8 +1,9 @@
-/* Register-level code for the STM32G474CE on main board r6 and r7.
+/* Register-level code for the STM32G474CE on main boards r6 to r9.
  * Names and bits follow ST's reference manual RM0440. "ES0430" is the chip's
  * list of known faults. */
 #include "board.h"
 #include "cover_log.h"
+#include "outside.h"
 #include "pins.h"
 #include "sdcard.h"
 #include "sensors.h"
@@ -213,7 +214,8 @@ static uint32_t volts_to_code(float v)
 void board_init(void)
 {
     /* First of all: laser off, driven rather than floating */
-    RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN | RCC_AHB2ENR_GPIOBEN | RCC_AHB2ENR_GPIOCEN;
+    RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN | RCC_AHB2ENR_GPIOBEN | RCC_AHB2ENR_GPIOCEN |
+                    RCC_AHB2ENR_GPIOFEN;
     (void)RCC->AHB2ENR;
     pin_write(GPIOA, PIN_LASER_EN, false);
     pin_mode(GPIOA, PIN_LASER_EN, OUT);
@@ -339,10 +341,10 @@ void board_pump(bool enable, float set_v)
     pin_write(GPIOA, PIN_PUMP_EN, enable);
 }
 
-void board_leds(bool measuring, bool fault)
+void board_leds(bool blue, bool yellow)
 {
-    pin_write(GPIOB, PIN_LED_B, measuring);
-    pin_write(GPIOB, PIN_LED_A, fault && (board_ticks & 512));
+    pin_write(GPIOB, PIN_LED_B, blue);
+    pin_write(GPIOB, PIN_LED_A, yellow);
 }
 
 /* ---- timers and interrupts ---- */
@@ -369,10 +371,29 @@ void cover_interrupt_start(void)
     NVIC_EnableIRQ(EXTI9_5_IRQn);
 }
 
+/* ---- the two wires of the sensor outside the box (core/outside.c) ---- */
+
+static const int out_pin[] = {[WIRE_CLOCK] = PIN_OUT_SCL, [WIRE_DATA] = PIN_OUT_SDA};
+
+void board_wire(wire_t w, bool high) { pin_write(GPIOF, out_pin[w], high); }
+bool board_wire_high(wire_t w) { return GPIOF->IDR >> out_pin[w] & 1; }
+void board_wire_wait(void) { delay_us(10); }
+
+static void outside_start(void)
+{
+    /* Open drain: only ever pulled low. The board's resistors pull them high. */
+    GPIOF->OTYPER |= 1u << PIN_OUT_SCL | 1u << PIN_OUT_SDA;
+    board_wire(WIRE_CLOCK, true);
+    board_wire(WIRE_DATA, true);
+    pin_mode(GPIOF, PIN_OUT_SCL, OUT);
+    pin_mode(GPIOF, PIN_OUT_SDA, OUT);
+}
+
 /* ---- I2C, 100 kHz, waiting in the main loop: 1 ms per flow reading ---- */
 
 void i2c_start(void)
 {
+    outside_start();
     /* A sensor that was cut off halfway may hold SDA low. Nine clocks free it. */
     GPIOA->OTYPER |= 1u << PIN_I2C_SCL;
     pin_write(GPIOA, PIN_I2C_SCL, true);

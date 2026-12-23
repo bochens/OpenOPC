@@ -29,7 +29,7 @@ from netlist import read
 HERE = pathlib.Path(__file__).resolve().parent
 CORE = HERE.parent / "firmware/core"
 STEP = HERE.parent / "light/cad/openopc_light.step"
-BINS = 11                # as in firmware/core/sizing.h
+BINS = 20                # as in firmware/core/sizing.h
 FLOW, SPEED = 1.0, 1.0 / (math.pi * 0.04**2) / 100      # cm3/s, m/s in a 0.8 mm jet
 GRID = np.geomspace(0.1, 12, 150)
 N = 1 << 20
