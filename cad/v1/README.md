@@ -180,6 +180,7 @@ The lens is turned through a slot in the top of the block, with the laser left i
    the slot, lift it out and use the next hole.
 3. Take the key out. Check that nothing has fallen in and that the black pad is still on its post. Close the cover, plug in, and take the next picture.
    `analysis/laser_focus.py` works out how far to turn from two pictures. The sheet stays sharp enough over about 14 degrees of turn.
+   Never turn the wheel more than one full turn either way from where it started, because it has only about 1.2 mm of room before the lens tube.
 4. When it is sharp, unplug and let a small drop of black silicone down through the slot onto the edge of the wheel. That holds it and can be cut later.
 
 The post inside the cover presses the pad over the slot, so closing the cover always closes the slot. If the pad is missing, stop.
@@ -273,7 +274,7 @@ The box is 176.5 x 88 x 86 mm without its feet and inlet.
   switch off in a room warmer than about 37 C. In normal use the limit is a room of about 47 C.
 - **Warming:** the light moves less than 0.1 mm at the jet.
 - **Stray light:** a narrow throat hides the edges of the beam holes from the photodiode, and by ray trace costs no signal. Three slits after the lens stop most of the light the
-  lens scatters. The beam should pass them almost untouched. The lens leans 1.5 degrees, so its reflection misses the laser diode, which could otherwise make the laser flicker.
+  lens scatters. The beam should pass them almost untouched. The lens leans 1.5 degrees, so its reflection should come back slightly to one side of the laser diode. Light that goes straight back into the diode can make it flicker.
 - **Mirror:** 0.2 mm off to one side should cost about 4% of the light, 0.3 mm about 18% and 0.5 mm more than half.
 
 Keep the pump wires twisted and at least 20 mm from the detector cable.
