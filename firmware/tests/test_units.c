@@ -354,56 +354,88 @@ static void dates(void)
     }
 }
 
-static void outside(void)
+/* Calls until a good reading comes, 9 if none does */
+static int outside_calls(float *t, float *h)
+{
+    for (int n = 1; n < 9; n++)
+        if (outside_read(t, h))
+            return n;
+    return 9;
+}
+
+static void outside(bool sht4x)
 {
     float t, h;
     sim_wire_reset();
+    sim_wire.sht4x = sht4x;
     CHECK(!outside_read(&t, &h), "outside sensor, line %d", __LINE__); /* nothing was asked before */
-    sim_wire.temp_c = -12.5f;
-    sim_wire.humidity = 87;
-    CHECK(outside_read(&t, &h), "outside sensor, line %d", __LINE__); /* the reading asked for by the first call */
+    CHECK(outside_calls(&t, &h) <= 2, "outside sensor, line %d", __LINE__);
     CHECK_NEAR(t, 25, 0.01);
     CHECK_NEAR(h, 40, 0.01);
-    CHECK(outside_read(&t, &h), "outside sensor, line %d", __LINE__);
-    CHECK_NEAR(t, -12.5, 0.01);
-    CHECK_NEAR(h, 87, 0.01);
+    sim_wire.temp_c = -12.5f;
+    sim_wire.humidity = 87;
+    outside_read(&t, &h); /* the reading asked for before the change */
     int before = sim_wire.bits;
     CHECK(outside_read(&t, &h), "outside sensor, line %d", __LINE__);
-    CHECK(sim_wire.bits - before < 100, "outside sensor, line %d", __LINE__); /* 3 ms at 50 kHz or less */
+    CHECK(sim_wire.bits - before < 120, "outside sensor, line %d", __LINE__); /* 3 ms at 50 kHz or less */
+    CHECK_NEAR(t, -12.5, 0.01);
+    CHECK_NEAR(h, 87, 0.01);
 
     bool *trouble[] = {&sim_wire.data_shorted, &sim_wire.clock_shorted, &sim_wire.wrong_sum};
-    for (int i = 0; i < 3; i++) {
-        *trouble[i] = true;
-        CHECK(!outside_read(&t, &h) || i == 2, "outside sensor, line %d", __LINE__);
-        CHECK(!outside_read(&t, &h), "outside sensor, line %d", __LINE__);
-        *trouble[i] = false;
-        outside_read(&t, &h);
-        outside_read(&t, &h);
-        CHECK(outside_read(&t, &h), "outside sensor, line %d", __LINE__);
-    }
+    for (int i = 0; i < 3; i++)
+        for (int calls = 2; calls < 6; calls++) {
+            *trouble[i] = true;
+            outside_read(&t, &h);
+            for (int k = 1; k < calls; k++)
+                CHECK(!outside_read(&t, &h), "outside sensor, line %d", __LINE__);
+            *trouble[i] = false;
+            CHECK(outside_calls(&t, &h) <= 3, "outside sensor, line %d", __LINE__);
+            CHECK_NEAR(t, -12.5, 0.01);
+            CHECK_NEAR(h, 87, 0.01);
+        }
+    /* missed its address once, and still holds the reading */
+    sim_wire.deaf = 1;
+    CHECK(!outside_read(&t, &h), "outside sensor, line %d", __LINE__);
+    for (int i = 0; i < 4; i++)
+        if (outside_read(&t, &h))
+            CHECK_NEAR(h, 87, 0.01);
     sim_wire.fitted = false;
-    CHECK(!outside_read(&t, &h), "outside sensor, line %d", __LINE__);
-    CHECK(!outside_read(&t, &h), "outside sensor, line %d", __LINE__);
+    for (int i = 0; i < 5; i++) {
+        before = sim_wire.bits;
+        CHECK(!outside_read(&t, &h), "outside sensor, line %d", __LINE__);
+        CHECK(sim_wire.bits - before < 240, "outside sensor, line %d", __LINE__); /* 6 ms */
+    }
     sim_wire.fitted = true;
-    outside_read(&t, &h);
-    CHECK(outside_read(&t, &h), "outside sensor, line %d", __LINE__);
+    CHECK(outside_calls(&t, &h) <= 3, "outside sensor, line %d", __LINE__);
     /* pulled out in the middle of a reading, at any clock pulse, and put back */
-    for (int n = 0; n < 100; n++) {
+    for (int n = 0; n < 120; n++) {
         sim_wire_cut(n);
         outside_read(&t, &h);
         sim_wire.fitted = true;
         sim_wire_cut(-1);
-        outside_read(&t, &h);
-        outside_read(&t, &h);
+        for (int i = 0; i < 4; i++)
+            if (outside_read(&t, &h) || i == 3) {
+                CHECK_NEAR(t, -12.5, 0.01);
+                CHECK_NEAR(h, 87, 0.01);
+            }
         CHECK(outside_read(&t, &h), "outside sensor, line %d", __LINE__);
-        CHECK_NEAR(t, -12.5, 0.01);
     }
+    /* exchanged for the other kind while running */
+    sim_wire.sht4x = !sht4x;
+    CHECK(!outside_read(&t, &h) || fabsf(h - 87) < 0.01f, "outside sensor, line %d", __LINE__);
+    CHECK(outside_calls(&t, &h) <= 3, "outside sensor, line %d", __LINE__);
+    CHECK_NEAR(h, 87, 0.01);
+    CHECK(!sim_wire.heated, "outside sensor: its heater was switched on");
+    sim_wire.fitted = false; /* so that the next sensor starts from nothing */
+    outside_read(&t, &h);
+    outside_read(&t, &h);
 }
 
 int main(void)
 {
     sensors();
-    outside();
+    outside(false);
+    outside(true);
     sizing();
     settings();
     pump();

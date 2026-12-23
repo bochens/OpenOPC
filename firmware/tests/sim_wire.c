@@ -15,7 +15,7 @@ static struct {
     enum { IDLE, ADDRESS, COMMAND, SENDING } state;
     int n;                     /* bits of this byte, 8 = the answer bit */
     int at;                    /* byte being sent */
-    unsigned in;
+    unsigned in, command;      /* the byte coming in, and the one before it */
     bool measured;
     uint8_t raw[6];
 } w;
@@ -47,7 +47,7 @@ static uint8_t crc8(const uint8_t *b)
 static void measure(void)
 {
     unsigned t = (unsigned)lroundf((sim_wire.temp_c + 45) / 175 * 65535);
-    unsigned h = (unsigned)lroundf((sim_wire.humidity + 6) / 125 * 65535);
+    unsigned h = (unsigned)lroundf((sim_wire.sht4x ? (sim_wire.humidity + 6) / 125 : sim_wire.humidity / 100) * 65535);
     w.raw[0] = (uint8_t)(t >> 8), w.raw[1] = (uint8_t)t, w.raw[2] = crc8(w.raw);
     w.raw[3] = (uint8_t)(h >> 8), w.raw[4] = (uint8_t)h, w.raw[5] = crc8(w.raw + 3);
     w.raw[5] ^= sim_wire.wrong_sum;
@@ -67,10 +67,16 @@ static void clock_falls(void)
     if (w.n < 8 || w.state == SENDING)
         return;
     /* a byte came in */
-    if (w.state == ADDRESS)
+    if (w.state == ADDRESS && sim_wire.deaf > 0)
+        sim_wire.deaf--;
+    else if (w.state == ADDRESS)
         w.pull = w.in == 0x88 || (w.in == 0x89 && w.measured);
-    else
+    else if (sim_wire.sht4x)
         w.pull = w.in == 0xFD;
+    else /* takes the first byte of any command, and the second if it knows both */
+        w.pull = w.at == 0 || (w.command == 0x2C && w.in == 0x06);
+    if (w.state == COMMAND && sim_wire.sht4x)
+        sim_wire.heated |= w.in == 0x39 || w.in == 0x32 || w.in == 0x2F || w.in == 0x24 || w.in == 0x1E || w.in == 0x15;
 }
 
 static void clock_rises(void)
@@ -90,6 +96,9 @@ static void clock_rises(void)
     if (w.state == ADDRESS && w.pull) {
         w.state = w.in & 1 ? SENDING : COMMAND;
         w.at = 0;
+    } else if (w.state == COMMAND && w.pull && !sim_wire.sht4x && w.at == 0) {
+        w.command = w.in;
+        w.at = 1;
     } else if (w.state == COMMAND && w.pull) {
         measure();
         w.state = IDLE;

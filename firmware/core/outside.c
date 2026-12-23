@@ -2,9 +2,12 @@
 #include "sensors.h"
 
 #define ADDRESS 0x44
-#define MEASURE 0xFD               /* the most exact reading, 9 ms, without the heater */
+/* The most exact reading of each sensor, ready after 16 and 9 ms, without the
+ * heater. Never send 0x24 to look for an SHT3x: it starts one of its readings,
+ * but in an SHT4x it switches on the heater. */
+static const uint8_t measure_sht3x[] = {0x2C, 0x06}, measure_sht4x[] = {0xFD};
 
-static bool asked;
+static bool asked, sht3x = true;
 
 static void wire(wire_t w, bool high)
 {
@@ -71,12 +74,15 @@ static bool fetch(uint8_t raw[6])
 
 static bool ask(void)
 {
-    bool there, taken = false;
+    const uint8_t *command = sht3x ? measure_sht3x : measure_sht4x;
+    int n = sht3x ? sizeof measure_sht3x : sizeof measure_sht4x;
+    bool there, taken;
     if (!begin())
         return false;
     byte(ADDRESS << 1, true, &there);
-    if (there)
-        byte(MEASURE, true, &taken);
+    taken = there;
+    for (int i = 0; i < n && taken; i++)
+        byte(command[i], true, &taken);
     end();
     return taken;
 }
@@ -84,7 +90,18 @@ static bool ask(void)
 bool outside_read(float *temp_c, float *humidity)
 {
     uint8_t raw[6];
-    bool ok = asked && fetch(raw) && sht_parse(raw, temp_c, humidity);
+    bool ok = asked && fetch(raw) && sht_parse(raw, sht3x, temp_c, humidity);
+    if (!ok) {
+        /* A reading left in the sensor must not be taken for one of the other
+         * kind. Reading it deletes it. */
+        fetch(raw);
+        if (asked) /* it took the command but gave no reading: the other kind? */
+            sht3x = !sht3x;
+    }
     asked = ask();
+    if (!asked) {
+        sht3x = !sht3x;
+        asked = ask();
+    }
     return ok;
 }
