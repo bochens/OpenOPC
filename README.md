@@ -41,7 +41,7 @@ Calculated for ordinary outdoor particles. All four go through the [same size te
 | **Box** | | | | |
 | Size | 4.3 x 3.3 x 1.2 cm | 10.5 x 4.3 x 4.5 cm | 17.7 x 8.8 x 9 cm | 18.4 x 10.4 x 10.8 cm |
 | Power | 5 V, 1 W | 5 V, 1 W | 5 V, 2 W | 12 V, 11 W |
-| Parts cost | $94 | $274 | $517 plus circuit boards | $3,300 to $4,200 |
+| Parts cost | $95 | $274 | $517 plus circuit boards | $3,300 to $4,200 |
 
 Size accuracy is the largest error for ordinary outdoor particles. At the highest concentration, about one particle in ten is missed because
 two cross the light together. Prices are for the parts of one instrument, in US dollars, from December 2026.
