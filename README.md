@@ -17,8 +17,8 @@ and the shapes and sizes may still change. The picture shows earlier housings of
 - **[OpenOPC Nano](nano/README.md)** is a module of 4.3 x 3.3 x 1.2 cm that goes inside other equipment.
   It has a routed board, and firmware that was tested only on simulated electronics.
 - **[OpenOPC Trio](trio/README.md)** has three lasers in a row. It is meant to size particles by their
-  flashes and by how long they take to pass from laser to laser. It has a full 3D model, but its board is not finished
-  and it has no firmware.
+  flashes and by how long they take to pass from laser to laser. It has a full 3D model and two
+  drawn circuit boards, but no firmware.
 
 > **Warning: this is an unbuilt design. Do not build or power it yet.**
 >

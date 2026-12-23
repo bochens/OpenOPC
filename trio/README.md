@@ -74,7 +74,7 @@ Both have to be measured with test particles of known size.
 | Laser light that reaches the sensors without a particle | passed, at most 0.8 nW on the violet sensor |
 | Real parts | not finished. The pump's ports, the depth of the diode in its holder and the space behind the USB socket are guesses |
 | Laser light that gets out of the closed housing | passed on paper: under 2 µW, where 20 µW of violet is our limit |
-| Laser circuit, one broken part or solder bridge at a time | passed in simulation: none of about 330 faults for each laser leaves it on with a cover open. The laser safety check is not done yet |
+| Laser circuit, one broken part or solder bridge at a time | passed in simulation: none of about 370 faults for each laser leaves it on with a cover open. The laser safety check is not done yet |
 | Main board temperature in 58 °C air | passed, but only with the heat pad between the board and the metal plate |
 | Aiming and focusing steps | not checked. The camera holder is not drawn yet |
 | Simulated particles through the real counting program | not possible yet, because the program is not written |
