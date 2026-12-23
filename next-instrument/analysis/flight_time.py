@@ -9,8 +9,8 @@ import numpy as np
 
 MU, RHO_AIR, MFP = 1.81e-5, 1.2, 0.066e-6
 FLOW = 5e-6                 # m3/s through the nozzle: 1 sample + 4 clean air
-FIRST, GAP = 0.2e-3, 0.1e-3 # first sheet after the exit, distance between sheets
-SPEED_ERR = 0.005           # assumed error of one flight time
+FIRST, GAP = 0.2e-3, 0.3e-3 # first sheet after the exit, distance between sheets
+TIME_ERR = 5e-9             # assumed error of one flight time, s
 OPTICAL_ERR = 0.03          # assumed error of the optical diameter
 
 
@@ -40,8 +40,8 @@ if __name__ == "__main__":
         t = flight_time(D, 1000, speed); e = .02
         dt_dd = np.log(flight_time(D*(1 + e), 1000, speed)/t)/np.log(1 + e)
         dt_dr = np.log(flight_time(D, 1000*(1 + e), speed)/t)/np.log(1 + e)
-        size = 100*SPEED_ERR/dt_dd
-        dens = 100*np.hypot(SPEED_ERR, OPTICAL_ERR*dt_dd)/dt_dr
+        size = 100*TIME_ERR/t/dt_dd
+        dens = 100*np.hypot(TIME_ERR/t, OPTICAL_ERR*dt_dd)/dt_dr
         dn = np.sqrt(4*FLOW/(np.pi*speed))*1e3
         print(f"\n{speed} m/s, nozzle {dn:.2f} mm, flash {40/speed:.2f} us, pressure drop {.5*RHO_AIR*speed**2/1000:.2f} kPa")
         print("slower than air %", *[f"{100*(1 - GAP/speed/a):6.1f}" for a in t])

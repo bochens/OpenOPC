@@ -9,6 +9,12 @@ errors, and a third adds little. This holds for round, uniform particles. Dust,
 soot and coated particles fitted as spheres give confident wrong answers, so
 the shape has to be checked first.
 
+**Current layout:** an optical counter and aerodynamic sizer in one. A 405 nm
+and a 638 nm light sheet sit 0.3 mm apart along a 100 m/s air jet. Six
+detectors each use one lens pair, one small window and one sensor for both
+sheets, and the flashes arrive about 3 µs apart. The forward ring collects 12
+to 18 degrees. `experiments.py` used an earlier 12 to 30 degree ring.
+
 ## Run it
 
 Needs the `sizedistmerge` package (see the main README), scipy and numba.
@@ -22,6 +28,8 @@ python sensors.py              # photodiodes against photomultipliers
 python signal_levels.py
 python flight_time.py         # aerodynamic sizing with fast air
 python fast_air.py            # what fast air costs in signal
+python shared_optics.py        # one lens pair and sensor for both laser sheets
+python shared_layout.py 18     # sizing with the 12 to 18 degree ring those lenses need
 python roundness.py           # how sensitive the left-right shape check is
 ```
 
