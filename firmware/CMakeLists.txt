@@ -35,7 +35,7 @@ else()
 
   add_executable(test_units tests/test_units.c core/config.c core/laser.c core/sensors.c
     core/sizing.c core/response_table.c core/pump.c core/offset.c core/report.c core/clock.c
-    core/outside.c tests/sim_wire.c)
+    core/outside.c core/wires.c tests/sim_wire.c)
   target_include_directories(test_units PRIVATE core tests)
   target_compile_options(test_units PRIVATE -fsanitize=address,undefined)
   target_link_options(test_units PRIVATE -fsanitize=address,undefined)

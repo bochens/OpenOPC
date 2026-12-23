@@ -20,6 +20,8 @@ bool board_flash_error(void);
 
 void ms_timer_start(void);    /* TIM7 interrupt every ms */
 void cover_interrupt_start(void);
+void fan_interrupt_start(void);
+void fan_interrupt_again(void); /* from the ms timer: it takes one pulse at a time */
 
 /* All pins and converters that belong to the lasers, about 50 us. Also takes
  * one of the slow supply readings. Not samples_alive and stray. */
@@ -28,7 +30,6 @@ bool cover_ok(void);
 void laser_enable(bool on);
 void laser_set(int laser, float volts); /* 0: output off, a resistor pulls the setting to 0 V */
 void board_yellow(bool on);
-void board_blue(bool on);
 
 void i2c_start(void);
 void uart_start(void);

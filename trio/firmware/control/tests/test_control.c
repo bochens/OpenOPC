@@ -1,15 +1,20 @@
 /* The control processor's whole program against a simulated instrument: laser
  * circuit, pump, nozzle, sensors, supplies, flash, clock and the counter. */
 #include "air.h"
+#include "battery.h"
 #include "bias.h"
 #include "check.h"
 #include "clock.h"
 #include "control.h"
 #include "control_board.h"
+#include "cooling.h"
+#include "permit.h"
 #include "link.h"
 #include "sensors.h"
 #include "settings.h"
 #include "sim_lasers.h"
+#include "sim_power.h"
+#include "sim_wire.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -46,6 +51,12 @@ static struct {
     uint32_t lasers_dark_ms, pump_dark_ms;
     float lit;
     uint32_t wrong_ms;
+    float fan, fan_rpm, fan_pulse, pump_c;
+    bool fan_stuck, no_pump_temp, button;
+    bool any_order, may;              /* may: pressed since the power-up and the last open cover */
+    bool auto_may;                    /* autostart needs no press */
+    uint32_t hot_ms, open_ms;
+    int pulses;
     bool watchdog;                    /* what the next restart comes from */
 } b;
 
@@ -79,6 +90,23 @@ supplies_t board_supplies(void)
     return (supplies_t){in, fminf(9.13f, in - 0.3f), 6.17f, b.pump_v, b.bias_v};
 }
 
+static bus_t wires_at;
+void board_wires(bus_t w) { wires_at = w; }
+/* The outside sensor is Light's simulated one. The charger is sim_power.c. */
+void board_wire(wire_t w, bool high) { wires_at == BUS_AIR ? sim_wire_set(w, high) : charger_wire(w, high); }
+bool board_wire_high(wire_t w) { return wires_at == BUS_AIR ? sim_wire_level(w) : charger_level(w); }
+void board_wire_wait(void) {}
+void board_fan(float share) { b.fan = share >= 0 && share <= 1 ? share : 1; }
+int board_fan_pulses(void) { int n = b.pulses; b.pulses = 0; return n; }
+bool board_button(void) { return b.button; }
+float board_pump_ratio(void)
+{
+    if (b.no_pump_temp)
+        return 1;
+    float r = expf(3435 * (1 / (b.pump_c + 273.15f) - 1 / 298.15f));
+    return r / (1 + r);
+}
+
 static float density(void) { return air_density(b.room_pa, b.inside_c, 45); }
 
 bool board_read_nozzle(uint8_t raw[4])
@@ -109,7 +137,7 @@ bool board_read_flow(uint8_t raw[9])
 {
     if (b.no_flow)
         return false;
-    int v[3] = {(int)(b.hose_off ? 0 : 68 * b.air_speed / 80 * 240), (int)(b.inside_c * 200), 240};
+    int v[3] = {(int)(b.hose_off ? 0 : 27 * b.air_speed / 80 * 240), (int)(b.inside_c * 200), 240};
     for (int i = 0; i < 3; i++) {
         raw[3 * i] = (uint8_t)(v[i] >> 8);
         raw[3 * i + 1] = (uint8_t)v[i];
@@ -242,6 +270,12 @@ static void air_ms(void)
     turns = b.pump_v > (turns ? 2.0f : 3.6f) && !b.pump_stuck;
     float speed = turns ? 80 * (b.pump_v - 1) / 5 / sqrtf(b.clogged) : 0;
     b.air_speed += (speed - b.air_speed) / 300;
+    b.fan_rpm += ((b.fan_stuck || b.fan <= 0 ? 0 : 2000 + 8000 * b.fan) - b.fan_rpm) / 400;
+    b.fan_pulse += b.fan_rpm / 30000;
+    if (b.fan_pulse >= 1) {
+        b.fan_pulse -= 1;
+        b.pulses++;
+    }
 }
 
 static void step(void)
@@ -249,6 +283,7 @@ static void step(void)
     b.ms++;
     plant_ms(&b.out);
     air_ms();
+    charger_ms();
     lasers_in_t in = plant.in;
     bool before = b.out.enable;
     control_ms(&in, &b.out);
@@ -265,6 +300,13 @@ static void step(void)
     b.wrong_ms = b.trig && !(b.lit > 60 && b.pump_on && b.bias_on) ? b.wrong_ms + 1 : 0;
     CHECK(b.wrong_ms < 150, "counting allowed without light or air");
     CHECK(!(b.lit > 3 && (plant.open1 || plant.open2)) || b.ms - b.lasers_dark_ms < 200, "current with the cover open");
+    b.may |= b.button;
+    CHECK(b.lit < 3 || b.may, "lasers on without the button");
+    b.open_ms = b.lit < 3 && plant.open1 && plant.open2 ? b.open_ms + 1 : 0;
+    if (b.open_ms > 200)
+        b.may = b.auto_may;
+    b.hot_ms = b.lit > 3 && b.fan_rpm < 500 ? b.hot_ms + 1 : 0;
+    CHECK(b.hot_ms < 6000, "lasers on without a fan");
     if (b.lit < 3 || !(plant.open1 || plant.open2))
         b.lasers_dark_ms = b.ms;
 }
@@ -279,7 +321,33 @@ static bool until(const char *what, int ms)
         step();
     return told(what);
 }
-static void say(const char *line) { clear(); to_control(LINK_COMMAND, line, (int)strlen(line)); }
+static void press(void)
+{
+    b.button = true;
+    run(100);
+    b.button = false;
+    run(100);
+}
+/* A start that somebody next to the instrument asks for */
+static void allow(void)
+{
+    if (!(b.air.state & STATE_PERMIT))
+        press();
+    /* with random faults, one may come at this moment and take it back */
+    CHECK(b.air.state & STATE_PERMIT || b.any_order, "the button gives no permission");
+}
+static void say_only(const char *line) { clear(); to_control(LINK_COMMAND, line, (int)strlen(line)); }
+/* With a fresh press before anything that starts the lasers */
+static void say(const char *line)
+{
+    bool starts = !strcmp(line, "start") || !strncmp(line, "laser on", 8) || !strncmp(line, "laser focus", 11) || !strncmp(line, "laser test", 10);
+    if (starts && !(b.air.state & STATE_BUSY)) {
+        if (b.air.state & STATE_PERMIT)
+            press(); /* takes it back */
+        allow();
+    }
+    say_only(line);
+}
 static void ok(const char *line) { say(line); CHECK(until("\"type\":\"ok\"", 5000), "%s: %s", line, b.log); }
 static void refused(const char *line, const char *why)
 {
@@ -292,6 +360,8 @@ static void power_up(void)
     memset(&b.out, 0, sizeof b.out);
     b.pump_on = b.bias_on = b.trig = false;
     b.booted_ms = b.ms;
+    b.may = b.auto_may;
+    b.air.state = 0;
     memset(&b.link, 0, sizeof b.link);
     control_init();
 }
@@ -301,7 +371,11 @@ static void fresh(uint64_t seed)
     memset(&b, 0, sizeof b);
     memset(b.keep, 0xFF, sizeof b.keep);
     plant_start(seed);
-    b.inside_c = 32;
+    b.inside_c = b.pump_c = 32;
+    sim_wire_reset();
+    sim_wire.temp_c = 24;
+    sim_wire.humidity = 55;
+    charger_reset();
     b.room_pa = 100650;
     b.clogged = 1;
     b.ripple = 0.02f;
@@ -383,7 +457,7 @@ static void parts(void)
     keep_t k = keep_read((const uint32_t(*)[2])log);
     CHECK(k.must_see_open && !k.locked, "an empty page");
     for (int i = 0; i < 1000; i++) {
-        keep_t want = {pick(2), (uint8_t)(pick(4) ? 0 : 17)};
+        keep_t want = {pick(2), (uint8_t)(pick(4) ? 0 : 17), pick(2)};
         int at = keep_next((const uint32_t(*)[2])log);
         if (at == KEEP_RECORDS) {
             memset(log, 0xFF, sizeof log);
@@ -392,7 +466,7 @@ static void parts(void)
         keep_t was = keep_read((const uint32_t(*)[2])log);
         keep_record(want, log[at]);
         k = keep_read((const uint32_t(*)[2])log);
-        CHECK(k.must_see_open == want.must_see_open && k.locked == want.locked, "read back wrong");
+        CHECK(k.must_see_open == want.must_see_open && k.locked == want.locked && k.empty == want.empty, "read back wrong");
         uint32_t whole = log[at][1];
         log[at][1] = 0xFFFFFFFF; /* the power went away in between */
         k = keep_read((const uint32_t(*)[2])log);
@@ -456,7 +530,10 @@ static void whole_day(void)
     CHECK(b.air.measuring, "the counter wasn't told");
     CHECK_NEAR(b.air.speed, 1, 0.02);
     CHECK_NEAR(b.air.sample_cm3_s, 2.1, 0.2);
-    CHECK_NEAR(b.air.temp_c, 32, 1.5);
+    CHECK_NEAR(b.air.temp_c, 24, 0.1);
+    CHECK_NEAR(b.air.humidity, 55, 0.1);
+    CHECK_NEAR(b.air.inside_c, 32, 1.5);
+    CHECK(b.air.fan_rpm > 3000 && b.air.fan_rpm < 8000, "fan %.0f", b.air.fan_rpm);
     CHECK_NEAR(b.air.violet_v, 161.1, 2);
     CHECK(b.air.flags == AIR_NOT_CALIBRATED, "flags %u", (unsigned)b.air.flags);
     CHECK(b.air.unix_s > 1800000000, "time %u", (unsigned)b.air.unix_s);
@@ -546,6 +623,17 @@ static void cover_open(void)
     cover(false);
     ok("start"); /* a new command is enough once both switches were seen open */
     CHECK(until("\"counting\"", 60000), "%s", b.log);
+    /* opened and closed again while the pump gets up to speed */
+    begin(1);
+    ok("stop");
+    run(5000);
+    ok("start");
+    run(1500);
+    cover(true);
+    run(700);
+    cover(false);
+    run(60000);
+    CHECK(told("was opened") && b.lit < 3 && !b.pump_on, "the start went on: %s", b.log);
     begin(1);
     plant.open1 = true; /* only one opens: the other may be stuck */
     stops("one switch opened", "cover opened", 70);
@@ -626,6 +714,177 @@ static void supply(void)
 }
 
 /* Locks and the cover are remembered, also when the flash fails at first */
+static void fan(void)
+{
+    begin(50);
+    CHECK_NEAR(b.fan, 0.4f, 0.02);
+    b.pump_c = 48.5f;
+    run(1000);
+    CHECK_NEAR(b.fan, 1, 0.001);
+    b.pump_c = 41.5f;
+    run(1000);
+    CHECK_NEAR(b.fan, 0.7f, 0.02);
+    b.fan_stuck = true;
+    stops("fan blocked", "fan does not turn", 6000);
+    ok("start"); /* still blocked: the lasers never come on */
+    for (int i = 0; i < 20000 && !told("fan does not turn"); i++) {
+        step();
+        CHECK(b.lit < 3, "lasers on without a fan");
+    }
+    run(300);
+    CHECK(told("fan does not turn") && !b.pump_on, "on without a fan: %s", b.log);
+    b.fan_stuck = false;
+    b.pump_c = 30;
+    ok("start");
+    CHECK(until("\"counting\"", 60000), "%s", b.log);
+    ok("stop");
+    run(5000);
+    CHECK(b.fan == 0, "the fan stays on in a cool instrument");
+    begin(51);
+    b.pump_c = 56;
+    stops("pump at 56 C", "pump is too hot", 1500);
+    begin(52);
+    b.no_pump_temp = true;
+    run(3000);
+    CHECK(b.trig && b.air.flags & AIR_NO_PUMP_TEMP && b.fan == 0.4f, "%s", b.log);
+    sim_wire.fitted = false;
+    run(5000);
+    CHECK(b.trig && b.air.flags & AIR_NO_OUTSIDE && !(b.air.flags & AIR_NO_WEATHER) && isnan(b.air.temp_c) && b.air.pressure_pa > 0,
+          "flags %u", (unsigned)b.air.flags);
+}
+
+static void battery(void)
+{
+    for (float v = 2.5f; v < 4.3f; v += 0.001f)
+        CHECK(battery_charge(v + 0.001f) >= battery_charge(v), "charge falls at %.3f V", v);
+    begin(60);
+    run(5000);
+    CHECK(b.air.state & STATE_EXTERNAL && b.air.state & STATE_CHARGING && isnan(b.air.minutes), "state %u", (unsigned)b.air.state);
+    charger.external = false;
+    charger.amps = -1.6f;
+    charger.volts = 14.8f;
+    run(120000);
+    CHECK(!(b.air.state & (STATE_EXTERNAL | STATE_CHARGING)), "state %u", (unsigned)b.air.state);
+    printf("14.8 V at 1.6 A: %.0f%%, %.0f minutes\n", b.air.battery, b.air.minutes);
+    CHECK(b.air.battery > 40 && b.air.battery < 65 && b.air.minutes > 70 && b.air.minutes < 130, "%.0f%% %.0f min", b.air.battery, b.air.minutes);
+    CHECK(charger.watchdog_ms < 3000, "its watchdog runs out");
+    CHECK(charger.others == 0, "a setting of the charger was changed");
+    charger.volts = 12.7f;
+    run(120000);
+    CHECK(b.trig && b.air.flags & AIR_BATTERY_LOW && told("plug in the supply"), "%s", b.log);
+    clear();
+    charger.volts = 11.9f;
+    uint32_t t = b.ms;
+    stops("battery empty", "battery empty", 6000);
+    CHECK(b.closes == 1 && b.ms - t < 30000, "the file wasn't closed");
+    refused("start", "battery empty");
+    CHECK(b.lit < 3, "on");
+    /* It may not start by itself afterwards, until someone pressed the button */
+    begin(61);
+    ok("stop");
+    run(1000);
+    ok("set autostart 1");
+    ok("save");
+    charger.external = false;
+    charger.volts = 11.5f;
+    run(8000);
+    CHECK(board_kept().empty, "not remembered");
+    charger_reset();
+    power_up();
+    run(60000);
+    CHECK(b.lit < 3 && !b.pump_on, "started by itself after the battery was empty");
+    press();
+    run(500);
+    CHECK(!board_kept().empty, "the button did not clear it");
+    b.auto_may = true;
+    power_up();
+    CHECK(until("\"counting\"", 60000), "%s", b.log);
+    /* the charger doesn't answer, or its settings were lost */
+    begin(62);
+    charger.fitted = false;
+    run(8000);
+    CHECK(b.trig && isnan(b.air.battery), "%.0f", b.air.battery);
+    charger_reset();
+    run(5000);
+    CHECK(b.air.battery > 0, "not found again");
+}
+
+/* No command starts the lasers without the button */
+static void button(void)
+{
+    begin(70);
+    ok("stop");
+    run(1000);
+    CHECK(b.air.state & STATE_PERMIT, "a stop by command took the permission");
+    press();
+    CHECK(!(b.air.state & STATE_PERMIT), "a second press");
+    static const char *const starts[] = {"start", "laser on 60 65 90", "laser focus green 60", "laser test 60 60 60 resistors"};
+    for (int i = 0; i < 4; i++) {
+        say_only(starts[i]);
+        CHECK(until("press button 1", 200), "%s: %s", starts[i], b.log);
+        run(15000);
+        CHECK(b.lit < 3 && !b.pump_on, "%s without the button", starts[i]);
+    }
+    /* long after the press: it warns for 10 s */
+    press();
+    run(60000);
+    say_only("start");
+    CHECK(until("\"starting\"", 200), "%s", b.log);
+    run(9500);
+    CHECK(b.lit < 3 && !b.pump_on && b.air.starts_in_s > 0 && b.air.starts_in_s < 1 && b.fault_led, "no warning: %.1f", b.air.starts_in_s);
+    CHECK(until("\"counting\"", 60000), "%s", b.log);
+    CHECK(b.air.starts_in_s == 0, "still warning");
+    /* stopping and taking back during the warning */
+    ok("stop");
+    run(3000);
+    say_only("start");
+    run(3000);
+    say_only("stop");
+    run(20000);
+    CHECK(b.lit < 3 && !b.pump_on, "a stop during the warning");
+    say_only("start");
+    run(3000);
+    press();
+    run(20000);
+    CHECK(b.lit < 3 && !b.pump_on && !(b.air.state & STATE_PERMIT), "a press during the warning");
+    /* a press while it measures stops it */
+    begin(71);
+    clear();
+    press();
+    CHECK(b.lit < 3 && !b.pump_on && !b.fault_led && !(b.air.state & STATE_PERMIT), "a press does not stop it");
+    /* the cover ends the permission, also with the lasers off */
+    press();
+    CHECK(b.air.state & STATE_PERMIT, "no permission");
+    cover(true);
+    run(500);
+    cover(false);
+    run(500);
+    CHECK(!(b.air.state & STATE_PERMIT), "the cover was open");
+    /* a fault does, and a restart */
+    begin(72);
+    b.pump_stuck = true;
+    run(6000);
+    say_only("start");
+    CHECK(until("press button 1", 200), "after a fault: %s", b.log);
+    press();
+    power_up();
+    run(2500);
+    say_only("start");
+    CHECK(until("press button 1", 200), "after a restart: %s", b.log);
+    /* a button that hangs, from the start or bouncing */
+    b.button = true;
+    power_up();
+    run(20000);
+    CHECK(!(b.air.state & STATE_PERMIT), "a stuck button gave permission");
+    b.button = false;
+    run(500);
+    for (int i = 0; i < 200; i++) {
+        b.button = i & 1;
+        run(10);
+    }
+    CHECK(!(b.air.state & STATE_PERMIT), "noise gave permission");
+}
+
 static void remembered(void)
 {
     begin(30);
@@ -675,6 +934,7 @@ static void autostart(void)
     run(3000);
     ok("set autostart 1");
     ok("save");
+    b.auto_may = true;
     run(20000);
     CHECK(b.lit < 3 && !b.pump_on, "started without a power-up");
     power_up();
@@ -711,6 +971,7 @@ static void random_part(void)
         "laser unlock", "laser focus green 60", "laser test 60 60 60 resistors", "pump on", "pump off", "set speed 82", "set green_ma 80",
         "set speed x", "save", "time 1800000000", "defaults", "", "laser", "set", "laser on a b c", "help", "laser focus"};
     begin(40);
+    b.any_order = true;
     uint32_t counted = 0, lit = 0, hours = 0;
     for (int i = 0; i < 3000; i++) {
         say(lines[pick((int)(sizeof lines / sizeof *lines))]);
@@ -730,11 +991,20 @@ static void random_part(void)
             b.pump_stuck = pick(2);
         if (!pick(15))
             b.counter_dead = pick(2);
+        if (!pick(15))
+            b.fan_stuck = pick(2);
+        if (!pick(20))
+            charger.fitted = pick(4);
+        if (!pick(30))
+            charger.external = pick(2), charger.volts = 11 + 5 * noise();
+        if (!pick(8))
+            press();
         if (!pick(40))
             power_up();
         if (!pick(25)) { /* repaired and set up again */
             hours += b.ms;
             begin((uint64_t)i);
+            b.any_order = true;
         }
         while (n-- > 0) {
             step();
@@ -752,7 +1022,7 @@ int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*run)(void); } list[] = {
         {"parts", parts}, {"first_start", first_start}, {"whole_day", whole_day}, {"cover_open", cover_open}, {"faults", faults},
-        {"supply", supply}, {"remembered", remembered}, {"autostart", autostart}, {"random", random_part}};
+        {"supply", supply}, {"fan", fan}, {"battery", battery}, {"button", button}, {"remembered", remembered}, {"autostart", autostart}, {"random", random_part}};
     int ran = 0;
     for (unsigned i = 0; i < sizeof list / sizeof *list; i++)
         if (argc < 2 || !strcmp(argv[1], list[i].name)) {

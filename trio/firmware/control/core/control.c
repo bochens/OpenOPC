@@ -1,9 +1,13 @@
 #include "control.h"
 #include "air.h"
+#include "battery.h"
 #include "bias.h"
 #include "clock.h"
 #include "control_board.h"
+#include "cooling.h"
 #include "link.h"
+#include "outside.h"
+#include "permit.h"
 #include "report.h"
 #include "sensors.h"
 #include "settings.h"
@@ -23,7 +27,17 @@
 #define INPUT_LOW_V 10.5f         /* as in lasers.c */
 #define INPUT_BACK_V 11.0f
 
+#define PUMP_BODY_C 55.0f         /* the pump's own thermistor */
+
 typedef enum { M_IDLE, M_AIR, M_LASERS, M_SETTLE, M_COUNT } measure_t;
+
+/* A start that was asked for. It waits while the instrument warns. */
+typedef struct {
+    enum { ASK_NOTHING, ASK_MEASURE, ASK_LASERS } what;
+    lasers_mode_t mode;
+    float ma[LASERS];
+    uint32_t ms;
+} ask_t;
 
 static struct {
     settings_t cfg;
@@ -31,6 +45,11 @@ static struct {
     pump_t pump;
     bias_t bias;
     link_t link;
+    fan_t fan;
+    battery_t battery;
+    permit_t permit;               /* the timer interrupt moves it on */
+    volatile bool busy;            /* for it */
+    volatile bool was_open;        /* the cover, since the start was asked for */
 
     /* timer interrupt */
     volatile uint32_t ms;
@@ -45,6 +64,9 @@ static struct {
     uint32_t shown_stops;
     pump_fault_t shown_pump;
     keep_t kept;
+    ask_t ask;
+    uint32_t presses;
+    bool was_empty, warned_low;
     bool keep_failed, fault, input_low, close_due;
     enum { STORE_NO, STORE_ASK, STORE_WAIT } storing;
     uint32_t samples;              /* of the last packet */
@@ -53,7 +75,9 @@ static struct {
     bool autostart;                /* still to do after this power-up */
     uint32_t born_ms;
     float pressure_drop, speed, sample_flow, flow_temp, nozzle_temp;
-    float air_temp, air_pa, air_rh;
+    float inside_c, air_pa, inside_rh;
+    float air_temp, air_rh;        /* outside the box */
+    float pump_c;
     float far_s;                   /* the speed has been off by more than 10% */
     bool weather_found;
     bme_cal_t weather_cal;
@@ -96,6 +120,16 @@ static void apply(void)
 static bool really_off(void) { return s.lasers.state == LASERS_OFF && !s.lasers.start_request; }
 static bool lasers_off(void) { return s.lasers.state <= LASERS_CUT_TEST && !s.lasers.start_request; }
 
+/* Somebody has to come and look, so commands can't start it again before a
+ * press of the button. */
+static void set_fault(void)
+{
+    s.fault = true;
+    permit_end(&s.permit);
+}
+
+static bool busy(void) { return s.measuring != M_IDLE || !lasers_off() || s.pump.state != PUMP_OFF || s.ask.what; }
+
 void control_init(void)
 {
     memset(&s, 0, sizeof s);
@@ -105,13 +139,17 @@ void control_init(void)
     pump_init(&s.pump);
     bias_stop(&s.bias);
     s.speed = s.sample_flow = s.flow_temp = s.nozzle_temp = s.pressure_drop = NAN;
-    s.air_temp = s.air_pa = s.air_rh = NAN;
+    s.inside_c = s.air_pa = s.inside_rh = s.air_temp = s.air_rh = s.pump_c = NAN;
     s.stray = NAN;
+    fan_init(&s.fan);
+    battery_init(&s.battery);
+    permit_init(&s.permit);
+    s.was_empty = s.kept.empty;
     uint8_t a[26], b[7];
     s.weather_found = board_read_air_cal(a, b);
     if (s.weather_found)
         bme_parse_cal(&s.weather_cal, a, b);
-    s.autostart = s.cfg.autostart > 0 && board_power_up();
+    s.autostart = s.cfg.autostart > 0 && board_power_up() && !s.kept.empty;
     s.born_ms = s.boot_ms = board_ms();
     s.boot_wait = COUNTER_BOOT_MS;
     s.v = board_supplies();
@@ -127,6 +165,11 @@ void control_ms(lasers_in_t *in, lasers_out_t *out)
     in->samples_alive = s.sensors_seen && s.ms - s.sensors_ms < SENSORS_LATE_MS;
     in->stray = in->samples_alive ? s.stray : NAN;
     lasers_tick(&s.lasers, in, out);
+    /* With the lasers off, COVER_MID is high while both switches are open. A
+     * switch that opens while they are on is a fault, which ends the permission too. */
+    bool open = s.lasers.state == LASERS_CUT_TEST || s.lasers.open_ms > 20;
+    s.was_open |= open;
+    permit_tick(&s.permit, board_button(), open, s.busy);
     board_trig(out->steady && s.trig_ok);
 }
 
@@ -138,10 +181,13 @@ void control_cover_interrupt(void)
 
 /* ---- measuring ---- */
 
+static const char fan_text[] = "the cooling fan does not turn: is it blocked or unplugged?";
+
 static void enter(measure_t m) { s.measuring = m; s.state_ms = board_ms(); s.trig_ok = false; }
 
 static void stop_all(void)
 {
+    s.ask.what = ASK_NOTHING;
     enter(M_IDLE);
     board_trig(false);
     lasers_stop(&s.lasers);
@@ -152,7 +198,7 @@ static void stop_all(void)
 static void abort_measuring(const char *why)
 {
     stop_all();
-    s.fault = true;
+    set_fault();
     event("stopped", why);
 }
 
@@ -166,7 +212,11 @@ static const char *start_measuring(void)
         return "locked by a fault: repair the board, then send: laser unlock";
     if (s.input_low || !(s.v.input_v >= INPUT_BACK_V))
         return "supply voltage low";
+    if (s.battery.empty)
+        return "battery empty: plug in the supply";
     s.fault = false;
+    fan_forgive(&s.fan);
+    s.was_open = false;
     s.shown_pump = s.pump.fault = PUMP_OK;
     s.bias.fault = false;
     bias_start(&s.bias);
@@ -196,7 +246,8 @@ static void poll_autostart(uint32_t now)
     const char *e = autostart_ready();
     if (!e)
         e = start_measuring();
-    s.fault |= e != NULL;
+    if (e)
+        set_fault();
     event("autostart", e ? e : "");
 }
 
@@ -213,6 +264,14 @@ static void poll_measuring(uint32_t now)
         abort_measuring("the violet sensor's supply isn't at the voltage asked for");
         return;
     }
+    if (s.fan.blocked) {
+        abort_measuring(fan_text);
+        return;
+    }
+    if (s.measuring == M_AIR && s.was_open) { /* closing it must not bring light */
+        abort_measuring("the cover is open, or was opened");
+        return;
+    }
     if (s.measuring >= M_LASERS && lasers_off()) {
         abort_measuring(lasers_why_text(s.lasers.why));
         return;
@@ -221,7 +280,7 @@ static void poll_measuring(uint32_t now)
     case M_IDLE:
         break;
     case M_AIR:
-        if (pump_steady(&s.pump) && bias_steady(&s.bias)) {
+        if (pump_steady(&s.pump) && bias_steady(&s.bias) && fan_turns(&s.fan)) {
             const char *e = lasers_start(&s.lasers, LASERS_NORMAL, s.cfg.laser_ma);
             if (e)
                 abort_measuring(e);
@@ -249,7 +308,7 @@ static void poll_measuring(uint32_t now)
 
 /* ---- air, supplies ---- */
 
-static float inside_temp(void) { return isnan(s.air_temp) ? s.nozzle_temp : s.air_temp; }
+static float inside_temp(void) { return isnan(s.inside_c) ? s.nozzle_temp : s.inside_c; }
 
 static void read_air(float dt)
 {
@@ -259,7 +318,7 @@ static void read_air(float dt)
     if (board_read_nozzle(raw) && nozzle_parse(raw, &pa, &t)) {
         s.pressure_drop = pa;
         s.nozzle_temp = t;
-        s.speed = nozzle_speed(pa, air_density(air_pa, air_c, isnan(s.air_rh) ? 40 : s.air_rh), s.cfg.speed_factor);
+        s.speed = nozzle_speed(pa, air_density(air_pa, air_c, isnan(s.inside_rh) ? 40 : s.inside_rh), s.cfg.speed_factor);
     } else {
         s.pressure_drop = s.nozzle_temp = s.speed = NAN;
     }
@@ -274,12 +333,17 @@ static void read_air(float dt)
     if (s.ms - s.slow_ms >= 1000 || !s.slow_ms) {
         s.slow_ms = s.ms;
         if (s.weather_found && board_read_air(raw) && bme_parse(&s.weather_cal, raw, &t, &pa, &h)) {
-            s.air_temp = t;
+            s.inside_c = t;
             s.air_pa = pa;
-            s.air_rh = h;
+            s.inside_rh = h;
         } else {
-            s.air_temp = s.air_pa = s.air_rh = NAN;
+            s.inside_c = s.air_pa = s.inside_rh = NAN;
         }
+        board_wires(BUS_AIR);
+        if (!outside_read(&s.air_temp, &s.air_rh))
+            s.air_temp = s.air_rh = NAN;
+        board_wires(BUS_POWER);
+        battery_poll(&s.battery, 1);
     }
 }
 
@@ -298,6 +362,47 @@ static void watch_input(void)
     }
 }
 
+/* Stops before the power board cuts everything off. After that the instrument
+ * does not start by itself until someone has pressed the button. */
+static void watch_battery(void)
+{
+    if (s.battery.empty && !s.was_empty) {
+        s.was_empty = true;
+        if (s.measuring != M_IDLE)
+            abort_measuring("battery empty");
+        else
+            stop_all();
+        s.autostart = false;
+        s.close_due = true;
+    }
+    if (battery_low(&s.battery) && !s.warned_low)
+        event("battery", "low: plug in the supply");
+    s.warned_low = battery_low(&s.battery);
+}
+
+static float hottest(void)
+{
+    float t = isnan(inside_temp()) ? 0 : inside_temp();
+    for (int k = 0; k < LASERS; k++) {
+        if (isnan(s.lasers.temp_c[k]) && s.lasers.target_ma[k] > 0)
+            return NAN;
+        t = fmaxf(t, s.lasers.temp_c[k]);
+    }
+    return fmaxf(t, s.pump_c);
+}
+
+static void watch_fan(float dt)
+{
+    s.busy = busy();
+    fan_tick(&s.fan, s.busy, hottest(), board_fan_pulses(), dt);
+    board_fan(s.fan.share);
+    if (s.fan.blocked && s.measuring == M_IDLE && s.busy) {
+        stop_all();
+        set_fault();
+        event("stopped", fan_text);
+    }
+}
+
 /* Lasers first, then the pump, then the file on the card. */
 static void poll_close(void)
 {
@@ -308,13 +413,16 @@ static void poll_close(void)
 
 static void watch_heat(void)
 {
-    if (!(inside_temp() > PUMP_HOTTEST_C) || s.pump.state == PUMP_OFF)
+    s.pump_c = ntc_celsius(board_pump_ratio());
+    bool body = s.pump_c > PUMP_BODY_C;
+    if (!(body || inside_temp() > PUMP_HOTTEST_C) || s.pump.state == PUMP_OFF)
         return;
-    if (s.measuring != M_IDLE)
-        abort_measuring("too hot inside: above 50 C the pump must not run");
-    else {
+    const char *why = body ? "the pump is too hot: above 55 C it must not run" : "too hot inside: above 50 C the pump must not run";
+    if (s.measuring != M_IDLE) {
+        abort_measuring(why);
+    } else {
         pump_stop(&s.pump);
-        event("pump off", "too hot inside: above 50 C the pump must not run");
+        event("pump off", why);
     }
 }
 
@@ -329,8 +437,14 @@ static uint32_t flags(uint32_t now_unix)
         f |= AIR_NO_PRESSURE;
     if (isnan(s.sample_flow))
         f |= AIR_NO_FLOW;
-    if (isnan(s.air_temp))
+    if (isnan(s.air_pa))
         f |= AIR_NO_WEATHER;
+    if (isnan(s.air_temp))
+        f |= AIR_NO_OUTSIDE;
+    if (isnan(s.pump_c))
+        f |= AIR_NO_PUMP_TEMP;
+    if (battery_low(&s.battery))
+        f |= AIR_BATTERY_LOW;
     if (pump_high(&s.pump))
         f |= AIR_PUMP_HIGH;
     for (int k = 0; k < LASERS; k++) {
@@ -346,6 +460,17 @@ static uint32_t flags(uint32_t now_unix)
     if (!now_unix)
         f |= AIR_CLOCK_UNSET;
     return f;
+}
+
+static float starts_in(void)
+{
+    return s.ask.what ? fmaxf(0.1f, (float)(int32_t)(s.ask.ms + PERMIT_WARN_MS - board_ms()) / 1000) : 0;
+}
+
+static uint32_t state_bits(void)
+{
+    return (s.permit.given ? STATE_PERMIT : 0u) | (s.battery.known && s.battery.external ? STATE_EXTERNAL : 0u) |
+           (s.battery.charging ? STATE_CHARGING : 0u) | (s.fault ? STATE_FAULT : 0u) | (s.busy ? STATE_BUSY : 0u);
 }
 
 static void send_air(void)
@@ -364,6 +489,12 @@ static void send_air(void)
         .interval_s = s.cfg.interval_s,
         .raw = s.cfg.raw,
         .density = s.cfg.density,
+        .state = state_bits(),
+        .starts_in_s = starts_in(),
+        .inside_c = inside_temp(),
+        .fan_rpm = s.fan.rpm,
+        .battery = s.battery.percent,
+        .minutes = s.battery.minutes,
     };
     a.flags = flags(a.unix_s);
     for (int k = 0; k < LASERS; k++) {
@@ -382,7 +513,9 @@ static void poll_fast(uint32_t now)
     read_air(dt);
     s.v = board_supplies();
     watch_input();
+    watch_battery();
     watch_heat();
+    watch_fan(dt);
     pump_out_t po;
     pump_tick(&s.pump, s.speed, s.v.input_v, s.v.pump_v, dt, &po);
     board_pump(po.enable, po.set_v);
@@ -411,7 +544,7 @@ static void poll_counter(uint32_t now)
     } else if (now - s.boot_ms >= s.boot_wait && really_off()) {
         board_counter_reset(true);
         s.in_reset = true;
-        s.fault = true;
+        set_fault();
         s.boot_ms = now;
         if (s.boot_wait < COUNTER_BOOT_MAX_MS)
             s.boot_wait *= 2;
@@ -454,8 +587,8 @@ static void poll_keep(uint32_t now)
     if (!really_off() || (s.keep_failed && now - s.keep_ms < KEEP_RETRY_MS))
         return;
     bool needed = s.lasers.must_see_open && !s.lasers.seen_open;
-    keep_t want = {needed, (uint8_t)s.lasers.locked};
-    if (want.must_see_open != s.kept.must_see_open || want.locked != s.kept.locked) {
+    keep_t want = {needed, (uint8_t)s.lasers.locked, s.was_empty};
+    if (want.must_see_open != s.kept.must_see_open || want.locked != s.kept.locked || want.empty != s.kept.empty) {
         s.keep_failed = !board_keep(want);
         s.keep_ms = now;
         if (s.keep_failed) {
@@ -491,7 +624,8 @@ static void poll_events(void)
     uint32_t stops = s.lasers.stops;
     if (stops != s.shown_stops) {
         event("lasers off", why_line());
-        s.fault |= s.lasers.why > WHY_TIME_UP;
+        if (s.lasers.why > WHY_TIME_UP)
+            set_fault();
     } else if (now != s.shown_state && now == LASERS_ON && s.shown_state != LASERS_ON) {
         event("lasers on", "");
     }
@@ -500,7 +634,8 @@ static void poll_events(void)
     if (s.pump.fault != s.shown_pump) {
         if (s.pump.fault != PUMP_OK && s.measuring == M_IDLE)
             event("pump off", pump_fault_text(s.pump.fault));
-        s.fault |= s.pump.fault != PUMP_OK;
+        if (s.pump.fault != PUMP_OK)
+            set_fault();
         s.shown_pump = s.pump.fault;
     }
 }
@@ -535,9 +670,67 @@ static void poll_store(void)
     answer(e);
 }
 
+/* ---- who may start ---- */
+
+static const char *go(const ask_t *a)
+{
+    return a->what == ASK_MEASURE ? start_measuring() : lasers_start(&s.lasers, a->mode, a->ma);
+}
+
+/* Every command that switches lasers on comes through here. */
+static const char *ask_start(ask_t a)
+{
+    if (!s.permit.given)
+        return "press button 1 on the instrument first";
+    if (permit_near(&s.permit))
+        return go(&a);
+    if (a.what == ASK_MEASURE && s.measuring != M_IDLE)
+        return "already measuring";
+    if (s.ask.what)
+        return "already starting";
+    a.ms = board_ms();
+    s.ask = a;
+    event("starting", "the lasers come on in 10 s or more");
+    return NULL;
+}
+
+static void poll_ask(uint32_t now)
+{
+    if (!s.ask.what)
+        return;
+    if (!s.permit.given) {
+        s.ask.what = ASK_NOTHING;
+        event("stopped", "the permission to start was taken back");
+    } else if (now - s.ask.ms >= PERMIT_WARN_MS) {
+        ask_t a = s.ask;
+        s.ask.what = ASK_NOTHING;
+        const char *e = go(&a);
+        if (e) {
+            set_fault();
+            event("stopped", e);
+        }
+    }
+}
+
+static void poll_button(void)
+{
+    if (s.permit.presses != s.presses) {
+        s.presses = s.permit.presses;
+        s.was_empty = s.autostart = false;
+        if (busy()) {
+            permit_end(&s.permit); /* it may have started since s.busy was set */
+            stop_all();
+            s.fault = false;
+        }
+        event("button", s.permit.given ? "starts are allowed" : "starts are not allowed");
+    }
+}
+
 void control_poll(void)
 {
     uint32_t now = board_ms();
+    poll_button();
+    poll_ask(now);
     poll_keep(now);
     poll_fast(now);
     poll_close();
@@ -546,7 +739,7 @@ void control_poll(void)
     poll_events();
     poll_store();
     poll_counter(now);
-    board_leds(s.measuring == M_COUNT, s.fault);
+    board_leds(s.measuring == M_COUNT, s.fault || s.ask.what);
 }
 
 /* ---- commands ---- */
@@ -583,7 +776,17 @@ static void send_status(void)
     report_num(&rep, "input_v", s.v.input_v, 2);
     report_num(&rep, "supply_9v", s.v.v9, 2);
     report_num(&rep, "supply_6v", s.v.v6, 2);
-    report_num(&rep, "inside_c", s.air_temp, 1);
+    report_num(&rep, "inside_c", inside_temp(), 1);
+    report_num(&rep, "pump_c", s.pump_c, 1);
+    report_num(&rep, "fan_rpm", s.fan.rpm, 0);
+    report_text(&rep, "power", !s.battery.known ? "unknown" : s.battery.charging ? "plug, charging" : s.battery.external ? "plug" : "battery");
+    report_num(&rep, "battery_percent", s.battery.percent, 0);
+    report_num(&rep, "battery_minutes", s.battery.minutes, 0);
+    report_num(&rep, "battery_v", s.battery.volts, 2);
+    report_num(&rep, "battery_a", s.battery.amps, 2);
+    report_bool(&rep, "start_allowed", s.permit.given);
+    report_num(&rep, "starts_in_s", starts_in(), 0);
+    report_num(&rep, "air_c", s.air_temp, 1);
     report_num(&rep, "pressure_hpa", s.air_pa / 100, 1);
     report_num(&rep, "humidity", s.air_rh, 0);
     report_num(&rep, "link_errors", s.link.bad, 0);
@@ -625,6 +828,18 @@ static int which(const char *w)
 
 static const char not_number[] = "give plain numbers, such as: laser on 60 65 90";
 
+static const char *lasers_command(lasers_mode_t mode, const float ma[LASERS])
+{
+    if (!lasers_off()) /* other currents for lasers that are on */
+        return lasers_start(&s.lasers, mode, ma);
+    if (s.battery.empty)
+        return "battery empty: plug in the supply";
+    fan_forgive(&s.fan);
+    ask_t a = {.what = ASK_LASERS, .mode = mode};
+    memcpy(a.ma, ma, sizeof a.ma);
+    return ask_start(a);
+}
+
 static const char *laser_command(char **w, int n)
 {
     float ma[LASERS] = {0};
@@ -633,7 +848,7 @@ static const char *laser_command(char **w, int n)
         stop_all();
         return NULL;
     }
-    if (s.measuring != M_IDLE)
+    if (s.measuring != M_IDLE || s.ask.what)
         return "measuring: stop first";
     s.fault = false;
     bool test = n == 6 && !strcmp(what, "test") && !strcmp(w[5], "resistors");
@@ -641,7 +856,7 @@ static const char *laser_command(char **w, int n)
         for (int k = 0; k < LASERS; k++)
             if (!number(w[2 + k], &ma[k]))
                 return not_number;
-        return lasers_start(&s.lasers, test ? LASERS_TEST : LASERS_NORMAL, ma);
+        return lasers_command(test ? LASERS_TEST : LASERS_NORMAL, ma);
     }
     if (!strcmp(what, "test"))
         return "unplug all three lasers, fit the 10 ohm resistors, then: laser test GREEN RED VIOLET resistors";
@@ -649,7 +864,7 @@ static const char *laser_command(char **w, int n)
         int k = which(w[2]);
         if (k < 0 || !number(w[3], &ma[k]))
             return "such as: laser focus green 60";
-        return lasers_start(&s.lasers, LASERS_FOCUS, ma);
+        return lasers_command(LASERS_FOCUS, ma);
     }
     if (n == 2 && !strcmp(what, "unlock"))
         return lasers_unlock(&s.lasers);
@@ -729,7 +944,7 @@ static const char *run(char **w, int n)
     if (!strcmp(w[0], "laser"))
         return laser_command(w, n);
     if (!strcmp(w[0], "start") && n == 1)
-        return start_measuring();
+        return ask_start((ask_t){.what = ASK_MEASURE});
     if (!strcmp(w[0], "stop")) {
         stop_all();
         s.fault = s.autostart = false;

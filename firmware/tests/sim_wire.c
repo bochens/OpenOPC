@@ -28,12 +28,11 @@ void sim_wire_reset(void)
     sim_wire = (sim_wire_t){.fitted = true, .temp_c = 25, .humidity = 40};
 }
 
-bool board_wire_high(wire_t x)
+bool sim_wire_level(wire_t x)
 {
     return x == WIRE_CLOCK ? w.clock && !sim_wire.clock_shorted
                            : w.data && !(w.pull && sim_wire.fitted) && !sim_wire.data_shorted;
 }
-void board_wire_wait(void) {}
 
 /* Sensirion's checksum over two bytes: polynomial 0x31, start 0xFF */
 static uint8_t crc8(const uint8_t *b)
@@ -86,7 +85,7 @@ static void clock_rises(void)
         sim_wire.fitted = false;
     if (w.state == IDLE)
         return;
-    bool data = board_wire_high(WIRE_DATA);
+    bool data = sim_wire_level(WIRE_DATA);
     if (w.n < 8) {
         w.in = (w.in << 1 | data) & 255;
         w.n++;
@@ -112,7 +111,7 @@ static void clock_rises(void)
     }
 }
 
-void board_wire(wire_t x, bool high)
+void sim_wire_set(wire_t x, bool high)
 {
     if (x == WIRE_DATA) {
         if (w.clock && w.data != high) { /* a start, or a stop */
@@ -129,3 +128,9 @@ void board_wire(wire_t x, bool high)
             clock_falls();
     }
 }
+
+#ifndef SIM_WIRE_ONLY /* Trio has two such pairs of wires and picks one itself */
+void board_wire(wire_t x, bool high) { sim_wire_set(x, high); }
+bool board_wire_high(wire_t x) { return sim_wire_level(x); }
+void board_wire_wait(void) {}
+#endif

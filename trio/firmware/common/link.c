@@ -1,7 +1,7 @@
 #include "link.h"
 #include <string.h>
 
-_Static_assert(sizeof(link_sensors_t) == 16 && sizeof(link_air_t) == 76, "both processors must agree");
+_Static_assert(sizeof(link_sensors_t) == 16 && sizeof(link_air_t) == 100, "both processors must agree");
 
 static uint16_t crc16(uint16_t crc, uint8_t byte) /* CCITT */
 {

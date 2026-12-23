@@ -7,6 +7,13 @@
 typedef struct { float input_v, v9, v6, pump_v, bias_v; } supplies_t;
 supplies_t board_supplies(void);
 
+typedef enum { BUS_AIR, BUS_POWER } bus_t;
+void board_wires(bus_t b);             /* which pins wires.h moves from now on */
+void board_fan(float share);           /* 0: off, 1: full speed. Not a number: full */
+int board_fan_pulses(void);            /* since the last call */
+bool board_button(void);               /* pressed */
+float board_pump_ratio(void);          /* the pump's thermistor / supply */
+
 void board_bias(bool enable, float set_v);
 bool board_read_nozzle(uint8_t raw[4]);
 

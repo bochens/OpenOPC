@@ -5,6 +5,7 @@
 #include "air.h"
 #include "pins.h"
 #include "sensors.h"
+#include "wires.h"
 #include <math.h>
 #include <string.h>
 
@@ -114,7 +115,7 @@ static void clocks(void)
     delay_us(2);
     RCC->CFGR = RCC_CFGR_SW_PLL;
 
-    RCC->APB1ENR1 |= RCC_APB1ENR1_TIM3EN | RCC_APB1ENR1_TIM7EN | RCC_APB1ENR1_I2C1EN | RCC_APB1ENR1_RTCAPBEN;
+    RCC->APB1ENR1 |= RCC_APB1ENR1_TIM3EN | RCC_APB1ENR1_TIM4EN | RCC_APB1ENR1_TIM7EN | RCC_APB1ENR1_I2C1EN | RCC_APB1ENR1_RTCAPBEN;
     RCC->APB1ENR2 |= RCC_APB1ENR2_LPUART1EN;
     RCC->AHB1ENR |= RCC_AHB1ENR_DMA1EN | RCC_AHB1ENR_DMAMUX1EN;
     RCC->AHB2ENR |= RCC_AHB2ENR_ADC12EN | RCC_AHB2ENR_ADC345EN | RCC_AHB2ENR_DAC1EN | RCC_AHB2ENR_DAC2EN;
@@ -134,8 +135,17 @@ static void pins(void)
     for (int k = 0; k < LASERS; k++)
         pin_mode(GPIOC, PIN_G_FLT + k, IN);
     pin_out(GPIOC, PIN_LED_A, false);
-    pin_out(GPIOC, PIN_LED_B, false);
     pin_out(GPIOD, PIN_TRIG, false);
+    pin_mode(GPIOC, PIN_FAN_TACH, IN); /* pulled up on the power board */
+    pin_mode(GPIOC, PIN_BTN1, IN);
+    GPIOC->PUPDR |= 1u << (2 * PIN_BTN1);
+    /* Four wires that are only ever let go or pulled low */
+    GPIOA->OTYPER |= 1u << PIN_PB_SDA | 1u << PIN_PB_SCL;
+    pin_out(GPIOA, PIN_PB_SDA, true);
+    pin_out(GPIOA, PIN_PB_SCL, true);
+    GPIOF->OTYPER |= 1u << PIN_AIR_SDA | 1u << PIN_AIR_SCL;
+    pin_out(GPIOF, PIN_AIR_SDA, true);
+    pin_out(GPIOF, PIN_AIR_SCL, true);
     /* The counter's reset pin has its own pull-up to its own supply */
     GPIOC->OTYPER |= 1u << PIN_MP_RST;
     pin_out(GPIOC, PIN_MP_RST, true);
@@ -178,6 +188,82 @@ void board_bias(bool enable, float set_v)
     pin_write(GPIOC, PIN_HV_EN, enable);
 }
 
+/* ---- fan ---- */
+
+#define FAN_TOP (CPU_MHZ * 1000u / 25u) /* 25 kHz */
+static volatile uint32_t fan_pulses;
+
+/* A high level slows the fan, so without this program it runs at full speed. */
+void board_fan(float share)
+{
+    float slow = share >= 0 && share <= 1 ? 1 - share : 0;
+    TIM4->CCR1 = (uint32_t)(slow * (float)FAN_TOP + 0.5f);
+}
+
+static void fan_start(void)
+{
+    TIM4->PSC = 0;
+    TIM4->ARR = FAN_TOP - 1;
+    TIM4->CCMR1 = 6u << TIM_CCMR1_OC1M_Pos | TIM_CCMR1_OC1PE;
+    TIM4->CCR1 = 0;
+    TIM4->CCER = TIM_CCER_CC1E;
+    TIM4->EGR = TIM_EGR_UG;
+    TIM4->CR1 = TIM_CR1_ARPE | TIM_CR1_CEN;
+    pin_af(GPIOB, PIN_FAN_PWM, 2, false);
+}
+
+/* At most one pulse in a ms: a noisy wire must not take the processor's time.
+ * The ms timer switches the interrupt on again. */
+void EXTI15_10_IRQHandler(void)
+{
+    NVIC_DisableIRQ(EXTI15_10_IRQn);
+    EXTI->PR1 = 1u << PIN_FAN_TACH;
+    fan_pulses++;
+}
+
+void fan_interrupt_again(void) { NVIC_EnableIRQ(EXTI15_10_IRQn); }
+
+int board_fan_pulses(void)
+{
+    static uint32_t told;
+    uint32_t n = fan_pulses, new = n - told;
+    told = n;
+    return (int)new;
+}
+
+bool board_button(void) { return !(GPIOC->IDR >> PIN_BTN1 & 1); }
+
+/* ---- the two pairs of wires for wires.h ---- */
+
+static bus_t bus;
+void board_wires(bus_t b) { bus = b; }
+
+static GPIO_TypeDef *wire_pin(wire_t w, int *pin)
+{
+    if (bus == BUS_AIR) {
+        *pin = w == WIRE_CLOCK ? PIN_AIR_SCL : PIN_AIR_SDA;
+        return GPIOF;
+    }
+    *pin = w == WIRE_CLOCK ? PIN_PB_SCL : PIN_PB_SDA;
+    return GPIOA;
+}
+
+void board_wire(wire_t w, bool high)
+{
+    int pin;
+    GPIO_TypeDef *g = wire_pin(w, &pin);
+    pin_write(g, pin, high);
+}
+
+bool board_wire_high(wire_t w)
+{
+    int pin;
+    GPIO_TypeDef *g = wire_pin(w, &pin);
+    return g->IDR >> pin & 1;
+}
+
+void board_wire_wait(void) { delay_us(10); }
+
 /* ---- converters ---- */
 
 static void adc_on(ADC_TypeDef *a)
@@ -214,7 +300,6 @@ static void converters(void)
     adc_on(ADC3);
     /* The first conversion after a pause of 1 ms may be wrong (ES0430 2.7.9),
      * so the first channel is converted twice and the first is ignored. */
-    ADC2->JSQR = order(CH_PWR_MON_HI, CH_PWR_MON_HI, CH_V_TEMP, CH_V_VMON);
     ADC3->JSQR = order(CH_G_TEMP, CH_G_TEMP, CH_R_TEMP, CH_G_VMON);
 
     /* With output buffer. It can't go below some 50 mV, so for zero the output
@@ -232,7 +317,8 @@ bool board_power_up(void) { return powered_up; }
 void board_init(void)
 {
     /* First of all: lasers off, driven rather than floating */
-    RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN | RCC_AHB2ENR_GPIOBEN | RCC_AHB2ENR_GPIOCEN | RCC_AHB2ENR_GPIODEN;
+    RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN | RCC_AHB2ENR_GPIOBEN | RCC_AHB2ENR_GPIOCEN | RCC_AHB2ENR_GPIODEN |
+                    RCC_AHB2ENR_GPIOFEN;
     (void)RCC->AHB2ENR;
     pin_out(GPIOA, PIN_LASER_EN, false);
     uint32_t why = RCC->CSR;
@@ -242,6 +328,7 @@ void board_init(void)
     clocks();
     pins();
     pulses();
+    fan_start();
     board_clock_start();
     converters();
     NVIC_SetPriorityGrouping(3); /* 16 levels, no sub-levels */
@@ -261,13 +348,14 @@ static float volts(uint32_t code) { return (float)code * VREF / 4095.0f; }
 static const struct { int channel; float ratio; } slow[] = {
     {CH_V6_MON, V6_RATIO}, {CH_V9_MON, V9_RATIO}, {CH_PUMP_MON, PUMP_RATIO}, {CH_HV_MON, HV_RATIO}};
 #define SLOW 4
-static volatile float slow_v[SLOW] = {NAN, NAN, NAN, NAN}, input_v = NAN;
+static volatile float slow_v[SLOW] = {NAN, NAN, NAN, NAN}, input_v = NAN, pump_ratio = NAN;
 
 /* A reading that failed is not a number, and lasers.c takes that as a fault. */
 void board_read_lasers(lasers_in_t *in)
 {
     static uint32_t next;
     ADC1->JSQR = order(CH_G_IMON, CH_G_IMON, CH_R_IMON, CH_V_IMON);
+    ADC2->JSQR = order(CH_PWR_MON_HI, CH_PWR_MON_HI, CH_V_TEMP, CH_V_VMON);
     convert(ADC1);
     convert(ADC2);
     convert(ADC3);
@@ -284,8 +372,11 @@ void board_read_lasers(lasers_in_t *in)
 
     uint32_t k = next++ % SLOW;
     ADC1->JSQR = order(CH_PWR_MON, CH_R_VMON, CH_V12_MON, slow[k].channel);
+    ADC2->JSQR = order(CH_PUMP_TEMP, CH_PUMP_TEMP, CH_PUMP_TEMP, CH_PUMP_TEMP);
     convert(ADC1);
+    convert(ADC2);
     ok1 = converted(ADC1);
+    pump_ratio = converted(ADC2) ? (float)ADC2->JDR4 / 4095.0f : NAN;
     float lo = ok1 ? volts(ADC1->JDR1) : NAN;
     in->laser_v[RED] = ok1 ? volts(ADC1->JDR2) * R_VMON_RATIO : NAN;
     in->input_v = input_v = ok1 ? volts(ADC1->JDR3) * V12_RATIO : NAN;
@@ -305,6 +396,8 @@ supplies_t board_supplies(void)
 {
     return (supplies_t){.input_v = input_v, .v9 = slow_v[1], .v6 = slow_v[0], .pump_v = slow_v[2], .bias_v = slow_v[3]};
 }
+
+float board_pump_ratio(void) { return pump_ratio; }
 
 /* ---- lasers, lights, the counter's lines ---- */
 
@@ -327,12 +420,10 @@ void laser_set(int k, float v)
 }
 
 void board_yellow(bool on) { pin_write(GPIOC, PIN_LED_A, on); }
-void board_blue(bool on) { pin_write(GPIOC, PIN_LED_B, on); }
 
 void board_leds(bool measuring, bool fault)
 {
-    board_blue(measuring);
-    board_yellow(fault && (board_ticks & 512));
+    board_yellow(fault ? (board_ticks & 512) != 0 : measuring);
 }
 
 void board_trig(bool high) { pin_write(GPIOD, PIN_TRIG, high); }
@@ -360,6 +451,16 @@ void cover_interrupt_start(void)
     EXTI->IMR1 |= 1u << PIN_COVER_OK;
     NVIC_SetPriority(EXTI9_5_IRQn, 0);
     NVIC_EnableIRQ(EXTI9_5_IRQn);
+}
+
+void fan_interrupt_start(void)
+{
+    SYSCFG->EXTICR[2] = (SYSCFG->EXTICR[2] & ~SYSCFG_EXTICR3_EXTI11) | SYSCFG_EXTICR3_EXTI11_PC;
+    EXTI->FTSR1 |= 1u << PIN_FAN_TACH;
+    EXTI->PR1 = 1u << PIN_FAN_TACH;
+    EXTI->IMR1 |= 1u << PIN_FAN_TACH;
+    NVIC_SetPriority(EXTI15_10_IRQn, 8);
+    fan_interrupt_again();
 }
 
 /* ---- serial link to the counter, 1 Mbit/s, both ways by DMA ---- */

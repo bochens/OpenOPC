@@ -1,7 +1,7 @@
 # OpenOPC Trio: control program
 
 The program for the smaller of Trio's two processors (STM32G474RE). It runs the three lasers, the pump, the air sensors, the
-supply of the violet sensor and the clock. The [larger processor](../) counts the particles and passes commands on.
+supply of the violet sensor, the fan, the battery and the clock. The [larger processor](../) counts the particles and passes commands on.
 
 Its tests run on simulated electronics and on an emulated processor. Go through the [checks on a new board](#checks-on-a-new-board) before
 any laser is plugged in. The program does not replace the cover switches or the current limits of the board, which work without it.
@@ -30,6 +30,10 @@ cmake --build build/board
 ## Commands
 
 Commands arrive from the larger processor, which gets them over USB. Each is a line of text, and each answer a line of JSON.
+
+**Press button 1 first.** No command switches the lasers on without it, because this processor reads the button itself. For 10 s after the
+press a start begins at once. Later starts are announced by the blinking yellow light and begin 10 s after the command. The permission ends with a second press, an
+opened cover, a fault or a power cut. A press while the lasers or the pump run stops everything.
 
 | Command | What it does |
 | --- | --- |
@@ -63,7 +67,8 @@ measured current has to follow. The lasers go off, and stay off, when
 - the stray light on the sensors changes suddenly;
 - a laser is below 0 °C or above 60 °C, or its temperature sensor is missing;
 - the larger processor delivers no samples;
-- the supply falls below 10.5 V.
+- the supply falls below 10.5 V;
+- the fan stands still for 3 s, the air inside is above 50 °C, or the pump is above 55 °C.
 
 A watchdog resets the chip if the program hangs for 250 ms, and that lets the enable line fall.
 
@@ -84,6 +89,17 @@ current at which a reading was stored.
 
 **Air.** The pressure drop at the nozzle gives the air speed at the lasers, and the pump voltage follows it. A second sensor measures the sampled air.
 The pump stops if no air moves at 6 V, if full voltage does not reach the speed, or if its sensor stops answering.
+A sensor on a cable gives the temperature and humidity of the air outside the box. Without it the results say so, and the temperature inside the box is used
+for the flow.
+
+**Opened during a start.** If the cover is opened while the pump gets up to speed, the start ends, and closing the cover brings no light.
+
+**Fan.** It has to turn before the lasers come on. It runs at 40% of its speed in cool air and at full speed from 48 °C inside.
+
+**Battery.** `status` shows its charge and the minutes left. Below 10% the results carry a warning. Below 12.0 V under load the instrument finishes its file and
+stops. After that it does not start by itself until button 1 has been pressed.
+
+**Yellow light.** Steady: measuring. Blinking: a fault, or the lasers are about to come on.
 
 **Violet sensor.** Its supply rises slowly to the set voltage, and follows the temperature. If the measured voltage is wrong, it goes off.
 
@@ -104,11 +120,11 @@ These numbers show that the code does what it should with calculated signals. Th
 
 - **Lasers** (`tests/test_lasers.c`): wrong currents, stuck switches and lines, dead clamps and fuses, trap and stray light faults, heat and supply
   dips. The lasers went off or never came on. In long runs with random commands and faults they never came on without a new command.
-- **Whole program** (`tests/test_control.c`): a first start, a day of measuring, an opened cover, faults, a failing supply, power cuts while
+- **Whole program** (`tests/test_control.c`): a first start, a day of measuring, an opened cover, faults, a blocked fan, an empty battery, the start button, a failing supply, power cuts while
   it stores its settings, and random commands.
 - **The compiled program on an emulated processor** (`tests/emulate.py`). The parts of the chip around the processor are simple stand-ins there, so this finds
   crashes and forgotten settings, not wrong assumptions about the chip. The answers are in [`tests/emulate_output.txt`](tests/emulate_output.txt).
-- The program takes 69 KB of the 124 KB set aside for it and 26 KB of 128 KB of main memory.
+- The program takes 76 KB of the 124 KB set aside for it and 26 KB of 128 KB of main memory.
 
 ## Checks on a new board
 
@@ -118,12 +134,12 @@ These numbers show that the code does what it should with calculated signals. Th
 1. **Supplies.** `status` shows `input_v`, `supply_9v` and `supply_6v`. Compare them with a meter.
 2. **Laser lines at rest.** Cover closed, `FULL` jumpers fitted: the voltage across each resistor must stay below 0.05 V through power-up, reset and
    loading a program.
-3. **Cover switches.** Load `interlock_test.bin`. The yellow and the blue light blink in turn for 5 s, then the program drives all lines the wrong way.
-   First the control, with every switch closed: the blue light is steady and there are at least 1.2 V across the green, 1.3 V across the red and 2.5 V across the
+3. **Cover switches.** Load `interlock_test.bin`. The yellow light blinks slowly for 5 s, then the program drives all lines the wrong way.
+   First the control, with every switch closed: the yellow light is steady and there are at least 1.2 V across the green, 1.3 V across the red and 2.5 V across the
    violet resistor. Without it, a dead board would pass this test. Then open each cover switch by itself. All three voltages must fall below 0.05 V each time, and the
-   blue light must blink fast. The program stops after 10 minutes. Repeat the control at the end.
+   light must blink fast. The program stops after 10 minutes, with one short blink every 2 s. Repeat the control at the end.
 4. **The cut-off.** Do the five [bench tests](../../README.md) of the main board with its plugs J5 and J6 and the test pads TP9, TP71, TP81 and TP91.
-5. **The normal program and the switches.** Load `control.bin`. Take the cover off once, close it, and use `laser test 60 60 80 resistors`. Opening any switch must
+5. **The normal program and the switches.** Load `control.bin`. Take the cover off once, close it, press button 1 and use `laser test 60 60 80 resistors`. Opening any switch must
    stop all currents, and closing it must not bring them back. `status` names the reason. Compare `laser_ma` with a meter.
 6. **Watchdog.** Halt the program with the debugger while the resistors carry current. All currents must stop within 0.3 s.
 7. **Memory.** `save`, take the power away, `get`. While the resistors carry current, hold one cover switch closed and open the other: the lasers must

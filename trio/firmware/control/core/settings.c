@@ -79,7 +79,7 @@ void settings_defaults(settings_t *c)
     memset(c, 0, sizeof *c);
     c->speed = 80;
     c->speed_factor = 1;
-    c->flow_scale = 0.031f; /* 2.1 cm3/s at 68 Pa. The tube isn't chosen yet */
+    c->flow_scale = 0.078f; /* 2.1 cm3/s at 27 Pa */
     c->pump_start_v = PUMP_START_V;
     c->violet_v = BIAS_MIN_V; /* low gain until the sensor's own value is known */
     c->violet_v_per_c = 0.15f;

@@ -15,7 +15,7 @@
 
 #define LINK_MAX 1900             /* longest payload */
 #define LINK_EXTRA 6              /* bytes around it */
-#define LINK_VERSION 1u           /* change it when a payload changes */
+#define LINK_VERSION 2u           /* change it when a payload changes */
 
 typedef enum {
     /* counter to control */
@@ -39,7 +39,7 @@ enum {
     AIR_SPEED_OFF = 1,            /* air speed off by more than 3% */
     AIR_NO_PRESSURE = 2,          /* the nozzle's pressure sensor doesn't answer */
     AIR_NO_FLOW = 4,              /* the sample flow is unknown */
-    AIR_NO_WEATHER = 8,           /* temperature and pressure are guessed */
+    AIR_NO_WEATHER = 8,           /* the air pressure is guessed */
     AIR_PUMP_HIGH = 16,           /* little left to hold the speed: filters are filling up */
     AIR_LIGHT_ODD = 32,           /* a laser's trap signal is far from the stored one */
     AIR_LIGHT_UNKNOWN = 64,       /* no trap signal stored for these currents */
@@ -47,6 +47,18 @@ enum {
     AIR_NOT_CALIBRATED = 256,
     AIR_CLOCK_UNSET = 512,
     AIR_SPEED_FAR = 1024,         /* off by more than 10% for over a second: no flight times, doubtful counts */
+    AIR_NO_OUTSIDE = 2048,        /* the sensor outside the box doesn't answer: no temperature and humidity */
+    AIR_NO_PUMP_TEMP = 4096,
+    AIR_BATTERY_LOW = 8192,
+};
+
+/* What the buttons, the radio and the screen need to know, one bit each */
+enum {
+    STATE_PERMIT = 1,             /* a press of button 1 allows a start by command */
+    STATE_EXTERNAL = 2,           /* power from the plug */
+    STATE_CHARGING = 4,
+    STATE_FAULT = 8,
+    STATE_BUSY = 16,              /* lasers or pump are on, or about to be */
 };
 
 typedef struct {
@@ -56,12 +68,16 @@ typedef struct {
     uint32_t measuring;           /* 1: results are wanted. TRIG says when each moment counts */
     float speed;                  /* air speed at the lasers / design speed */
     float sample_cm3_s;           /* NAN if unknown */
-    float temp_c, pressure_pa, humidity;
+    float temp_c, pressure_pa, humidity; /* outside, except the pressure */
     float laser_ma[3], light[3];  /* light: share of the stored one, NAN if unknown */
     float violet_v;
     float interval_s;             /* seconds per result */
     float raw;                    /* keep the raw signals of one in this many particles, 0 = none */
     float density;                /* g/cm3, see results.h of the counter */
+    uint32_t state;
+    float starts_in_s;            /* over 0: the lasers come on after this. Warn with light and words */
+    float inside_c, fan_rpm;
+    float battery, minutes;       /* percent, and time left. NAN if unknown or not on battery */
 } link_air_t;
 
 typedef struct {

@@ -9,10 +9,10 @@
  * if it sees the temperature sensor of a laser, but that is a last resort:
  * check the cables yourself. Load the normal program when the test is done.
  *
- * Yellow and blue blinking in turn = waiting 5 s. Blue = driving, and COVER_OK
- * reads high. Blue blinking fast = driving, and COVER_OK reads low. Yellow =
- * stopped: a temperature sensor is connected, or 10 minutes are over. Press
- * RESET to run again.
+ * The yellow light: blinking slowly = waiting 5 s. Steady = driving, and COVER_OK
+ * reads high. Blinking fast = driving, and COVER_OK reads low. A short flash
+ * every 2 s = stopped: a temperature sensor is connected, or 10 minutes are
+ * over. Press RESET to run again.
  */
 #include "board.h"
 #include "pins.h"
@@ -30,9 +30,8 @@ static void stop(void)
         laser_set(k, 0);
     drive(GPIOA, PIN_COVER_OK, false);
     drive(GPIOB, PIN_COVER_MID, false);
-    board_blue(false);
-    board_yellow(true);
-    for (;;) {
+    for (int ms = 0;; ms++) {
+        board_yellow(ms % 2000 < 50);
         delay_us(1000);
         watchdog_feed();
     }
@@ -57,18 +56,16 @@ int main(void)
     watchdog_start();
     board_init();
     for (int ms = 0; ms < 5000; ms++) {
-        board_yellow(ms / 250 % 2);
-        board_blue(!(ms / 250 % 2));
+        board_yellow(ms / 500 % 2);
         check_no_laser();
         delay_us(1000);
         watchdog_feed();
     }
-    board_yellow(false);
     for (int ms = 0; ms < 600000; ms++) {
         check_no_laser();
         drive(GPIOA, PIN_COVER_OK, false); /* let go for a look */
         delay_us(50);
-        board_blue(cover_ok() || ms / 60 % 2);
+        board_yellow(cover_ok() || ms / 60 % 2);
         drive(GPIOA, PIN_COVER_OK, true);
         drive(GPIOB, PIN_COVER_MID, true);
         for (int k = 0; k < LASERS; k++)

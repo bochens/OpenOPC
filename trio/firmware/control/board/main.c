@@ -40,6 +40,7 @@ void TIM7_DAC_IRQHandler(void)
         laser_enable(out.enable);
     }
     board_unlock(key);
+    fan_interrupt_again();
 }
 
 /* Fed only while both the main loop and the lasers' timer run. */
@@ -61,6 +62,7 @@ int main(void)
     uart_start();
     control_init();
     cover_interrupt_start();
+    fan_interrupt_start();
     ms_timer_start();
     for (;;) {
         for (int b, n = 0; n < 256 && (b = uart_byte()) >= 0; n++)
