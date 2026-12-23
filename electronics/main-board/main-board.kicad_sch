@@ -7,7 +7,7 @@
 	(title_block
 		(title "OpenOPC main board")
 		(date "2026-12-23")
-		(rev "8")
+		(rev "9")
 		(company "OpenOPC")
 	)
 	(lib_symbols
@@ -322,8 +322,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d07ead1a-a865-5b57-850c-73fbfb484d7d")
-		(property "Reference" "#PWR136"
+		(uuid "b6b3f291-6f72-5531-ab03-6c106ec481d2")
+		(property "Reference" "#PWR140"
 			(at 215.9 106.68 0)
 			(effects
 				(font
@@ -368,12 +368,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "6dd3f5e2-2c99-5bb7-9a0b-e65b1115061d")
+			(uuid "1ff7d49e-4a1a-5f39-8c30-2fb316031439")
 		)
 		(instances
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
-					(reference "#PWR136")
+					(reference "#PWR140")
 					(unit 1)
 				)
 			)
@@ -453,8 +453,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "eebadc2d-67e6-5ff8-a76b-121b835cacd8")
-		(property "Reference" "#PWR137"
+		(uuid "3dc7d99b-0378-5a32-acdb-acfe593d1ac9")
+		(property "Reference" "#PWR141"
 			(at 231.14 106.68 0)
 			(effects
 				(font
@@ -499,12 +499,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4e070990-f6c1-5ece-b1cb-879781c89875")
+			(uuid "636b2746-c7a7-5c96-8405-975031b00cee")
 		)
 		(instances
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
-					(reference "#PWR137")
+					(reference "#PWR141")
 					(unit 1)
 				)
 			)
@@ -584,8 +584,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d861c646-353c-5f89-a90e-78b2c3819399")
-		(property "Reference" "#PWR138"
+		(uuid "3ef2f253-c2c8-51ac-937a-273f9de09fc9")
+		(property "Reference" "#PWR142"
 			(at 246.38 106.68 0)
 			(effects
 				(font
@@ -630,12 +630,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "3d5eb4ad-b1ea-5132-ad71-52d169ef4b38")
+			(uuid "6a274101-5f6e-519a-93cc-8f9b6d27405c")
 		)
 		(instances
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
-					(reference "#PWR138")
+					(reference "#PWR142")
 					(unit 1)
 				)
 			)
@@ -715,8 +715,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b05ebff0-7c5d-5a2c-8e00-9cd5f373974a")
-		(property "Reference" "#PWR139"
+		(uuid "9f53d41e-8c3b-58ca-b0fd-d70e16d5a4e7")
+		(property "Reference" "#PWR143"
 			(at 261.62 106.68 0)
 			(effects
 				(font
@@ -761,12 +761,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e85c8bc3-430f-5e3a-a4ab-9ee967c00233")
+			(uuid "05483fbc-36e2-5160-a034-32445b6c2ae8")
 		)
 		(instances
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
-					(reference "#PWR139")
+					(reference "#PWR143")
 					(unit 1)
 				)
 			)

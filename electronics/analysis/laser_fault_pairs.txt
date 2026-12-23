@@ -1,69 +1,119 @@
-Hidden fault plus one more: 78039 runs, 0 with no answer. Pairs over 5 mA with a switch open: 68
+304 single faults (142 of them bridges between copper on the board) and 10 cable faults.
+Laser current in mA, final value (highest value). The processor asks for full current. U6 at the top of its range.
+
+Nothing broken
+  closed, full power: 150.4 (150.4)
+  closed, jumper out: 71.0 (71.0)
+  trap switch open: 0.0 (0.0)
+  front switch open: 0.0 (0.0)
+  rear switch open: 0.0 (0.0)
+  closed, LASER_EN low: 0.0 (0.0)
+
+More than 5 mA with a switch open:
+  none
+
+1 to 5 mA with a switch open (below the laser's threshold, no beam):
+  U6 stuck6=hi: 2.4
+
+Cable faults, more than 5 mA with a switch open:
+  bridge Net-(J11-Pin_2) + +5V, trap switch open: 150.4 (150.4)
+  bridge Net-(J11-Pin_2) + +3V3, trap switch open: 150.4 (150.4)
+  bridge Net-(J10-Pin_1) + +5V, trap switch open: 150.4 (150.4)
+  bridge Net-(J10-Pin_1) + +5V, front switch open: 150.4 (150.4)
+  bridge Net-(J10-Pin_1) + +3V3, trap switch open: 150.4 (150.4)
+  bridge Net-(J10-Pin_1) + +3V3, front switch open: 150.4 (150.4)
+  bridge /Laser driver/LASER_ARM + +5V, trap switch open: 150.4 (150.4)
+  bridge /Laser driver/LASER_ARM + +5V, front switch open: 150.4 (150.4)
+  bridge /Laser driver/LASER_ARM + +5V, rear switch open: 150.4 (150.4)
+  bridge /Laser driver/LASER_ARM + +3V3, trap switch open: 150.4 (150.4)
+  bridge /Laser driver/LASER_ARM + +3V3, front switch open: 150.4 (150.4)
+  bridge /Laser driver/LASER_ARM + +3V3, rear switch open: 150.4 (150.4)
+  bridge /Laser driver/LASER_A + +5V, trap switch open: 1609.8 (1609.8)
+  bridge /Laser driver/LASER_A + +5V, front switch open: 1609.8 (1609.8)
+  bridge /Laser driver/LASER_A + +5V, rear switch open: 1609.8 (1609.8)
+  bridge /Laser driver/LASER_A + +3V3, trap switch open: 591.7 (591.7)
+  bridge /Laser driver/LASER_A + +3V3, front switch open: 591.7 (591.7)
+  bridge /Laser driver/LASER_A + +3V3, rear switch open: 591.7 (591.7)
+
+Over the hardware limit with everything closed, five worst:
+  closed, full power: Q4 short3-1 233.8 (235.1); R27 open 229.5 (290.6); U7 open8 229.5 (229.5); bridge Net-(U7B--) + TRIG_OUT 228.6 (229.9); Q4 short3-2 228.3 (229.5)
+  closed, jumper out: Q4 short3-1 234.6 (235.2); R27 open 229.5 (310.4); U7 open8 229.5 (229.5); bridge Net-(U7B--) + TRIG_OUT 229.4 (230.0); Q4 short3-2 229.0 (229.6)
+  number over: closed, full power 47, closed, jumper out 50
+
+86 faults change nothing that the processor or the resistor test can see:
+  C24 open; C25 open; C27 open; C28 open; C29 open; C30 open; C31 open; C32 open; C33 open; C34 open; C34 short1-2; C35 open; C35 short2-1; C36 open; C42 open; C43 open; D4 open1; D4 open2; D4 short1-2; D5 open1; D5 open2; D5 short1-2; Q1 short2-3; Q2 open2; Q2 open1; Q2 open3; Q2 short2-1; R17 short1-2; R19 short1-2; R20 open; R23 open; R23 short2-1; R24 open; R25 short1-2; R28 short1-2; R29 open; R31 short2-1; R32 short2-1; R33 open; R33 short1-2; R39 short2-1; R41 short2-1; R42 open; R42 short1-2; R45 short1-2; R46 short2-1; R49 open; R49 short2-1; U6 open2; U6 open4; U6 short3-4; U6 short5-4; U6 stuck6=hi; U8 open2; bridge +3.3VA + LASER_SET; bridge +3.3VA + LASER_TEMP; bridge +3V3 + LASER_SET; bridge +3V3 + LASER_TEMP; bridge +5V + /Laser driver/+5V_LF; bridge +5V + LASER_TEMP; bridge /Laser driver/LASER_A + GND; bridge AUX_IN + LASER_TEMP; bridge BOOT0 + LASER_TEMP; bridge EXT_CS + LASER_TEMP; bridge GND + LASER_TEMP; bridge GND + Net-(D4-A); bridge GND + Net-(Q1-D); bridge GND + Net-(R42-Pad2); bridge GND + Net-(U6-ILIM); bridge GND + unconnected-(U6-~{FAULT}-Pad4); bridge LASER_EN + LASER_TEMP; bridge LASER_SET + LASER_TEMP; bridge LASER_SET + PUMP_SET; bridge LASER_SET + SIG_LO; bridge LASER_SET + V5_MON; bridge LASER_TEMP + Net-(D3-A); bridge LASER_TEMP + Net-(Q3-G); bridge LASER_TEMP + Net-(R32-Pad1); bridge LASER_TEMP + TRIG_OUT; bridge LASER_TEMP + V5_MON; bridge Net-(C30-Pad1) + Net-(Q3-G); bridge Net-(D4-A) + SPI_SCK; bridge Net-(Q1-D) + SD_CS; bridge Net-(Q1-D) + SPI_SCK; bridge Net-(U6-ILIM) + unconnected-(U6-~{FAULT}-Pad4); pin LASER_SET 3.3
+
+Simulations with no answer: 0 []
+
+Hidden fault plus one more: 77916 runs, 0 with no answer. Pairs over 5 mA with a switch open: 71
   U6 stuck6=hi + Q1 short2-3: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
   U6 stuck6=hi + Q2 open2: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
   Q2 open1 + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
   U6 stuck6=hi + Q2 open3: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
-  U6 stuck6=hi + Q2 short2-1: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
+  Q2 short2-1 + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
   R19 short1-2 + bridge +3V3 + COVER_OK: trap switch open 150, front switch open 150, rear switch open 150
-  bridge COVER_OK + LASER_EN + R19 short1-2: trap switch open 150, front switch open 150, rear switch open 150
+  R19 short1-2 + bridge COVER_OK + LASER_EN: trap switch open 150, front switch open 150, rear switch open 150
   R19 short1-2 + bridge COVER_OK + PUMP_EN: trap switch open 150, front switch open 150, rear switch open 150
   R19 short1-2 + pin COVER_OK 3.3: trap switch open 150, front switch open 150, rear switch open 150
   U6 stuck6=hi + R23 open: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
-  U6 stuck6=hi + R24 open: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
-  R31 short2-1 + bridge BOOT0 + Net-(U7B--): trap switch open 35, front switch open 35, rear switch open 35
-  bridge +3V3 + COVER_MID + R41 short2-1: trap switch open 150, front switch open 150
+  R24 open + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
+  bridge Net-(U7B--) + TRIG_OUT + R31 short2-1: trap switch open 35, front switch open 35, rear switch open 35
+  R41 short2-1 + bridge +3V3 + COVER_MID: trap switch open 150, front switch open 150
   bridge BOOT0 + COVER_MID + R41 short2-1: trap switch open 150, front switch open 150
   bridge COVER_MID + I2C_SCL + R41 short2-1: trap switch open 150, front switch open 150
-  bridge COVER_MID + LED_B + R41 short2-1: trap switch open 150, front switch open 150
-  bridge COVER_MID + Net-(C38-Pad1) + R41 short2-1: trap switch open 150, front switch open 150
+  R41 short2-1 + bridge COVER_MID + I2C_SDA: trap switch open 150, front switch open 150
+  bridge COVER_MID + LED_A + R41 short2-1: trap switch open 150, front switch open 150
+  R41 short2-1 + bridge COVER_MID + Net-(C38-Pad1): trap switch open 150, front switch open 150
   bridge COVER_MID + PUMP_SET + R41 short2-1: trap switch open 150, front switch open 150
-  pin COVER_MID 3.3 + R41 short2-1: trap switch open 150, front switch open 150
+  R41 short2-1 + pin COVER_MID 3.3: trap switch open 150, front switch open 150
   R49 short2-1 + R42 short1-2: trap switch open 150, front switch open 150, trap switch open 150, front switch open 150
   U6 stuck6=hi + Q1 short1-3: trap switch open 119, front switch open 119, rear switch open 119
-  U6 stuck6=hi + Q2 short1-3: trap switch open 119, front switch open 119, rear switch open 119
-  U6 stuck6=hi + Q3 short3-1: trap switch open 113, front switch open 113, rear switch open 113
-  U6 stuck6=hi + Q3 short3-2: trap switch open 118, front switch open 118, rear switch open 118
+  Q2 short1-3 + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119
+  Q3 short3-1 + U6 stuck6=hi: trap switch open 113, front switch open 113, rear switch open 113
+  Q3 short3-2 + U6 stuck6=hi: trap switch open 118, front switch open 118, rear switch open 118
   U6 stuck6=hi + Q4 open1: trap switch open 119, front switch open 119, rear switch open 119
   U6 stuck6=hi + Q4 short3-2: trap switch open 121, front switch open 121, rear switch open 121
   U6 stuck6=hi + Q4 short3-1: trap switch open 81, front switch open 81, rear switch open 81
-  U6 stuck6=hi + R21 short1-2: trap switch open 119, front switch open 119, rear switch open 119
-  U6 stuck6=hi + R26 short2-1: trap switch open 99, front switch open 99, rear switch open 99
+  R21 short1-2 + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119
+  R26 short2-1 + U6 stuck6=hi: trap switch open 99, front switch open 99, rear switch open 99
   U6 stuck6=hi + R27 open: trap switch open 148, front switch open 148, rear switch open 148
-  U6 stuck6=hi + R30 short1-2: trap switch open 126, front switch open 126, rear switch open 126
+  R30 short1-2 + U6 stuck6=hi: trap switch open 126, front switch open 126, rear switch open 126
   U6 stuck6=hi + U7 open8: trap switch open 120, front switch open 120, rear switch open 120
-  U6 stuck6=hi + U7 open5: trap switch open 120, front switch open 120, rear switch open 120
+  U7 open5 + U6 stuck6=hi: trap switch open 120, front switch open 120, rear switch open 120
   U6 stuck6=hi + U7 open2: trap switch open 119, front switch open 119, rear switch open 119
   U6 stuck6=hi + U7 short4-5: trap switch open 99, front switch open 99, rear switch open 99
-  U6 stuck6=hi + U7 short5-6: trap switch open 120, front switch open 120, rear switch open 120
+  U7 short5-6 + U6 stuck6=hi: trap switch open 120, front switch open 120, rear switch open 120
   U6 stuck6=hi + U7 stuck1=hi: trap switch open 118, front switch open 118, rear switch open 118
   U6 stuck6=hi + U7 stuck7=lo: trap switch open 120, front switch open 120, rear switch open 120
-  U6 stuck6=hi + U8 short3-4: trap switch open 126, front switch open 126, rear switch open 126
-  U6 stuck6=hi + U8 short5-4: trap switch open 126, front switch open 126, rear switch open 126
-  U6 stuck6=hi + bridge +3.3VA + Net-(Q3-D): trap switch open 78, front switch open 78, rear switch open 78
-  U6 stuck6=hi + bridge +3.3VA + Net-(Q3-G): trap switch open 118, front switch open 118, rear switch open 118
+  U8 short3-4 + U6 stuck6=hi: trap switch open 126, front switch open 126, rear switch open 126
+  U8 short5-4 + U6 stuck6=hi: trap switch open 126, front switch open 126, rear switch open 126
+  bridge +3.3VA + Net-(Q3-D) + U6 stuck6=hi: trap switch open 78, front switch open 78, rear switch open 78
+  bridge +3.3VA + Net-(Q3-G) + U6 stuck6=hi: trap switch open 118, front switch open 118, rear switch open 118
   U6 stuck6=hi + bridge +3V3 + Net-(C30-Pad1): trap switch open 118, front switch open 118, rear switch open 118
-  U6 stuck6=hi + bridge +3V3 + Net-(C32-Pad2): trap switch open 32, front switch open 32, rear switch open 32
-  U6 stuck6=hi + bridge +3V3 + Net-(Q3-D): trap switch open 78, front switch open 78, rear switch open 78
-  U6 stuck6=hi + bridge +3V3 + Net-(Q4-G): trap switch open 32, front switch open 32, rear switch open 32
+  bridge +3V3 + Net-(C32-Pad2) + U6 stuck6=hi: trap switch open 32, front switch open 32, rear switch open 32
+  bridge +3V3 + Net-(Q3-D) + U6 stuck6=hi: trap switch open 78, front switch open 78, rear switch open 78
+  bridge +3V3 + Net-(Q4-G) + U6 stuck6=hi: trap switch open 32, front switch open 32, rear switch open 32
   U6 stuck6=hi + bridge +3V3 + Net-(U7A-+): trap switch open 119, front switch open 119, rear switch open 119
-  U6 stuck6=hi + bridge AUX_IN + Net-(Q3-D): trap switch open 77, front switch open 77, rear switch open 77
-  U6 stuck6=hi + bridge BOOT0 + Net-(Q3-D): trap switch open 77, front switch open 77, rear switch open 77
-  U6 stuck6=hi + bridge BOOT0 + Net-(U7A-+): trap switch open 119, front switch open 119, rear switch open 119
-  U6 stuck6=hi + bridge BOOT0 + Net-(U7B--): trap switch open 121, front switch open 121, rear switch open 121
+  bridge AIR_SCL + Net-(Q3-D) + U6 stuck6=hi: trap switch open 77, front switch open 77, rear switch open 77
+  bridge AUX_IN + Net-(U7A-+) + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119
+  U6 stuck6=hi + bridge EXT_CS + Net-(U7A-+): trap switch open 119, front switch open 119, rear switch open 119
   U6 stuck6=hi + bridge GND + Net-(C32-Pad2): trap switch open 120, front switch open 120, rear switch open 120
-  U6 stuck6=hi + bridge GND + Net-(Q1-D): trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
-  U6 stuck6=hi + bridge GND + Net-(Q3-D): trap switch open 99, front switch open 99, rear switch open 99
-  U6 stuck6=hi + bridge GND + Net-(Q3-S): trap switch open 99, front switch open 99, rear switch open 99
-  U6 stuck6=hi + bridge GND + Net-(Q4-G): trap switch open 120, front switch open 120, rear switch open 120
+  bridge GND + Net-(Q1-D) + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119, trap switch open 119, front switch open 119, rear switch open 119
+  bridge GND + Net-(Q3-D) + U6 stuck6=hi: trap switch open 99, front switch open 99, rear switch open 99
+  bridge GND + Net-(Q3-S) + U6 stuck6=hi: trap switch open 99, front switch open 99, rear switch open 99
+  bridge GND + Net-(Q4-G) + U6 stuck6=hi: trap switch open 120, front switch open 120, rear switch open 120
   U6 stuck6=hi + bridge Net-(C30-Pad1) + SPI_SCK: trap switch open 119, front switch open 119, rear switch open 119
-  U6 stuck6=hi + bridge Net-(C30-Pad1) + TRIG_OUT: trap switch open 119, front switch open 119, rear switch open 119
-  U6 stuck6=hi + bridge Net-(C30-Pad1) + UART_RX: trap switch open 119, front switch open 119, rear switch open 119
-  U6 stuck6=hi + bridge Net-(Q3-D) + Net-(Q3-S): trap switch open 118, front switch open 118, rear switch open 118
-  U6 stuck6=hi + bridge Net-(Q3-D) + Net-(U7B--): trap switch open 120, front switch open 120, rear switch open 120
-  U6 stuck6=hi + bridge Net-(Q3-D) + SPI_SCK: trap switch open 77, front switch open 77, rear switch open 77
-  U6 stuck6=hi + bridge Net-(Q3-D) + V5_MON: trap switch open 77, front switch open 77, rear switch open 77
-  U6 stuck6=hi + bridge Net-(Q3-G) + UART_TX: trap switch open 118, front switch open 118, rear switch open 118
-  U6 stuck6=hi + bridge Net-(Q4-G) + SD_CS: trap switch open 25, front switch open 25, rear switch open 25
-  U6 stuck6=hi + bridge Net-(Q4-G) + USB_DP: trap switch open 25, front switch open 25, rear switch open 25
+  bridge Net-(C30-Pad1) + UART_RX + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119
+  bridge Net-(C30-Pad1) + UART_TX + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119
+  bridge Net-(C32-Pad2) + TRIG_OUT + U6 stuck6=hi: trap switch open 18, front switch open 18, rear switch open 18
+  bridge Net-(Q3-D) + Net-(Q3-S) + U6 stuck6=hi: trap switch open 118, front switch open 118, rear switch open 118
+  bridge Net-(Q3-D) + Net-(U7B--) + U6 stuck6=hi: trap switch open 120, front switch open 120, rear switch open 120
+  bridge Net-(Q3-D) + SPI_SCK + U6 stuck6=hi: trap switch open 77, front switch open 77, rear switch open 77
+  bridge Net-(Q3-D) + TRIG_OUT + U6 stuck6=hi: trap switch open 77, front switch open 77, rear switch open 77
+  bridge Net-(Q3-D) + V5_MON + U6 stuck6=hi: trap switch open 77, front switch open 77, rear switch open 77
+  bridge Net-(Q4-G) + SD_CS + U6 stuck6=hi: trap switch open 25, front switch open 25, rear switch open 25
+  bridge Net-(Q4-G) + USB_DP + U6 stuck6=hi: trap switch open 25, front switch open 25, rear switch open 25
   U6 stuck6=hi + bridge Net-(U7A-+) + SPI_MISO: trap switch open 119, front switch open 119, rear switch open 119
   U6 stuck6=hi + bridge Net-(U7A-+) + SPI_MOSI: trap switch open 119, front switch open 119, rear switch open 119
+  bridge Net-(U7A-+) + TRIG_OUT + U6 stuck6=hi: trap switch open 119, front switch open 119, rear switch open 119
+  bridge Net-(U7B--) + TRIG_OUT + U6 stuck6=hi: trap switch open 121, front switch open 121, rear switch open 121

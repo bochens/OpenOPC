@@ -1,6 +1,6 @@
 # Electronics
 
-Main board r8 and detector board r3 of OpenOPC Light. Do the tests in section 5 of
+Main board r9 and detector board r3 of OpenOPC Light. Do the tests in section 5 of
 [SAFETY.md](../SAFETY.md) before any laser is connected. Any change to the laser page, its
 tracks or its plugs needs a new laser safety check.
 
@@ -47,9 +47,8 @@ Each instrument has its own main board, but they share circuits. The pages
 `laser_faults.py` reads the netlist, then opens and shorts every part on the laser
 page, bridges neighbouring pins and tracks closer than 0.35 mm, and sets each
 microcontroller pin high or low. Bridges are looked for on all four copper layers,
-filled planes included. For r7 that is 301 single faults, each with every switch
-closed and with each switch open. r8 has the same laser circuit and tracks, and one
-possible bridge fewer, so the list covers it too.
+filled planes included. For r9 that is 304 single faults, each with every switch
+closed and with each switch open. The laser circuit is the same as in r7 and r8.
 
 - With any one switch open, no single fault leaves more than 2.4 mA in the laser.
   It needs tens of mA to lase.
@@ -60,10 +59,10 @@ possible bridge fewer, so the list covers it too.
   3.3 V, or its two wires are crushed together. The laser's own supply wire
   touching 5 V or 3.3 V does the same. Route the switch cables and the laser cable
   away from the others.
-- 87 of the single faults go unnoticed by the microcontroller and by the resistor
-  test. A second fault on top of one of those was also simulated, 78,039 runs in
-  all. 68 pairs leave more than 5 mA with a switch open. 55 of them need U6 stuck
-  on plus a second fault in the driver. 12 include a shorted resistor of the switch
+- 86 of the single faults go unnoticed by the microcontroller and by the resistor
+  test. A second fault on top of one of those was also simulated, 77,916 runs in
+  all. 71 pairs leave more than 5 mA with a switch open. 57 of them need U6 stuck
+  on plus a second fault in the driver. 13 include a shorted resistor of the switch
   line (R19, R41, or R42 and R49 together), and the second fault is then a bridge or
   a microcontroller pin stuck high. The last one is a short of R31 plus a bridge, and
   gives 35 mA, below the level where the laser starts. All of them are in `analysis/laser_fault_pairs.txt`. The builder's test on
@@ -135,15 +134,27 @@ possible bridge fewer, so the list covers it too.
   the DETECTOR plug. All four screw pads are ground.
 - Trim the solder joints of the DEBUG and EXPANSION headers and JP1 flush on the
   back. Untrimmed pins clear the housing frame by only about 0.6 mm.
-- The DEBUG, EXPANSION and I2C sockets are for the bench. Plugs there may be too
+- The DEBUG and EXPANSION sockets are for the bench. Plugs there may be too
   tall for the closed box.
+- The T/RH plug (J9, 4-pin JST SH) is for the outside temperature and humidity
+  sensor: pin 1 ground, 2 supply (3.3 V), 3 SDA, 4 SCL, the order of a Qwiic cable. The sensor is
+  an SHT30 or SHT4x at address 0x44. The line has its own pins, a current limit and
+  protection against static, so a damaged cable can't stop the other sensors. Keep
+  its cable 10 mm from the switch, laser and monitor cables. Pressure is measured
+  on the board.
+- Solder the status light, D2 (yellow) and D3 (blue), by hand on the back of the
+  board. They shine through the STATUS hole in the case. The laser lamp D4 is separate and needs
+  no firmware.
 
 ## Revisions
 
-This folder holds detector board r3 and main board r8.
+This folder holds detector board r3 and main board r9.
 
 - Detector r3: the output rests at 1.0 V and 1 µA of light current adds 0.5 V,
   up to 4.5 µA. Calculated noise is 0.23 nA.
+- Main r9: a protected plug for the outside temperature and humidity sensor (J9), and a
+  status light on the back (D2, D3). The laser circuit, its power tracks, the outline,
+  the holes and the plug positions are the same as in r8.
 - Main r8: runs two pumps together from the same plug. The pump supply is now a
   step-down converter (U9 and L1) with a fuse for each pump (F2, F3), and stays cooler with two pumps than the r7
   regulator did with one. Pin 2 of J7, free before, is the second pump's plus. Fuse
@@ -197,4 +208,8 @@ This folder holds detector board r3 and main board r8.
 - The clock crystal needs the medium high drive setting. Never switch on battery
   charging (VBE): the CR1220 is not rechargeable.
 - Take the air temperature for the flow from the SDP810, not the BME280, which
-  is warmed by the board.
+  is warmed by the board. Report the outside sensor's temperature and humidity.
+- The outside sensor is on PF0 (SDA) and PF1 (SCL). PF1 has no hardware I2C clock, so
+  the firmware toggles both pins itself, at 50 kHz or less. If the sensor doesn't
+  answer, go on measuring and leave the two values empty.
+- The status light is on PB4 (yellow) and PB5 (blue), high for on.

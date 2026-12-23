@@ -7,9 +7,6 @@
 "In1.Cu: via-via",
 "In2.Cu: via-via"
 ],
-"+3.3VA + LASER_EN": [
-"F.Cu: track-via"
-],
 "+3.3VA + LASER_IMON": [
 "F.Cu: TP5.1-track"
 ],
@@ -64,6 +61,8 @@
 "In2.Cu: via-plane"
 ],
 "+3V3 + LASER_TEMP": [
+"F.Cu: U4.36-track",
+"F.Cu: via-track",
 "In2.Cu: via-plane"
 ],
 "+3V3 + Net-(C30-Pad1)": [
@@ -139,18 +138,26 @@
 "F.Cu: R31.2-plane",
 "F.Cu: U8.4-plane"
 ],
+"AIR_SCL + LASER_EN": [
+"F.Cu: U4.6-via"
+],
+"AIR_SCL + Net-(Q3-D)": [
+"B.Cu: via-track"
+],
+"AIR_SCL + Net-(Q3-S)": [
+"B.Cu: track-via"
+],
+"AIR_SDA + LASER_EN": [
+"B.Cu: track-via"
+],
 "AUX_IN + LASER_TEMP": [
 "F.Cu: U4.17-U4.18",
 "F.Cu: U4.17-track",
-"F.Cu: U4.17-via",
 "F.Cu: U4.18-track",
+"F.Cu: track-track"
+],
+"AUX_IN + Net-(U7A-+)": [
 "F.Cu: via-track"
-],
-"AUX_IN + Net-(Q3-D)": [
-"B.Cu: track-track"
-],
-"AUX_IN + Net-(Q3-S)": [
-"B.Cu: track-via"
 ],
 "BASE_SET + Net-(JP1-B)": [
 "B.Cu: JP1.2-track"
@@ -158,23 +165,11 @@
 "BOOT0 + COVER_MID": [
 "F.Cu: U4.45-U4.46",
 "F.Cu: U4.45-track",
-"F.Cu: U4.46-track"
-],
-"BOOT0 + LASER_IMON": [
+"F.Cu: U4.46-track",
 "F.Cu: via-track"
 ],
 "BOOT0 + LASER_TEMP": [
-"F.Cu: track-via"
-],
-"BOOT0 + Net-(Q3-D)": [
-"B.Cu: via-track"
-],
-"BOOT0 + Net-(U7A-+)": [
-"B.Cu: track-track",
-"B.Cu: via-track"
-],
-"BOOT0 + Net-(U7B--)": [
-"F.Cu: U7.6-via"
+"B.Cu: track-via"
 ],
 "COVER_MID + GND": [
 "B.Cu: track-plane",
@@ -185,9 +180,12 @@
 "F.Cu: R41.2-plane"
 ],
 "COVER_MID + I2C_SCL": [
+"F.Cu: track-via"
+],
+"COVER_MID + I2C_SDA": [
 "B.Cu: via-track"
 ],
-"COVER_MID + LED_B": [
+"COVER_MID + LED_A": [
 "B.Cu: via-track"
 ],
 "COVER_MID + Net-(C38-Pad1)": [
@@ -226,13 +224,13 @@
 "F.Cu: track-via"
 ],
 "EXT_CS + LASER_IMON": [
-"B.Cu: track-track",
-"B.Cu: track-via"
+"F.Cu: via-track"
 ],
 "EXT_CS + LASER_TEMP": [
-"F.Cu: track-track",
-"F.Cu: track-via",
-"F.Cu: via-track"
+"F.Cu: track-via"
+],
+"EXT_CS + Net-(U7A-+)": [
+"B.Cu: via-track"
 ],
 "GND + JP1_SENSE": [
 "B.Cu: via-plane",
@@ -242,10 +240,10 @@
 "GND + LASER_EN": [
 "B.Cu: track-plane",
 "B.Cu: via-plane",
+"B.Cu: via-track",
 "B.Cu: via-via",
 "F.Cu: R17.1-plane",
-"F.Cu: track-plane",
-"F.Cu: via-plane"
+"F.Cu: track-plane"
 ],
 "GND + LASER_IMON": [
 "B.Cu: track-plane",
@@ -264,16 +262,14 @@
 "In1.Cu: via-plane"
 ],
 "GND + LASER_TEMP": [
+"B.Cu: D2.1-via",
+"B.Cu: D3.1-via",
 "B.Cu: track-plane",
+"B.Cu: track-via",
 "B.Cu: via-plane",
-"B.Cu: via-track",
-"B.Cu: via-via",
-"F.Cu: C35.1-plane",
-"F.Cu: C35.2-track"
+"B.Cu: via-track"
 ],
 "GND + Net-(C30-Pad1)": [
-"B.Cu: track-plane",
-"B.Cu: via-plane",
 "F.Cu: C30.1-plane",
 "F.Cu: R25.1-plane",
 "F.Cu: track-plane",
@@ -284,7 +280,7 @@
 "B.Cu: via-plane",
 "F.Cu: C32.2-plane",
 "F.Cu: R28.1-plane",
-"F.Cu: U7.7-plane",
+"F.Cu: R28.1-via",
 "F.Cu: track-plane"
 ],
 "GND + Net-(D4-A)": [
@@ -319,8 +315,8 @@
 "F.Cu: JP1.2-plane",
 "F.Cu: R26.2-plane",
 "F.Cu: R43.1-plane",
-"F.Cu: R43.1-via",
-"F.Cu: R46.1-plane"
+"F.Cu: R46.1-plane",
+"F.Cu: track-plane"
 ],
 "GND + Net-(Q1-D)": [
 "F.Cu: Q1.3-plane",
@@ -338,8 +334,8 @@
 "B.Cu: J3.12-track",
 "B.Cu: track-plane",
 "B.Cu: via-plane",
-"F.Cu: C31.2-plane",
-"F.Cu: Q3.3-plane"
+"F.Cu: Q3.3-plane",
+"F.Cu: R27.2-plane"
 ],
 "GND + Net-(Q3-G)": [
 "F.Cu: C13.2-track",
@@ -392,7 +388,6 @@
 "GND + Net-(U7B--)": [
 "F.Cu: C32.1-plane",
 "F.Cu: R31.1-plane",
-"F.Cu: U7.6-plane",
 "F.Cu: track-plane",
 "F.Cu: via-track"
 ],
@@ -403,12 +398,8 @@
 "F.Cu: R9.2-via",
 "F.Cu: track-via"
 ],
-"I2C_SCL + LASER_IMON": [
-"B.Cu: via-track",
+"I2C_SDA + LASER_IMON": [
 "F.Cu: C33.1-via"
-],
-"I2C_SDA + LASER_EN": [
-"B.Cu: track-via"
 ],
 "JP1_SENSE + NRST": [
 "F.Cu: C17.1-via",
@@ -440,23 +431,38 @@
 "B.Cu: via-track"
 ],
 "LASER_EN + LED_B": [
-"F.Cu: R8.1-via"
-],
-"LASER_EN + LSE_IN": [
-"B.Cu: track-via",
 "B.Cu: via-via",
+"F.Cu: R8.1-via",
+"F.Cu: via-track",
 "F.Cu: via-via",
 "In1.Cu: via-via",
 "In2.Cu: via-via"
 ],
+"LASER_EN + LSE_IN": [
+"B.Cu: track-via"
+],
+"LASER_EN + NRST": [
+"B.Cu: via-via",
+"F.Cu: U4.7-via",
+"F.Cu: track-via",
+"F.Cu: via-track",
+"F.Cu: via-via",
+"In1.Cu: via-via"
+],
+"LASER_EN + Net-(D2-A)": [
+"F.Cu: via-track"
+],
 "LASER_EN + Net-(D3-A)": [
-"F.Cu: R8.2-via"
+"F.Cu: R8.2-track",
+"F.Cu: R8.2-via",
+"F.Cu: via-track"
 ],
 "LASER_EN + PUMP_SET": [
 "B.Cu: via-track",
 "F.Cu: track-via"
 ],
 "LASER_EN + SIG_HI": [
+"B.Cu: track-track",
 "B.Cu: track-via"
 ],
 "LASER_EN + SIG_LO": [
@@ -468,19 +474,21 @@
 "F.Cu: U4.29-track",
 "F.Cu: U4.30-track"
 ],
-"LASER_EN + SWCLK": [
+"LASER_EN + SWDIO": [
+"F.Cu: track-track",
+"F.Cu: track-via"
+],
+"LASER_EN + SWO": [
+"B.Cu: via-track",
+"B.Cu: via-via",
 "F.Cu: track-via",
-"F.Cu: via-track"
+"F.Cu: via-via",
+"In1.Cu: via-via",
+"In2.Cu: via-via"
 ],
 "LASER_EN + VBAT": [
 "B.Cu: track-track",
 "B.Cu: via-track"
-],
-"LASER_EN + unconnected-(U4-PF0-Pad5)": [
-"F.Cu: U4.5-via"
-],
-"LASER_EN + unconnected-(U4-PF1-Pad6)": [
-"F.Cu: U4.6-via"
 ],
 "LASER_IMON + LASER_TEMP": [
 "B.Cu: via-via",
@@ -488,13 +496,10 @@
 "F.Cu: U4.16-track",
 "F.Cu: U4.17-track",
 "F.Cu: track-track",
-"F.Cu: track-via"
+"F.Cu: via-via"
 ],
-"LASER_IMON + LED_A": [
-"F.Cu: C33.1-via"
-],
-"LASER_IMON + LED_B": [
-"F.Cu: C33.1-via"
+"LASER_IMON + NRST": [
+"B.Cu: via-track"
 ],
 "LASER_IMON + PUMP_EN": [
 "B.Cu: track-via"
@@ -506,9 +511,14 @@
 "In1.Cu: via-via",
 "In2.Cu: via-via"
 ],
-"LASER_IMON + SWCLK": [
+"LASER_IMON + SWDIO": [
+"B.Cu: via-track"
+],
+"LASER_IMON + SWO": [
+"F.Cu: C33.1-via"
+],
+"LASER_IMON + TRIG_OUT": [
 "B.Cu: track-track",
-"B.Cu: track-via",
 "B.Cu: via-track"
 ],
 "LASER_IMON + USB_DN": [
@@ -540,6 +550,9 @@
 "B.Cu: via-track",
 "F.Cu: track-via"
 ],
+"LASER_TEMP + Net-(D3-A)": [
+"F.Cu: via-track"
+],
 "LASER_TEMP + Net-(Q3-G)": [
 "F.Cu: via-track"
 ],
@@ -550,18 +563,15 @@
 "LASER_TEMP + Net-(R32-Pad1)": [
 "F.Cu: R32.1-track"
 ],
-"LASER_TEMP + SWDIO": [
-"F.Cu: U4.37-track"
-],
 "LASER_TEMP + TRIG_OUT": [
 "B.Cu: via-track"
 ],
 "LASER_TEMP + V5_MON": [
-"F.Cu: C35.1-via",
-"F.Cu: track-via"
+"F.Cu: C35.1-via"
 ],
 "NRST + Net-(JP1-B)": [
-"F.Cu: JP1.2-track"
+"F.Cu: JP1.2-track",
+"F.Cu: R43.1-track"
 ],
 "Net-(C30-Pad1) + Net-(Q3-G)": [
 "F.Cu: R25.1-track",
@@ -574,14 +584,18 @@
 "Net-(C30-Pad1) + SPI_SCK": [
 "F.Cu: U7.1-via"
 ],
-"Net-(C30-Pad1) + TRIG_OUT": [
+"Net-(C30-Pad1) + UART_RX": [
 "B.Cu: via-track"
 ],
-"Net-(C30-Pad1) + UART_RX": [
+"Net-(C30-Pad1) + UART_TX": [
 "B.Cu: via-track"
 ],
 "Net-(C32-Pad2) + Net-(U7B--)": [
 "F.Cu: C32.1-via"
+],
+"Net-(C32-Pad2) + TRIG_OUT": [
+"F.Cu: U7.7-track",
+"F.Cu: U7.7-via"
 ],
 "Net-(D4-A) + SPI_SCK": [
 "F.Cu: D4.2-track",
@@ -605,6 +619,11 @@
 "F.Cu: U7.5-track",
 "F.Cu: track-track"
 ],
+"Net-(Q3-D) + TRIG_OUT": [
+"F.Cu: U7.5-track",
+"F.Cu: U7.5-via",
+"F.Cu: track-via"
+],
 "Net-(Q3-D) + V5_MON": [
 "B.Cu: track-via",
 "B.Cu: via-track"
@@ -613,9 +632,6 @@
 "F.Cu: Q3.1-track",
 "F.Cu: track-track",
 "F.Cu: track-via"
-],
-"Net-(Q3-G) + UART_TX": [
-"F.Cu: R25.2-via"
 ],
 "Net-(Q3-S) + Net-(U7A-+)": [
 "F.Cu: C30.2-track",
@@ -638,5 +654,12 @@
 ],
 "Net-(U7A-+) + SPI_MOSI": [
 "F.Cu: via-track"
+],
+"Net-(U7A-+) + TRIG_OUT": [
+"B.Cu: track-via"
+],
+"Net-(U7B--) + TRIG_OUT": [
+"F.Cu: U7.6-track",
+"F.Cu: U7.6-via"
 ]
 }
