@@ -1,0 +1,115 @@
+1. What the sensor board does to a flash of 1.2 um beads
+   1.9 m/s: height 1.070 of the real one, air speed from the flash length 1.001 of the real one  ok
+   2.7 m/s: height 0.993 of the real one, air speed from the flash length 1.013 of the real one  ok
+   3.8 m/s: height 0.888 of the real one, air speed from the flash length 1.043 of the real one  ok
+
+2. From the most sensitive signal to the others: height read against real height, 10 us flashes
+        1 nA: 200 of 200 found, height 1.029, spread 7.5%  ok
+       10 nA: 200 of 200 found, height 1.002, spread 0.8%  ok
+       50 nA: 200 of 200 found, height 1.002, spread 0.2%  ok
+      100 nA: 200 of 200 found, height 1.001, spread 0.1%  ok
+      140 nA: 200 of 200 found, height 1.001, spread 0.4%  ok
+      170 nA: 200 of 200 found, height 1.001, spread 0.4%  ok
+      250 nA: 200 of 200 found, height 1.000, spread 0.3%  ok
+      500 nA: 200 of 200 found, height 0.999, spread 0.1%  ok
+      620 nA: 200 of 200 found, height 0.999, spread 0.1%  ok
+      700 nA: 200 of 200 found, height 0.998, spread 2.1%  ok
+     1000 nA: 201 of 200 found, height 1.004, spread 7.2%  ok
+     3000 nA: 200 of 200 found, height 1.005, spread 0.5%  ok
+    10000 nA: 202 of 200 found, height 1.005, spread 10.0%  ok
+    40000 nA: 201 of 200 found, height 1.005, spread 7.1%  ok
+
+3. Share of particles found, outdoor air
+   0.22 um:   0.3%  ok
+   0.25 um:  13.9%  ok
+   0.28 um:  73.7%  ok
+   0.30 um:  94.7%  ok
+   0.35 um: 100.0%  ok
+   0.50 um: 100.0%  ok
+
+4. Sizes. Far off means wrong by more than a factor of 1.6. Particles that match neither table are shown without a limit
+   calibration spheres   0.35 um: 500 of 500 found, size  0.35 ( 0.33 to  0.38),  0% far off  ok
+   calibration spheres   0.50 um: 500 of 500 found, size  0.40 ( 0.37 to  0.55),  0% far off  ok
+   calibration spheres   0.70 um: 500 of 500 found, size  0.70 ( 0.67 to  0.75),  0% far off  ok
+   calibration spheres   1.00 um: 500 of 500 found, size  1.03 ( 0.89 to  1.11),  0% far off  ok
+   calibration spheres   1.50 um: 500 of 500 found, size  1.36 ( 1.12 to  2.01),  4% far off  ok
+   calibration spheres   2.50 um: 500 of 500 found, size  2.48 ( 2.22 to  2.92),  0% far off  ok
+   calibration spheres   4.00 um: 500 of 500 found, size  3.91 ( 3.44 to  4.40),  0% far off  ok
+   calibration spheres   7.00 um: 500 of 500 found, size  6.78 ( 5.96 to  7.89),  0% far off  ok
+   calibration spheres  12.00 um: 501 of 500 found, size 11.82 (10.56 to 13.15),  0% far off  ok
+   calibration spheres  25.00 um: 150 of 150 found, size 25.26 (23.09 to 28.63),  0% far off  ok
+   calibration spheres  35.00 um: 150 of 150 found, size 36.38 (32.84 to 40.09),  0% far off  ok
+   outdoor               0.35 um: 500 of 500 found, size  0.35 ( 0.33 to  0.38),  0% far off  ok
+   outdoor               0.50 um: 500 of 500 found, size  0.43 ( 0.38 to  0.57),  0% far off  ok
+   outdoor               0.70 um: 500 of 500 found, size  0.70 ( 0.66 to  0.73),  0% far off  ok
+   outdoor               1.00 um: 500 of 500 found, size  1.00 ( 0.93 to  1.13),  0% far off  ok
+   outdoor               1.50 um: 500 of 500 found, size  1.63 ( 1.31 to  1.82),  0% far off  ok
+   outdoor               2.50 um: 500 of 500 found, size  2.36 ( 1.81 to  2.97),  2% far off  ok
+   outdoor               4.00 um: 500 of 500 found, size  3.95 ( 3.50 to  4.69),  0% far off  ok
+   outdoor               7.00 um: 500 of 500 found, size  6.88 ( 6.14 to  7.62),  0% far off  ok
+   outdoor              12.00 um: 500 of 500 found, size 12.31 (11.08 to 13.81),  0% far off  ok
+   outdoor              25.00 um: 150 of 150 found, size 25.31 (22.92 to 27.26),  0% far off  ok
+   outdoor              35.00 um: 150 of 150 found, size 36.65 (33.08 to 39.12),  0% far off  ok
+   moist                 0.35 um: 499 of 500 found, size  0.33 ( 0.32 to  0.36),  0% far off  ok
+   moist                 0.50 um: 500 of 500 found, size  0.39 ( 0.36 to  0.55),  0% far off  ok
+   moist                 0.70 um: 500 of 500 found, size  0.65 ( 0.60 to  0.69),  0% far off  ok
+   moist                 1.00 um: 500 of 500 found, size  0.94 ( 0.90 to  1.09),  0% far off  ok
+   moist                 1.50 um: 500 of 500 found, size  1.45 ( 1.27 to  1.72),  0% far off  ok
+   moist                 2.50 um: 500 of 500 found, size  2.37 ( 1.76 to  3.26),  6% far off  ok
+   moist                 4.00 um: 500 of 500 found, size  3.73 ( 3.13 to  4.10),  0% far off  ok
+   moist                 7.00 um: 500 of 500 found, size  6.34 ( 5.92 to  7.00),  0% far off  ok
+   moist                12.00 um: 502 of 500 found, size 10.91 ( 9.62 to 12.32),  0% far off  ok
+   moist                25.00 um: 150 of 150 found, size 23.75 (21.15 to 25.57),  0% far off  ok
+   moist                35.00 um: 151 of 150 found, size 33.67 (30.41 to 35.87),  1% far off  ok
+   sulfate-like          0.35 um: 500 of 500 found, size  0.37 ( 0.34 to  0.40),  1% far off  ok
+   sulfate-like          0.50 um: 500 of 500 found, size  0.55 ( 0.39 to  0.58),  0% far off  ok
+   sulfate-like          0.70 um: 500 of 500 found, size  0.72 ( 0.68 to  0.76),  0% far off  ok
+   sulfate-like          1.00 um: 500 of 500 found, size  1.10 ( 0.94 to  1.14),  0% far off  ok
+   sulfate-like          1.50 um: 500 of 500 found, size  1.62 ( 1.30 to  2.10),  2% far off  ok
+   sulfate-like          2.50 um: 500 of 500 found, size  2.45 ( 2.12 to  3.00),  1% far off  ok
+   sulfate-like          4.00 um: 500 of 500 found, size  3.95 ( 3.61 to  4.82),  0% far off  ok
+   sulfate-like          7.00 um: 500 of 500 found, size  7.30 ( 6.63 to  8.24),  0% far off  ok
+   sulfate-like         12.00 um: 500 of 500 found, size 12.36 (11.31 to 13.58),  0% far off  ok
+   sulfate-like         25.00 um: 150 of 150 found, size 26.59 (23.80 to 29.10),  0% far off  ok
+   sulfate-like         35.00 um: 151 of 150 found, size 37.85 (34.17 to 40.83),  1% far off  ok
+   mineral dust          0.35 um: 500 of 500 found, size  0.37 ( 0.34 to  0.40),  1% far off  ok
+   mineral dust          0.50 um: 500 of 500 found, size  0.55 ( 0.39 to  0.57),  0% far off  ok
+   mineral dust          0.70 um: 500 of 500 found, size  0.71 ( 0.68 to  0.75),  0% far off  ok
+   mineral dust          1.00 um: 500 of 500 found, size  1.01 ( 0.93 to  1.13),  0% far off  ok
+   mineral dust          1.50 um: 500 of 500 found, size  1.47 ( 1.28 to  1.77),  1% far off  ok
+   mineral dust          2.50 um: 500 of 500 found, size  2.32 ( 1.78 to  2.75),  3% far off  ok
+   mineral dust          4.00 um: 500 of 500 found, size  3.74 ( 3.22 to  4.28),  0% far off  ok
+   mineral dust          7.00 um: 500 of 500 found, size  6.06 ( 5.58 to  6.65),  0% far off  ok
+   mineral dust         12.00 um: 500 of 500 found, size  9.79 ( 9.00 to 10.59),  0% far off  ok
+   mineral dust         25.00 um: 150 of 150 found, size 18.84 (17.12 to 20.12),  1% far off  ok
+   mineral dust         35.00 um: 150 of 150 found, size 25.14 (23.31 to 27.21),  3% far off  ok
+
+5. Air without particles
+   0 false counts in 5 minutes, and 11 below 0.30 um, which are not reported. Noise found 0.045 nA  ok
+
+6. Known mixtures, sampled air as the firmware calculates it. Counts from 0.3 um up
+   clean room                   27 real,     29 counted ( +9%); volume of 0.3 to 2.5 um 125% of the real one; live 0.984  ok
+      from   0.30    0.40    0.60    1.00    2.50    5.00   10.00 um
+      real        14      11       2       0       0       0       0
+      counted     18       9       2       0       0       0       0
+   city air                   6978 real,   8139 counted (+17%); volume of 0.3 to 2.5 um 110% of the real one; live 0.979  ok
+      from   0.30    0.40    0.60    1.00    2.50    5.00   10.00 um
+      real      5120    1613     166      58      16       5       0
+      counted   6297    1572     198      49      18       5       0
+   city air, moist            6978 real,   6577 counted ( -6%); volume of 0.3 to 2.5 um  81% of the real one; live 0.980  ok
+      from   0.30    0.40    0.60    1.00    2.50    5.00   10.00 um
+      real      5120    1613     166      58      16       5       0
+      counted   5582     799     129      44      18       4       0
+   city air, sulfate-like     6978 real,   9038 counted (+30%); volume of 0.3 to 2.5 um 127% of the real one; live 0.978  ok
+      from   0.30    0.40    0.60    1.00    2.50    5.00   10.00 um
+      real      5120    1613     166      58      16       5       0
+      counted   6649    1988     326      49      21       5       0
+   smoke                     11953 real,  13466 counted (+13%); volume of 0.3 to 2.5 um 131% of the real one; live 0.939  ok
+      from   0.30    0.40    0.60    1.00    2.50    5.00   10.00 um
+      real      8056    3445     447       5       0       0       0
+      counted   9518    3296     639      13       0       0       0
+   dust                       2768 real,   3185 counted (+15%); volume of 0.3 to 2.5 um 101% of the real one; live 0.981  ok
+      from   0.30    0.40    0.60    1.00    2.50    5.00   10.00 um
+      real      1051     381     183     627     404     110      12
+      counted   1399     416     222     647     411      81       9
+RESULT: pass

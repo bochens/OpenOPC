@@ -24,6 +24,12 @@ void bme_parse_cal(bme_cal_t *c, const uint8_t a[26], const uint8_t b[7]);
 bool bme_parse(const bme_cal_t *c, const uint8_t raw[8], float *temp_c,
                float *pa, float *rh);
 
+/* Sensirion SHT40, address 0x44, used by OpenOPC Micro. b: 6 bytes, 9 ms after
+ * the command. */
+#define SHT_ADDR 0x44
+#define SHT_MEASURE 0xFD
+bool sht_parse(const uint8_t b[6], float *temp_c, float *rh);
+
 /* Laser holder thermistor: 10k at 25 C, beta 3435, 10k to the supply.
  * ratio = pin voltage / supply. Returns NAN if open or shorted. */
 float ntc_celsius(float ratio);

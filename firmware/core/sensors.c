@@ -1,7 +1,8 @@
 #include "sensors.h"
 #include <math.h>
 
-static uint8_t sdp_crc(const uint8_t *b)
+/* Over two bytes, as Sensirion sends it */
+static uint8_t crc8(const uint8_t *b)
 {
     uint8_t crc = 0xFF;
     for (int i = 0; i < 2; i++) {
@@ -15,7 +16,7 @@ static uint8_t sdp_crc(const uint8_t *b)
 bool sdp_parse(const uint8_t b[9], float *pa, float *temp_c)
 {
     for (int i = 0; i < 9; i += 3)
-        if (sdp_crc(b + i) != b[i + 2])
+        if (crc8(b + i) != b[i + 2])
             return false;
     int16_t dp = (int16_t)(b[0] << 8 | b[1]);
     int16_t t = (int16_t)(b[3] << 8 | b[4]);
@@ -87,6 +88,16 @@ bool bme_parse(const bme_cal_t *c, const uint8_t r[8], float *temp_c, float *pa,
          (1.0 + c->h6 / 67108864.0 * h * (1.0 + c->h3 / 67108864.0 * h)));
     h *= 1.0 - c->h1 * h / 524288.0;
     *rh = (float)(h > 100 ? 100 : h < 0 ? 0 : h);
+    return true;
+}
+
+bool sht_parse(const uint8_t b[6], float *temp_c, float *rh)
+{
+    if (crc8(b) != b[2] || crc8(b + 3) != b[5])
+        return false;
+    float h = -6.0f + 125.0f * (float)(b[3] << 8 | b[4]) / 65535.0f;
+    *temp_c = -45.0f + 175.0f * (float)(b[0] << 8 | b[1]) / 65535.0f;
+    *rh = h > 100 ? 100 : h < 0 ? 0 : h;
     return true;
 }
 

@@ -1,0 +1,292 @@
+"""An emulated STM32G4, for running a compiled program byte for byte without a board.
+
+The other tests compile the firmware for a computer and leave out board/. Here the real binary runs, with small stand-ins
+for the parts of the chip around the processor. That finds crashes, endless loops, forgotten pin settings and too little
+memory. It can't show that the stand-ins behave as the real chip does. USB is left out. Interrupts come at random moments,
+also inside each other, as on the chip.
+
+An instrument makes a subclass of Chip with its own circuit: see nano/firmware/tests/emulate.py. Needs unicorn and numpy.
+"""
+import struct
+import subprocess
+
+import numpy as np
+from unicorn import Uc, UcError, UC_ARCH_ARM, UC_HOOK_MEM_INVALID, UC_HOOK_MEM_WRITE, UC_MODE_MCLASS, UC_MODE_THUMB
+from unicorn import arm_const as A
+
+MHZ, CYCLES = 170, 1.4            # clock, and assumed clock cycles per instruction
+FLASH, RAM, PAD = 0x08000000, 0x20000000, 0x10000000
+GPIOA, GPIOB = 0x48000000, 0x48000400
+ADC1, ADC2, ADC3, ADC4 = 0x50000000, 0x50000100, 0x50000400, 0x50000500
+DAC, TIM3, TIM6, TIM7 = 0x50000800, 0x40000400, 0x40001000, 0x40001400
+RCC, FLASH_REG, EXTI, DMA = 0x40021000, 0x40022000, 0x40010400, 0x40020000
+USART1, USART3 = 0x40013800, 0x40004800
+FREE = 0xA5A5A5A5
+
+
+class Reset(Exception):
+    pass
+
+
+class Chip:
+    IRQ = {"DMA": 11, "COVER": 23, "USART": 37, "FAN": 40, "TIM7": 55}
+    RAM_SIZE = 32 * 1024
+    BLOCK = 512                   # samples for each interrupt of the converters
+    USART = USART1
+    COVER_LINE = 8                # number of the pin COVER_OK, on port A
+
+    def __init__(self, elf, flash=None, seed=1):
+        self.rng = np.random.default_rng(seed)
+        out = subprocess.run(["arm-none-eabi-nm", elf], capture_output=True, text=True, check=True).stdout
+        self.sym = {f[2]: int(f[0], 16) for f in map(str.split, out.splitlines()) if len(f) == 3}
+        self.arm = False                                       # the point COVER_OK
+        self.reg, self.cycles, self.pending, self.active = {RCC + 0x94: 1 << 27}, 0.0, set(), []
+        self.out, self.inbox, self.fifo = bytearray(), bytearray(), 0.0
+        self.next_ms, self.next_dma, self.half = 0.0, 1e18, 0
+        self.fed, self.longest_feed, self.busy = 0.0, 0.0, {}
+        self.flash_errors = 0
+        self.deepest = {}
+
+        u = self.u = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
+        u.ctl_set_cpu_model(A.UC_CPU_ARM_CORTEX_M4)
+        u.mem_map(FLASH, 128 * 1024)
+        u.mem_map(RAM, self.RAM_SIZE)
+        u.mem_map(PAD, 4096)
+        u.mem_map(0x1FFF7000, 4096)
+        u.mem_write(0x1FFF75A8, struct.pack("<H", 1037))       # a chip's own readings at 30 and 130 C, here 25 C
+        u.mem_write(0x1FFF75CA, struct.pack("<H", 1378))
+        image = open(elf + ".bin", "rb").read()
+        self.image = flash or bytearray(image + b"\xff" * (128 * 1024 - len(image)))
+        u.mem_write(FLASH, bytes(self.image))
+        u.mem_write(RAM, struct.pack("<I", FREE) * (self.RAM_SIZE // 4))
+        for base, size in ((0x40000000, 0x30000), (0x48000000, 0x2000), (0x50000000, 0x1000), (0xE0000000, 0x100000)):
+            u.mmio_map(base, size, self.read, base, self.write, base)
+        u.hook_add(UC_HOOK_MEM_INVALID, self.invalid)
+        u.hook_add(UC_HOOK_MEM_WRITE, self.flash_write, begin=FLASH, end=FLASH + 128 * 1024 - 1)
+        self.sp0, self.start = struct.unpack("<II", self.image[:8])
+        u.reg_write(A.UC_ARM_REG_SP, self.sp0)
+        self.pc = self.start
+
+    # ---- what an instrument adds ----
+    def pins(self, port):
+        """Levels of the input pins of GPIOA or GPIOB"""
+        raise NotImplementedError
+
+    def adc(self, base, channel):
+        """Counts of an extra reading"""
+        raise NotImplementedError
+
+    def circuit(self, ms):
+        """Let the circuit go on for ms"""
+
+    def samples(self):
+        """One value per us for each converter's DMA channel, in counts"""
+        raise NotImplementedError
+
+    def written(self, a, v):
+        """After each write to a register"""
+
+    def more_read(self, a):
+        """Registers of parts that only this instrument uses, or None"""
+
+    # ---- registers ----
+    def r(self, a):
+        return self.reg.get(a, 0)
+
+    def read(self, uc, off, size, base):
+        a = base + off
+        v = self.r(a)
+        more = self.more_read(a)
+        if more is not None:
+            return more
+        if a == 0xE0001004:                                    # the cycle counter; waiting loops go faster
+            self.cycles += 40
+            return int(self.cycles) & 0xFFFFFFFF
+        if a == TIM6 + 0x24:
+            self.cycles += 3
+            return int(self.cycles) % MHZ
+        if a in (GPIOA + 0x10, GPIOB + 0x10):
+            return self.pins(a - 0x10)
+        if a in (ADC1, ADC2, ADC3, ADC4):
+            return 0x7FF
+        if a == RCC:
+            return v | (v & 1 << 24) << 1
+        if a == RCC + 8:
+            return v & ~12 | (v & 3) << 2
+        if a == RCC + 0x98:
+            return v | (v & 1) << 1
+        if a == FLASH_REG + 0x10 or a == 0x4000300C:           # flash and watchdog: ready
+            return 0
+        if a == FLASH_REG + 0x20:                              # two banks, as delivered
+            return 1 << 22
+        if a == self.USART + 0x1C:
+            return (0x80 if self.fifo < 8 else 0) | (0x20 if self.inbox else 0) | 0x600000
+        if a == self.USART + 0x24:
+            return self.inbox.pop(0) if self.inbox else 0
+        return v
+
+    def write(self, uc, off, size, v, base):
+        a = base + off
+        if a in (GPIOA + 0x18, GPIOB + 0x18):
+            o = a - 4
+            self.reg[o] = (self.r(o) | v & 0xFFFF) & ~(v >> 16)
+        elif a in (ADC1 + 8, ADC2 + 8, ADC3 + 8, ADC4 + 8):
+            self.reg[a] = v & ~0x80000000
+            if v & 8:                                          # start of extra readings, 1 to 4 of them
+                order = self.r(a - 8 + 0x4C)
+                for k in range((order & 3) + 1):
+                    self.cycles += 60
+                    self.reg[a - 8 + 0x80 + 4 * k] = self.adc(a - 8, order >> (9 + 6 * k) & 31)
+        elif 0xE000E100 <= a < 0xE000E120:                     # interrupts are switched on bit by bit
+            self.reg[a] = self.r(a) | v
+        elif a in (EXTI + 0x14, DMA + 4):
+            t = a if a != DMA + 4 else DMA
+            self.reg[t] = self.r(t) & ~(v if t != DMA or not v & 1 else 15)
+        elif a == 0x40003000 and v == 0xAAAA:
+            self.longest_feed = max(self.longest_feed, self.cycles - self.fed)
+            self.fed = self.cycles
+        elif a == self.USART + 0x28:
+            self.out.append(v & 255)
+            self.fifo += 1
+        elif a == FLASH_REG + 0x14 and v & 1 << 16:
+            page = v >> 3 & 127
+            uc.mem_write(FLASH + page * 2048, b"\xff" * 2048)
+            self.cycles += 22000 * MHZ
+        elif a == 0xE000ED0C and v == 0x05FA0004:
+            raise Reset
+        else:
+            self.reg[a] = v
+        if a == TIM7 and v & 1:
+            self.next_ms = self.cycles + 1000 * MHZ
+        if a == TIM6 and v & 1 and self.next_dma > 1e17:
+            self.next_dma = self.cycles + self.BLOCK * MHZ
+        self.written(a, v)
+
+    def flash_write(self, uc, access, a, size, v, _):
+        now = uc.mem_read(a, size)
+        self.flash_errors += any(b != 255 for b in now) or not self.r(FLASH_REG + 0x14) & 1 or a < FLASH + 124 * 1024
+
+    def invalid(self, uc, access, a, size, v, _):
+        self.bad = "bad address 0x%08x at pc 0x%08x" % (a, uc.reg_read(A.UC_ARM_REG_PC))
+        return False
+
+    def mode(self, port, pin):
+        """0 input, 1 output, 2 used by a part of the chip, 3 analog. All pins start as 3."""
+        return self.reg.get(port, 0xFFFFFFFF) >> 2 * pin & 3
+
+    def level(self, port, pin):
+        """What the program drives there: True, False or None if it doesn't"""
+        return bool(self.r(port + 0x14) >> pin & 1) if self.mode(port, pin) == 1 else None
+
+    def dac(self, channel):
+        on = self.r(DAC) >> (16 * channel) & 1
+        return self.r(DAC + (0x14 if channel else 0x08)) / 4095 * 3.3 if on else None
+
+    def edge(self, line, name):
+        """A falling edge on an input that may raise an interrupt"""
+        if self.r(EXTI) >> line & 1:
+            self.reg[EXTI + 0x14] = self.r(EXTI + 0x14) | 1 << line
+            self.pending.add(name)
+
+    # ---- time and interrupts ----
+    def happen(self):
+        if self.cycles >= self.next_ms:
+            self.next_ms += 1000 * MHZ
+            self.circuit(1.0)
+            self.fifo = max(0, self.fifo - 11.5)
+            if self.r(TIM7) & 1:
+                self.reg[TIM7 + 0x10] = 1
+                self.pending.add("TIM7")
+        if self.cycles >= self.next_dma:
+            self.next_dma += self.BLOCK * MHZ
+            for k, counts in enumerate(self.samples()):
+                data = np.clip(counts, 0, 4095).astype("<u2").tobytes()
+                self.u.mem_write(self.r(DMA + 0x14 * (k + 1)) + self.half * 2 * self.BLOCK, data)
+            self.reg[DMA] = self.r(DMA) | (4, 2)[self.half]
+            self.half ^= 1
+            self.pending.add("DMA")
+        if self.r(self.USART) & 0x20 and self.inbox or self.r(self.USART) & 0x80 and self.fifo < 8:
+            self.pending.add("USART")
+
+    def priority(self, name):
+        return self.r(0xE000E400 + self.IRQ[name]) >> 4 & 15
+
+    def interrupt(self):
+        """Runs the most urgent waiting interrupt that may break in now."""
+        u = self.u
+        for name in sorted(self.pending, key=self.priority):
+            n = self.IRQ[name]
+            if not self.r(0xE000E100 + 4 * (n // 32)) >> n % 32 & 1:
+                continue
+            if self.active and self.priority(name) >= self.priority(self.active[-1]) or u.reg_read(A.UC_ARM_REG_PRIMASK) & 1:
+                return False
+            self.pending.discard(name)
+            saved, sp = u.context_save(), u.reg_read(A.UC_ARM_REG_SP)
+            u.reg_write(A.UC_ARM_REG_SP, (sp - 104) & ~7)      # what the processor saves, with the number registers
+            u.reg_write(A.UC_ARM_REG_LR, PAD | 1)
+            self.active.append(name)
+            t = self.cycles
+            handler = struct.unpack("<I", u.mem_read(FLASH + 4 * (16 + n), 4))[0]
+            self.go(handler, PAD)
+            self.active.pop()
+            self.busy.setdefault(name, []).append(self.cycles - t)
+            u.context_restore(saved)
+            return True
+        return False
+
+    def go(self, pc, until, cycles=1e18):
+        u, end = self.u, self.cycles + cycles
+        while pc & ~1 != until and self.cycles < end:
+            n = int(self.rng.integers(50, 600))
+            self.bad = None
+            try:
+                u.emu_start(pc | 1, until, count=n)
+            except UcError as e:
+                raise RuntimeError(self.bad or "%s at 0x%08x" % (e, u.reg_read(A.UC_ARM_REG_PC)))
+            pc = u.reg_read(A.UC_ARM_REG_PC)
+            self.cycles += n * CYCLES * (0.5 if pc & ~1 == until else 1) # ended somewhere on the way
+            who = self.active[-1] if self.active else "main"
+            sp = u.reg_read(A.UC_ARM_REG_SP)
+            self.deepest[who] = min(sp, self.deepest.get(who, sp))
+            assert self.cycles - self.fed < 250000 * MHZ, "watchdog, pc 0x%08x" % pc
+            self.happen()
+            while pc & ~1 != until and self.interrupt():
+                pass
+        return pc
+
+    def run(self, ms):
+        self.pc = self.go(self.pc, 0, ms * 1000 * MHZ)
+
+    def say(self, text):
+        self.inbox += text.encode() + b"\n"
+
+    def until(self, text, ms):
+        for _ in range(int(ms / 20)):
+            self.run(20)
+            if text.encode() in self.out:
+                return True
+        return False
+
+    def stack_left(self):
+        """Bytes between the end of the heap and the deepest use of the stack"""
+        at = self.sym["_heap_end"]
+        words = np.frombuffer(bytes(self.u.mem_read(at, self.sp0 - at)), "<u4")
+        return 4 * int(np.argmax(words != FREE)), self.sp0 - at
+
+    def print_times(self):
+        for k, v in sorted(self.busy.items()):
+            print("       %-6s %6d times, longest %4.0f us, mean %4.0f us" % (k, len(v), max(v) / MHZ, np.mean(v) / MHZ))
+
+
+failed = 0
+
+
+def check(ok, what):
+    global failed
+    failed += not ok
+    print("  %-4s %s" % ("ok" if ok else "FAIL", what), flush=True)
+
+
+def result():
+    print("RESULT:", "FAIL, %d" % failed if failed else "pass")
+    return failed != 0
