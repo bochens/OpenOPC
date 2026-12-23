@@ -34,7 +34,7 @@ are printed and how, and which parts slide. `findpath.py` searches for any way o
 the written step can't move.
 
 A test with nothing to test says "not done", and a part that the plan names but the drawing lacks fails by name.
-Micro's plan is still empty except for `collide`.
+`--step` also takes a folder with one STL file per part. Micro's plan is for its next drawing, with one mirror, and fails on the one in `micro/`.
 
 ## Size range and counting, for every instrument
 
