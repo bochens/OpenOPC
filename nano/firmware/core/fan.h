@@ -11,6 +11,10 @@
 #define FAN_START_V 3.4f
 #define JET_MM2 0.2827f           /* hole of 0.6 mm: 1 m/s is 0.28 cm3/s */
 
+/* Larger particles overshoot in the jet and cross the light up to 50% faster
+ * than the air, so only smaller ones show the air speed. */
+#define SPEED_TO_UM 1.5f
+
 /* Lengths of flashes. Very long ones are kept apart: a few are two particles
  * at once, but if most are long, the air is slow. */
 #define LONG_US 40.0f

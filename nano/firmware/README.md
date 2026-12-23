@@ -129,7 +129,8 @@ The laser goes off, and stays off, when
 A watchdog resets the chip if the program hangs for 250 ms, and that lets the enable line fall.
 
 **Air speed.** There is no flow meter. A particle crosses a sheet of light of known thickness, so the length of its flash gives its
-speed. The fan is then adjusted to hold 1.1 m/s. This needs flashes: in very clean air the fan stays where it was.
+speed. The fan is then adjusted to hold 1.1 m/s. Only flashes of particles below 1.5 µm are used, because larger ones overshoot in
+the jet and cross the light faster than the air. This needs flashes: in very clean air the fan stays where it was.
 
 **Size.** The height of a flash is compared with a table for outdoor particles, and corrected for the present light. Between
 0.45 and 0.9 µm flashes hardly differ in height, so there is one wide class there.

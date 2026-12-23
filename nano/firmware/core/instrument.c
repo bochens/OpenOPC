@@ -75,6 +75,7 @@ static struct {
     counts_t counts;
     flashes_t flashes;           /* with a good length, this result */
     float light;                 /* share of the stored light, for the sizes */
+    float small_na;              /* flashes below this show the air speed */
     uint64_t start_samples, start_busy;
     uint32_t start_lost, start_lines_lost, results_lost;
     bool cover_stored;           /* what flash says about must_see_open */
@@ -91,6 +92,7 @@ static void set_scale(float light)
     s.light = light;
     sizing_init(&s.sizing, (particles_t)s.cfg.particles, s.cfg.size_scale * light,
                 s.cfg.gain_ratio);
+    s.small_na = s.sizing.scale * sizing_response_na((particles_t)s.cfg.particles, SPEED_TO_UM);
 }
 
 static void apply_config(void)
@@ -304,8 +306,9 @@ static void drain_pulses(uint32_t end)
         pulse_t p = s.pulses[s.pulse_out % PULSE_RING];
         s.pulse_out++;
         counts_add(&s.counts, &s.sizing, &p);
-        if (!(p.flags & (PULSE_TOO_LARGE | PULSE_TOO_SHORT)) &&
-            sizing_na(&s.sizing, &p) > CLEAR * threshold_na()) {
+        float na = sizing_na(&s.sizing, &p);
+        if (!(p.flags & (PULSE_TOO_LARGE | PULSE_TOO_SHORT)) && na < s.small_na &&
+            na > CLEAR * threshold_na()) {
             flashes_add(&s.fan.flashes, p.width_x16 / 16.0f);
             flashes_add(&s.flashes, p.width_x16 / 16.0f);
         }
