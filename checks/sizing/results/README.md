@@ -3,8 +3,8 @@
 Calculated, not measured. Rules: SIZING.md. Made by table.py.
 
 **The columns for Nano, Light and Trio are for the designs in this repository.** Micro's column is for its next design, with one mirror
-and a weaker laser, not for the one in `micro/`. **It does not hold for any drawing yet:** `particle_light.py` found a plastic wall in front
-of the mirror, which takes away three quarters of the light. The column shows what the design gives once that wall is open.
+and a weaker laser, not for the one in `micro/`. With the light traced through the new drawing instead of simple shapes, Micro's largest
+size error is 19%, and 20% with the mirror 0.3 mm nearer to the air. The limit is 20%, so there is no margin.
 
 |  | Nano | Micro | Light | Trio |
 | --- | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ of the mirror, which takes away three quarters of the light. The column shows wh
 | City air of sulfate-like particles: count above 0.3 um | -7% | +8% | +9% | -6% |
 | Flash over noise at 0.3 um, outdoor | 5 | 10 | 71 | 326 |
 | Stray light in the expected case, nW | 50 | 8 | 58 | 197 |
-| Stray light traced in the drawn parts, nW | 50 | 2.1 | 0.15 | 0.8 / 41 |
+| Stray light traced in the drawn parts, nW | 50 | 3.8 | 0.15 | 0.8 / 41 |
 | Assumed inputs | 2 | 2 | 1 | 1 |
 | **Passes** | 5 of 6 | 6 of 6 | 6 of 6 | 6 of 6 |
 
