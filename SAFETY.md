@@ -114,16 +114,18 @@ don't count.
       cables and from every wire that carries 5 V or 3.3 V. If a bare spot touched
       one of those, the switches couldn't turn the laser off. The switch cables
       stay away from those wires too.
-- [ ] The laser monitor photodiode is glued over its hole. At least 1 mm of black
-      silicone covers its back and its lead channel, 3 mm past every edge. The
-      light that comes up this hole is a real beam. If I left the photodiode out,
-      I printed the block and beam trap from `light/cad/source/no_monitor` instead,
-      which have no hole.
+- [ ] The laser monitor photodiode is glued over its hole. I filled its printed cap
+      with black silicone and pressed it on, so silicone fills the lead channel
+      and shows all the way round the cap. The light that comes up this hole is a
+      real beam, so I never run the laser without the photodiode and its cap.
 - [ ] The black pad is glued to the post inside the cover. I drew round the
       focus slot with a wet felt pen, closed the cover and opened it again, and
       the ink on the pad goes all the way round the slot.
 - [ ] The mirror cell sits on its black sponge ring. The gap to the block is
-      between 0.3 and 1.3 mm at all three screws.
+      between 0.8 and 1.8 mm at all four screws.
+- [ ] The two slanted aiming screws press lightly on the laser sleeve, and I know
+      how each one is turned when the sleeve sits in the middle. Nothing stops
+      them at the end of their range, so I count the turns from there.
 - [ ] The edges of the cooling strip are covered, and it touches no other metal.
       I can tick this later if the strip isn't in yet.
 
@@ -207,7 +209,13 @@ JP1 stays off, which limits the laser to 71 mA, typically about 6 mW.
 - [ ] I turn the laser's lens only with USB unplugged. Before I close the cover, the
       hex key is out of the focus slot, nothing has fallen in, and the black pad
       is still on its post.
-- [ ] When the mirror is set, its three screw heads are locked with nail varnish.
+- [ ] With the real laser in, I turn the aiming screws only with JP1 off, and I
+      unplug USB before every turn. I never go further than 2/3 of a turn from the
+      middle, which tilts the laser by 1 degree. Much further, and the beam misses
+      the black glass and lands on plastic inside the block, which it could melt at
+      full power.
+- [ ] When the light and the mirror are set, the two aiming screws and the mirror's
+      four screw heads are locked with nail varnish.
 
 **Stop if** a reading rises by more than 3 uA, if you see red light anywhere, or
 if the stray light reading jumps. Switch off, unplug, then look for the cause.
@@ -220,17 +228,16 @@ needs a controlled laser area and someone trained to run it.
 
 - [ ] Section 6 passed with every part in its final place.
 - [ ] The cooling strip is glued in, and USB was unplugged while I fitted JP1.
-- [ ] I told the firmware whether the laser monitor photodiode is fitted, because
-      it refuses more than 71 mA until it knows. Only if I printed the parts
-      without the hole, I typed `set monitor 2` and then `save`, with the laser
-      off. I never use this to get past a photodiode that doesn't work.
-- [ ] With one, I typed `set monitor 1`, `set hold_light 0` and then `save`, with
-      the laser off. The second command stops the firmware from changing the
-      current by itself during these tests.
+- [ ] I typed `set monitor 1`, `set hold_light 0` and then `save`, with the laser
+      off. The first command tells the firmware that the laser monitor photodiode is
+      fitted, because it refuses more than 71 mA until it knows. The second stops
+      it from changing the current by itself during these tests. I never type
+      `set monitor 2` with a laser fitted, because that turns the monitor's check
+      off.
 - [ ] I go up from 71 mA in 10 mA steps, with `laser on 80`, `laser on 90` and so
       on to `laser on 130`, and repeat the leak search at each step.
-- [ ] With the photodiode, I type `laser monitor store` at 71 mA and at each step,
-      but only after the leak search there has passed. The firmware may later
+- [ ] I type `laser monitor store` at 71 mA and at each step, but only after the
+      leak search there has passed. The firmware may later
       raise the current by itself, up to the highest stored step. For the last few
       steps I let the laser warm up for 10 minutes before I store.
 - [ ] I leave the firmware limit at 130 mA. Raising it needs a measurement of the
@@ -242,9 +249,9 @@ needs a controlled laser area and someone trained to run it.
       least 7 mm wide. I started with the laser cold, because it is brightest then.
 - [ ] Every reading is below 0.2 mW. That is about half the long-exposure limit,
       to leave room for error.
-- [ ] With the photodiode, I finished with `laser off`, `set hold_light 1`,
-      `set laser_ma 120` and `save`. The firmware then has 10 mA of room to keep
-      the light steady, and never goes above the 130 mA I tested.
+- [ ] I finished with `laser off`, `set hold_light 1`, `set laser_ma 120` and
+      `save`. The firmware then has 10 mA of room to keep the light steady, and
+      never goes above the 130 mA I tested.
 
 **Stop if** any reading is 0.2 mW or more.
 
