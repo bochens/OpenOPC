@@ -25,7 +25,7 @@ Main,HOST,SM08B-GHS-TB,1,JST_GH_SM08B-GHS-TB,J14,1.00,0.500,"Assumed, a common p
 Main,LASER,S6B-PH-SM4-TB,1,JST_PH_S6B-PH-SM4-TB,J6,0.90,0.400,"Assumed, a common part"
 Main,LASER MONITOR,SM03B-GHS-TB,1,JST_GH_SM03B-GHS-TB,J12,0.60,0.250,"Assumed, a common part"
 Main,MICRO SD,104031-0811,1,microSD_HC_Molex_104031-0811,J15,1.90,1.200,"Assumed, a common part"
-Main,TRAP SWITCH,D2F-01F-A,1,SW_Omron_D2F-01F-A,J11,3.33,2.280,"DigiKey. None in stock until March 2027, so look at other shops first"
+Main,TRAP SWITCH,D2F-01F-A1,1,SW_Omron_D2F-01F-A1,J11,3.35,2.300,"Mouser, 215 in stock on 23 December 2026. Not the -A type, whose pins are bent the other way"
 Main,USB-C,TYPE-C-31-M-12,1,USB_C_Receptacle_HRO_TYPE-C-31-M-12,J1,0.50,0.100,LCSC 0.10. 1: assumed
 Main,FULL POWER,"two-pin header, 1.27 mm",1,PinHeader_1x02,JP1,0.20,0.050,"Assumed, a common part"
 Main,AO3401A,AO3401A,1,SOT-23,Q4,0.25,0.050,"Assumed, a common part"

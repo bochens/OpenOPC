@@ -110,8 +110,8 @@ This holds from 0.75 to 1.3 times the design air speed. We claim nothing for fas
 
 ## What has been tested, and how
 
-Everything below was tested on drawings, circuit files and code. The versions are STEP file `9562ac65ead7` and main board
-`80b1bc17` (the first digits of each file's SHA-256). The laser safety check on paper was done on these two as well. Change either, and it has to be done again.
+Everything below was tested on drawings, circuit files and code. The versions are STEP file `0cdd4db5ac40` and main board
+`d2ec7c4b` (the first digits of each file's SHA-256). The laser safety check on paper was done on these two as well. Change either, and it has to be done again.
 
 | Test | Result | Main number | Script |
 | --- | --- | --- | --- |
@@ -140,9 +140,8 @@ Everything below was tested on drawings, circuit files and code. The versions ar
 Two faults at once can leave the laser on with the cover open, and so can a damaged cable that joins a supply wire to a switch line. The tests for builders
 look for hidden faults one at a time.
 
-**Only real hardware can show:** the fan's pressure and the shape of its outlet, which laser pin is joined to its case, how far the laser's lens stands
-out of its holder, how the bent pins of the trap switch sit, how black the prints are, and the real stray light and laser flicker. Measure the first four before you
-print the block and the base.
+**Only real hardware can show:** the fan's pressure and the shape of its outlet, how far the laser's lens stands out of its holder, how black the prints are, and
+the real stray light and laser flicker. Measure the first three before you print the block and the base.
 
 ## Building it
 
@@ -162,6 +161,13 @@ Both lie in the pocket under the main board, beside the fan.
 
 **Main board.** Trim the pins of the cover switches J5 and J10 under the board to 1.5 mm or less, cover them with neutral silicone, and let it set.
 R40 and R44 must stay empty.
+
+**The three safety switches** only work the right way round. The case of each one has a C moulded beside one pin. That pin goes into the hole marked C on the board. The wrong way round, the laser
+gets no power.
+
+- The trap switch J11 must be the type D2F-01F-A1. It lies on the board with its writing down. The similar D2F-01F-A has its pins bent to the other side and doesn't work here.
+- Push J11 along until the back of its case touches the printed line, hold it flat and solder it. Then fill the two round holes in its case with epoxy, down to the board. The rubber pad on
+  the trap can push with 6 N, too much for three thin pins alone. Keep the epoxy away from the button.
 
 **Clock battery.** Solder its holder BT1 to the back of the main board, and slide in the cell with its plus side facing you. The wrong way round it can destroy the processor. Use only the rechargeable MS621T, because the board
 charges it. A cell that cannot be recharged can leak or burst, and the similar MS621FE may only be 60 °C warm. This one gets about 71 °C when Micro runs in a room of 44 °C.
@@ -200,8 +206,9 @@ The host plug with pins 7 and 8 joined must be in for all of these tests. Withou
 5. Meter on each switch: pins 1 and 2 must connect when it is pressed.
 6. Lift the cover slowly and measure right above each cover switch. Each must open before the cover has risen **1.7 mm** there.
 7. The trap switch must be closed with the trap in place, and must open when the trap's arm is bent away by 1.7 mm. Repeat this too whenever the trap has been out. If a switch doesn't close, a thin shim under its pad is allowed.
-8. Find out with a diode tester which laser pin is joined to its case. If the cathode is, that is the better case. If the anode is, the metal holder carries the supply voltage: insulate all of it, keep every
-   metal part 3 mm away, insulate the temperature sensor too, and check with a meter that the holder touches nothing.
+8. By the maker's drawing the laser's case is joined to its supply pin (3, the anode), so **the metal holder carries the supply voltage**. Insulate all of it, keep every metal part 3 mm away, insulate the
+   temperature sensor too, and check with a meter that the holder touches nothing. A diode tester shows whether your laser really has its case on pin 3. If it is on the cathode, that is less
+   risky, but insulate the holder all the same.
 
 Then follow the firmware's own [list for the real board](firmware/README.md#what-only-the-real-board-can-show).
 
@@ -212,7 +219,8 @@ Then follow the firmware's own [list for the real board](firmware/README.md#what
 Only with the cover closed, except to turn something, and **with all power unplugged while you turn it**. Never look into the funnel.
 
 1. Leave jumper JP1 off, which keeps the laser below 16.5 mA. `fan on` starts the air, `laser focus 16` switches the laser on for 30 s, and `burst` shows the
-   scatter signals of particles in room air.
+   scatter signals of particles in room air. By the data sheet a laser may need anything from 5 to 20 mA before it starts, and usually 11 mA. One that needs more than 16 mA can't be focused this
+   way. Use another one, and don't fit JP1 to get round it.
 2. Turn the focus wheel through the slot in the back of the block, a tenth of a turn at a time. Turn the two side screws and the top screw to aim.
 3. The scatter signals get higher as the aim gets better, and shorter as the focus gets better. Nobody has tried this yet, so expect to need patience.
 4. Fit JP1 only after that, and do the firmware's [set-up](firmware/README.md#set-up-a-new-instrument). With the cover closed, a power meter must read below 0.2 mW everywhere around the box and above the funnel.

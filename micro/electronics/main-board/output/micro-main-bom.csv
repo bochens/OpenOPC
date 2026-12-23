@@ -23,7 +23,7 @@
 "J6","1","LASER","Connector_JST:JST_PH_S6B-PH-SM4-TB_1x06-1MP_P2.00mm_Horizontal","S6B-PH-SM4-TB","",""
 "J7","1","FAN","Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal","SM02B-GHS-TB","",""
 "J10","1","COVER REAR","micro:SW_Omron_D2F-01F","D2F-01F","",""
-"J11","1","TRAP SWITCH","micro:SW_Omron_D2F-01F-A","D2F-01F-A","",""
+"J11","1","TRAP SWITCH","micro:SW_Omron_D2F-01F-A1","D2F-01F-A1","",""
 "J12","1","LASER MONITOR","Connector_JST:JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal","SM03B-GHS-TB","",""
 "J14","1","HOST","Connector_JST:JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal","SM08B-GHS-TB","",""
 "J15","1","MICRO SD","Connector_Card:microSD_HC_Molex_104031-0811","104031-0811","",""

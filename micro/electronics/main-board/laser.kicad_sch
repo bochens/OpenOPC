@@ -5822,7 +5822,7 @@
 				(justify right)
 			)
 		) 
-		(property "Footprint" "micro:SW_Omron_D2F-01F-A" 
+		(property "Footprint" "micro:SW_Omron_D2F-01F-A1" 
 			(at 33.02 26.67 90) 
 			(effects 
 				(font 
@@ -5849,7 +5849,7 @@
 				(hide yes)
 			)
 		) 
-		(property "MPN" "D2F-01F-A" 
+		(property "MPN" "D2F-01F-A1" 
 			(at 33.02 26.67 90) 
 			(effects 
 				(font 
