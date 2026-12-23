@@ -71,7 +71,7 @@ equipment. A small fan moves the air, so it needs no pump.
 
 <img src="micro/images/closed.png" width="480" alt="The closed Micro, a flat black box with a round funnel for the air on top">
 
-![Micro's two circuit boards from above: the long main board and the small sensor board](micro/images/board.png)
+![Upright cut through Micro along the laser, showing the inlet slot, the laser sheet, the main board and the duct to the fan](micro/images/air-path.png)
 
 Air falls through a narrow slot, crosses the laser sheet and lands in a cup that leads to the fan. A curved mirror beside the air
 stream sends the scatter to a photodiode. The sensor board splits each signal into three strengths, because the largest particles scatter
