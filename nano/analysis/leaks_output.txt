@@ -1,13 +1,13 @@
 search         case                                           fills, mm3  gets to the board   gets outside
 light chamber  as drawn                                              628                 no             no
 fan            as drawn                                             1021                 no             no
-light chamber  without: Silicone around the glass rod               6139                YES            YES
-fan            without: Silicone around the glass rod               6533                YES            YES
-light chamber  without: Silicone behind the nozzle                  6676                YES            YES
-fan            without: Silicone behind the nozzle                  6674                YES            YES
-light chamber  without: Silicone under the light path cover         6141                YES            YES
-fan            without: Silicone under the light path cover         6534                YES            YES
-light chamber  without: Photodiode foam                             6138                YES            YES
-fan            without: Photodiode foam                             6532                YES            YES
+light chamber  without: Silicone around the glass rod               6136                YES            YES
+fan            without: Silicone around the glass rod               6529                YES            YES
+light chamber  without: Silicone behind the nozzle                  6673                YES            YES
+fan            without: Silicone behind the nozzle                  6671                YES            YES
+light chamber  without: Silicone under the light path cover         6137                YES            YES
+fan            without: Silicone under the light path cover         6531                YES            YES
+light chamber  without: Photodiode foam                             6135                YES            YES
+fan            without: Photodiode foam                             6529                YES            YES
 light chamber  without: Silicone around the fan                      628                 no             no
-fan            without: Silicone around the fan                     6546                YES            YES
+fan            without: Silicone around the fan                     6543                YES            YES

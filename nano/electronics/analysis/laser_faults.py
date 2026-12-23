@@ -143,7 +143,8 @@ def deck(parts, faults, state):
     for r, (v, p) in P.items():
         g = p.get
         if r.startswith('SW'):
-            o.append(f"R{r} {g('1')} {g('4')} {.1 if lid else 1e10}")
+            # pins 1 and 2 are joined inside the switch, and so are 3 and 4
+            o.append(f"Ra{r} {g('1')} {g('2')} .1\nRb{r} {g('3')} {g('4')} .1\nR{r} {g('2')} {g('3')} {.1 if lid else 1e10}")
         elif r.startswith('J'):
             # pad 1 monitor anode, pad 2 case (laser anode and monitor cathode), pad 3 laser cathode
             o.append(f"D{r} {g('2')} k_ld LD\nVLD k_ld {g('3')} 0\nDm{r} {g('1')} {g('2')} MON")
@@ -196,8 +197,9 @@ def faults(parts):
         if r[0] == 'J':
             continue
         if r.startswith('SW'):
-            yield r, 'open'
-            yield r, 'short1-4'
+            yield r, 'open2'
+            yield r, 'open3'
+            yield r, 'short2-3'
         elif r[0] in 'RC':
             yield r, 'open'
             yield r, 'short1-2'

@@ -1,4 +1,4 @@
-56 parts, 330 single faults, 160 of them solder bridges or flaws between copper closer than 0.35 mm.
+56 parts, 329 single faults, 157 of them solder bridges or flaws between copper closer than 0.35 mm.
 Laser current in mA: final value (highest value). The diode emits laser light above about 20 mA.
 
 Nothing broken: all closed 22.25 (22.25), lid open 0.00 (0.00), host loop open 0.00 (0.00), laser off by program 0.00 (0.00)

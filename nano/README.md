@@ -109,8 +109,8 @@ the drawing, and finds a way in as soon as one of them is left out.
 5. **Photodiode.** Cut a frame of 6 x 6.5 mm with a hole of 4.2 x 4.7 mm from 0.8 mm foam, and stick it on the step around the photodiode's
    window. The circuit board squeezes it to about 0.5 mm.
 
-Let all the silicone set before the circuit board goes in. Cut away anything that stands above the edge beside the lower switch. Then press
-both switch buttons with a toothpick: each must spring back by itself. A glued switch no longer turns the laser off.
+Let all the silicone set before the circuit board goes in. Cut away anything that stands above the edge beside the lower switch. Then push
+down the small tilting lever of both lid switches with a toothpick: each must spring back by itself. A glued switch no longer turns the laser off.
 
 ### Setting the laser's brightness
 
@@ -172,7 +172,7 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | Taking it apart in order, screwdriver access | passed | 10 steps, 4 of 4 screws | `checks/mechanical.py` |
 | Thumb press, 50 N on lid and base | passed | 16.6 MPa, limit 17.5 (half the resin's strength), bends 0.20 mm | `checks/mechanical.py` |
 | Walls and overhangs for printing | passed | thinner than 0.4 mm: 5 mm² at most in one place, limit 10 | `checks/mechanical.py` |
-| Board lifted or tilted: does the laser go off first? | passed | after 0.49 mm, light could get out at 1.0 mm | `analysis/board_tilt.py` |
+| Board lifted or tilted: does the laser go off first? | passed | after 0.48 mm, light could get out at 1.0 mm | `analysis/board_tilt.py` |
 | Rays through the drawn parts | passed | nothing touches an edge after the slit | `analysis/light_path.py` |
 | Stray light | passed | 0.05 µW on the photodiode, 0.12 µW if the black plate is dusty, none found leaving the closed module in clean air | `analysis/stray_light.py` |
 | Something white in the light, module closed | passed for a blink | about 0.1 mW up the air inlet, 0.5 mW with the worst single fault on the board, limit 1 mW. The firmware must then switch off within 0.1 s | separate ray trace |
@@ -183,7 +183,7 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | Large particles that fall while they drift in | no limit set | openings sideways: 87 to 91% of 5 µm and 51 to 64% of 10 µm get in, in still air and in draughts up to 0.3 m/s. Facing down: none of 10 µm in still air | 3D flow model |
 | Board rules, schematic against board | passed | 0 open connections. One guard outline overlap accepted | KiCad 9 |
 | Amplifier and laser driver | passed | 81° margin against ringing, no overshoot | `electronics/analysis/` |
-| One fault at a time in the laser circuit | passed | 332 faults at the highest current limit, at most 0.62 mA with the lid or loop open | `electronics/analysis/laser_faults.py` |
+| One fault at a time in the laser circuit | passed | 331 faults at the highest current limit, at most 0.62 mA with the lid or loop open | `electronics/analysis/laser_faults.py` |
 | Two faults at once | see below | 396 of 54,946 pairs leave the laser on | the same, with `pairs` |
 | Heat | passed | laser 22 °C above the air around it at worst | `analysis/heat.py` |
 | Laser light in warm air | passed for a typical diode | full 5 mW up to 35 °C. A weak diode: 4.8 mW at 20 °C, 1.8 mW at 35 °C | `analysis/laser_warmth.py` |
@@ -249,7 +249,8 @@ solder the board yourself. Factory soldering of the smallest order adds about $1
 
 - `cad/openopc_nano.step`: the whole module. `cad/print/`: the three printed parts and the divider in two heights. `cad/tools/`: the focus gauge
 - `cad/host_cutout.dxf`: wall openings. `cad/source/`: editable source, in Partdown, the text format of Claude's 3D Builds page
-- `electronics/`: schematic and routed four-layer board for KiCad 9, 39.8 x 30.2 mm, and its simulations
+- `electronics/`: schematic and routed four-layer board for KiCad 9, 39.8 x 30.2 mm, and its simulations.
+  `electronics/output/`: the files a board factory needs (Gerber, parts and position lists), and drawings of the schematic and the assembly
 - `firmware/`: the program for the board, its tests, and how to set up a new module
 - `analysis/`: light, air, noise, heat, leak, counting and tolerance calculations with their outputs
 - `parts.csv`: parts list
