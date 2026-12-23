@@ -35,7 +35,7 @@ VERTEX = 14.3           # y of the mirror's middle
 BALL = np.array([0, VERTEX - nozzle_shadow.FOCUS_R, 0])    # centre of the ball the mirror is cut from
 PITCH = 0.5             # M3
 SQUEEZE = 1.5           # O-ring stack, 6.0 free and 4.5 at rest
-SOFT = {"Mirror seal", "Corner O-rings"}
+SOFT = {"Mirror seal", "Corner O-rings", "O-ring"}
 CARRIED = {"Mirror cell", "Concave mirror, 25 mm"}
 
 

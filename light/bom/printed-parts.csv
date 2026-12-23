@@ -11,7 +11,7 @@ Inlet collar,1,FDM,Black TPU,Top down,None,"3 walls, solid",Seals the inlet tube
 Focus wheel,1,SLA,Black resin,Flat,None,Solid,"17.2 mm across and 4 mm thick. Glued to the laser's lens, so a 1.5 mm hex key can turn it"
 Inlet nozzle,1,SLA,Black resin,Tilted,"From the slicer, away from the tip and O-ring groove",Solid,Forms the narrow air jet
 Outlet elbow,1,SLA,Black resin,Tilted,"From the slicer, away from the tip and O-ring groove",Solid,Takes air out of the chamber
-Air manifold,1,SLA,Black resin,"Tilted, open back facing down or sideways",From the slicer,Solid,"Splits the clean air, joins the pump, filters, sensor and flow tube, and holds a 13 cm3 air bottle that smooths the pump. Tap two holes M3, one on top and one underneath"
+Air manifold,1,SLA,Black resin,"Standing, open back facing up",From the slicer,Solid,"Splits the clean air, joins the pump, filters, sensor and flow tube, and holds a 13 cm3 air bottle that smooths the pump. Tap two holes M3, one on top and one underneath"
 Air bottle lid,1,SLA,Black resin,Flat,From the slicer,Solid,Glued on the open back of the manifold with epoxy after the inside is washed and cured
 Tool: practice laser adapter,1,FDM,Black PETG,"Front face down, 0.2 mm layers",None,"5 walls, 60%",Fits the 7 mm practice laser into the 12 mm sleeve
 Tool: lens depth gauge,1,FDM,PETG,See model,See model,See model,"Sets the lens position in the dark, with no laser on"

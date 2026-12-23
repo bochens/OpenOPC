@@ -32,10 +32,11 @@ part "Inlet nozzle" {
   tube_bore = cut(tube_plan, depth: 16)
   sketch even_plan on xy(28) { holes = repeat(circle(d: 1), at: ring(center: [0, 0], d: 5.3, count: 8)) }
   even_holes = cut(even_plan, depth: 3.5)
-  // Groove for a 7 x 1.5 O-ring in the chamber bore.
-  sketch ring_half on xz { groove = rect(2, 2, center: [4.8, 16.8]) }
+  // Groove for an 8 x 1.5 O-ring in the chamber bore.
+  sketch ring_half on xz { groove = rect(2, 2, center: [5, 16.8]) }
   ring = cut(ring_half, axis: y)
   screw_holes = hole(flange.top.near([14.5, -5, 23.5]), at: [[-14.5, -5], [14.5, -5]], d: 3.4)
   frame heads = axis(screw_holes, at: flange.top.near([14.5, -5, 23.5]))
+  frame ring_seat = place(origin: [0, 0, 16.8], z: [0, 0, 1], x: [1, 0, 0])
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
