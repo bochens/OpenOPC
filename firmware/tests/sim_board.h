@@ -19,6 +19,8 @@ typedef struct {
     float trap_reflection;       /* 1 = normal, 0 = glass gone */
     float pump_gain;             /* cm3/s per volt above 0.6 V */
     bool flow_sensor;
+    float supply_v;              /* the 5 V supply, less 1 ohm x pump current */
+    float pump_ma;               /* current the running pump draws */
     bool samples_stop;
     bool quiet_signal;           /* constant detector level: runs faster */
     bool usb;                    /* somebody is listening */

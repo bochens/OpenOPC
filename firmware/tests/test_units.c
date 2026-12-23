@@ -9,6 +9,7 @@
 #include "sensors.h"
 #include "sizing.h"
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 int checks_failed;
@@ -121,7 +122,7 @@ static void pump(void)
             float flow = 0, top = 0;
             int steady = -1;
             pump_init(&p);
-            pump_start(&p, 1);
+            pump_start(&p, 1, PUMP_START_V);
             pump_tick(&p, 0, 0.1f, &o);
             CHECK(!o.enable && o.set_v > 3.0f, "PUMP_SET first: %g V", (double)o.set_v);
             for (int i = 0; i < 600; i++) {
@@ -147,13 +148,82 @@ static void pump(void)
     pump_t p;
     pump_out_t o;
     pump_init(&p);
-    pump_start(&p, 1);
+    pump_start(&p, 1, PUMP_START_V);
     int on = 0;
     for (int i = 0; i < 100; i++) {
         pump_tick(&p, NAN, 0.1f, &o);
         on += o.enable;
     }
     CHECK(on <= 21 && p.fault == PUMP_NO_SENSOR, "no sensor: ran %d ticks", on);
+}
+
+/* A vane pump: turns only above stick volts, and stops again below slip. */
+static void vane_pump(void)
+{
+    float worst = 0;
+    for (float stick = 1.5f; stick < 4.4f; stick += 0.4f)
+        for (float gain = 0.4f; gain < 1.3f; gain += 0.4f)
+            for (float start = 2; start < 3.6f; start += 0.7f) {
+                pump_t p;
+                pump_out_t o;
+                float flow = 0, slip = 1.2f, top = 0, over_s = 0;
+                bool turns = false;
+                int stalls = 0;
+                pump_init(&p);
+                pump_start(&p, 1, start);
+                for (int i = 0; i < 900; i++) {
+                    pump_tick(&p, flow, 0.1f, &o);
+                    float volts = 0.55f + 56 * (0.55f / 8.66f - (o.set_v - 0.55f) / 49.2f);
+                    bool before = turns;
+                    turns = o.enable && volts > (turns ? slip : stick);
+                    stalls += before && !turns;
+                    float aim = turns ? gain * (volts - 1) : 0;
+                    flow += (aim - flow) * (1 - expf(-0.1f / 0.4f));
+                    top = fmaxf(top, flow);
+                    over_s += flow > 1.2f ? 0.1f : 0;
+                }
+                worst = fmaxf(worst, top);
+                /* the expected pump: turns at about 2 V */
+                CHECK(stick > 2.4f || start > 2.1f || top < 1.8f, "stick %g gain %g: overshoot %g",
+                      (double)stick, (double)gain, (double)top);
+                CHECK(over_s < 4, "stick %g gain %g start %g: %g s too fast", (double)stick,
+                      (double)gain, (double)start, (double)over_s);
+                CHECK(p.state == PUMP_RUNNING && stalls == 0,
+                      "stick %g V gain %g start %g: %s, %d stalls", (double)stick,
+                      (double)gain, (double)start, pump_fault_text(p.fault), stalls);
+                CHECK_NEAR(flow, 1, 0.02);
+                /* the voltage where it turned, seen up to 0.4 s late */
+                CHECK(p.turned_v >= stick - 0.01f && p.turned_v < stick + 0.6f,
+                      "turned at %g V, recorded %g", (double)stick, (double)p.turned_v);
+            }
+    printf("vane pump: highest flow while starting %.1f times the target\n", (double)worst);
+    /* one that never turns: off 2 s after start_v was reached */
+    pump_t p;
+    pump_out_t o;
+    int on = 0;
+    pump_init(&p);
+    pump_start(&p, 1, PUMP_START_V);
+    for (int i = 0; i < 100; i++) {
+        pump_tick(&p, 0, 0.1f, &o);
+        on += o.enable;
+    }
+    CHECK(on <= 31 && p.fault == PUMP_NO_FLOW, "stuck pump: on for %d ticks", on);
+    CHECK(isnan(p.turned_v), "a stuck pump turned at %g V", (double)p.turned_v);
+    /* filters fill up: the early warning, then the late one */
+    float flow = 0, block = 1;
+    int early = -1, late = -1;
+    pump_init(&p);
+    pump_start(&p, 1, PUMP_START_V);
+    for (int i = 0; i < 6000; i++) {
+        pump_tick(&p, flow, 0.1f, &o);
+        block += 0.0005f;
+        flow += ((p.volts - 1) / block - flow) * 0.2f;
+        if (early < 0 && pump_high(&p))
+            early = i;
+        if (late < 0 && pump_weak(&p))
+            late = i;
+    }
+    CHECK(early > 0 && late > early + 300, "warnings after %d and %d", early, late);
 }
 
 static void offset(void)
@@ -203,6 +273,7 @@ int main(void)
     sizing();
     settings();
     pump();
+    vane_pump();
     offset();
     report();
     return CHECKS_DONE();

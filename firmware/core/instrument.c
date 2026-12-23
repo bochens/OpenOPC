@@ -365,6 +365,8 @@ static void send_result(void)
         report_word(&rep, "flow off target");
     if (pump_weak(&s.pump))
         report_word(&rep, "pump at full speed: check filters");
+    else if (pump_high(&s.pump))
+        report_word(&rep, "pump near full speed: filters are filling up");
     if (live < 0.9f)
         report_word(&rep, "many overlapping particles");
     if (s.laser.stray_drifted)
@@ -470,6 +472,8 @@ static void poll_sensors(uint32_t now)
     } else {
         s.flow = NAN;
     }
+    if (s.pump.state == PUMP_STARTING)
+        pump_supply(&s.pump, board_read_5v());
     pump_out_t po;
     pump_tick(&s.pump, s.flow, dt > 0.5f ? 0.5f : dt, &po);
     board_pump(po.enable, po.set_v);
@@ -622,6 +626,7 @@ static void send_status(void)
     }
     report_num(&rep, "flow_cm3_s", s.flow, 3);
     report_num(&rep, "pump_v", s.pump.state == PUMP_OFF ? 0 : s.pump.volts, 2);
+    report_num(&rep, "pump_turned_v", s.pump.turned_v, 2);
     report_text(&rep, "pump_fault", pump_fault_text(s.pump.fault));
     report_num(&rep, "air_c", s.flow_temp, 1);
     report_num(&rep, "board_c", s.air_temp, 1);
@@ -731,7 +736,7 @@ static const char *run(char **w, int n)
             return "laser is on: switch it off first";
         s.fault = false;
         s.shown_pump = s.pump.fault = PUMP_OK;
-        pump_start(&s.pump, s.cfg.flow_target);
+        pump_start(&s.pump, s.cfg.flow_target, s.cfg.pump_start_v);
         enter(M_PUMP);
         return NULL;
     }
@@ -744,7 +749,7 @@ static const char *run(char **w, int n)
             return "measuring: stop first";
         if (!strcmp(w[1], "on")) {
             s.shown_pump = s.pump.fault = PUMP_OK;
-            pump_start(&s.pump, s.cfg.flow_target);
+            pump_start(&s.pump, s.cfg.flow_target, s.cfg.pump_start_v);
         } else {
             pump_stop(&s.pump);
         }

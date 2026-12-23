@@ -23,7 +23,7 @@ void board_unlock(uint32_t k) { (void)k; }
 void board_laser_kill(void) { sim.enable = false; }
 void board_base_set(uint16_t code) { sim.signal.base_code = code; }
 void board_leds(bool a, bool b) { sim.leds = a | b << 1; }
-float board_read_5v(void) { return 5.02f; }
+float board_read_5v(void) { return sim.supply_v - (sim.pump_on ? sim.pump_ma / 1000 : 0); }
 
 void board_pump(bool on, float set_v)
 {
@@ -176,6 +176,8 @@ void sim_reset(uint64_t seed)
     sim.laser_c = 28;
     sim.current_error = sim.imon_error = sim.trap_reflection = 1;
     sim.pump_gain = 0.5f;
+    sim.supply_v = 5.02f;
+    sim.pump_ma = 200;
     sim.flow_sensor = sim.usb = true;
     block_us = 0;
     sim_clear();
