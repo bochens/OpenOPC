@@ -11,7 +11,7 @@ import design as D, simulate as S
 from common import AIR, PARTICLES, draw
 
 OUT = pathlib.Path(__file__).parent/"results"; DENSITY = {"outdoor": 1.5, "sulfate-like": 1.77, "moist": 1.2, "mineral dust": 2.6}
-CASE = sys.argv[2] if len(sys.argv) > 2 else "expected"; FLOW = D.ins.flow
+CASE = sys.argv[2] if len(sys.argv) > 2 else "expected"; FLOW = D.ins.flow; BALL = 5       # row of the 1 um spheres in trio_spheres
 
 
 def save(name, head, rows):
@@ -21,8 +21,16 @@ def save(name, head, rows):
     print(f"== {name}, {CASE} case"); print(*head, sep="\t"); [print(*[f"{v:.3g}" if isinstance(v, float) else v for v in r], sep="\t") for r in rows]
 
 
+def balls(farad):
+    """600 test spheres of 1 um, as the calibration sees them"""
+    rng = np.random.default_rng(11); m = 600; d = np.exp(rng.normal(0, .01, m)); t = 60000 + np.arange(m)*700. + rng.random(m)
+    return S.Air(CASE, PARTICLES["calibration spheres"], 1.05, farad).samples(rng, d, t, 62000 + 700*m)[0]
+
+
 def one_size(a):
-    kind, d, farad = a if len(a) == 3 else (*a, D.FARAD); S.build(); rng = np.random.default_rng(int(d*1000)); air = S.Air(CASE, PARTICLES[kind], DENSITY[kind], farad); m = 500
+    kind, d, farad, calibrated = (*a, D.FARAD, False)[:4] if len(a) == 2 else a; S.build(); air = S.Air(CASE, PARTICLES[kind], DENSITY[kind], farad); m = 500
+    if calibrated: S.calibrate(balls(farad), BALL)
+    rng = np.random.default_rng(int(d*1000))
     dd = d*np.exp(rng.uniform(-.05, .05, m)); t = 60000 + np.arange(m)*700. + rng.random(m); x, tv = air.samples(rng, dd, t, 62000 + 700*m)
     p, _ = S.count(x); k = S.pair_up(tv[:, 2], dd, p); q, dq = p[k[k >= 0]], dd[k >= 0]; full = q["flight_um"] > 0; pc = lambda e: [100*float(v) for v in np.percentile(e, (50, 16, 84))] if len(e) else [np.nan]*3
     fl = q["flight_um"][full]/dq[full]/np.sqrt(DENSITY[kind]) - 1
@@ -35,11 +43,11 @@ def sizes(pool):
 
 
 def spread(pool):
-    """boards whose small capacitors are off by up to 0.05 pF, with the code still set for the drawn values"""
+    """boards whose small capacitors are off by up to 0.05 pF: before calibration, and after a calibration with test spheres of 1 um"""
     rng = np.random.default_rng(7); rows = []
-    boards = [tuple(np.array(D.FARAD) + rng.uniform(-.05e-12, .05e-12, 6)) for _ in range(6)]; todo = [("outdoor", d, b) for b in boards for d in (.5, .7, 1., 2., 5.)]
-    for (_, d, b), r in zip(todo, pool.map(one_size, todo, chunksize=1)): rows.append([boards.index(b) + 1, d, r[2], r[3], r[5], r[8]])
-    save("spread", ["board", "um", "found_pct", "three_signals_paired_pct", "size_error_pct", "flight_size_error_pct"], rows)
+    boards = [tuple(np.array(D.FARAD) + rng.uniform(-.05e-12, .05e-12, 6)) for _ in range(6)]; todo = [("outdoor", d, b, c) for c in (False, True) for b in boards for d in (.5, .7, 1., 2., 5.)]
+    for (_, d, b, c), r in zip(todo, pool.map(one_size, todo, chunksize=1)): rows.append(["yes" if c else "no", boards.index(b) + 1, d, r[2], r[3], r[5], r[8]])
+    save("spread", ["calibrated", "board", "um", "found_pct", "three_signals_paired_pct", "size_error_pct", "flight_size_error_pct"], rows)
 
 
 def swing(a):

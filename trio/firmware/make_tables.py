@@ -38,7 +38,8 @@ ball = np.array([.5, .6, .7, .8, .9, 1., 1.3, 1.6, 2.]); H = lambda d: np.log(np
 heights = H(ball); heights[:, :2, 5] = 0; step = 1.2; total = lambda d: np.log(np.exp(H(d))[:, :, :5].sum(-1))
 slope = np.maximum((total(ball*step) - total(ball/step))/(2*np.log(step)), 1.5); fly = lambda a: np.interp(ball*np.sqrt(1.05), size, a)
 
-n, k = np.meshgrid(np.arange(1.38, 1.63, .04), (0, .005, .05)); idx = (n + 1j*k).ravel(); fit_um = np.geomspace(.12, 34, 100)
+# weak absorption, as in mineral dust, changes the brightness of a large particle a lot, so it gets two values
+n, k = np.meshgrid(np.arange(1.38, 1.63, .04), (0, .0015, .005, .05)); idx = (n + 1j*k).ravel(); fit_um = np.geomspace(.12, 34, 100)
 sig = [(2, 5), (0, 0), (2, 0), (1, 0), (0, 1), (2, 1), (1, 1)] + [(c, s) for s in (2, 3, 4) for c in (0, 2, 1)]       # those that rule out most sizes come first
 blur = np.linspace(-.03, .03, 7)                                # each entry stands for sizes within 3 %
 F = np.mean([np.log(np.maximum(D.steps(lambda nm: idx, fit_um*np.exp(b)).mean(-1), 1e-9)) for b in blur], 0); fit = np.round(1000*np.maximum([F[:, :, c, s] for c, s in sig], -3) + 3000).transpose(2, 1, 0)      # size, material, signal

@@ -33,7 +33,7 @@ converters and running the lasers and the pump are the job of the programs aroun
    with the ring and 45 degree sensors, which see all three colours.
 3. **Pair.** The lasers come in a known order, so for each violet signal the code tries every green and red one before it. Both
    flight times and the brightness have to fit one particle. If two answers fit about equally well, it reports no flight time.
-4. **Size.** Up to 16 brightness values are compared with a table of 100 sizes and 21 materials. The result is the average of all
+4. **Size.** Up to 16 brightness values are compared with a table of 100 sizes and 28 materials. The result is the average of all
    that fit. Above 2 µm several sizes look alike, and the flight time helps to choose between them.
 5. **Judge the shape.** `misfit` says how badly the best round ball fits all these brightness values. Dust grains fit badly.
 
@@ -47,11 +47,11 @@ for one sample. `finder_search` does step 1 in an interrupt. `finder_look` does 
 | Air | Particles per cm³ above 0.1 µm | Processor busy | Measured only roughly | Stretches of samples lost |
 | --- | --- | --- | --- | --- |
 | No particles | 0 | 11% | none | none |
-| City | 1,200 | 16% | none | none |
-| Smoke | 7,100 | 52% | none | none |
-| Smoke at the maximum concentration | 9,900 | 72% | none | none |
-| Dense smoke | 14,400 | 97% | none | 84 |
-| Very dense smoke | 28,600 | 99% | 35% | 2,340 |
+| City | 1,200 | 17% | none | none |
+| Smoke | 7,100 | 55% | none | none |
+| Smoke at the maximum concentration | 9,900 | 76% | none | none |
+| Dense smoke | 14,400 | 99% | 0.5% | 210 |
+| Very dense smoke | 28,600 | 99% | 40% | 2,400 |
 
 If the main loop falls behind, it first leaves out the table and takes the size from the violet signal alone. Such particles are marked
 `rough`. If that isn't enough, stretches of samples are lost, and `missed` and `late` count them. Saving data and talking to a computer
@@ -69,15 +69,15 @@ exactly here. Calibrating a real one leaves a few percent more.
 | 0.15 µm | 99% | 0 to +5% | none given | none given |
 | 0.2 µm | 100% | -5 to +3% | none given | none given |
 | 0.3 µm | 100% | -3 to +2% | none given | none given |
-| 0.5 µm | 100% | -2 to +1% | -4 to +4% | -9 to +9% |
+| 0.5 µm | 100% | -2 to +2% | -4 to +4% | -9 to +9% |
 | 0.7 µm | 100% | -2 to +1% | -2 to +2% | -4 to +5% |
 | 1 µm | 100% | 0 to +3% | -1 to +1% | -8 to +2% |
-| 2 µm | 100% | -1 to +7% | -0.6 to +0.6% | -14 to +2% |
-| 3 µm | 100% | -1 to +15% | -0.5 to +0.7% | -28 to 0% |
-| 5 µm | 100% | 0 to +7% | -0.5 to +0.5% | -35 to -3% |
-| 7 µm | 100% | -4 to +4% | -0.4 to +0.6% | -8 to +9% |
-| 10 µm | 100% | -7 to 0% | -0.5 to +0.5% | 0 to +17% |
-| 20 µm | 100% | -6 to +3% | -0.4 to +0.5% | -6 to +17% |
+| 2 µm | 100% | 0 to +8% | -0.6 to +0.6% | -15 to +1% |
+| 3 µm | 100% | 0 to +15% | -0.5 to +0.7% | -27 to -1% |
+| 5 µm | 100% | +3 to +9% | -0.5 to +0.5% | -26 to -9% |
+| 7 µm | 100% | -2 to +7% | -0.4 to +0.6% | -17 to +4% |
+| 10 µm | 100% | -1 to +8% | -0.5 to +0.5% | -20 to +2% |
+| 20 µm | 100% | -6 to +3% | -0.4 to +0.5% | -12 to +15% |
 
 The size to quote for Trio is the one from the [sizing test](../../checks/sizing/SIZING.md) shared by all four instruments: half of the
 particles are counted at 0.128 µm, and all six rules pass from 0.15 to 20 µm.
@@ -87,12 +87,13 @@ particles are counted at 0.128 µm, and all six rules pass from 0.15 to 20 µm.
   Clean room air has too few particles for a fair count. The density found is within 2%.
 - **Counting efficiency at 0.15 µm** depends on the refractive index: 100% for sulfate and for dust, 99% for the ambient mixture, and 93% for
   water-rich particles, whose index is lowest.
-- **Large mineral dust** comes out 10% too large at 5 µm, 15% at 7 to 10 µm and 29% at 20 µm in optical diameter, even when the grains are perfect
-  balls. Its refractive index lies at the edge of the table. The time-of-flight diameter of the same particles is within 0.1%.
+- **Large mineral dust** (refractive index 1.53 + 0.003i, spheres) has a median optical diameter 9% too large at 5 µm, 5% too small at 10 µm and 14% too
+  large at 20 µm. Weak absorption changes the brightness of a large particle as much as its size does, so the table holds four values of the
+  imaginary part: 0, 0.0015, 0.005 and 0.05. The time-of-flight diameter of the same particles is within 0.1%.
 - **Two at once.** When a second particle follows so closely that the signals could be swapped, the code gives up the flight time. A 1 µm particle was
   followed by a second one of four sizes at eight time gaps, 300 times each. It never got a wrong flight-time size.
 - **Different boards.** On six simulated boards whose small parts differ a little, every particle from 0.5 to 5 µm was counted. All three signals were
-  matched for at least 94% below 1 µm and 99% from 1 µm. The size moved by less than 2%.
+  matched for at least 94% before calibration, and for at least 98.8% after the counter's own calibration with 1 µm PSL spheres. The size moved by less than 2%.
 - **Stray light that changes.** Swings of 1 to 3 nA at 20 to 500 Hz changed neither the count nor the size at 0.15, 0.2 and 0.5 µm by more than 1%. After a
   sudden jump of 300 nA no particle was missed, but about 100 false ones were counted in the first 0.7 ms.
 - **A plain violet photodiode** (`VIOLET=plain`) counts half of the particles only from 0.145 µm in the sizing test.
@@ -106,11 +107,11 @@ optics with an assumed density of 1.5 g/cm³. The table gives the typical error 
 | --- | --- | --- | --- |
 | Clean and dry | 22% | 8% | 3% |
 | Damp haze | 30% | 3% | 4% |
-| City in winter | 23% | 8% | 4% |
-| Dust storm | 35% | 10% | 2% |
-| Damp sea air | 30% | 4% | 3% |
+| City in winter | 23% | 8% | 3% |
+| Dust storm | 35% | 10% | 5% |
+| Damp sea air | 30% | 4% | 4% |
 
-Trio also tells how much of the fine mass is dust: it calls 76% of it not round on the dust storm day, where 83% is dust, and 1 to 14% on the other days,
+Trio also tells how much of the fine mass is dust: it calls 74% of it not round on the dust storm day, where 83% is dust, and 1 to 13% on the other days,
 where 0 to 12% is. The comparison favours Trio: the round
 particles follow the same theory that made the tables, and grains above 1 µm are scaled up from smaller ones. `grains.csv` holds the differences
 between 36 calculated grains (and 20 salt cubes) and balls of the same volume. The grains were cut into small cubes for that calculation.
