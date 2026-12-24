@@ -8,7 +8,7 @@
 Coordinates: the origin is where the jet crosses the red sheet. The lasers sit at -X, the screen at -Y (front), the main board at +Y, the
 battery and the connector panel at the -X end. Air flows down, -Z.
 
-The steps below follow the order that was tested on the drawing: 165 steps, none blocked, and a driver reaches every one of the 101 screws.
+The steps below follow the order that was tested on the drawing: 164 steps, none blocked, and a driver reaches every one of the 101 screws.
 Calibration is part of the build. Its four stages are described in [calibration.md](../calibration.md), and the steps here say when each one is due.
 
 ## Rules for the lasers
@@ -30,7 +30,7 @@ The three lasers are class 3B. The housing is meant to enclose them completely. 
 | Part | How |
 | --- | --- |
 | Base, cover, battery door, core block, laser arm, rear plate, monitor frame, needle holder, violet lens tube and cap, pump cradle and stop | milled from 6061-T6, black anodised. The base is 4 mm thick |
-| Nozzle | turned and ground from 304 stainless. Bore 0.45 mm, round |
+| Nozzle | turned and ground from 304 stainless. Bore 0.45 mm, round. Funnel and bore are ground in one setting, concentric within 0.01 mm: the funnel centres the sample needle (section 6) |
 | Three pivot rings | turned from PEEK, with a spherical outside |
 | Service frame (battery box and cooling channel), fan lid, card holder, card door, hood lid, probe rain cap | printed in black ASA |
 | Top tray, connector panel, screen panel, screen clamp, inlet collar, rain hat, filter rest | printed in black PETG |
@@ -185,8 +185,25 @@ sheets and leaves through the outlet to the jet filter and the pump. The pump's 
 capillaries fix the split: 0.51 mm bore, 12.5 mm long, in the clean-air barb, and 0.34 mm bore, 19 mm long, in the outgoing air. The sample flow is the difference, and it is
 measured as the pressure drop along the PTFE flow tube (2.4 mm bore, 509 mm) by the differential pressure sensor.
 
-1. Nozzle with its O-ring in place of the gauge pin, four M3 x 8.
-2. Needle holder with the needle and the outer inlet tube. The needle must be within 0.05 mm of the nozzle axis.
+The needle must be within 0.05 mm of the nozzle axis. With the needle 0.05 mm off, the sample stream crosses the sheets up to 38 µm from their middle and
+the time of flight of equal particles spreads by 0.29%; at 0.10 mm it is 74 µm and 0.41% (flow simulation). The fits do not hold this: the holder has 0.05 mm of radial
+play in the nozzle and the needle 0.036 mm in the holder, which allows 0.17 mm at the tip. So the needle is centred with a pin gauge while the
+epoxy cures. A hardened pin through the needle rests with the edge of its end in the funnel of the nozzle. A cylinder in a cone centres itself, and
+the needle follows the pin within the clearance of its bore. This leaves the bore of the needle within 0.038 mm of the axis with every error at its
+limit, and within 0.01 mm typically (`tools/needle_centring.py`).
+
+1. Nozzle assembly, on the bench, with six pin gauges (class ZZ minus, 0.060 to 0.065 in, 2 in long):
+   1. Deburr both ends of the needle. Try the pins in it and keep the largest one that slides through under its own weight.
+   2. Fold a flag of tape round the needle, its lower edge 20.0 mm below the upper end. The flag lies across the upper face of the holder and sets
+      the height of the needle: the tip ends 4.7 mm above the exit of the nozzle.
+   3. Hold the nozzle by its flange, exit down, with the tip free. It never rests on its tip.
+   4. Slide the needle into the holder up to the flag and seat the holder dry in the nozzle, flange on the end face. With a toothpick, put a small
+      ring of slow epoxy round the needle on the floor of the holder's pocket, on both sides of the flag.
+   5. Lower the chosen pin through the needle into the funnel. Press it down lightly with the next smaller pin and turn the holder a few degrees
+      back and forth until the pin has settled. Its end then lies about 7.7 mm below the upper end of the needle. Take the second pin away.
+   6. Run a bead of epoxy round the seam between the flange and the nozzle. Let it cure in this position, with the pin in place.
+   7. Turn the nozzle over and let the pin slide out. Take off the flag and glue the outer inlet tube into the pocket.
+2. Nozzle assembly with its O-ring in place of the gauge pin, four M3 x 8.
 3. Clean-air filter into its clips on the tray, with the flow tube coiled beside it. Flow sensor on its wall of the tray, two M2.5 x 14, turned with the long leg of a 2 mm ball-end key leaning by 20°. A longer driver meets the optics block.
 4. Hoses (silicone, 4 x 8 mm): chamber outlet to jet filter, jet filter to pump, pump to clean-air filter, clean-air filter to tee. From the tee, 3 x 6 mm
    hose to the clean-air barb of the nozzle. Pressure tubes (2 x 4 mm): nozzle to flow sensor, nozzle to board, chamber to board.
@@ -259,9 +276,10 @@ Each test below was run once on this version of the drawing. The scripts are in 
 
 | Script | What it does | Result |
 | --- | --- | --- |
-| `assembly_steps.py` | builds the instrument in 165 steps along straight paths, with everything fitted before still in place, and tries a straight driver, a ball-end driver and an L key on all 101 screws | no step blocked. 92 screws straight, 5 at 10°, 4 at 20° |
+| `assembly_steps.py` | builds the instrument in 164 steps along straight paths, with everything fitted before still in place, and tries a straight driver, a ball-end driver and an L key on all 101 screws | no step blocked. 92 screws straight, 5 at 10°, 4 at 20° |
 | `camera_swap.py` | takes a finished instrument apart for the camera holder, as in section 9: 25 steps | no piece blocked, a driver reaches every screw. The top tray stays on |
 | `moving_parts.py` | aim screws to their stops, focus rings over 1.2 turns each way, cover lifted with the key out and in, key plug, both doors, battery | smallest gap 0.05 mm (focus ring at its end stop). With the key in, the cover stops after 1.5 mm |
+| `needle_centring.py` | the pin gauge that centres the sample needle: where each pin of the set rests in the funnel, the sum of the errors at their limits, 200,000 random assemblies, and the pin placed in the drawing | needle bore within 0.038 mm of the nozzle axis at worst (limit 0.05), 0.010 mm median. Without the pin the fits allow 0.17 mm |
 | `seals.py` | squeeze, stretch and groove fill of the four O-rings and seven foam seals, at the drawn and the worst sizes | 11 of 11 within their limits |
 | `loads.py` | a fall taken as 100 times the weight (about 10 cm onto a hard desk) in six directions, and a 50 N thumb, as static loads on the service frame, battery door, cover, base and rear plate. The limit is half the yield strength | 13 of 13 cases within the limit. Printed frame at most 12.2 MPa of 12.5, aluminium base at most 104 MPa of 120, rear plate 77 MPa |
 | `check_camera_holder.py` | camera holder against the 237 parts that stay in the box, 20,000 rays from the lasers into the holder, switch gauge beside both switches | no clash. All rays end in the first filter, with the second filter, the camera and the back plate behind. Gauge 0.00 and 0.96 mm above the lever |

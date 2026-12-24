@@ -162,7 +162,8 @@ Expected accuracy, simulated for a hand that is off by 15% and by 2° on every t
 
 ## Stage 3: flow
 
-With the key out: nozzle with its O-ring in place of the pin, needle holder and inlet tube, then the clean-air filter with its coil, the flow
+With the key out: the nozzle assembly (nozzle, needle holder, needle and inlet tube, centred and glued on the bench as in
+[building steps, section 6](cad/README.md#6-flow-path)) with its O-ring in place of the pin, then the clean-air filter with its coil, the flow
 sensor and the hoses. Fit the foam cord, screw the cover on, fit the battery door and the rain hat. Then follow
 [building steps, section 8](cad/README.md#8-closing-up-and-first-light): search for light leaks, leak-check the flow path, and do the first run
 at full laser current, which needs a computer once per instrument.
