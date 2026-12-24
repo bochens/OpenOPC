@@ -25,7 +25,7 @@ part "Wall bracket" {
   // Pockets for M3 nuts, open downwards.
   sketch nuts_plan on xy(22.2) { nuts = repeat(ngon(6, across: 5.7), at: [[-37.2, 1.6], [17.0, 1.6]]) }
   nuts = cut(nuts_plan, depth: 4)
-  // Four M2 x 6 screws go through the plate into the module's threaded inserts.
+  // Four M2 x 6 screws go through the plate into the module's four screw holes.
   screw_holes = hole(plate.front, at: [[-28, 20], [-28, -6.2], [7.8, 20], [7.8, -6.2]], d: 2.4, countersink_d: 4.2)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
