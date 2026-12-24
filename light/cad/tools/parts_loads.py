@@ -122,6 +122,18 @@ def snap():
     return all(good)
 
 
+def screw_seats():
+    """Countersunk screws in the floor. In an upside-down drop the optics block pulls on its four screws."""
+    print("\n6. Countersunk screws under the floor, dropped 10 cm upside down, taken as 100 g")
+    force = 0.253 * 100 * G / 4                             # block with its parts, 253 g, shared by four screws
+    head, hole, straight = 6.0, 3.4, 1.3                    # head and hole diameters, straight wall under the cone
+    bearing = force / (math.pi * (head**2 - hole**2) / 4)
+    # The least plastic that could tear out: only the straight wall below the cone counts.
+    shear = force / (math.pi * hole * straight)
+    return all([show("Head on its cone", bearing, "MPa", "at most 12.5, PETG", bearing <= 12.5),
+                show("Straight wall under the cone, cut through", shear, "MPa", "at most 7.2, PETG", shear <= 7.2)])
+
+
 if __name__ == "__main__":
-    r = dict(springs=springs(), seals=seals(), hoses=hoses(), walls=walls(), snap=snap())
+    r = dict(springs=springs(), seals=seals(), hoses=hoses(), walls=walls(), snap=snap(), seats=screw_seats())
     print("\n" + ", ".join("%s: %s" % (k, "passed" if v else "FAILED") for k, v in r.items()))

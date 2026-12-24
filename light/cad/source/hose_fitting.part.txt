@@ -11,16 +11,26 @@ part "Hose fitting" {
   param seat_z: length = 44.6 in 40..70 "Seat in the cover above the beam"
   param shoulder_z: length = 51.5 in 50..56 "Lower end of the 1/4 inch tube"
   param socket: length = 8 in 6..12 "Depth of the 1/4 inch tube in the fitting"
-  sketch half on xz { half = polygon([[0, 38.6], [4.3, 38.6], [4.3, 42.3], [7.5, 42.3], [7.5, seat_z], [14.8, seat_z], [14.8, seat_z + 3.5], [6.6, seat_z + 3.5], [5.6, seat_z + 4.5], [5.6, shoulder_z + socket - 0.6], [5, shoulder_z + socket], [0, shoulder_z + socket]]) }
+  sketch half on xz { half = polygon([[0, 38.6], [4.3, 38.6], [4.3, 42.3], [7.5, 42.3], [7.5, seat_z], [14.8, seat_z], [14.8, seat_z + 0.6], [16.3, seat_z + 0.6], [16.3, seat_z + 3.1], [15.9, seat_z + 3.5], [6.6, seat_z + 3.5], [5.6, seat_z + 4.5], [5.6, shoulder_z + socket - 0.6], [5, shoulder_z + socket], [0, shoulder_z + socket]]) }
   body = revolve(half, axis: y)
+  // Flat at the front and back, so the wide flange stays clear of the lettering on the cover.
+  sketch flats_plan on xy(seat_z + 10) { flats = repeat(rect(40, 4), at: [[0, -16.8], [0, 16.8]]) }
+  flats = cut(flats_plan, depth: 12)
   // Room for the soft hose, with the barbed spigot in its middle.
   sketch room_half on xz { half = polygon([[0, 38], [2.9, 38], [2.9, 45.2], [1.6, 45.2], [1.6, 43.2], [1.85, 42.8], [1.6, 41.7], [0, 41.7]]) }
   hose_room = cut(room_half, axis: y)
   // Seat for the 1/4 inch steel tube, then a smooth cone down to the bore of the inlet tube.
   sketch bore_half on xz { half = polygon([[0, 41], [0.875, 41], [0.875, 44.5], [2.465, shoulder_z], [3.23, shoulder_z], [3.23, shoulder_z + socket + 1], [0, shoulder_z + socket + 1]]) }
   bore = cut(bore_half, axis: y)
-  sketch seats on xy(seat_z + 3.5) { points = repeat(circle(d: 4), at: [[-11.8, 0], [11.8, 0]]) }
+  sketch seats on xy(seat_z + 3.5) { points = repeat(circle(d: 3.4), at: [[-11.8, 0], [11.8, 0]]) }
   screw_holes = cut(seats, depth: 4)
+  // Cones for countersunk screws, so the heads sit flush with the flange.
+  frame cone_1 = place(origin: [-11.8, 0, seat_z + 3.5], z: [0, -1, 0], x: [1, 0, 0])
+  frame cone_2 = place(origin: [11.8, 0, seat_z + 3.5], z: [0, -1, 0], x: [1, 0, 0])
+  sketch cone_1_half on cone_1 { half = polygon([[0, 0], [3.4, 0], [1.7, -1.7], [0, -1.7]]) }
+  sketch cone_2_half on cone_2 { half = polygon([[0, 0], [3.4, 0], [1.7, -1.7], [0, -1.7]]) }
+  cone_1_cut = cut(cone_1_half, axis: y)
+  cone_2_cut = cut(cone_2_half, axis: y)
   frame head_1 = place(origin: [-11.8, 0, seat_z + 3.5], z: [0, 0, 1], x: [1, 0, 0])
   frame head_2 = place(origin: [11.8, 0, seat_z + 3.5], z: [0, 0, 1], x: [1, 0, 0])
   frame hose_end = place(origin: [0, 0, 38.7], z: [1, 0, 0], x: [0, 0, 1])

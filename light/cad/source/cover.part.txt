@@ -68,8 +68,11 @@ part "Cover" {
   second_tab = extrude(second_tab_plan, 7.45, down: true)
   frame left_screws = place(origin: [-115, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
   frame right_screws = place(origin: [61.5, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
-  left_holes = hole(left_screws, at: [[20, 3.5 - floor_z], [-8, 3.5 - floor_z]], d: 3.4, depth: 4)
-  right_holes = hole(right_screws, at: [[-21.5, 3.5 - floor_z], [10, 3.5 - floor_z]], d: 3.4, depth: 4)
+  left_holes = hole(left_screws, at: [[20, 5 - floor_z], [-8, 5 - floor_z]], d: 3.4, depth: 4)
+  right_holes = hole(right_screws, at: [[-21.5, 5 - floor_z], [10, 5 - floor_z]], d: 3.4, depth: 4)
+  // Cones for countersunk screws, so the heads sit flush with the walls.
+  left_cones = chamfer(edges(left_holes, body.side(outline.left)), 1.7)
+  right_cones = chamfer(edges(right_holes, body.side(outline.right)), 1.7)
   // Warning stays on the instrument even if a sticker falls off.
   sketch warn_plan on xz(35) {
     line_a = text("CLASS 3B LASER INSIDE", height: 5, font: bold, at: [-105, -14])

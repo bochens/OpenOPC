@@ -1,0 +1,15 @@
+partdown 2
+part "Countersunk screw" {
+  material "Steel, black"
+  color "#1a1b1d"
+  bought
+  param d: length = 3 in 2..4 "Thread"
+  param length: length = 8 in 6..20 "Length, head included"
+  designation "ISO 10642 M{d} x {length}"
+  // The origin is on the wall's surface. The head sits 0.2 below it, so nothing sticks out.
+  sketch half on xz { half = polygon([[0, -0.2], [d, -0.2], [d, -0.4], [0.49 * d, -0.4 - 0.51 * d], [0.49 * d, -length], [0, -length]]) }
+  body = revolve(half, axis: y)
+  sketch key_plan on xy { key = ngon(6, across: 0.67 * d) }
+  key = cut(key_plan, depth: 0.4 * d)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
