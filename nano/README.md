@@ -1,7 +1,7 @@
 # OpenOPC Nano
 
-A dust sensor module that goes inside other equipment. It counts single particles with a laser, adds up their mass to PM10, and sorts
-them into four wide size classes. It is not made for fine sizing.
+An optical particle counter module that goes inside other equipment. It counts single particles, sorts them into four wide size bins
+and derives PM10. It is not made for fine sizing.
 
 It is a plain box of 42.6 x 33 x 12 mm. It lies flat in your device, held by four screws from below. Air goes in and out through one side,
 and one 8-pin plug carries power and data.
@@ -22,12 +22,12 @@ come up through the floor into Nano's corners.
 
 1. **Holes.** Cut the two openings into a side wall that touches the air you want to measure, and drill the four screw holes into the floor. The
    drawing is in [`cad/host_cutout.dxf`](cad/host_cutout.dxf). **Keep the openings facing sideways when the device is in use.**
-   - Sideways, about 89% of 5 µm and 60% of 10 µm particles get in, whether the air stands still or moves slowly.
-   - Not down. In still air the large particles fall away from the openings, and nothing above 7 µm gets in.
+   - Sideways, the inlet efficiency is about 89% at 5 µm and 60% at 10 µm, in calm or slowly moving air.
+   - Not down. In calm air the large particles settle away from the openings, and nothing above 7 µm gets in.
    - Facing up, all of them get in, but so do settling dust and drops.
 2. **Threads.** The four holes in Nano's bottom are 1.6 mm wide. Cut an M2 thread into each with a hand tap, and blow out the dust. Do the same
    with the four holes under the lid before you put Nano together.
-3. **Foam.** Stick the 2 mm foam seal on the module. Its middle bar keeps the used air away from the inlet.
+3. **Foam.** Stick the 2 mm foam seal on the module. Its middle bar keeps the exhaust away from the inlet.
 4. **Screws.** Push Nano against the side wall and put in four countersunk M2 x 6 screws from below. They fit a floor that is 2 to 3 mm thick.
    **A screw must not go more than 4 mm into Nano**, because the holes are 4.6 mm deep. Tighten them gently, and keep the lid closed.
 5. **Cable.** Push in the plug from the short side. Leave about 12 mm there for the plug and the bend of its cable.
@@ -45,11 +45,11 @@ cover, and glue it to the side wall.
 | | |
 | --- | --- |
 | Air in and out | both on the same side, about 17 mm apart, sealed from the inside of your equipment |
-| Air moved | about 16 cm³ a second. Only about 0.33 cm³ a second goes through the light and is measured |
+| Flow | about 16 cm³/s in total, of which about 0.33 cm³/s is the sample flow through the laser sheet |
 | Space in your device | 42.6 mm wide, 34.2 mm deep from the side wall and 12 mm high, plus the cable |
 | Screws | four M2 x 6, countersunk, in a rectangle of 35.8 x 26.2 mm |
 | Heat | about 1 W. The laser runs 13 °C above the air around the module, 23 °C at worst. It must stay below 60 °C |
-| Air around the module | up to 35 °C with a typical laser. In warmer air the laser gives less light, and the smallest particles are missed |
+| Air around the module | up to 35 °C with a typical laser. In warmer air the laser power drops, and the counting efficiency falls for the smallest particles |
 
 Don't put a filter or fine mesh over the openings, and keep strong air streams off them.
 
@@ -77,16 +77,16 @@ still do.
 
 ![The module with lid, board and light path cover taken away, main parts labelled](images/inside.png)
 
-- **Light.** A small plastic lens focuses a 5 mW red laser onto the air. A glass rod spreads the light sideways,
-  which makes a sheet about 12 µm thick. The sheet ends on a shiny black plate that mirrors what it does not
+- **Optics.** A small plastic lens focuses a 5 mW red laser onto the jet. A glass rod spreads the beam sideways
+  into a sheet about 12 µm thick. The sheet ends on a shiny black plate that mirrors what it does not
   swallow into a corner.
-- **Air.** A small blower pulls air through a brass 3D printer nozzle with a 0.6 mm hole. The whole jet passes
-  through the light, so nearly every particle in it is lit. Most of the blower's air comes in through a slot beside the
-  nozzle. It carries away heat and used air.
-- **Scatter.** A photodiode on the circuit board, 3 mm from the jet, sees the light that each particle scatters. It sits a little downstream,
-  because particles send more light forward.
-- **Air volume.** There is no flow meter. The sheet's thickness is known, so the length of each scatter signal gives the speed of
-  the air. This needs one calibration against a real flow meter.
+- **Flow.** A small blower pulls the sample through a brass 3D printer nozzle with a 0.6 mm hole. The whole jet crosses
+  the laser sheet, so nearly every particle in it is detected. Most of the blower's air comes in through a slot beside the
+  nozzle. It carries away heat and the exhaust.
+- **Scatter.** A photodiode on the circuit board, 3 mm from the jet, detects the scattered light. It sits towards the forward
+  direction, where particles scatter more light.
+- **Sample flow.** There is no flow meter. The sheet's thickness is known, so the transit time of the particles gives the flow
+  velocity. This needs one calibration against a flow meter.
 
 ![Cut along the light, with traced rays](images/light-path.png)
 
@@ -145,34 +145,34 @@ All sizes come from the [size test](../checks/sizing/) that every OpenOPC design
 
 | | |
 | --- | --- |
-| PM10 | reads 23% too low in made-up city air, 34% in dust and 43% in smoke, openings facing sideways. European rules allow 50% for a simple PM sensor. The [firmware](firmware/README.md#pm1-pm25-and-pm10) has then added back the large particles that are lost on the way in |
-| Time it needs for PM10 | in city air, chance alone moves a one-minute value by 35%, a one-hour value by 5% |
-| Size classes | 0.35 to 1, 1 to 2.5, 2.5 to 5 and 5 to 10 µm, and everything larger. 89 to 98% of ordinary outdoor particles land in the right one |
-| Smallest size, half of the particles counted | 0.31 µm for ordinary outdoor particles, 0.34 µm if there is three times more stray light |
-| Overlap | 1% of the particles missed at 1000 per cm³, 3% at 3000 per cm³ |
+| PM10 | reads 23% too low in a model urban aerosol, 34% in dust and 43% in smoke, openings facing sideways. European rules allow 50% for a simple PM sensor. The [firmware](firmware/README.md#pm1-pm25-and-pm10) has then corrected for the inlet losses |
+| Averaging time for PM10 | in urban aerosol, counting statistics alone give an uncertainty of 35% for one minute and 5% for one hour |
+| Size bins | 0.35 to 1, 1 to 2.5, 2.5 to 5 and 5 to 10 µm, and everything larger. 89 to 98% of ambient particles land in the right one |
+| 50% counting efficiency at | 0.31 µm for ambient aerosol (refractive index 1.50), 0.34 µm if there is three times more stray light |
+| Coincidence loss | 1% at 1000 particles per cm³, 3% at 3000 per cm³ |
 
-PM10 is the mass of all particles up to about 10 µm in a cubic metre of air. The sensor sees sizes, not mass, so it takes every particle for a ball
-that weighs 1.65 g/cm³. Next to a reference instrument you can correct it for your own air.
+PM10 is derived from the number size distribution, assuming spheres with a density of 1.65 g/cm³. With a collocated reference instrument
+you can correct it for your local aerosol.
 
 The firmware also gives PM2.5 and PM1, and each value as an average over one hour.
 
 ### Limits to know about
 
-- **PM2.5 and PM1.** In city air it misses about half of PM2.5 and more of PM1, because most of that mass is in particles smaller than
+- **PM2.5 and PM1.** In urban aerosol it misses about half of PM2.5 and more of PM1, because most of that mass is in particles smaller than
   0.35 µm. In dust, PM2.5 reads 12% too low. Don't rely on either in ordinary air.
-- **Fine sizing.** Particles between 0.45 and 0.9 µm scatter nearly the same amount of light, and there is only one bare photodiode and one colour.
-  Two sizes there must differ by a factor of 1.63 to be told apart. That is why the size classes are wide.
+- **Fine sizing.** The response function has a plateau between 0.45 and 0.9 µm, and there is only one bare photodiode and one wavelength.
+  Two diameters there must differ by a factor of 1.63 to be resolved. That is why the size bins are wide.
 - **An unpolarized laser.** The stray light was traced for a polarized laser, as these diodes are. If it isn't, there is up to 40% more
-  stray light, and in city air up to 22% too few particles are counted.
-- **Dark and moist particles.** Soot reads about half its size. Moist air makes particles harder to see, and up to 30% fewer
-  are counted.
-- **Few large particles.** Only 20 cm³ of air a minute goes through the light. With one 5 µm particle per litre, it counts about one
+  stray light, and in urban aerosol up to 22% too few particles are counted.
+- **Absorbing and humid aerosol.** Soot is undersized by about half. Hygroscopic growth lowers the refractive index and with it the scatter signal, and up to 30% fewer
+  particles are counted.
+- **Few large particles.** The sample flow is only 20 cm³/min. With one 5 µm particle per litre, it counts about one
   an hour. PM10 comes from few large particles, so use its average over an hour.
-- **Losing large particles.** With the openings sideways, about 11% of 5 µm and 40% of 10 µm particles fall onto the walls of the inlet. The nozzle then
-  loses 7 to 11%. Together that is 47% of 10 µm particles. The firmware adds them back when it works out PM10. Wind is not: at 2 m/s along your wall, only 62% of 10 µm particles get in even
-  without falling. These sizes are for particles as dense as water. Outdoor dust is heavier, so it is lost at sizes 1.3 times smaller.
-- **Clogging.** Fibres can block a 0.6 mm hole. The scatter signals should show it by getting longer, because the air slows down.
-- **Fog and drops** count as particles. The air is not dried.
+- **Inlet losses.** With the openings sideways, about 11% of 5 µm and 40% of 10 µm particles are lost by settling in the inlet. The nozzle then
+  loses 7 to 11%. Together that is 47% at 10 µm. The firmware corrects PM10 for this, but not for wind: at 2 m/s along your wall, the inlet efficiency at 10 µm is 62% even
+  without settling. These are aerodynamic diameters. Mineral dust is denser, so it is lost at physical diameters 1.3 times smaller.
+- **Clogging.** Fibres can block a 0.6 mm hole. The transit time should show it by getting longer, because the flow slows down.
+- **Fog and droplets** count as particles. The sample is not dried.
 
 ## What has been tested, and how
 
@@ -180,7 +180,7 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 
 ![Left, a cut through the air jet coloured by speed. Right, the speed across the jet at the laser](images/airflow.png)
 
-The air in the 3D flow model, along the laser. The nozzle narrows the air to a jet, and the particles (grey band) cross the laser in its fast middle.
+3D CFD of the jet, cut along the laser. The particles (grey band) cross the laser in the fast core of the jet.
 
 | Test | Result | Main number | Script |
 | --- | --- | --- | --- |
@@ -197,10 +197,10 @@ The air in the 3D flow model, along the laser. The nozzle narrows the air to a j
 | Stray light | passed | 0.05 µW on the photodiode, 0.13 µW if the black plate is dusty, none found leaving the closed module in clean air | `analysis/stray_light.py` |
 | Something white in the light, module closed | passed for a blink | about 0.1 mW up the air inlet, 0.5 mW with the worst single fault on the board, limit 1 mW. The firmware must then switch off within 0.1 s | separate ray trace |
 | 200 modules with printing and gluing errors | passed | 96% of them count 95% of 0.5 µm particles | `analysis/tolerance.py` |
-| Air jet in 3D, with room air around the circuit board | passed | 1.26 m/s at the light with the fan at about 2.8 V, 0.6 mm wide, 7 µm off centre. 93% of particles up to 5 µm reach the light, 89% at 10 µm, 67% at 20 µm | 3D flow model |
+| Air jet in 3D, with room air around the circuit board | passed | 1.26 m/s at the laser with the fan at about 2.8 V, 0.6 mm wide, 7 µm off centre. 93% of particles up to 5 µm reach the laser, 89% at 10 µm, 67% at 20 µm | 3D flow model |
 | Scatter signals through the real counting code | passed | 0 false counts in 60 s, 99.8% at 1000 per cm³ | `analysis/counting_test.py` |
-| Sizes and PM10 | passed | 7 of 7 rules. PM10 in made-up air 17 to 49% too low before the firmware's correction, limit 50% | [`checks/sizing/`](../checks/sizing/) |
-| Large particles that fall while they drift in | no limit set | openings sideways: 87 to 91% of 5 µm and 51 to 64% of 10 µm get in, in still air and in draughts up to 0.3 m/s. Facing down: none of 10 µm in still air | 3D flow model |
+| Sizes and PM10 | passed | 7 of 7 rules. PM10 in model aerosols 17 to 49% too low before the firmware's correction, limit 50% | [`checks/sizing/`](../checks/sizing/) |
+| Inlet efficiency with settling | no limit set | openings sideways: 87 to 91% at 5 µm and 51 to 64% at 10 µm, in still air and in draughts up to 0.3 m/s. Facing down: none of 10 µm in still air | 3D flow model |
 | Board rules, schematic against board | passed | 0 open connections. One guard outline overlap accepted | KiCad 9 |
 | Amplifier and laser driver | passed | 81° margin against ringing, no overshoot | `electronics/analysis/` |
 | One fault at a time in the laser circuit | passed | 331 faults at the highest current limit, at most 0.62 mA with the lid or loop open | `electronics/analysis/laser_faults.py` |
@@ -208,7 +208,7 @@ The air in the 3D flow model, along the laser. The nozzle narrows the air to a j
 | Heat | passed | laser 23 °C above the air around it at worst | `analysis/heat.py` |
 | Laser light in warm air | passed for a typical diode | full 5 mW up to 35 °C. A weak diode: 4.8 mW at 20 °C, 1.8 mW at 35 °C | `analysis/laser_warmth.py` |
 | Gaps in the drawing that let room air into the light chamber or the fan | passed | none wider than 0.05 mm. Without any one of the five seals there is a leak | `analysis/leaks.py` |
-| Used air that comes back to the inlet | use the divider under a cover | 3 to 5% of the sample in the open, in a draught of 0.3 m/s. With a cover 15 to 30 mm in front 7 to 27%, and at most 0.02% if the divider touches the cover | 3D flow model |
+| Exhaust drawn back into the inlet | use the divider under a cover | 3 to 5% of the sample in the open, in a draught of 0.3 m/s. With a cover 15 to 30 mm in front 7 to 27%, and at most 0.02% if the divider touches the cover | 3D flow model |
 
 Two faults at once can leave the laser on with the lid open. In 73 of those pairs one of the two faults could have been there
 unnoticed. The tests for builders below look for these hidden faults one at a time.
@@ -254,7 +254,7 @@ fitted, never with the laser,** because it keeps the laser lines high while the 
 - Switch off when the laser current is 3 mA above the hardware limit, and never allow more than 36 mA, whatever PWR_MON says.
 - Only the builder can set the stored PWR_MON value, by a command, with the lid and the loop closed. The firmware never sets it by itself.
 - Switch the laser off above 60 °C. The processor runs about as warm as the laser holder, so its own sensor will do.
-- Get the air speed from the length of the scatter signals, and hold it by adjusting the fan.
+- Get the flow velocity from the transit time of the particles, and hold it by adjusting the fan.
 
 All of this is in the [firmware](firmware/), tested on simulated electronics and on an emulated processor. The counting code is shared
 with OpenOPC Light and was used in the tests above.

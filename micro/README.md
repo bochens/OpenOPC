@@ -1,7 +1,7 @@
 # OpenOPC Micro
 
-A particle counter for 0.3 to 40 µm that needs no pump. A small fan draws the air in. The box is 105 x 43 x 45 mm,
-and one curved mirror collects the light. The numbers on this page come from calculation and simulation.
+An optical particle counter for 0.3 to 40 µm that needs no pump. A small fan draws the sample. The box is 105 x 43 x 45 mm,
+and one curved mirror collects the scattered light. The numbers on this page come from calculation and simulation.
 
 [![Computer rendering of the closed instrument, a flat black box with a round funnel for the air on top](images/closed.png)](https://claude.ai/artifact/2bt9B1JbNZkhzw89rGgCUX)
 
@@ -15,7 +15,7 @@ and one curved mirror collects the light. The numbers on this page come from cal
 | --- | --- |
 | Air in | the funnel on top |
 | Air out | the left end, beside the plugs, about 6 cm³/s |
-| Sample | 2.7 cm³/s by design, 2.1 to 3.3 cm³/s depending on the fan |
+| Sample flow | 2.7 cm³/s by design, 2.1 to 3.3 cm³/s depending on the fan |
 | Mounting | three M3 threaded inserts in the bottom |
 | Supply | 4.75 to 5.25 V, about 0.2 A, up to 0.33 A while the memory card writes. From USB-C or the host plug |
 | Air around it | up to 44 °C, or 29 °C in the worst case, with 5.25 V, the memory card writing all the time and no moving air. The laser must stay below 60 °C and the clock battery below 85 °C |
@@ -25,7 +25,7 @@ and one curved mirror collects the light. The numbers on this page come from cal
 1. Cut a round hole of 16 mm in the wall above, and drill three holes of 3.4 mm in the plate below. The drawing gives the places, and
    [`cad/host_cutout.dxf`](cad/host_cutout.dxf) has them at full size.
 2. Lay a ring of soft closed-cell foam around the funnel, 14 mm inside, 22 mm outside and 2 mm thick. It keeps the air inside your
-   equipment out of the sample. Leave the space above the hole open, because the largest particles fall in from above.
+   equipment out of the sample. Leave the space above the hole open, because the largest particles enter by settling.
 3. Screw Micro down with three M3 screws. **They may go at most 5 mm into the box.** The wall sits 45.8 mm above the plate and squeezes the foam to 1.2 mm.
 4. Leave 15 mm free on the left for the plugs. Give the used air a vent of at least 2 cm², away from the hole above the funnel.
    Leave 10 mm free on the right, where three slots let air reach the temperature sensor. Inside your equipment it measures the air there, not the air outside.
@@ -33,8 +33,8 @@ and one curved mirror collects the light. The numbers on this page come from cal
 
 ![Drawing of the hole above the funnel and of the three screw points, in millimetres](images/mounting.png)
 
-Outdoors, or where air moves along your wall, bring the funnel as close to the outside as you can and open the hole up to 22 mm on the outside. In a wind of 2 m/s about half of
-the 10 µm particles still get in, and fewer of the larger ones.
+Outdoors, or where air moves along your wall, bring the funnel as close to the outside as you can and open the hole up to 22 mm on the outside. In a wind of 2 m/s the inlet
+efficiency is still about half at 10 µm, and lower for larger particles.
 
 Standing free, Micro needs none of this. Leave the space above the funnel open, and keep the label **"LASER BELOW"** readable. Less than 1% of the used air comes back to the funnel.
 
@@ -68,19 +68,19 @@ Use USB in one place at a time, at the USB-C socket or at pins 5 and 6. The two 
 
 ![Cut along the laser, seen from above: laser, cylinder lens, air stream, curved mirror and photodiode](images/light-path.png)
 
-**Light.** A red 10 mW laser runs at 8.5 mW. A cylinder lens squeezes its beam into a flat sheet, 2.6 mm wide and 0.03 mm thick where it meets the air.
-The sheet ends on black glass. Behind the glass is a metal plate, in case the glass is missing. A particle in the sheet
-scatters light to all sides. One curved mirror, 25 mm wide, sits 18 mm away and sends what it catches onto a photodiode on the opposite side.
-That is about a tenth of all the scattered light.
+**Optics.** A red 10 mW laser runs at 8.5 mW. A cylinder lens focuses its beam into a sheet, 2.6 mm wide and 0.03 mm thick where it crosses the sample.
+The sheet ends on black glass. Behind the glass is a metal plate, in case the glass is missing. One curved
+mirror, 25 mm wide and 18 mm away, collects the scattered light onto a photodiode on the opposite side. It collects
+about a tenth of all the light that a particle scatters.
 
-![Upright cut along the laser, showing the way of the air](images/air-path.png)
+![Upright cut along the laser, showing the flow path](images/air-path.png)
 
-**Air.** The fan pulls air through a slot of 1.6 x 0.7 mm. All of it crosses the laser and falls into a cup below, which leads to the fan. About
-3 cm³/s of clean air comes in beside it through a filter, one layer of a dust mask, and keeps the lens and the glass clean. The sheet's thickness is known,
-so the length of each scatter signal tells how fast the air moves. One calibration against a flow meter turns that into the air volume.
+**Flow.** The fan pulls the sample through a slot of 1.6 x 0.7 mm. All of it crosses the laser and falls into a cup below, which leads to the fan. About
+3 cm³/s of filtered purge air comes in beside it, through one layer of a dust mask, and keeps the lens and the glass clean. The sheet's thickness is known,
+so the transit time of each particle gives the flow velocity. One calibration against a flow meter turns that into the sample flow.
 
-**Signal.** The sensor board turns the scatter of each particle into three signals of different strength, because the largest particle is thousands of times as bright as the smallest.
-The processor on the main board finds the particles in these signals, sizes and counts them, and holds the laser's brightness steady.
+**Signal.** The sensor board amplifies each pulse in three gain stages, because the scatter signal spans several orders of magnitude from the smallest to the largest particle.
+The processor on the main board detects the pulses, sizes and counts them, and holds the laser power constant.
 
 **Temperature and pressure.** The air's temperature is measured by a thermistor at the end of a thin finger of the main board, right behind the slots in the case. The finger is narrow and its
 copper is thin, so little of the board's warmth gets there. The pressure sensor on the board also measures how warm the board is, and the program uses that to take out the rest.
@@ -95,27 +95,27 @@ The sizes come from the [size test](../checks/sizing/) that every OpenOPC design
 
 | | |
 | --- | --- |
-| Size range | 0.3 to 40 µm |
-| Smallest size, half of the particles counted | 0.26 µm for ordinary outdoor particles, 0.27 µm with ten times more stray light |
-| Size error (simulated) | up to 19% for ordinary outdoor particles |
-| Two sizes told apart | if one is 1.51 times the other (limit 1.6) |
-| Large particles that reach the light | 88% at 30 µm and 68% at 40 µm, corrected by calculation |
-| Overlap | 4% of the particles missed at 1000 per cm³, 13% at 3000 per cm³ |
-| Size classes | 13, with edges at 0.30, 0.37, 0.60, 0.69, 0.88, 1.6, 3.1, 3.9, 4.9, 10, 14, 20, 28 and 37 µm. Larger particles are counted together |
+| Size range (optical diameter) | 0.3 to 40 µm |
+| 50% counting efficiency at | 0.26 µm for ambient aerosol (refractive index 1.50), 0.27 µm with ten times more stray light |
+| Sizing error (simulated) | up to 19% for ambient aerosol |
+| Sizing resolution | separates two diameters with a ratio of 1.51 (limit 1.6) |
+| Inlet transmission, still air | 88% at 30 µm and 68% at 40 µm aerodynamic diameter, corrected in the data |
+| Coincidence loss | 4% at 1000 particles per cm³, 13% at 3000 per cm³ |
+| Size bins | 13, with edges at 0.30, 0.37, 0.60, 0.69, 0.88, 1.6, 3.1, 3.9, 4.9, 10, 14, 20, 28 and 37 µm. Larger particles are counted together |
 
-This holds from 0.75 to 1.3 times the design air speed.
+This holds from 0.75 to 1.3 times the design flow velocity.
 
 ### Limits to know about
 
-- **Sizes near 0.5 µm.** Particles from 0.41 to 0.54 µm scatter the same amount of light. There is one class from 0.37 to 0.60 µm and no edge at 0.5 µm.
-- **Counts in city air, smoke and dust** come out 8 to 13% too high above 0.3 µm, because some smaller particles look a little larger. The volume from
-  0.3 to 2.5 µm, which PM2.5 follows, comes out at 108% in city air, 127% in smoke and 101% in dust.
-- **Moist and dark particles.** In moist city air it counts 22% too few. Soot reads about a third too small.
-- **The largest particles.** A third of the 40 µm particles settle in the inlet. The count is corrected for this, but such particles are rare, so measure for longer.
-- **Wind.** At 0.5 m/s along its top it takes in 84% of 5 µm particles, but only 65% of 20 µm. At 2 m/s it is 74% and 31%.
-- **Thick smoke.** Above 1000 particles per cm³, scatter signals begin to overlap.
+- **Sizes near 0.5 µm.** The response function has a plateau from 0.41 to 0.54 µm. One bin therefore covers 0.37 to 0.60 µm, and there is no edge at 0.5 µm.
+- **Number concentrations in urban aerosol, smoke and dust** come out 8 to 13% too high above 0.3 µm, because some smaller particles are sized above the edge. The volume concentration from
+  0.3 to 2.5 µm, which PM2.5 follows, comes out at 108% in urban aerosol, 127% in smoke and 101% in dust.
+- **Humid and absorbing aerosol.** Hygroscopic growth lowers the refractive index, and in humid urban aerosol the count is 22% too low. Soot is undersized by about a third.
+- **The largest particles.** A third of the 40 µm particles are lost by settling in the inlet. The count is corrected for this, but such particles are rare, so counting statistics need a longer sampling time.
+- **Wind.** In a crosswind of 0.5 m/s, the inlet efficiency is 84% at 5 µm and 65% at 20 µm. At 2 m/s it is 74% and 31%.
+- **Dense aerosol.** Above 1000 particles per cm³, coincidence becomes noticeable.
 - **Fan.** Fans differ. A weak one still works. A strong one needs a larger resistor in its wire.
-- **Fog and drops** count as particles. The air is not dried.
+- **Fog and droplets** count as particles. The sample is not dried.
 
 ## What has been tested, and how
 
@@ -124,12 +124,12 @@ Everything below was tested on drawings, circuit files and code. The versions ar
 
 ![Left, a cut through the air jet coloured by speed. Right, the speed across the jet at the laser](images/airflow.png)
 
-The air in the 3D flow model, cut across the laser. The jet from the slot stays narrow until the catch cup below takes it in. The grey band holds the middle
+3D CFD of the jet, cut across the laser. The jet from the slot stays narrow until the catch cup below takes it in. The grey band holds the middle
 90% of the particles.
 
-![Share of particles that get into the inlet against their size, in still air and in wind](images/inlet.png)
+![Inlet efficiency against aerodynamic diameter, in still air and in wind](images/inlet.png)
 
-The funnel inlet in the same model, in still air and with wind along the top. Sizes are for particles as dense as water.
+Inlet efficiency of the funnel in the same model, in still air and in a crosswind.
 
 | Test | Result | Main number | Script |
 | --- | --- | --- | --- |
@@ -144,9 +144,9 @@ The funnel inlet in the same model, in still air and with wind along the top. Si
 | Rays through the drawn parts | passed | 97 to 99% of the light that the size test counts on | `analysis/traced_light.py` |
 | Stray light | passed | 0.4 nW, 3.8 nW with dusty glass. The size test allows 8 nW | `analysis/stray_light.py` |
 | Parts out of place | passed | 16 of 16 careful builds keep the size rules, 14 of 16 loose ones | `analysis/build_errors.py` |
-| Air speed with a weak and a strong fan | passed | 0.80 to 1.28 times the design, limit 1.3 | `analysis/air_speed.py` |
-| Air stream in 3D | passed | all particles from 0.3 to 30 µm cross the light | 3D flow model |
-| Particles that get through the inlet, still air | see [above](#design-specifications) | 100% up to 20 µm, 88% at 30 µm, 68% at 40 µm | the same |
+| Flow velocity with a weak and a strong fan | passed | 0.80 to 1.28 times the design, limit 1.3 | `analysis/air_speed.py` |
+| Particle trajectories in 3D | passed | all particles from 0.3 to 30 µm cross the laser sheet | 3D flow model |
+| Inlet transmission, still air | see [above](#design-specifications) | 100% up to 20 µm, 88% at 30 µm, 68% at 40 µm | the same |
 | Scatter signals through the real counting code | passed | 92% of 0.30 µm particles found, no false counts in 5 minutes | [`firmware/tests`](firmware/README.md) |
 | Board rules, schematic against board | passed | no errors, 4 warnings about part outlines on the main board | KiCad 9 |
 | Sensor board's three signals | passed | cover 0.3 to over 40 µm | `electronics/analysis/` |
