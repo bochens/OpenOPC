@@ -5,7 +5,7 @@ A research instrument that sizes and characterizes single particles from 0.15 to
 constrains the refractive index. From 0.5 to 10 µm, the time of flight between the sheets gives the aerodynamic diameter as an independent
 measurement. The numbers on this page come from calculation and simulation.
 
-[![Computer rendering of the closed black box with the inlet on top and a laser warning on the front](images/closed.png)](https://claude.ai/artifact/YYovkTvBVShBkPWUU4fkpD)
+[![Trio's closed housing: a black box with a screen and three buttons on the front, the aerosol inlet and the temperature and humidity probe on top, and the red laser key on the left](images/closed.png)](https://claude.ai/artifact/YYovkTvBVShBkPWUU4fkpD)
 
 **[Open the 3D model of Trio](https://claude.ai/artifact/YYovkTvBVShBkPWUU4fkpD)**
 
@@ -43,7 +43,7 @@ The raw scatter signals of every particle are recorded, so that they can be used
 the peak photocurrent before any gain. The ring collects near-forward scattering from 12 to 22°. Three detectors sit at 45, 90 and 135° in the horizontal plane, and a
 fourth at 90°, 55° out of that plane, senses the polarization dependence. The avalanche photodiode collects 90 ± 50° at 405 nm only.
 
-![Inside the instrument with the main parts labelled](images/inside.png)
+![Trio without its cover, screen and power board, with the main parts labelled](images/inside.png)
 
 ## Calculated performance
 
