@@ -1,7 +1,7 @@
 partdown 2
 assembly "OpenOPC Nano" {
   // The origin is where the air jet crosses the light. Light goes +X, air flows down, the circuit board is at +Y.
-  // module.asm is the same module without the wall.
+  // module.asm is the same module by itself.
   use base = part("base.part")
   use rod_seal = part("rod_seal.part")
   use nozzle_seal = part("nozzle_seal.part")
@@ -22,13 +22,13 @@ assembly "OpenOPC Nano" {
   use screw_2 = part("screw.part", length: 6)
   use screw_3 = part("screw.part", length: 6)
   use screw_4 = part("screw.part", length: 6)
-  // How it is fixed: two screws go through the host's wall into nuts in the base's ears.
+  // How it is fixed: the module lies flat, and four screws come up through the host's floor into its corner posts.
   use cable = part("cable.part")
-  use host_wall = part("host_wall.part")
-  use wall_screw_1 = part("wall_screw.part", length: 8)
-  use wall_screw_2 = part("wall_screw.part", length: 8)
-  use wall_nut_1 = part("wall_nut.part")
-  use wall_nut_2 = part("wall_nut.part")
+  use host = part("host.part")
+  use floor_screw_1 = part("floor_screw.part", length: 6)
+  use floor_screw_2 = part("floor_screw.part", length: 6)
+  use floor_screw_3 = part("floor_screw.part", length: 6)
+  use floor_screw_4 = part("floor_screw.part", length: 6)
   frame screw_at_1 = place(origin: [-28, 7.6, 20], z: [0, 1, 0], x: [1, 0, 0])
   frame screw_at_2 = place(origin: [-28, 7.6, -6.2], z: [0, 1, 0], x: [1, 0, 0])
   frame screw_at_3 = place(origin: [7.8, 7.6, 20], z: [0, 1, 0], x: [1, 0, 0])
@@ -61,16 +61,18 @@ assembly "OpenOPC Nano" {
   fit thread_3 = threaded(screw_3, base)
   joint j_screw_4 = fixed(screw_at_4, screw_4.o, same_way: true)
   fit thread_4 = threaded(screw_4, base)
-  frame wall_screw_at_1 = place(origin: [-35.6, 1.6, 26.6], z: [0, 0, 1], x: [1, 0, 0])
-  frame wall_nut_at_1 = place(origin: [-35.6, 1.6, 19.8], z: [0, 0, 1], x: [1, 0, 0])
-  joint j_wall_screw_1 = fixed(wall_screw_at_1, wall_screw_1.o, same_way: true)
-  joint j_wall_nut_1 = fixed(wall_nut_at_1, wall_nut_1.o, same_way: true)
-  fit wall_thread_1 = threaded(wall_screw_1, wall_nut_1)
-  frame wall_screw_at_2 = place(origin: [15.4, 1.6, 26.6], z: [0, 0, 1], x: [1, 0, 0])
-  frame wall_nut_at_2 = place(origin: [15.4, 1.6, 19.8], z: [0, 0, 1], x: [1, 0, 0])
-  joint j_wall_screw_2 = fixed(wall_screw_at_2, wall_screw_2.o, same_way: true)
-  joint j_wall_nut_2 = fixed(wall_nut_at_2, wall_nut_2.o, same_way: true)
-  fit wall_thread_2 = threaded(wall_screw_2, wall_nut_2)
+  frame floor_screw_at_1 = place(origin: [-28, -6.4, 20], z: [0, -1, 0], x: [1, 0, 0])
+  joint j_floor_screw_1 = fixed(floor_screw_at_1, floor_screw_1.o, same_way: true)
+  fit floor_thread_1 = threaded(floor_screw_1, base)
+  frame floor_screw_at_2 = place(origin: [-28, -6.4, -6.2], z: [0, -1, 0], x: [1, 0, 0])
+  joint j_floor_screw_2 = fixed(floor_screw_at_2, floor_screw_2.o, same_way: true)
+  fit floor_thread_2 = threaded(floor_screw_2, base)
+  frame floor_screw_at_3 = place(origin: [7.8, -6.4, 20], z: [0, -1, 0], x: [1, 0, 0])
+  joint j_floor_screw_3 = fixed(floor_screw_at_3, floor_screw_3.o, same_way: true)
+  fit floor_thread_3 = threaded(floor_screw_3, base)
+  frame floor_screw_at_4 = place(origin: [7.8, -6.4, -6.2], z: [0, -1, 0], x: [1, 0, 0])
+  joint j_floor_screw_4 = fixed(floor_screw_at_4, floor_screw_4.o, same_way: true)
+  fit floor_thread_4 = threaded(floor_screw_4, base)
   joint j_cable = fixed(world, cable.o, same_way: true)
-  joint j_host_wall = fixed(world, host_wall.o, same_way: true)
+  joint j_host = fixed(world, host.o, same_way: true)
 }

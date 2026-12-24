@@ -1,0 +1,31 @@
+partdown 2
+part "Wall bracket" {
+  material "PETG"
+  color "#232528"
+  // Holds the module against the inside of the host's wall. Drawn in the module's own axes.
+  // why: its ears stop on the wall 1.2 mm above the module, so the 2 mm foam is always squeezed by the right amount.
+  made by print(process: "FDM")
+  param gap: length = 1.2 in 0.8..1.6 "Foam gap at the wall"
+  let wall = 23.4 + gap
+  // Plate on the flat side of the module. The two ears at the top take the wall screws.
+  sketch plate_plan on xz(4.4) { plate = polygon([[-37.6, -9.6], [17.4, -9.6], [17.4, 15.4], [21.6, 19.6], [21.6, wall], [-41.8, wall], [-41.8, 19.6], [-37.6, 15.4]], corner: [2, 2, 3, 0, 0, 0, 0, 3]) - rect(22, 13, center: [-10.1, 5.6], corner: 2) }
+  plate = extrude(plate_plan, 3)
+  sketch ears_plan on xz(-6.2) { ears = repeat(rect(10.1, wall - 19.6), at: [[-36.75, (wall + 19.6) / 2], [16.55, (wall + 19.6) / 2]]) }
+  ears = extrude(ears_plan, 11)
+  // Ribs beside the module. They stop below the plug, and keep the bracket from bending when someone pushes on the module.
+  sketch ribs_plan on xz(1.2) { ribs = repeat(rect(5.5, 29), at: [[-34.45, 8], [14.25, 8]]) }
+  ribs = extrude(ribs_plan, 6.2)
+  // Wedges between ribs and ears, beside the nuts.
+  sketch wedge_plan on yz(11.5) { wedge = polygon([[-1.5, 10], [-1.2, 10], [-0.7, 15.6], [0.6, 17.6], [3.4, 19.8], [-1.5, 19.8]]) }
+  wedge_right = extrude(wedge_plan, 2)
+  sketch wedge_plan_2 on yz(-33.7) { wedge = polygon([[-1.5, 10], [-1.2, 10], [-0.7, 15.6], [0.6, 17.6], [3.4, 19.8], [-1.5, 19.8]]) }
+  wedge_left = extrude(wedge_plan_2, 2)
+  sketch bolts_plan on xy(wall + 0.5) { bolts = repeat(circle(d: 3.4), at: [[-37.2, 1.6], [17.0, 1.6]]) }
+  bolts = cut(bolts_plan, depth: 7)
+  // Pockets for M3 nuts, open downwards.
+  sketch nuts_plan on xy(22.2) { nuts = repeat(ngon(6, across: 5.7), at: [[-37.2, 1.6], [17.0, 1.6]]) }
+  nuts = cut(nuts_plan, depth: 4)
+  // Four M2 x 6 screws go through the plate into the module's four screw holes.
+  screw_holes = hole(plate.front, at: [[-28, 20], [-28, -6.2], [7.8, 20], [7.8, -6.2]], d: 2.4, countersink_d: 4.2)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

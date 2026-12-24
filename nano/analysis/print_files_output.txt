@@ -1,0 +1,4 @@
+ok   base.stl: at most 0.000 mm from the part "Base"
+ok   lid.stl: at most 0.002 mm from the part "Lid"
+ok   light_path_cover.stl: at most 0.000 mm from the part "Light path cover"
+RESULT: pass
