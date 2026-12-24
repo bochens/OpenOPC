@@ -21,3 +21,11 @@ save(box(-3.7, -2.55, 3.7, 2.55, 1.5), 'Fuse_2920')
 # TO-18 cans, standing 0.5 mm above the board
 can = lambda h: cq.Workplane('XY', origin=(0, 0, .5)).circle(2.7).extrude(.4).union(cq.Workplane('XY', origin=(0, 0, .5)).circle(2.35).extrude(h))
 save(can(3.7), 'TO-18_sensor')
+# Molex 503480-0440: film enters at footprint +y (model -y), 1.0 mm high
+b=bx(-1.85,1.85,-1.9,.4,0,1.0).cut(bx(-1.25,1.25,-1.91,-.3,.3,.65))
+a=bx(-1.6,1.6,.4,2.1,.25,1.0)
+p=None
+for x in(-.75,-.25,.25,.75):
+    t=bx(x-.1,x+.1,.4,1.7,0,.2); p=t if p is None else p.union(t)
+for x in(-1.54,1.54): p=p.union(bx(x-.12,x+.12,-1.7,-.9,0,.1))
+save('Molex_503480_0440',(b,W),(a,K),(p,M))

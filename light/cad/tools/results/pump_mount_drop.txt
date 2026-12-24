@@ -1,7 +1,7 @@
-base, left end         bends 0.24 mm,  7.8 of 12.5 MPa at [31.9 48.7 -8.9]  ok
-base, right end        bends 0.11 mm,  7.3 of 12.5 MPa at [ 41.5  48.7 -10.1]  ok
-base, front            bends 0.50 mm, 11.3 of 12.5 MPa at [ 30.1  24.1 -32.9]  ok
+base, left end         bends 0.22 mm,  7.8 of 12.5 MPa at [31.9 48.7 -8.9]  ok
+base, right end        bends 0.11 mm,  7.3 of 12.5 MPa at [37.9 48.7 -8.9]  ok
+base, front            bends 0.44 mm, 10.9 of 12.5 MPa at [ 30.1  24.1 -32.9]  ok
 base, back             bends 0.00 mm,  0.4 of 12.5 MPa at [37.3 48.7 -8.9]  ok
-deck, upside down      bends 0.34 mm, 10.5 of 12.5 MPa at [21.8 23.2 15. ]  ok
+deck, upside down      bends 0.23 mm,  9.8 of 12.5 MPa at [22.2 22.8 15.4]  ok
 spacer, left end       bends 0.16 mm,  9.5 of 12.5 MPa at [10.8 38.8 -7.8]  ok
 spacer, right end      bends 0.01 mm,  2.5 of 12.5 MPa at [33.2 45.8 -4.2]  ok

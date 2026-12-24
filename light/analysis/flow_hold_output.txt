@@ -1,17 +1,17 @@
 Pressure behind the split: 2061 Pa. Total flow in open air: 2.96 cm3/s
 The flow sensor reads 42 Pa at 1 cm3/s and 67 Pa at 1.5 (it can read 125)
 In front of the inlet                   extra Pa   sample   jet speed   Pa each pump   speed
-open air                                       0     1.00       +0.0%           1779     39%
-1 m of hose, 4.8 mm bore                       1     1.00       +0.0%           1780     39%
-10 m of hose, 4.8 mm bore                     14     1.00       +0.3%           1789     39%
-5 m of thin hose, 3.2 mm bore                 35     1.00       +0.9%           1804     39%
-a zero filter                                 53     1.00       +1.3%           1817     39%
-a membrane dryer, 1.2 m                       50     1.00       +1.2%           1815     39%
-filter, dryer and 5 m of thin hose           138     1.00       +3.3%           1878     40%
-the same, filter 5 times clogged             350     1.00       +8.3%           2028     43%
-Own filters twice as tight, worst line in front: 2100 Pa across the working pump (all day limit 2500), 44% speed of 78% possible
-One pump stopped, open air: 4090 Pa across the working pump (all day limit 2500), 77% speed of 78% possible
-The pumps reach their all day limit with 1020 Pa in front of the inlet
+open air                                       0     1.00       +0.0%           1851     40%
+1 m of hose, 4.8 mm bore                       1     1.00       +0.0%           1852     40%
+10 m of hose, 4.8 mm bore                     14     1.00       +0.3%           1861     40%
+5 m of thin hose, 3.2 mm bore                 35     1.00       +0.9%           1876     40%
+a zero filter                                 53     1.00       +1.3%           1890     40%
+a membrane dryer, 1.2 m                       50     1.00       +1.2%           1887     40%
+filter, dryer and 5 m of thin hose           138     1.00       +3.3%           1952     42%
+the same, filter 5 times clogged             350     1.00       +8.3%           2106     45%
+Own filters twice as tight, worst line in front: 2174 Pa across the working pump (all day limit 2500), 45% speed of 78% possible
+One pump stopped, open air: 4233 Pa across the working pump (all day limit 2500), 79% speed of 78% possible
+The pumps reach their all day limit with 896 Pa in front of the inlet
 Bores 3% off, one up and one down: total flow +13% or -11%
-Pump pulses of 10%, both pumps in step, 5 to 30 a second: jet swings at most 11.2%, sample 22.9%
-Pump pulses of 10%, both pumps in step, 30 to 500 a second: jet swings at most 5.8%, sample 12.3%
+Pump pulses of 10%, both pumps in step, 5 to 30 a second: jet swings at most 9.8%, sample 16.5%
+Pump pulses of 10%, both pumps in step, 30 to 500 a second: jet swings at most 4.2%, sample 7.5%
