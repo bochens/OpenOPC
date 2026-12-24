@@ -42,6 +42,9 @@ The three lasers are class 3B. The housing is meant to enclose them completely. 
 | Tools: camera holder, press frame, switch gauge | printed, see `tools/` |
 | Tools: five gauge pins | turned and ground from 304 stainless, see `tools/gauge_pins/` |
 
+Holes in the printed parts are drawn at their finished size: the makers' mounting holes for sockets, lamps, buttons and fan, and clearance holes for
+screws. A printed hole comes out up to 0.2 mm small on each side, so ream or drill each one to the drawn size, and trim the screen window to its recess.
+
 Measure before the parts are machined: the battery pack (its data sheet allows ±4 mm, the box inside is 75 x 39 x 71.5 mm), the ports of the pump, and how deep
 the diodes sit in their holders. The drawing assumes the nominal values.
 
@@ -212,7 +215,7 @@ Tape a 10 kΩ thermistor to the battery pack and plug it into J2 of the power bo
 3. Battery in through its door opening. Door onto its two hooks: hold it 2.3 mm high, push it in, let it down, three screws.
 4. Card door: hook in at the top, push up, one screw. Rain hat onto the inlet tube. Probe into its socket on top. Key in.
 5. **Light leaks.** In a dark room, at low laser current, go along every joint, both doors, the screen window, the grilles, the vent and the inlet with a bare
-   BPW34 photodiode on a microammeter. Limit for violet: 0.15 µA. Repeat with red at 100 mA. If a reading is higher, pull the key and find the gap.
+   BPW34 photodiode on a microammeter. Switch the front light of the screen off first, or the photodiode reads it at the window. Limit for violet: 0.15 µA. Repeat with red at 100 mA. If a reading is higher, pull the key and find the gap.
 6. **Flow leaks.** Close the inlet with a finger cot and run the pump with the lasers off. The sample flow must read under 0.02 cm³/s. The chamber runs below ambient
    pressure, so a small leak dilutes the sample. Never put a finger on the needle.
 7. **First run at full current,** once per instrument, with a computer: step 9 of the [checks on a new board](../firmware/control/README.md#checks-on-a-new-board).
