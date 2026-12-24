@@ -589,6 +589,11 @@ static void guide(void)
     aim("aim red height", 0.1f, false);
     run(500);
     CHECK(b.guide.done == ((DONE_AIM & ~AIM_BIT(RED, PIN_HEIGHT)) | DONE_FLOW) && b.air.flags & AIR_NOT_CALIBRATED, "%x", b.guide.done);
+    power_up();
+    run(1500);
+    CHECK(b.guide.done == ((DONE_AIM & ~AIM_BIT(RED, PIN_HEIGHT)) | DONE_FLOW) && b.air.flags & AIR_NOT_CALIBRATED,
+          "calibrated again after a power cut: %x", b.guide.done);
+    CHECK(b.guide.aim_step == 1 + PINS * RED + PIN_HEIGHT, "%u", b.guide.aim_step);
 
     /* every fault that ends an aiming */
     static const fault_t bad[] = {F_CURRENT_UP, F_CURRENT_FULL, F_CLAMP_OPEN, F_FUSE_LINE, F_TEMP_OPEN, F_TEMP_HOT, F_DIODE, F_NONE};

@@ -788,6 +788,7 @@ static void aim_result(void)
 {
     uint32_t k = s.guide.laser, pin = s.guide.pin;
     float v = s.lasers.probe_v[k];
+    s.save_due = true; /* a bad reading and the step must outlast a power cut too */
     if (pin == PIN_NONE) {
         if (!(v >= AIM_REF_LEAST_V)) {
             guide_end(isnan(v) ? "too much light at the beam trap for this reading"
@@ -797,7 +798,6 @@ static void aim_result(void)
         s.cfg.aim_ref_v[k] = v;
         s.guide.share = 1;
         s.guide.passed = true;
-        s.save_due = true;
     } else {
         float share = fmaxf(0, v / s.cfg.aim_ref_v[k]);
         if (!(share < AIM_MOST)) {
