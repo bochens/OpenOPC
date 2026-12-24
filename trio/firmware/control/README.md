@@ -41,10 +41,10 @@ opened cover, a fault or a power cut. A press while the lasers or the pump run s
 | `status` | All readings, and why the lasers are off |
 | `laser on GREEN RED VIOLET` | Lasers alone, in mA. 0 leaves one off |
 | `laser focus green 60` | One laser for 30 s with its `FULL` jumper off, for focusing |
-| `aim green none`, `aim green height`, `aim green centre` | One reading for [aiming](#guided-calibration): without a pin, with the height pin, with the centre pin |
-| `aim end` | Aiming is finished: don't go on with it after the next power-up |
+| `aim green blank`, `aim green height`, `aim green centre` | One reading for [aiming](#guided-calibration): with the blank pin, with the pin for the height, with the centre pin |
+| `aim end` | Aiming is finished: don't go on with it after the next power-up. `autostart` works again |
 | `flow test` | Runs the pump without the lasers and compares the sample flow with 126 cm³/min |
-| `forbid` | Takes back the permission that a press of button 1 gave |
+| `forbid` | Takes back the permission that a press of button 1 gave, and ends a start under way |
 | `laser test GREEN RED VIOLET resistors` | For 10 ohm resistors in place of the lasers. Refuses if it sees the temperature sensor of a laser |
 | `laser off` | |
 | `laser store` | Remember the light of each laser at its present current, seen by the photodiode at the beam trap |
@@ -115,9 +115,14 @@ memory, also when the power is off in between.
 
 **Aiming.** Each reading needs its own press of button 1 with the cover closed. One laser comes on at low power: 60 mA green, 95 mA red or 85 mA violet. The program sets this current, so
 the `FULL` jumpers stay on. The laser settles for half a second, the photodiode at the beam trap is read for another half, and the laser goes off by itself. It is dark again within
-7 s of the press, before anyone lifts the cover. The pump and the violet sensor's supply stay off, and the flow sensor need not be fitted. A gauge pin scatters
+7 s of the press. **Pull the key and see the green lamp go dark before you lift the cover.** Never aim with an open nozzle seat: the blank pin closes it and touches no sheet. The pump and the violet sensor's supply stay off, and the flow sensor need not be fitted. A gauge pin scatters
 light and may hide the trap, so changes of stray light and trap light don't stop this one mode. All other checks apply: cover switches, currents,
 supplies, fuses, clamp, temperature and fan. Whatever happens, the laser goes off 15 s after the start.
+While an aiming step is open, `autostart` does nothing, because a pin may be in.
+
+The sheets are thin, so a small turn takes the height from too high to too low. The program therefore begins with a large turn and makes it smaller each time the height went past the middle:
+one hour on a clock face, half an hour, one nudge (about 5 degrees), one nudge of the front screw alone. A height is good when 10 to 90% of the light passes the pin, or when even the last
+turn goes past the middle. For the centre 35 to 65% is good, and the reading says how many nudges are missing.
 
 **Air flow.** Passed means that the flow is within 10% of 126 cm³/min and the air speed within 3%.
 

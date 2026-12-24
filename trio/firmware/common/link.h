@@ -85,7 +85,7 @@ typedef struct {
 
 /* The guided steps of calibration. The control processor does the work and
  * keeps what is done, the counter shows it. */
-enum { PIN_NONE, PIN_HEIGHT, PIN_CENTRE, PINS };
+enum { PIN_BLANK, PIN_HEIGHT, PIN_CENTRE, PINS };
 enum { GUIDE_IDLE, GUIDE_WORKING, GUIDE_DONE, GUIDE_FAILED };
 enum { GUIDE_AIM = 1, GUIDE_FLOW };
 
@@ -97,8 +97,11 @@ enum {
     DONE_CHECKED = 256,           /* and a second run with spheres agrees */
 };
 
-#define AIM_LOW 0.35f             /* share of the light that passes the pin */
-#define AIM_HIGH 0.65f
+/* Good shares of the light that passes the pin: AIM_EDGE to 1 - AIM_EDGE. The sheets are thin and wide, so the height
+ * goes from dark to full within 25 um, while the centre pin reads like a ruler. */
+#define AIM_EDGE(pin) ((pin) == PIN_HEIGHT ? 0.10f : 0.35f)
+#define AIM_FAR 0.15f             /* the centre is off by 3 nudges or more: that may tilt the height */
+enum { TURN_HOUR, TURN_HALF, TURN_NUDGE, TURN_FRONT, TURNS }; /* how far to turn for the height, smaller each time it went past */
 #define FLOW_CM3_MIN 126.0f
 #define FLOW_SHARE 0.1f
 
@@ -107,10 +110,12 @@ typedef struct {
     uint32_t job;                 /* GUIDE_AIM or GUIDE_FLOW: what the rest is about. 0: nothing since the start */
     uint32_t state;               /* GUIDE_IDLE and on */
     uint32_t laser, pin;
-    float share;                  /* light at the beam trap / light without a pin */
+    float share;                  /* light at the beam trap / light with the blank pin */
+    uint32_t turn;                /* TURN_HOUR and on: how far to turn next */
+    uint32_t was_far;             /* the centre was far off in this step */
     float flow, speed;            /* cm3/min, and air speed / design speed */
     uint32_t passed;
-    uint32_t have_ref;            /* one bit for each laser: its light without a pin is stored */
+    uint32_t have_ref;            /* one bit for each laser: its light with the blank pin is stored */
     uint32_t done;                /* DONE_AIM and on */
     uint32_t aim_step;            /* the aiming step to go on with after a power cut: 1 + PINS x laser + pin, 0: none */
 } link_guide_t;

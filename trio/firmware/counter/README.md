@@ -85,9 +85,9 @@ screen goes on where it was.
 
 ![Pages of the guided calibration](../../images/calibrate-pages.png)
 
-1. **Aim the green, red and violet laser.** First a reading without a pin, then one with the pin for the height, then one with the centre pin. Close the cover and press button 1:
-   the bar shows how much light passes the pin, and the words say which screw to turn and which way. 35 to 65% is good, 50% is the middle. The laser goes off by itself after
-   each reading.
+1. **Aim the green, red and violet laser.** First a reading with the blank pin, which touches no sheet, then the pin for the height, then the centre pin. Close the cover and press button 1:
+   the bar shows how much light passes the pin and which range is good. The words say which screw to turn, which way and how far. The laser goes off by itself after each reading.
+   **Pull the key and see the green lamp go dark before you lift the cover.** The screen comes back to the same step. Work on battery, with the supply plug out and with wireless and `autostart` off.
 2. **Test the air flow.** Button 1 runs the pump for a few seconds. The screen shows the flow and what to look for if it is wrong.
 3. **Check with test spheres.** Choose the size on the bottle with button 2, from 0.5 to 2 µm, and press button 1. It counts up to 800 spheres, for 3 minutes at most, and shows the size that
    each colour finds. `Store` corrects the spacing of the light sheets and the brightness of each sensor. A second run checks it, best with another size. Passed means that

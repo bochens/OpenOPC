@@ -141,7 +141,7 @@ bool settings_load(settings_t *c, const void *stored)
     }
     for (int k = 0; ok && k < LASERS; k++)
         ok = c->aim_ref_v[k] >= 0 && c->aim_ref_v[k] < 100;
-    ok = ok && lasers_fit(c) && link_calibration_ok(&c->calibration) && c->aim_step <= LASERS * PINS;
+    ok = ok && lasers_fit(c) && link_calibration_ok(&c->calibration) && c->aim_step <= LASERS * PINS && c->aim_turn < TURNS;
     if (!ok)
         settings_defaults(c);
     return ok;

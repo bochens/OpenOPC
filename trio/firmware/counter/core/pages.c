@@ -382,49 +382,53 @@ static void bar(int y, float share, float low, float high)
 }
 
 /* What to turn after a reading with a pin */
-static void aim_words(const link_guide_t *g, const char **head, const char **words)
+static void aim_words(const link_guide_t *g, const char **head, char words[100])
 {
-    float s = g->share;
+    static const char *const height[TURNS] = {"Both screws 1 hour", "Both screws half an hour", "Both screws one nudge",
+                                              "Front screw alone, one nudge"};
+    float s = g->share, near = s < 0.5f ? s : 1 - s;
     if (g->passed) {
         *head = "Done";
-        *words = "Take the pin out, then Next step.";
+        snprintf(words, 100, "%s", g->pin == PIN_CENTRE && g->was_far ? "Then check the height pin once more: Next step." : "Next step.");
     } else if (g->pin == PIN_HEIGHT) {
-        bool high = s < 0.5f;
-        *head = high ? "Sheet too high" : "Sheet too low";
-        *words = s < 0.05f   ? "Both screws 1 hour anticlockwise"
-                 : s > 0.95f ? "Both screws 1 hour clockwise"
-                 : high      ? "Both screws one nudge anticlockwise"
-                             : "Both screws one nudge clockwise";
+        *head = s < 0.5f ? "Sheet too high" : "Sheet too low";
+        snprintf(words, 100, "%s %s", height[g->turn < TURNS ? g->turn : TURN_FRONT], s < 0.5f ? "anticlockwise" : "clockwise");
     } else {
         bool front = s > 0.5f;
+        const char *much = near < 0.05f ? "1 hour" : near < 0.10f ? "4 nudges" : near < 0.15f ? "3 nudges" : near < 0.25f ? "2 nudges" : "1 nudge";
         *head = front ? "Sheet too far to the front" : "Sheet too far to the back";
-        *words = front ? "Front screw one nudge anticlockwise, back screw one nudge clockwise"
-                       : "Front screw one nudge clockwise, back screw one nudge anticlockwise";
+        snprintf(words, 100, "Front screw %s %s, back screw %s %s", much, front ? "anticlockwise" : "clockwise", much,
+                 front ? "clockwise" : "anticlockwise");
     }
 }
 
 static void aim_page(const steps_t *t)
 {
-    static const char *const todo[PINS] = {"Take every pin out", "Fit the pin with %d groove%s", "Fit the centre pin"};
+    static const char *const todo[PINS] = {"Blank pin (no groove)", "Fit the pin with %d groove%s", "Fit the centre pin"};
     char line[80], n[40];
     snprintf(n, sizeof n, todo[t->pin], t->laser + 1, t->laser ? "s" : "");
     snprintf(line, sizeof line, "Step %d of 3: %s", t->pin + 1, n);
     text(&font_bold, 12, 34, LEFT, line);
-    text(&font_small, 12, 56, LEFT, "Close the cover, then press button 1.");
+    text(&font_small, 12, 56, LEFT, "Key out before each lift. Closed: button 1.");
     if (t->guide.state == GUIDE_WORKING) {
         text(&font_middle, WIDE / 2, 112, CENTRE, "Measuring");
         return;
     }
-    if (!steps_reading(t))
+    if (!steps_reading(t)) {
+        if (t->pin == PIN_BLANK)
+            paragraph(&font_small, 12, 92, WIDE - 24, 5, BLACK, "Work on battery, with the supply plug out, and with autostart and wireless off. "
+                      "Before each lift: pull the key and see the green lamp go dark.");
         return;
-    if (t->pin == PIN_NONE) {
+    }
+    if (t->pin == PIN_BLANK) {
         text(&font_middle, WIDE / 2, 100, CENTRE, "Full light stored");
         text(&font_small, WIDE / 2, 136, CENTRE, "Press Next step.");
         return;
     }
-    const char *head, *words;
-    aim_words(&t->guide, &head, &words);
-    bar(86, t->guide.share, AIM_LOW, AIM_HIGH);
+    const char *head;
+    char words[100];
+    aim_words(&t->guide, &head, words);
+    bar(86, t->guide.share, AIM_EDGE(t->pin), 1 - AIM_EDGE(t->pin));
     text(&font_bold, 12, 142, LEFT, head);
     snprintf(line, sizeof line, "%.0f %%", (double)(100 * t->guide.share));
     text(&font_bold, 388, 142, RIGHT, line);

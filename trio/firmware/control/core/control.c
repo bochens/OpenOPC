@@ -29,7 +29,7 @@
 #define INPUT_LOW_V 10.5f         /* as in lasers.c */
 #define INPUT_BACK_V 11.0f
 
-#define AIM_REF_LEAST_V 0.05f     /* without a pin at least this much light, or the shares are too rough */
+#define AIM_REF_LEAST_V 0.05f     /* with the blank pin at least this much light, or the shares are too rough */
 #define AIM_MOST 1.25f            /* a pin can't give more light than none */
 #define FLOW_SETTLE_MS 3000u
 #define FLOW_READ_MS 5000u
@@ -270,6 +270,10 @@ static const char *supply_doubtful(void)
 /* Once after a power-up, and never again after a stop */
 static void poll_autostart(uint32_t now)
 {
+    if (s.autostart && s.cfg.aim_step) {
+        s.autostart = false;
+        event("autostart", "no autostart: an aiming step is open, and a pin may be in. Finish it, or send: aim end");
+    }
     if (!s.autostart || now - s.born_ms < AUTOSTART_MS)
         return;
     s.autostart = false;
@@ -559,6 +563,8 @@ static void send_guide(uint32_t now)
         g->have_ref |= (uint32_t)(s.cfg.aim_ref_v[k] > 0) << k;
     g->done = s.cfg.calibration.done;
     g->aim_step = s.cfg.aim_step;
+    g->turn = s.cfg.aim_turn;
+    g->was_far = s.cfg.aim_far;
     board_send(packet, link_pack(packet, LINK_GUIDE, g, sizeof *g));
     if (now - s.told_ms >= 1000) {
         s.told_ms = now;
@@ -742,7 +748,7 @@ static void poll_store(void)
 
 /* ---- guided calibration ---- */
 
-static const char *const pins[PINS] = {"none", "height", "centre"};
+static const char *const pins[PINS] = {"blank", "height", "centre"};
 
 static void undo(uint32_t bits)
 {
@@ -783,16 +789,47 @@ static void guide_end(const char *error)
     report_send(&rep);
 }
 
+static void new_step(uint32_t step)
+{
+    if (step == s.cfg.aim_step)
+        return;
+    s.cfg.aim_step = step;
+    s.cfg.aim_turn = TURN_HOUR;
+    s.cfg.aim_far = 0;
+    s.cfg.aim_side = 0;
+}
+
+/* Is this share good? A height that was missed goes on with a smaller turn
+ * each time it changed sides. When even the smallest turn goes past the
+ * middle, it can't get better. */
+static bool good_aim(uint32_t pin, float share)
+{
+    int side = share < AIM_EDGE(pin) ? -1 : share > 1 - AIM_EDGE(pin) ? 1 : 0;
+    if (pin == PIN_CENTRE) {
+        s.cfg.aim_far |= share < AIM_FAR || share > 1 - AIM_FAR;
+        return !side;
+    }
+    bool turned = side && side == -s.cfg.aim_side, last = s.cfg.aim_turn == TURN_FRONT;
+    if (!side || (turned && last)) {
+        s.cfg.aim_turn = TURN_HOUR;
+        s.cfg.aim_side = 0;
+        return true;
+    }
+    s.cfg.aim_turn += turned;
+    s.cfg.aim_side = side;
+    return false;
+}
+
 /* The sheets moved, or may have: numbers from the spheres no longer hold. */
 static void aim_result(void)
 {
     uint32_t k = s.guide.laser, pin = s.guide.pin;
     float v = s.lasers.probe_v[k];
     s.save_due = true; /* a bad reading and the step must outlast a power cut too */
-    if (pin == PIN_NONE) {
+    if (pin == PIN_BLANK) {
         if (!(v >= AIM_REF_LEAST_V)) {
             guide_end(isnan(v) ? "too much light at the beam trap for this reading"
-                               : "hardly any light at the beam trap: is a pin still in, or is the laser far off?");
+                               : "hardly any light at the beam trap: is another pin in, or is the laser far off?");
             return;
         }
         s.cfg.aim_ref_v[k] = v;
@@ -801,11 +838,11 @@ static void aim_result(void)
     } else {
         float share = fmaxf(0, v / s.cfg.aim_ref_v[k]);
         if (!(share < AIM_MOST)) {
-            guide_end("more light than without a pin: measure this laser without a pin again");
+            guide_end("more light than with the blank pin: measure with the blank pin again");
             return;
         }
         s.guide.share = share;
-        s.guide.passed = share >= AIM_LOW && share <= AIM_HIGH;
+        s.guide.passed = good_aim(pin, share);
         if (s.guide.passed)
             did(AIM_BIT(k, pin));
         else
@@ -906,8 +943,8 @@ static const char *aim_command(int laser, const char *pin)
         return e;
     if (!permit_near(&s.permit))
         return "press button 1 on the instrument first";
-    if (p != PIN_NONE && !(s.cfg.aim_ref_v[laser] > 0))
-        return "measure this laser without a pin first";
+    if (p != PIN_BLANK && !(s.cfg.aim_ref_v[laser] > 0))
+        return "measure this laser with the blank pin first";
     float ma[LASERS] = {0};
     ma[laser] = laser_drivers[laser].shine_ma;
     pump_stop(&s.pump);
@@ -919,7 +956,7 @@ static const char *aim_command(int laser, const char *pin)
         return e;
     s.fault = false;
     s.guide = (link_guide_t){.job = GUIDE_AIM, .state = GUIDE_WORKING, .laser = (uint32_t)laser, .pin = p, .share = NAN};
-    s.cfg.aim_step = 1 + PINS * (uint32_t)laser + p;
+    new_step(1 + PINS * (uint32_t)laser + p);
     return NULL;
 }
 
@@ -1230,13 +1267,13 @@ static const char *run(char **w, int n)
         return aim_command(which(w[1]), w[2]);
     if (!strcmp(w[0], "aim") && n == 2 && !strcmp(w[1], "end")) {
         s.save_due |= s.cfg.aim_step != 0;
-        s.cfg.aim_step = 0;
+        new_step(0);
         return NULL;
     }
     if (!strcmp(w[0], "flow") && n == 2 && !strcmp(w[1], "test"))
         return flow_command();
-    if (!strcmp(w[0], "forbid") && n == 1) { /* takes back the permission to start */
-        s.ask.what = ASK_NOTHING;
+    if (!strcmp(w[0], "forbid") && n == 1) { /* takes back the permission to start, and ends a start under way */
+        stop_all();
         permit_end(&s.permit);
         return NULL;
     }

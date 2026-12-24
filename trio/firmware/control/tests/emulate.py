@@ -354,7 +354,7 @@ def main():
     n.run(300)
     n.press()
     n.out.clear()
-    n.say("aim red none")
+    n.say("aim red blank")
     check(n.until('"type":"aim"', 9000) and b'"passed":true' in n.out, "one reading for aiming")
     n.run(300)
     check(n.dark() and max(n.ma) < 0.5, "and the laser is off again")

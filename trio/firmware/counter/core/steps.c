@@ -56,9 +56,9 @@ bool steps_reading(const steps_t *t)
 
 const char *steps_command(const steps_t *t)
 {
-    static const char *const aim[3][PINS] = {{"aim green none", "aim green height", "aim green centre"},
-                                             {"aim red none", "aim red height", "aim red centre"},
-                                             {"aim violet none", "aim violet height", "aim violet centre"}};
+    static const char *const aim[3][PINS] = {{"aim green blank", "aim green height", "aim green centre"},
+                                             {"aim red blank", "aim red height", "aim red centre"},
+                                             {"aim violet blank", "aim violet height", "aim violet centre"}};
     switch (t->task) {
     case TASK_AIM: return aim[t->laser][t->pin];
     case TASK_FLOW: return "flow test";
@@ -69,7 +69,7 @@ const char *steps_command(const steps_t *t)
 
 static bool step_done(const steps_t *t)
 {
-    return t->pin == PIN_NONE ? t->guide.have_ref >> t->laser & 1 : t->guide.done & AIM_BIT((unsigned)t->laser, (unsigned)t->pin);
+    return t->pin == PIN_BLANK ? t->guide.have_ref >> t->laser & 1 : t->guide.done & AIM_BIT((unsigned)t->laser, (unsigned)t->pin);
 }
 
 /* The result can be stored, and it says something new */
@@ -89,11 +89,15 @@ step_ask_t steps_button2(steps_t *t)
         t->cursor = 0;
         return STEP_LEAVE;
     case TASK_AIM:
-        if (t->pin == PIN_NONE && !step_done(t)) /* the others need it */
+        if (t->pin == PIN_BLANK && !step_done(t)) /* the others need it */
             return STEP_NOTHING;
+        if (t->pin == PIN_CENTRE && steps_reading(t) && t->guide.passed && t->guide.was_far) {
+            t->pin = PIN_HEIGHT; /* once more */
+            return STEP_NOTHING;
+        }
         if (++t->pin < PINS)
             return STEP_NOTHING;
-        t->pin = PIN_NONE;
+        t->pin = PIN_BLANK;
         if (++t->laser < 3)
             return STEP_NOTHING;
         t->laser = 0;
@@ -126,7 +130,7 @@ step_ask_t steps_button3(steps_t *t)
     t->task = t->cursor < 3 ? TASK_AIM : t->cursor == 3 ? TASK_FLOW : TASK_SPHERES;
     if (t->task == TASK_AIM) {
         t->laser = t->cursor;
-        t->pin = PIN_NONE;
+        t->pin = PIN_BLANK;
     }
     return STEP_NOTHING;
 }
@@ -142,7 +146,7 @@ const char *steps_label(const steps_t *t, int button)
         return list ? "Open" : "List";
     switch (t->task) {
     case TASK_LIST: return t->cursor < STEP_ROWS - 1 ? "Next" : "Next page";
-    case TASK_AIM: return step_done(t) ? "Next step" : t->pin == PIN_NONE ? "" : "Skip";
+    case TASK_AIM: return step_done(t) ? "Next step" : t->pin == PIN_BLANK ? "" : "Skip";
     case TASK_FLOW: return "Next step";
     default: return can_store(t) ? "Store" : "Next size";
     }

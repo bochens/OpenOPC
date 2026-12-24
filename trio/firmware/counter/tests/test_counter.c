@@ -448,7 +448,7 @@ static void read_share(int laser, int pin, float share)
     CHECK(shown(&font_middle, "Measuring", false), "not measuring");
     guide.state = GUIDE_DONE;
     guide.share = share;
-    guide.passed = pin == PIN_NONE || (share >= AIM_LOW && share <= AIM_HIGH);
+    guide.passed = pin == PIN_BLANK || (share >= AIM_EDGE(pin) && share <= 1 - AIM_EDGE(pin));
     guide.have_ref |= 1u << laser;
     if (pin && guide.passed)
         guide.done |= AIM_BIT((unsigned)laser, (unsigned)pin);
@@ -465,29 +465,31 @@ static void aiming(void)
     picture("list");
     press1("forbid"); /* no meaning here, so it is taken back */
     push(4);
-    CHECK(shown(&font_bold, "Aim green", true) && shown(&font_bold, "Step 1 of 3: Take every pin out", false), "step 1");
+    CHECK(shown(&font_bold, "Aim green", true) && shown(&font_bold, "Step 1 of 3: Blank pin (no groove)", false), "step 1");
     picture("aim-1");
     push(2);
-    CHECK(shown(&font_bold, "Step 1 of 3: Take every pin out", false), "on without the first reading");
+    CHECK(shown(&font_bold, "Step 1 of 3: Blank pin (no groove)", false), "on without the first reading");
     static const char *const name[3] = {"green", "red", "violet"};
     char t[60];
     for (int k = 0; k < 3; k++) {
-        snprintf(t, sizeof t, "aim %s none", name[k]);
+        snprintf(t, sizeof t, "aim %s blank", name[k]);
         press1(t);
-        read_share(k, PIN_NONE, 1);
+        read_share(k, PIN_BLANK, 1);
         CHECK(shown(&font_middle, "Full light stored", false), "full light");
         push(2);
         snprintf(t, sizeof t, "Step 2 of 3: Fit the pin with %d groove%s", k + 1, k ? "s" : "");
         CHECK(shown(&font_bold, t, false), "%s", t);
         snprintf(t, sizeof t, "aim %s height", name[k]);
         press1(t);
-        static const struct { float share; const char *words; } high[] = {{0.02f, "Both screws 1 hour anticlockwise"},
-            {0.2f, "Both screws one nudge anticlockwise"}, {0.8f, "Both screws one nudge clockwise"},
-            {0.98f, "Both screws 1 hour clockwise"}, {0.5f, "Take the pin out, then Next step."}};
+        static const struct { float share; uint32_t turn; const char *words; } high[] = {
+            {0.02f, TURN_HOUR, "Both screws 1 hour anticlockwise"}, {0.95f, TURN_HALF, "Both screws half an hour clockwise"},
+            {0.05f, TURN_NUDGE, "Both screws one nudge anticlockwise"}, {0.98f, TURN_FRONT, "Front screw alone, one nudge"},
+            {0.8f, TURN_HOUR, "Next step."}};
         for (int i = 0; i < 5; i++) {
+            guide.turn = high[i].turn;
             read_share(k, PIN_HEIGHT, high[i].share);
             CHECK(shown(&font_bold, high[i].words, false), "%s", high[i].words);
-            if (!k && i == 1)
+            if (!k && i == 2)
                 picture("aim-2-nudge");
             if (!k && i == 4)
                 picture("aim-2-done");
@@ -502,8 +504,18 @@ static void aiming(void)
             picture("aim-3");
         read_share(k, PIN_CENTRE, 0.1f);
         CHECK(shown(&font_bold, "Sheet too far to the back", false), "back");
+        guide.was_far = !k;
         read_share(k, PIN_CENTRE, 0.45f);
         *sim.command = 0;
+        if (!k) { /* back to the height once more */
+            picture("aim-3-done");
+            CHECK(shown(&font_bold, "Then check the height pin", false), "far off");
+            push(2);
+            CHECK(shown(&font_bold, "Step 2 of 3: Fit the pin with 1 groove", false), "not back at the height");
+            read_share(k, PIN_HEIGHT, 0.4f);
+            guide.was_far = 0;
+            push(2);
+        }
         push(2);
     }
     CHECK(!strcmp(sim.command, "aim end"), "%s", sim.command);
@@ -663,7 +675,7 @@ static void wireless(void)
     }
     static const char *const no[] = {"laser on 66 80 90", "laser unlock", "set green_ma 100", "set autostart 1", "save", "defaults",
         "pump on", "start ", " start", "Start", "start\r", "start;laser on 1 1 1", "time 18000000000", "time 1800000000 x",
-        "time -800000000", "wireless off", "wireless on another-password", "laser test 60 60 60 resistors", "wireless load", "store program", "aim green none", "aim end", "flow test", "forbid", "",
+        "time -800000000", "wireless off", "wireless on another-password", "laser test 60 60 60 resistors", "wireless load", "store program", "aim green blank", "aim end", "flow test", "forbid", "",
         "startstartstartstartstartstartstartstartstartstartstartstartstartstartstart"};
     for (unsigned i = 0; i < sizeof no / sizeof *no; i++) {
         *sim.command = 0;

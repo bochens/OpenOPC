@@ -465,15 +465,15 @@ static void guide(void)
     run(3000);
     cover(false);
     run(1000);
-    say_only("aim green none");
+    say_only("aim green blank");
     CHECK(until("press button 1", 1000) && b.lit < 3, "%s", b.log);
-    refused("aim green height", "without a pin first");
+    refused("aim green height", "with the blank pin first");
     refused("aim blue height", "such as");
     for (int k = 0; k < LASERS; k++) {
-        snprintf(line, sizeof line, "aim %s none", name[k]);
+        snprintf(line, sizeof line, "aim %s blank", name[k]);
         plant.pass[k] = 0.02f; /* a pin was left in */
         say(line);
-        CHECK(until("is a pin still in", 12000) && b.guide.state != GUIDE_DONE, "%s", b.log);
+        CHECK(until("is another pin in", 12000) && b.guide.state != GUIDE_DONE, "%s", b.log);
         run(300);
         CHECK(b.lit < 3 && b.guide.state == GUIDE_FAILED, "still on");
         plant.pass[k] = 1;
@@ -482,15 +482,30 @@ static void guide(void)
         CHECK(b.guide.have_ref >> k & 1, "no reference");
         for (int pin = PIN_HEIGHT; pin < PINS; pin++) {
             snprintf(line, sizeof line, "aim %s %s", name[k], pin == PIN_HEIGHT ? "height" : "centre");
-            static const float share[] = {0.02f, 0.97f, 0.3f, 0.7f, 0.4f, 0.52f};
-            for (int i = 0; i < 6; i++) {
+            /* height: the turn gets smaller each time it went past, and past the middle at the smallest one is good */
+            static const struct { float share; bool good; uint32_t turn; } look[2][8] = {
+                {{0.02f, false, TURN_HOUR}, {0.08f, false, TURN_HOUR}, {0.97f, false, TURN_HALF}, {0.95f, false, TURN_HALF},
+                 {0.02f, false, TURN_NUDGE}, {0.97f, false, TURN_FRONT}, {0.04f, true, TURN_HOUR}, {0.85f, true, TURN_HOUR}},
+                {{0.3f, false, 0}, {0.7f, false, 0}, {0.2f, false, 0}, {0.8f, false, 0},
+                 {0.4f, true, 0}, {0.02f, false, 0}, {0.97f, false, 0}, {0.52f, true, 0}}};
+            for (int i = 0; i < 8; i++) {
                 cover(true);
                 run(1000);
-                plant.pass[k] = share[i];
+                float share = look[pin - 1][i].share;
+                plant.pass[k] = share;
                 cover(false);
                 run(500);
-                aim(line, share[i], i > 3);
-                CHECK(!!(b.guide.done & AIM_BIT(k, pin)) == (i > 3), "done %x", b.guide.done);
+                if (i == 3) { /* each look is a power cut, for real */
+                    cover(true);
+                    power_up();
+                    run(3000);
+                    cover(false);
+                    run(1000);
+                }
+                aim(line, share, look[pin - 1][i].good);
+                CHECK(!!(b.guide.done & AIM_BIT(k, pin)) == look[pin - 1][i].good, "done %x", b.guide.done);
+                CHECK(b.guide.turn == look[pin - 1][i].turn, "look %d: turn %u", i, b.guide.turn);
+                CHECK(b.guide.was_far == (pin == PIN_CENTRE && i >= 5), "look %d: far %u", i, b.guide.was_far);
             }
         }
         plant.pass[k] = 1;
@@ -529,6 +544,20 @@ static void guide(void)
         CHECK(b.lit < 3 && b.guide.state == GUIDE_FAILED, "on after a stop");
         run(500);
     }
+    /* no start by itself with a pin in: `aim_step` alone must stop it */
+    b.auto_may = true;
+    settings_t keep = *(const settings_t *)(const void *)b.settings, set = keep;
+    set.autostart = 1;
+    settings_seal(&set);
+    memcpy(b.settings, &set, sizeof set);
+    clear();
+    power_up();
+    run(30000);
+    CHECK(told("an aiming step is open") && b.lit < 3 && !b.pump_on && !(b.air.state & STATE_FAULT), "%s", b.log);
+    b.auto_may = false;
+    memcpy(b.settings, &keep, sizeof keep);
+    power_up();
+    run(1500);
     ok("aim end");
     run(300);
     CHECK(b.guide.aim_step == 0, "%u", b.guide.aim_step);
@@ -605,7 +634,7 @@ static void guide(void)
         run(1000);
         plant.fault = bad[i];
         plant.at = GREEN;
-        say("aim green none");
+        say("aim green blank");
         run(1);
         b.counter_dead = bad[i] == F_NONE; /* it fell silent */
         run(8000);
@@ -1038,7 +1067,7 @@ static void button(void)
     CHECK(b.air.state & STATE_PERMIT, "a stop by command took the permission");
     press();
     CHECK(!(b.air.state & STATE_PERMIT), "a second press");
-    static const char *const starts[] = {"start", "aim green none", "laser on 60 65 90", "laser focus green 60", "laser test 60 60 60 resistors"};
+    static const char *const starts[] = {"start", "aim green blank", "laser on 60 65 90", "laser focus green 60", "laser test 60 60 60 resistors"};
     for (int i = 0; i < 5; i++) {
         say_only(starts[i]);
         CHECK(until("press button 1", 200), "%s: %s", starts[i], b.log);
@@ -1058,6 +1087,20 @@ static void button(void)
     }
     CHECK(until("\"counting\"", 60000), "%s", b.log);
     CHECK(b.air.starts_in_s == 0, "still warning");
+    /* `forbid` ends a start under way, and one that is done */
+    for (int i = 0; i < 3; i++) {
+        static const int wait[] = {0, 1500, 12000};
+        ok("stop");
+        run(3000);
+        say(i == 1 ? "laser on 60 65 90" : "start");
+        run(wait[i]);
+        say_only("forbid");
+        run(300);
+        CHECK(b.lit < 3 && !(b.air.state & (STATE_PERMIT | STATE_BUSY)), "%s", b.log);
+        run(30000);
+        CHECK(b.lit < 3 && !b.pump_on, "light after forbid: %s", b.log);
+    }
+    press();
     /* stopping and taking back during the warning */
     ok("stop");
     run(3000);
@@ -1220,7 +1263,7 @@ static void random_part(void)
         "laser stray store", "laser stray clear", "laser forget red", "laser limit green 110", "laser limit violet 999", "laser unlock",
         "laser unlock", "laser focus green 60", "laser test 60 60 60 resistors", "pump on", "pump off", "set speed 82", "set green_ma 80",
         "set speed x", "save", "time 1800000000", "defaults", "", "laser", "set", "laser on a b c", "help", "laser focus",
-        "aim green none", "aim red none", "aim violet none", "aim green height", "aim red centre", "aim end", "flow test", "forbid"};
+        "aim green blank", "aim red blank", "aim violet blank", "aim green height", "aim red centre", "aim end", "flow test", "forbid"};
     begin(40);
     b.any_order = true;
     uint32_t counted = 0, lit = 0, hours = 0;
