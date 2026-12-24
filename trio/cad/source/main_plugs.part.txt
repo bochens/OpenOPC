@@ -1,0 +1,8 @@
+partdown 2
+part "Main board, cable sockets" {
+  material "Nylon" (density: 0.00125 g/mm3)
+  color "#e9e5d8"
+  bought
+  body = import("main_plugs.step")
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

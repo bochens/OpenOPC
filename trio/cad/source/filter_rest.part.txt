@@ -1,0 +1,19 @@
+partdown 2
+part "Jet filter holder" {
+  material "PETG"
+  color "#2b2d31"
+  made by print(walls: 4, infill: 25)
+  // The filter snaps in from the front.
+  sketch sheet_plan on xy(-44.98) { outline = rect(28.400000000000006, 28, center: [-80.0, 4.0]) }
+  sheet = extrude(sheet_plan, 2.5799999999999983)
+  sketch clip0_plan on yz(-94.2) { s = rect(13.5, 18.5, center: [-2.25, -33.45]) - circle(d: 6.8, center: [-4, -29.4]) - rect(10, 6.25, center: [-9, -29.4]) }
+  clip0 = extrude(clip0_plan, 2.6)
+  sketch clip1_plan on yz(-68.4) { s = rect(13.5, 18.5, center: [-2.25, -33.45]) - circle(d: 6.8, center: [-4, -29.4]) - rect(10, 6.25, center: [-9, -29.4]) }
+  clip1 = extrude(clip1_plan, 2.6)
+  sketch boss_plan on xy(-44.98) { outline = rect(28.400000000000006, 8, center: [-80.0, 14.0]) }
+  boss = extrude(boss_plan, 7.979999999999997)
+  frame inserts_at = place(origin: [0, 0, -44.98], z: [0, 0, -1], x: [1, 0, 0])
+  sketch inserts_plan on inserts_at { holes = repeat(circle(d: 2.5), at: [[-89, -14], [-71, -14]]) }
+  inserts = cut(inserts_plan, depth: 7)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

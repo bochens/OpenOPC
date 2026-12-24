@@ -1,0 +1,10 @@
+partdown 2
+part "Screen board" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#1f4d38"
+  bought
+  body = import("screenb_pcb.step")
+  designation "Trio screen board r4"
+  // Stuck to the back of the screen. Shape, holes and parts come from the KiCad file of the board.
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,24 @@
+partdown 2
+part "Memory card door" {
+  material "ASA"
+  color "#1c1e21"
+  made by print(walls: 4, infill: 25)
+  // A wedge-shaped hook at the top goes up behind the wall, one flush screw holds the bottom. With the screw out the door drops 2.5 mm and comes off.
+  frame plate_at = place(origin: [0, 70.1, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch plate_plan on plate_at { s = rect(18, 30, center: [-32, 24], corner: 3) }
+  plate = extrude(plate_plan, 2)
+  frame plug_at = place(origin: [0, 66.5, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch plug_plan on plug_at { s = rect(11.4, 14.4, center: [-32, 28.4], corner: 1.8) }
+  plug = extrude(plug_plan, 3.62)
+  sketch hook_root_plan on xy(34.4) { outline = rect(6, 1.519999999999996, center: [32.0, 65.75999999999999]) }
+  hook_root = extrude(hook_root_plan, 1.1499999999999986)
+  frame hookc_at = place(origin: [35, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch hookc_plan on hookc_at { s = polygon([[-65, 34.4], [-65.9, 34.4], [-65.9, 35.55], [-65.2, 37.6], [-65, 37.6]]) }
+  hook = extrude(hookc_plan, 6)
+  frame sinkc_at = place(origin: [32, 72.1, 13.5], z: [0, 1, 0], x: [1, 0, 0])
+  screw_way = hole(sinkc_at, at: [[0, 0]], d: 3.4, depth: 4, countersink_d: 6.4, countersink_angle: 90 deg)
+  frame cface = place(origin: [0, 72.1, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch clabel on cface { t = text("CARD", height: 2.6, font: bold, at: [-36.2, 30]) }
+  clabel_text = cut(clabel, depth: 0.6)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,26 @@
+step,parts moved,tool,blocked by,result
+screws of the battery door: door_screw1,1,straight driver,,passed
+screws of the battery door: door_screw2,1,straight driver,,passed
+screws of the battery door: door_screw3,1,straight driver,,passed
+"battery door: up 2.3 mm off its hooks, then out",2,,,passed
+screw of the card door: card_door_screw,1,straight driver,,passed
+"card door: down 2.5 mm, then out",2,,,passed
+"cover screws, from below: cover_screw1",1,straight driver,,passed
+"cover screws, from below: cover_screw2",1,straight driver,,passed
+"cover screws, from below: cover_screw3",1,straight driver,,passed
+"cover screws, from below: cover_screw4",1,straight driver,,passed
+"core screws, from below: block_screw1",1,straight driver,,passed
+"core screws, from below: block_screw2",1,straight driver,,passed
+"core screws, from below: block_screw3",1,straight driver,,passed
+"cover straight up, with rain hat and air probe",8,,,passed
+"clean-air filter up out of its clips, with the flow tube wound round it",1,,,passed
+"plug of the flow sensor, 12 mm back",1,,,passed
+screws of the flow sensor: fs_screw1,1,"ball-end key, leaning 20 degrees",,passed
+screws of the flow sensor: fs_screw2,1,"ball-end key, leaning 20 degrees",,passed
+"flow sensor with its two screws: 5 mm off its wall, then up",3,,,passed
+"core straight up: laser arm, top tray and optics block in one piece",174,,,passed
+"on the bench, screws between arm and block: arm_screw1",1,"ball-end key, leaning 20 degrees",,passed
+"on the bench, screws between arm and block: arm_screw2",1,"ball-end key, leaning 20 degrees",,passed
+"on the bench, screws between arm and block: arm_screw3",1,"ball-end key, leaning 20 degrees",,passed
+"on the bench, screws between arm and block: arm_screw4",1,"ball-end key, leaning 20 degrees",,passed
+"on the bench, optics block 20 mm off the arm",104,,,passed

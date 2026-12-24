@@ -1,0 +1,18 @@
+partdown 2
+part "Heat pad behind the power board" {
+  material "Silicone rubber" (density: 0.0025 g/mm3)
+  color "#8fa3b8"
+  bought
+  designation "t-Global TG-A3500 heat pad, 0.5 mm, cut to 54 x 38 mm with four holes, pressed to 0.4 mm"
+  sketch pad_plan on xy(-1) { outline = rect(54.0, 0.35999999999999943, center: [-128.5, -53.0]) }
+  pad = extrude(pad_plan, 38)
+  frame ph0_at = place(origin: [-103.6, -54.8, 34.4], z: [0, -1, 0], x: [1, 0, 0])
+  ph0 = hole(ph0_at, at: [[0, 0]], d: 5.6, depth: 3)
+  frame ph1_at = place(origin: [-153.4, -54.8, 34.4], z: [0, -1, 0], x: [1, 0, 0])
+  ph1 = hole(ph1_at, at: [[0, 0]], d: 5.6, depth: 3)
+  frame ph2_at = place(origin: [-103.6, -54.8, 1.6000000000000014], z: [0, -1, 0], x: [1, 0, 0])
+  ph2 = hole(ph2_at, at: [[0, 0]], d: 5.6, depth: 3)
+  frame ph3_at = place(origin: [-153.4, -54.8, 1.6000000000000014], z: [0, -1, 0], x: [1, 0, 0])
+  ph3 = hole(ph3_at, at: [[0, 0]], d: 5.6, depth: 3)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

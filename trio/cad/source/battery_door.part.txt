@@ -1,0 +1,40 @@
+partdown 2
+part "Battery door (machine this)" {
+  material "6061-T6"
+  color "#1c1e21"
+  made by machine then coat
+  // Aluminium, anodised black like the cover. Behind it is the battery. It hangs on two wedge-shaped hooks that go down behind the wall: hold it 2.3 mm high, push it in, let it drop, and the hooks pull its lower edge in. Three screws hold the top: two go into the posts of the battery box, the rear one into the cover. The names of the three plugs beside it are cut into it. The small hole lets gas out to the outside if the battery ever vents; a breathable patch covers it.
+  frame out = place(origin: [-205.09, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch plate_plan on out { s = rect(83.0, 90.6, center: [-17.4, 2.3000000000000007], corner: 3) }
+  plate = extrude(plate_plan, 3)
+  frame inner = place(origin: [-201.3, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch plug_plan on inner { s = rect(74.4, 68.7, center: [-17.4, -4.35], corner: 1) + rect(47.0, 79.8, center: [-3.6999999999999993, 1.2000000000000006], corner: 1) }
+  plug = extrude(plug_plan, 3.89)
+  sketch hook0_root_plan on xy(-38.7) { outline = rect(2.9199999999999875, 10, center: [-199.86, -5.0]) }
+  hook0_root = extrude(hook0_root_plan, 1.5)
+  frame hook0_at = place(origin: [0, -10, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch hook0_plan on hook0_at { s = polygon([[200.9, -38.68], [200.1, -40.7], [198.4, -40.7], [198.4, -38.68]]) }
+  hook0 = extrude(hook0_plan, 10)
+  sketch hook1_root_plan on xy(-38.7) { outline = rect(2.9199999999999875, 10, center: [-199.86, 40.0]) }
+  hook1_root = extrude(hook1_root_plan, 1.5)
+  frame hook1_at = place(origin: [0, 35, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch hook1_plan on hook1_at { s = polygon([[200.9, -38.68], [200.1, -40.7], [198.4, -40.7], [198.4, -38.68]]) }
+  hook1 = extrude(hook1_plan, 10)
+  frame face = place(origin: [-208.09, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch label_plan on face {
+    l1 = text("11-17 V", height: 2.6, font: bold, at: [8.5, -26.3])
+    l2 = text("USB", height: 2.6, font: bold, at: [15.5, -2.8])
+    l3 = text("LASER KEY", height: 2.6, font: bold, at: [4.5, 21.2])
+  }
+  label_text = cut(label_plan, depth: 0.6)
+  frame sink0_at = place(origin: [-208.09, -17.1, 39], z: [-1, 0, 0], x: [0, 1, 0])
+  screw_way0 = hole(sink0_at, at: [[0, 0]], d: 3.4, depth: 8, countersink_d: 6.4, countersink_angle: 90 deg)
+  frame sink1_at = place(origin: [-208.09, 24.0, 39], z: [-1, 0, 0], x: [0, 1, 0])
+  screw_way1 = hole(sink1_at, at: [[0, 0]], d: 3.4, depth: 8, countersink_d: 6.4, countersink_angle: 90 deg)
+  frame sink2_at = place(origin: [-208.09, 50, 42], z: [-1, 0, 0], x: [0, 1, 0])
+  screw_way2 = hole(sink2_at, at: [[0, 0]], d: 3.4, depth: 8, countersink_d: 6.4, countersink_angle: 90 deg)
+  frame vent_at = place(origin: [-208.19, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch vent_plan on vent_at { s = circle(d: 1.2, center: [2.6000000000000014, 26.5]) }
+  vent = cut(vent_plan, depth: 8)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

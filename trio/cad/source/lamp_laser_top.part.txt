@@ -1,0 +1,17 @@
+partdown 2
+part "Laser lamp, seen from the top" {
+  material "Polycarbonate"
+  color "#ffb020"
+  bought
+  designation "Amber LED Cree C566D-AFE, glued in with black epoxy, with a 100 ohm resistor in its plus lead; wired beside the other laser lamp"
+  frame dome_at = place(origin: [-191, -8, 40.4], z: [0, 0, 1], x: [1, 0, 0])
+  sketch dome_plan on dome_at { outline = circle(d: 5) }
+  dome = extrude(dome_plan, 8.5)
+  frame rim_at = place(origin: [-191, -8, 43.480000000000004], z: [0, 0, 1], x: [1, 0, 0])
+  sketch rim_plan on rim_at { outline = circle(d: 5.8) }
+  rim = extrude(rim_plan, 1)
+  frame legs_at = place(origin: [-191, -8, 35.0], z: [0, 0, 1], x: [1, 0, 0])
+  sketch legs_plan on legs_at { outline = circle(d: 2.6) }
+  legs = extrude(legs_plan, 5.5)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,10 +1,14 @@
-load,bends mm,stress MPa,limit MPa,result
-"thumb, 50 N on top of the aluminium cover",0.037,8.3,120.0,passed
-"thumb, 50 N on the front of the aluminium cover",0.069,19.1,120.0,passed
-"thumb, 50 N on top of the printed cover",1.585,8.3,12.5,passed
-"thumb, 50 N on the front of the printed cover",2.976,19.1,12.5,FAILED
-"fall onto the feet, base carries everything",0.257,93.0,120.0,passed
-"fall upside down, pump hangs in the aluminium clamp",0.102,77.9,120.0,passed
-"fall upside down, pump hangs in the printed clamp",4.399,77.9,12.5,FAILED
-filter pushed into its printed clip,0.05,8.3,12.5,passed
-"fall onto the front, rear plate carries the main board",1.231,100.7,120.0,passed
+load,bends mm,limit mm,stress MPa,limit MPa,result
+"fall onto the key, the battery pulls the door on its two screw posts",0.732,2.0,11.1,12.5,passed
+"fall upside down, the battery lies on the roof of its bay",0.334,2.0,7.5,12.5,passed
+"fall onto the right end, the battery leans on the wall next to the laser arm",0.153,2.0,7.9,12.5,passed
+"fall onto the front, the battery leans on the front wall of its bay",0.503,2.0,12.2,12.5,passed
+"fall onto the back, the battery leans on the back wall of its bay",0.488,2.0,11.9,12.5,passed
+"fall onto the key, the battery leans on the inside of its door",0.012,2.0,14.5,120.0,passed
+"thumb, 50 N on the middle of the battery door",0.002,2.0,3.2,120.0,passed
+"thumb, 50 N on the middle of the cover top",0.047,2.0,15.7,120.0,passed
+"thumb, 50 N on the top edge above the battery door",0.007,2.0,6.9,120.0,passed
+"thumb, 50 N on the front of the cover",0.031,2.0,9.6,120.0,passed
+"fall onto its feet, the base carries everything",0.403,2.0,103.7,120.0,passed
+"fall upside down, the base rests on the edge of the cover all round",0.212,2.0,98.6,120.0,passed
+"fall onto its front, the rear plate carries the main board",1.208,4.0,76.5,120.0,passed

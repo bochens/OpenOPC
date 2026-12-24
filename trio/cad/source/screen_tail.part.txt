@@ -1,0 +1,15 @@
+partdown 2
+part "Flat cable of the screen" {
+  material "Polyimide" (density: 0.0014 g/mm3)
+  color "#b8772c"
+  bought
+  designation "Part of the screen"
+  // rough: folds round the lower edge of the board into its socket; drawn with square corners.
+  sketch down_plan on xy(-7.6) { outline = rect(10, 0.29999999999999716, center: [-26.0, -51.6]) }
+  down = extrude(down_plan, 3.78)
+  sketch under_plan on xy(-7.9) { outline = rect(10, 2.8500000000000014, center: [-26.0, -50.325]) }
+  under = extrude(under_plan, 0.3200000000000003)
+  sketch up_plan on xy(-7.6) { outline = rect(10, 0.30000000000000426, center: [-26.0, -49.05]) }
+  up = extrude(up_plan, 6.199999999999999)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

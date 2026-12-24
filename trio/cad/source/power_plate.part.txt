@@ -1,0 +1,20 @@
+partdown 2
+part "Heat plate of the power board" {
+  material "5052 aluminium" (density: 0.00268 g/mm3)
+  color "#b9bec4"
+  made by hand
+  // Cut and bent from 1.6 mm sheet. Takes the heat of the power board down to the fins in the cooling air. Sealed to the roof of the air channel all round its window.
+  sketch back_plan on xy(-5.98) { outline = rect(54.0, 1.5800000000000054, center: [-128.5, -53.989999999999995]) }
+  back = extrude(back_plan, 42.980000000000004)
+  sketch foot_plan on xy(-5.98) { outline = rect(28.0, 23.18, center: [-141.5, -43.19]) }
+  foot = extrude(foot_plan, 1.58)
+  frame ph0_at = place(origin: [-103.6, -54.8, 34.4], z: [0, -1, 0], x: [1, 0, 0])
+  ph0 = hole(ph0_at, at: [[0, 0]], d: 5.6, depth: 3)
+  frame ph1_at = place(origin: [-153.4, -54.8, 34.4], z: [0, -1, 0], x: [1, 0, 0])
+  ph1 = hole(ph1_at, at: [[0, 0]], d: 5.6, depth: 3)
+  frame ph2_at = place(origin: [-103.6, -54.8, 1.6000000000000014], z: [0, -1, 0], x: [1, 0, 0])
+  ph2 = hole(ph2_at, at: [[0, 0]], d: 5.6, depth: 3)
+  frame ph3_at = place(origin: [-153.4, -54.8, 1.6000000000000014], z: [0, -1, 0], x: [1, 0, 0])
+  ph3 = hole(ph3_at, at: [[0, 0]], d: 5.6, depth: 3)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

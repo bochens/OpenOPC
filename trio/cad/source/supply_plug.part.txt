@@ -1,0 +1,11 @@
+partdown 2
+part "Supply plug on the board" {
+  material "Nylon" (density: 0.00114 g/mm3)
+  color "#e8ebee"
+  bought
+  designation "JST B2B-PH-SM4-TB socket with PHR-2 plug"
+  // rough: socket and plug drawn as one block, 8 x 5 x 8 mm.
+  sketch body_plan on xy(-22.799999999999997) { outline = rect(8.0, 7.950000000000003, center: [-109.6, 54.375]) }
+  body = extrude(body_plan, 5.0)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

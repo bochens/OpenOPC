@@ -1,0 +1,24 @@
+partdown 2
+part "Key plug" {
+  material "Nylon" (density: 0.00114 g/mm3)
+  color "#c8102e"
+  bought
+  designation "Switchcraft EN3C2MX plug without its rubber boot, a wire loop between its two pins, its back filled with epoxy under a short red cap: the key"
+  // All current of the instrument, from battery and supply socket, passes this loop. It passes a closed hole in the cover.
+  frame ring_at = place(origin: [-211, -36, 22.2], z: [1, 0, 0], x: [0, 1, 0])
+  sketch ring_plan on ring_at { outline = circle(d: 17.9) - circle(d: 16) }
+  ring = extrude(ring_plan, 14)
+  frame shoulder_at = place(origin: [-213, -36, 22.2], z: [1, 0, 0], x: [0, 1, 0])
+  sketch shoulder_plan on shoulder_at { outline = circle(d: 17.9) }
+  shoulder = extrude(shoulder_plan, 2.02)
+  frame barrel_at = place(origin: [-211.02, -36, 22.2], z: [1, 0, 0], x: [0, 1, 0])
+  sketch barrel_plan on barrel_at { outline = circle(d: 10.8) }
+  barrel = extrude(barrel_plan, 16.5)
+  frame grip_at = place(origin: [-227, -36, 22.2], z: [1, 0, 0], x: [0, 1, 0])
+  sketch grip_plan on grip_at { outline = circle(d: 12.8) }
+  grip = extrude(grip_plan, 14.02)
+  frame cap_at = place(origin: [-231, -36, 22.2], z: [1, 0, 0], x: [0, 1, 0])
+  sketch cap_plan on cap_at { outline = circle(d: 15) }
+  cap = extrude(cap_plan, 4.02)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

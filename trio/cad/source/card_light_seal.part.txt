@@ -1,0 +1,12 @@
+partdown 2
+part "Seal between the card hood and the back wall" {
+  material "Silicone rubber" (density: 0.0005 g/mm3)
+  color "#161616"
+  bought
+  designation "Soft black foam cord, 2 mm, pressed to 1.3 mm"
+  // Closes the gap to the cover, which lifts off.
+  frame ring_at = place(origin: [0, 64.72, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch ring_plan on ring_at { s = rect(13, 23.3, center: [-31.5, 29.95], corner: 1) - rect(10, 20.3, center: [-31.5, 29.95], corner: 0.5) }
+  ring = extrude(ring_plan, 1.26)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

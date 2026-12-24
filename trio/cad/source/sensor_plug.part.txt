@@ -1,0 +1,9 @@
+partdown 2
+part "Sensor board, cable socket" {
+  material "Nylon" (density: 0.00125 g/mm3)
+  color "#e9e5d8"
+  bought
+  designation "JST SM06B-SRSS-TB"
+  body = import("sensor_plug.step")
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

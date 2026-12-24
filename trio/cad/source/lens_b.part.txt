@@ -1,11 +1,11 @@
 partdown 2
 part "Lens" {
-  material "N-BK7 glass" (density: 0.00251 g/mm3)
+  material "N-SF11 glass" (density: 0.00322 g/mm3)
   color "#a9cfe0"
   bought
-  designation "Edmund 32-471, plano-convex, 6 mm, f 12 mm"
-  param at: length = 11
-  sketch half on xz { glass = path([0, at], arc([3, at + 0.774], radius: 6.2, way: ccw), line([3, at + 2.4]), line([0, at + 2.4]), line([0, at])) }
+  designation "Edmund 49-895, plano-convex, 9 mm, f 12 mm, coated"
+  param at: length = 12.5
+  sketch half on xz { glass = path([0, at], arc([4.5, at + 1.145], radius: 9.42, way: ccw), line([4.5, at + 2.5]), line([0, at + 2.5]), line([0, at])) }
   body = revolve(half, axis: y)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

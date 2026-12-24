@@ -1,0 +1,11 @@
+partdown 2
+part "Antenna" {
+  material "Polyimide" (density: 0.0014 g/mm3)
+  color "#c98a3a"
+  bought
+  designation "Linx ANT-2.4-FPC-SAH100UF, 12 x 8 mm, stuck to the back of the plastic screen panel"
+  // Behind plastic, because radio waves do not pass the aluminium cover.
+  sketch patch_plan on xy(9) { outline = rect(8.0, 0.17999999999999972, center: [11.6, -46.790000000000006]) }
+  patch = extrude(patch_plan, 12)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -3,7 +3,7 @@ part "Spacer ring" {
   material "360 brass"
   color "#cfae5b"
   made by saw
-  sketch r_half on xz { wall = polygon([[5.3, 24.72], [6.33, 24.72], [6.33, 30.4], [5.3, 30.4]]) }
+  sketch r_half on xz { wall = polygon([[5.4, 26.02], [6.33, 26.02], [6.33, 30.4], [5.4, 30.4]]) }
   r = revolve(r_half, axis: y)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

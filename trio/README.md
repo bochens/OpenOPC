@@ -67,13 +67,14 @@ Both are calibrated with PSL spheres.
 | --- | --- |
 | Collisions between the 373 bodies | passed, none |
 | Assembly in order, 165 steps, tool access to all 101 screws | passed |
-| Aim of each laser through its full travel of 25 mrad each way | passed, smallest gap 0.09 mm |
+| Aim of each laser through its full travel of 25 mrad each way | passed, smallest gap 0.10 mm |
 | Ray tracing through the drawn lenses and mirrors | passed for the beams: 98 to 99% of each reaches the sensing volume, and all of that goes into the trap. The ring detector receives about 40% of its annulus, because the trap obstructs part of it. The other four receive 89% |
 | The two collection lenses of the violet detector | passed. 79% of the light in their collection cone reaches the detector. The rear lens had to move 2 mm to get there, and three washers under each screw set the distance |
 | Simulated particles through the real counting code | passed. In mixed aerosols, counts above 0.3 µm are accurate within about 5%. See [`firmware/`](firmware/README.md) |
 | Processor time for the counting code | passed on an emulated processor: 20% load in urban aerosol, 67% with 14,500 particles per cm³ |
 | O-ring compression | passed |
-| Hand loads and a 10 cm drop | passed with a metal cover |
+| Hand loads and a 10 cm drop | passed with a metal cover: 13 load cases, all below half the yield strength |
+| Camera holder into a finished instrument, 25 steps | passed. Six pieces and the core come off, the top tray with both cover switches stays on |
 | Flow with a filter, a 48 inch dryer and 2 m of hose at the inlet | passed. The jet velocity stays constant, because two capillaries set the sheath to sample ratio |
 | Pump | passed. It runs at 60% of its speed, or 69% with clogged filters |
 | Laser temperature at 40 °C ambient | passed. The green laser reaches 47 °C, or 49 °C in the bad case. Its limit is 60 °C |
@@ -84,7 +85,7 @@ socket. The drawing assumes these three.
 
 ## Limits to know about
 
-- **Cost.** One instrument comes to about $5,300 before shipping and tax ($4,800 to $5,900), of which about $3,100 is estimated. See [parts.csv](parts.csv).
+- **Cost.** One instrument comes to about $5,400 before shipping and tax ($4,900 to $6,000), of which about $3,200 is estimated. The calibration tools (camera, filters, gauge pins, PSL spheres, eyewear) add about $800. See [parts.csv](parts.csv).
 - **Heat.** A 40 mm fan cools the lasers. Outdoors, the instrument needs a sun shield. The battery charges up to about 34 °C ambient.
 - **Knocks.** A laser sheet that shifts by 10 µm already matters, so check the aim after every hard knock.
 - **Nonspherical particles.** The retrieval assumes homogeneous spheres. For irregular particles such as mineral dust, optical and aerodynamic diameter are biased in different ways. The code
@@ -95,6 +96,7 @@ socket. The drawing assumes these three.
 ## What is here
 
 - `cad/`: the whole instrument as [STEP](cad/openopc_trio.step) and editable source, with [building, aiming and focusing steps](cad/README.md)
+- `calibration.md`: the [calibration procedure](calibration.md) in four stages: focus and coarse aim with a camera, sheet heights by knife edge with gauge pins, leak and flow check, PSL spheres
 - `electronics/`: the [circuit boards](electronics/README.md) for KiCad 9
 - `firmware/`: the [firmware](firmware/README.md) with its tests: laser control, pulse detection and sizing, screen and wireless
 - `analysis/`: calculations with their results in `analysis/results/`

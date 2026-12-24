@@ -1,0 +1,13 @@
+partdown 2
+part "Pump stop (machine this)" {
+  material "6061-T6"
+  color "#8b939d"
+  made by machine
+  // Keeps the pump from sliding onto its hoses in a fall.
+  sketch block_plan on xy(-44.98) { outline = rect(7.25, 12, center: [-105.375, -41.0], corner: 1) }
+  block = extrude(block_plan, 13.479999999999997)
+  frame tap_at = place(origin: [0, 0, -44.98], z: [0, 0, -1], x: [1, 0, 0])
+  sketch tap_plan on tap_at { holes = repeat(circle(d: 2.5), at: [[-105.4, 41]]) }
+  tap = cut(tap_plan, depth: 8)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

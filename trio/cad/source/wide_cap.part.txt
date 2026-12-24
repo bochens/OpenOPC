@@ -3,7 +3,7 @@ part "Lens tube cap" {
   material "6061-T6"
   color "#34373c"
   made by machine then coat
-  sketch plan on xy(31.5) { plate = rect(23, 23, corner: 2) - circle(d: 5.6) - repeat(circle(d: 1.65), at: [[5, -5], [-5, 5]]) - repeat(circle(d: 2.8), at: [[8.8, 8.8], [-8.8, 8.8], [8.8, -8.8], [-8.8, -8.8]]) }
-  plate = extrude(plan, 3.5)
+  sketch plan on xy(31.5) { plate = rect(23, 23, corner: 2) - circle(d: 5.6) - repeat(circle(d: 1.65), at: [[5.2, -5.2], [-5.2, 5.2]]) - repeat(circle(d: 2.8), at: [[8.8, 8.8], [-8.8, 8.8], [8.8, -8.8], [-8.8, -8.8]]) }
+  plate = extrude(plan, 2.3)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

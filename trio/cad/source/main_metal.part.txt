@@ -1,0 +1,8 @@
+partdown 2
+part "Main board, card slot, clock battery and crystals" {
+  material "304 stainless" (density: 0.004 g/mm3)
+  color "#aeb4ba"
+  bought
+  body = import("main_metal.step")
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

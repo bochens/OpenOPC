@@ -1,0 +1,8 @@
+partdown 2
+part "Main board, capacitors" {
+  material "Alumina" (density: 0.0045 g/mm3)
+  color "#b79a72"
+  bought
+  body = import("main_capacitors.step")
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

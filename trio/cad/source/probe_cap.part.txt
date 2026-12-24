@@ -1,0 +1,24 @@
+partdown 2
+part "Rain cap of the probe" {
+  material "ASA" (density: 0.00107 g/mm3)
+  color "#1c1e21"
+  made by print(walls: 4, infill: 25)
+  // Pushed onto the probe outdoors. Air passes through the slots.
+  sketch top_plan on xy(177.5) { s = circle(d: 14, center: [-175, -8]) }
+  top = extrude(top_plan, 2.0)
+  sketch sleeve_plan on xy(152.5) { s = circle(d: 14, center: [-175, -8]) - circle(d: 11.6, center: [-175, -8]) }
+  sleeve = extrude(sleeve_plan, 25.1)
+  sketch grip0_plan on xy(152.5) { r = rect(1.2, 2, center: [-169.45, -8.0], turn: 0.0 deg) }
+  grip0 = extrude(grip0_plan, 4)
+  sketch grip1_plan on xy(152.5) { r = rect(1.2, 2, center: [-177.775, -3.194], turn: 120.0 deg) }
+  grip1 = extrude(grip1_plan, 4)
+  sketch grip2_plan on xy(152.5) { r = rect(1.2, 2, center: [-177.775, -12.806], turn: 240.0 deg) }
+  grip2 = extrude(grip2_plan, 4)
+  sketch slots0_plan on xy(160.5) { s = rect(20, 6, center: [-175, -8]) + rect(6, 20, center: [-175, -8]) }
+  slots0 = cut(slots0_plan, depth: 2.5)
+  sketch slots1_plan on xy(166.5) { s = rect(20, 6, center: [-175, -8]) + rect(6, 20, center: [-175, -8]) }
+  slots1 = cut(slots1_plan, depth: 2.5)
+  sketch slots2_plan on xy(172.5) { s = rect(20, 6, center: [-175, -8]) + rect(6, 20, center: [-175, -8]) }
+  slots2 = cut(slots2_plan, depth: 2.5)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

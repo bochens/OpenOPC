@@ -1,0 +1,42 @@
+partdown 2
+part "Holder for the card board" {
+  material "ASA"
+  color "#2b2d31"
+  made by print(walls: 4, infill: 25)
+  // Stands on the base. Its hood, with the lid, closes the room behind the card door, so no laser light can come out when the door is open.
+  sketch plate_plan on xy(-44.98) { outline = rect(1.5, 38, center: [37.25, 37.0]) }
+  plate = extrude(plate_plan, 86.58)
+  sketch plate_back_plan on xy(-38.5) { outline = rect(1.5, 8.800000000000004, center: [37.25, 60.3]) }
+  plate_back = extrude(plate_back_plan, 80.1)
+  sketch foot_plan on xy(-44.98) { outline = rect(9.0, 34, center: [41.0, 37.0]) }
+  foot = extrude(foot_plan, 5.979999999999997)
+  sketch rib_a_plan on xy(-39.1) { outline = rect(7.600000000000001, 2, center: [41.7, 21.0]) }
+  rib_a = extrude(rib_a_plan, 34.1)
+  sketch rib_b_plan on xy(-39.1) { outline = rect(7.600000000000001, 2, center: [41.7, 53.0]) }
+  rib_b = extrude(rib_b_plan, 34.1)
+  frame boss0_at = place(origin: [35.52, 61.9, 4.100000000000001], z: [1, 0, 0], x: [0, 1, 0])
+  sketch boss0_plan on boss0_at { outline = circle(d: 5) }
+  boss0 = extrude(boss0_plan, 1)
+  frame boss1_at = place(origin: [35.52, 21.1, 4.100000000000001], z: [1, 0, 0], x: [0, 1, 0])
+  sketch boss1_plan on boss1_at { outline = circle(d: 5) }
+  boss1 = extrude(boss1_plan, 1)
+  frame boss2_at = place(origin: [35.52, 42.5, 32.9], z: [1, 0, 0], x: [0, 1, 0])
+  sketch boss2_plan on boss2_at { outline = circle(d: 5) }
+  boss2 = extrude(boss2_plan, 1)
+  frame holes_at = place(origin: [35.52, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  sketch holes_plan on holes_at { holes = repeat(circle(d: 1.6), at: [[61.9, -4.1], [21.1, -4.1], [42.5, -32.9]]) }
+  holes = cut(holes_plan, depth: 2.4)
+  sketch hood_top_plan on xy(38.6) { outline = rect(10.020000000000003, 18.700000000000003, center: [31.51, 55.35]) }
+  hood_top = extrude(hood_top_plan, 3.0)
+  sketch hood_floor_plan on xy(18.3) { outline = rect(0.9200000000000017, 18.700000000000003, center: [36.06, 55.35]) }
+  hood_floor = extrude(hood_floor_plan, 1.1999999999999993)
+  sketch hood_end_plan on xy(19.48) { outline = rect(0.9200000000000017, 1.2000000000000028, center: [36.06, 46.6]) }
+  hood_end = extrude(hood_end_plan, 19.139999999999997)
+  frame lid_holes_at = place(origin: [26.5, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  sketch lid_holes_plan on lid_holes_at { holes = repeat(circle(d: 1.6), at: [[52, -40.1], [61, -40.1]]) }
+  lid_holes = cut(lid_holes_plan, depth: 6)
+  frame inserts_at = place(origin: [0, 0, -44.98], z: [0, 0, -1], x: [1, 0, 0])
+  sketch inserts_plan on inserts_at { holes = repeat(circle(d: 4), at: [[41.5, -27], [41.5, -47]]) }
+  inserts = cut(inserts_plan, depth: 5.2)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

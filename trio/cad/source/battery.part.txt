@@ -1,0 +1,10 @@
+partdown 2
+part "Battery" {
+  material "Lithium-ion pack" (density: 0.00193 g/mm3)
+  color "#2f7fc1"
+  bought
+  designation "Ansmann 2447-3035, lithium-ion 4S2P, 14.4 V, 5.2 Ah, 74.8 Wh, 74 x 37 x 70 mm, own protection circuit"
+  sketch plan on xy(-38.7) { s = rect(37, 74, center: [-179.5, 17.4], corner: 9) }
+  pack = extrude(plan, 70)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,17 @@
+partdown 2
+part "Power board, cable sockets with their plugs" {
+  material "Nylon" (density: 0.00125 g/mm3)
+  color "#e8ebee"
+  bought
+  designation "JST S5B-PH-SM4-TB, S6B-PH-SM4-TB, S2B-PH-SM4-TB and S7B-PH-SM4-TB, each with its plug"
+  // rough: outlines from the maker's drawings; the board file has no shapes for these four.
+  sketch supply_plan on xy(29) { outline = rect(14.0, 5.479999999999997, center: [-113.5, -48.53]) }
+  supply = extrude(supply_plan, 7.600000000000001)
+  sketch battery_plan on xy(29) { outline = rect(16.0, 5.479999999999997, center: [-130.1, -48.53]) }
+  battery = extrude(battery_plan, 7.600000000000001)
+  sketch main_plan on xy(29) { outline = rect(8, 5.479999999999997, center: [-144.0, -48.53]) }
+  main = extrude(main_plan, 7.600000000000001)
+  sketch key_plan on xy(9) { outline = rect(7.400000000000006, 5.479999999999997, center: [-151.89999999999998, -48.53]) }
+  key = extrude(key_plan, 18)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

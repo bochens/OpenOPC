@@ -1,0 +1,10 @@
+partdown 2
+part "Soft washer" {
+  material "Sorbothane" (density: 0.0013 g/mm3)
+  color "#161616"
+  bought
+  designation "Rubber washer, 9 x 3.4 x 1.5 mm"
+  sketch p on xy(-42.17) { ring = circle(d: 9, center: [-76.0, -41]) - circle(d: 3.4, center: [-76.0, -41]) }
+  ring = extrude(p, 1.5)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

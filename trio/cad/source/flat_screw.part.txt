@@ -1,0 +1,17 @@
+partdown 2
+part "Countersunk screw, black" {
+  material "304 stainless"
+  color "#1c1d1f"
+  bought
+  designation "ISO 10642 M{d} x {length}, stainless, black oxide"
+  param d: length = 3 "Thread"
+  param length: length = 8 "Length, from the top of the head"
+  sketch half on xz { head = polygon([[0, 0], [d, 0], [d * 0.5, -d * 0.5], [0, -d * 0.5]]) }
+  head = revolve(half, axis: y)
+  sketch shank_plan on xy(-length) { rod = circle(d: d) }
+  shank = extrude(shank_plan, length - d * 0.45)
+  sketch hex on xy(0) { key = ngon(6, across: d * 0.66) }
+  socket = cut(hex, depth: d * 0.4)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

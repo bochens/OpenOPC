@@ -1,12 +1,12 @@
 partdown 2
-part "Front rubber ring" {
-  material "FKM"
-  color "#4a2f2a"
-  bought
-  designation "O-ring 12 x 1 mm"
-  // The laser tilts about this ring, like a finder scope in its bracket. Drawn squeezed.
-  frame ring_at = place(origin: [-90.1, -16, 0], z: [1, 0, 0], x: [0, 0, 1])
-  sketch ring_plan on ring_at { outline = circle(d: 13.56) - circle(d: 12.04) }
-  ring = extrude(ring_plan, 1.15)
+part "Pivot ring (machine this)" {
+  material "PEEK" (density: 0.0013 g/mm3)
+  color "#d8c9a6"
+  made by machine
+  designation "Turned from PEEK rod: bore 12.0 mm, pressed on the laser holder with a drop of epoxy; outside ball-shaped, 13.54 mm across, 3 mm wide"
+  // The laser tilts about this hard ring like a ball in a tube. Plastic, so the can of the laser stays apart from the arm electrically, and hard, so the aim does not creep.
+  frame ax_ring = place(origin: [-87.5, -16, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch ring_half on ax_ring { wall = polygon([[-3.5, 6.0], [-0.5, 6.0], [-0.5, 6.6017], [-0.5511, 6.6131], [-0.701, 6.6442], [-0.9393, 6.6864], [-1.25, 6.7283], [-1.6118, 6.7589], [-2.0, 6.77], [-2.3882, 6.7589], [-2.75, 6.7283], [-3.0607, 6.6864], [-3.299, 6.6442], [-3.4489, 6.6131], [-3.5, 6.6017]]) }
+  ring = revolve(ring_half, axis: x)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

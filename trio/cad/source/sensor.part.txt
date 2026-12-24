@@ -1,20 +1,9 @@
 partdown 2
 part "Light sensor board" {
   material "FR4" (density: 0.00185 g/mm3)
-  color "#1f3d33"
+  color "#1f4d38"
   bought
-  designation "Hamamatsu S5971 photodiode on a 14 mm board, ordered assembled"
-  param at: length = 34.1
-  sketch plan on xy(at) { board = rect(14, 14, corner: 1) }
-  board = extrude(plan, 1.6)
-  sketch rim_plan on xy(at - 0.4) { rim = circle(d: 5.4) }
-  rim = extrude(rim_plan, 0.5)
-  sketch can_plan on xy(at - 3.6) { can = circle(d: 4.7) }
-  can = extrude(can_plan, 3.3)
-  color can.bottom "#d6b25e"
-  sketch plug_plan on board.top { plug = rect(4.2, 6, center: [-4.9, 0]) }
-  plug = extrude(plug_plan, 3)
-  color plug.top "#e8ebee"
-  holes = hole(board.top, at: [[5, -5], [-5, 5]], d: 2.2)
+  designation "Trio sensor board r2"
+  body = import("sensor_pcb.step")
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

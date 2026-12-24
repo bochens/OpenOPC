@@ -3,8 +3,13 @@ part "Air nozzle (machine this)" {
   material "304 stainless"
   color "#c3c8ce"
   made by machine then grind
-  sketch body_half on xz { wall = polygon([[0.1, 0.35], [0.3, 0.35], [2.3, 3.1], [2.8, 7.4], [7.95, 7.8], [7.95, 8.1], [6.95, 8.1], [6.95, 9.7], [7.95, 9.7], [7.95, 12], [13.5, 12], [13.5, 15], [7, 15], [7, 33], [4, 33], [4, 12.5], [1.5, 9], [1.5, 2.842], [0.1, 0.4]]) }
+  sketch body_half on xz { wall = polygon([[0, 0.3], [0.45, 0.3], [2.3, 3.05], [2.8, 7.4], [7.95, 7.8], [7.95, 8.1], [6.95, 8.1], [6.95, 9.7], [7.95, 9.7], [7.95, 12], [13.5, 12], [13.5, 15], [7, 15], [7, 33], [4, 33], [4, 12.5], [1.5, 9], [1.5, 2.842], [0, 2.842]]) }
   body = revolve(body_half, axis: y)
+  sketch cone_top on xy(2.842) { rim = circle(d: 3) }
+  sketch cone_end on xy(0.35) { rim = circle(d: 0.45) }
+  funnel = cut(loft: [cone_top, cone_end])
+  sketch hole_plan on xy(0.351) { way = circle(d: 0.45) }
+  hole = cut(hole_plan, depth: 0.2)
   frame flange_holes_at = place(origin: [0, 0, 15], z: [0, 0, 1], x: [1, 0, 0])
   sketch flange_holes_plan on flange_holes_at { holes = repeat(circle(d: 3.2), at: [[-7.425, -7.425], [-7.425, 7.425], [7.425, -7.425], [7.425, 7.425]]) }
   flange_holes = cut(flange_holes_plan, depth: 4)
@@ -17,6 +22,6 @@ part "Air nozzle (machine this)" {
   frame port3_at = place(origin: [-1.2503, 7.0906, 25], z: [-0.173648, 0.984808, 0], x: [0, 0, 1])
   sketch port3_plan on port3_at { bore = circle(d: 2.2) }
   port3 = cut(port3_plan, depth: 5)
-  // why: 2.1 cm3/s through 0.20 mm gives about 80 m/s. The last 0.05 mm of the hole is straight, its exit edge rounded by 0.02 mm. A longer straight part would let small particles catch up with the air. The slim end leaves the wide lens its view.
+  // why: 12 cm3/s through a round 0.45 mm hole gives about 80 m/s. The sample is a 0.19 mm wide thread in the middle, wrapped in clean air. The exit is 0.10 mm above the middle of the first light sheet: closer, and green light would touch the metal. The last 0.05 mm is straight. A longer straight part would let small particles catch up with the air. The slim end leaves the lenses their view.
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

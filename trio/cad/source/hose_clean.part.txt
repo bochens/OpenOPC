@@ -4,11 +4,11 @@ part "Hose, clean-air filter to tee" {
   color "#565c64"
   bought
   designation "Silicone tube, 4 mm bore, 8 mm outside"
-  hose = tube(along: spline([[-54.2, -9.5, 27.5], [-52.48, -9.5, 27.5], [-50.76, -9.5, 27.5], [-49.04, -9.5, 27.5], [-47.32, -9.5, 27.5], [-45.6, -9.5, 27.5]]), d: 8, wall: 2.0)
-  frame cuff0_at = place(origin: [-53.9, -9.5, 27.5], z: [-1, 0, 0], x: [0, 0, 1])
+  hose = tube(along: [[-54.2, -10.2, 28.4], [-51.0, -10.2, 28.4], [-48.8, -10.2, 28.4], [-45.6, -10.2, 28.4]], d: 8, bend: 20, wall: 2.0)
+  frame cuff0_at = place(origin: [-53.9, -10.2, 28.4], z: [-1, 0, 0], x: [0, 0, 1])
   sketch cuff0_plan on cuff0_at { outline = circle(d: 9.43) - circle(d: 6.5) }
   cuff0 = extrude(cuff0_plan, 5.8)
-  frame cuff1_at = place(origin: [-45.9, -9.5, 27.5], z: [1, 0, 0], x: [0, 0, 1])
+  frame cuff1_at = place(origin: [-45.9, -10.2, 28.4], z: [1, 0, 0], x: [0, 0, 1])
   sketch cuff1_plan on cuff1_at { outline = circle(d: 8.43) - circle(d: 4.8999999999999995) }
   cuff1 = extrude(cuff1_plan, 4.2)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

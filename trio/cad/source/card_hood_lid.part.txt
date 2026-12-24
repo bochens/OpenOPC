@@ -1,0 +1,17 @@
+partdown 2
+part "Lid of the card hood" {
+  material "ASA"
+  color "#2b2d31"
+  made by print(walls: 4, infill: 25)
+  // Goes on after the card board. Two screws.
+  sketch side_plan on xy(18.3) { outline = rect(1.5, 18.700000000000003, center: [25.75, 55.35]) }
+  side = extrude(side_plan, 23.3)
+  sketch floor_plan on xy(18.3) { outline = rect(7.319999999999997, 18.700000000000003, center: [30.14, 55.35]) }
+  floor = extrude(floor_plan, 1.1999999999999993)
+  sketch front_plan on xy(19.48) { outline = rect(7.319999999999997, 1.2000000000000028, center: [30.14, 46.6]) }
+  front = extrude(front_plan, 19.12)
+  frame ways_at = place(origin: [25, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  sketch ways_plan on ways_at { holes = repeat(circle(d: 2.3), at: [[52, -40.1], [61, -40.1]]) }
+  ways = cut(ways_plan, depth: 1.6)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

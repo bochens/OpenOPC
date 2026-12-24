@@ -4,45 +4,97 @@ part "Cover (aluminium)" {
   color "#1c1e21"
   made by machine then coat
   // Aluminium, because it has to carry heat out: at 40 C outside the green laser stays under its limit only with a metal cover.
-  sketch outer_plan on xy(-44) { outline = rect(184, 104, center: [-51.0, 3.0], corner: 10) }
+  sketch outer_plan on xy(-44) { outline = rect(255, 130, center: [-76.5, 4.0], corner: 10) }
   body = extrude(outer_plan, 96)
   soft = fillet(edges(body.top, body.sides), 5)
-  sketch inner_plan on xy(49) { room = rect(178, 98, center: [-51.0, 3.0], corner: 7) }
+  sketch inner_plan on xy(49) { room = rect(249, 124, center: [-76.5, 4.0], corner: 7) }
   room = cut(inner_plan, depth: 93)
   // Posts take the cover screws, which come up through the base, so no screw hole faces the rain.
-  sketch post0_plan on xy(-44.9) { outline = circle(d: 9, center: [-135, -41]) }
+  sketch post0_plan on xy(-44.9) { outline = circle(d: 9, center: [-196, -53]) }
   post0 = extrude(post0_plan, 94.0)
-  sketch post1_plan on xy(-44.9) { outline = circle(d: 9, center: [-135, 47]) }
+  sketch post1_plan on xy(-44.9) { outline = circle(d: 9, center: [-196, 61]) }
   post1 = extrude(post1_plan, 94.0)
-  sketch post2_plan on xy(-44.9) { outline = circle(d: 9, center: [33, -41]) }
+  sketch post2_plan on xy(-44.9) { outline = circle(d: 9, center: [43, -53]) }
   post2 = extrude(post2_plan, 94.0)
-  sketch post3_plan on xy(-44.9) { outline = circle(d: 9, center: [33, 47]) }
+  sketch post3_plan on xy(-44.9) { outline = circle(d: 9, center: [43, 61]) }
   post3 = extrude(post3_plan, 94.0)
   frame post_taps_at = place(origin: [0, 0, -44.9], z: [0, 0, -1], x: [1, 0, 0])
-  sketch post_taps_plan on post_taps_at { holes = repeat(circle(d: 2.5), at: [[-135, 41], [-135, -47], [33, 41], [33, -47]]) }
+  sketch post_taps_plan on post_taps_at { holes = repeat(circle(d: 2.5), at: [[-196, 53], [-196, -61], [43, 53], [43, -61]]) }
   post_taps = cut(post_taps_plan, depth: 9)
   sketch tab0_plan on xy(40.75) { outline = rect(8.0, 5.6, center: [-59.5, 18.4]) }
   tab0 = extrude(tab0_plan, 8.350000000000001)
   sketch tab1_plan on xy(40.75) { outline = rect(8.0, 5.599999999999998, center: [-109.5, -18.6]) }
   tab1 = extrude(tab1_plan, 8.350000000000001)
-  sketch inlet_plan on xy(53) { inlet = circle(d: 14) }
+  sketch inlet_plan on xy(53) { inlet = circle(d: 17) }
   inlet_seat = cut(inlet_plan, depth: 3)
-  sketch inlet_way_plan on xy(53) { way = circle(d: 4.7) }
+  sketch inlet_way_plan on xy(53) { way = circle(d: 6.9) }
   inlet_hole = cut(inlet_way_plan, depth: 6)
-  frame left = place(origin: [-144, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
-  sketch ports_plan on left { ports = circle(d: 11.3, center: [27.5, -24]) + rect(10.7, 18.6, center: [28.5, 2], corner: 1.2) }
-  ports = cut(ports_plan, depth: 6)
-  sketch warn_plan on xz(49) {
-    line_a = text("CLASS 3B LASERS INSIDE", height: 5, font: bold, at: [-124, -24])
-    line_b = text("Disconnect power before opening", height: 3.6, font: sans, at: [-124, -33])
+  sketch probe_way_plan on xy(53) { way = circle(d: 17, center: [-175, -8]) }
+  probe_way = cut(probe_way_plan, depth: 6)
+  sketch slot_box_plan on xy(34.3) { outer = rect(133, 21.5, center: [-134.6, 38.9], corner: 3) }
+  slot_box = extrude(slot_box_plan, 14.8)
+  sketch slot_plan on xy(52) { inner = rect(127, 18, center: [-132.5, 38.9], corner: 4) }
+  slot = cut(slot_plan, depth: 15)
+  frame drain_at = place(origin: [-204, 38.9, 38.6], z: [-1, 0, 0], x: [0, 1, 0])
+  sketch drain_plan on drain_at { hole = circle(d: 3) }
+  drain = cut(drain_plan, depth: 9)
+  frame left = place(origin: [-205, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch ports_plan on left { holes = circle(d: 21, center: [36.0, -25]) + circle(d: 22.4, center: [36.0, -1.5]) + circle(d: 20, center: [36.0, 22.2]) + circle(d: 5.4, center: [42.0, 40]) + circle(d: 5.4, center: [30.0, 40]) }
+  ports = cut(ports_plan, depth: 4.2)
+  sketch door_plan on left { way = rect(75.0, 71.5, center: [-17.4, -3.25], corner: 1) + rect(47.6, 82.6, center: [-3.6999999999999993, 2.3000000000000007], corner: 1) }
+  door_way = cut(door_plan, depth: 4.2)
+  sketch wall_lug_plan on xy(38.6) { s = rect(6, 3.6, center: [-156.5, -52.6]) + rect(6, 3.6, center: [-104, -52.6]) + rect(6, 3.6, center: [-122, -52.6]) }
+  wall_lugs = extrude(wall_lug_plan, 10.5)
+  sketch door_boss_plan on xy(38) { s = rect(5, 8, center: [-198.5, 50]) }
+  door_boss = extrude(door_boss_plan, 8)
+  frame door_tap_at = place(origin: [-204, 50, 42], z: [-1, 0, 0], x: [0, 1, 0])
+  door_tap = hole(door_tap_at, at: [[0, 0]], d: 2.5, depth: 6.6)
+  frame card_at = place(origin: [0, 69.5, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch card_plan on card_at { way = rect(12, 18, center: [-32, 26.9], corner: 2) }
+  card_way = cut(card_plan, depth: 4.2)
+  sketch card_tap_plan on card_at { tap = circle(d: 2.5, center: [-32, 13.5]) }
+  card_tap = cut(card_tap_plan, depth: 4.2)
+  sketch lamp_top_plan on xy(52) { s = circle(d: 5.4, center: [-191, -8]) }
+  lamp_top_way = cut(lamp_top_plan, depth: 4)
+  sketch lamp_win_plan on xy(52) { s = circle(d: 8.2, center: [-191, -8]) }
+  lamp_win_seat = cut(lamp_win_plan, depth: 1.5)
+  sketch lamp_lab_plan on xy(52) { label = text("LASER", height: 2.6, font: bold, at: [-197.5, -1.8]) }
+  lamp_lab = cut(lamp_lab_plan, depth: 0.6)
+  sketch air_in_plan on xz(61) { slots = repeat(rect(4.4, 29, center: [0, -23], corner: 1.5), at: [[-155, 0], [-148.6, 0], [-142.2, 0], [-135.8, 0]]) }
+  air_in = cut(air_in_plan, depth: 3.5)
+  frame back = place(origin: [0, 69.5, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch air_out_plan on back { slots = repeat(rect(4.4, 29, center: [0, -23], corner: 1.5), at: [[155, 0], [148.6, 0], [142.2, 0], [135.8, 0], [129.4, 0], [123, 0]]) }
+  air_out = cut(air_out_plan, depth: 4.2)
+  sketch label_plan on left {
+    l4 = text("LASER", height: 2.6, font: bold, at: [25.0, 42.7])
+    l5 = text("POWER", height: 2.6, font: bold, at: [36.8, 42.7])
+  }
+  label_text = cut(label_plan, depth: 1.6)
+  sketch warn_plan on xz(61) {
+    line_a = text("CLASS 3B LASERS INSIDE", height: 5, font: bold, at: [-112, -22])
+    line_b = text("Pull the key and the power plug and see", height: 3.6, font: sans, at: [-112, -30])
+    line_c = text("the light go out before opening.", height: 3.6, font: sans, at: [-112, -36.5])
   }
   warning_text = cut(warn_plan, depth: 0.6)
-  sketch name_plan on xy(52) { name = text("OpenOPC", height: 9, font: bold, at: [-124, -24]) + text("Trio", height: 7, font: sans, at: [-124, -36]) }
+  sketch screen_plan on xz(61) { window = rect(62.4, 39, center: [-26, 18.6], corner: 2) + circle(d: 18, center: [27, 37.5]) + circle(d: 18, center: [27, 19]) + circle(d: 18, center: [27, 0.5]) }
+  screen_way = cut(screen_plan, depth: 3.5)
+  sketch name_plan on xy(52) { name = text("OpenOPC", height: 9, font: bold, at: [-185, -40]) + text("Trio", height: 7, font: sans, at: [-185, -52]) }
   name_text = cut(name_plan, depth: 0.6)
   sketch flow_plan on xy(52) { label = text("AIR IN", height: 3.6, font: bold, at: [-34, -1.8]) }
   flow_text = cut(flow_plan, depth: 0.6)
+  sketch hat_warn_plan on xy(52) {
+    w1 = text("LASER BELOW", height: 3.2, font: bold, at: [-30, -19.5])
+    w2 = text("Pull the key before you take", height: 2.8, font: sans, at: [-30, -24.5])
+    w3 = text("off the hat or hose.", height: 2.8, font: sans, at: [-30, -29])
+  }
+  hat_warn_text = cut(hat_warn_plan, depth: 0.6)
+  color hat_warn_text "#f3efe6"
+  sketch air_plan on xy(52) { label = text("AIR TEMP + HUMIDITY", height: 3, font: bold, at: [-164, -9.5]) }
+  air_text = cut(air_plan, depth: 0.6)
+  color air_text "#f3efe6"
   color warning_text "#f0b92e"
   color name_text "#f3efe6"
   color flow_text "#f3efe6"
+  color label_text "#f3efe6"
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

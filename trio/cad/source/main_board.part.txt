@@ -1,102 +1,10 @@
 partdown 2
 part "Main board" {
   material "FR4" (density: 0.00185 g/mm3)
-  color "#1f3d33"
+  color "#1f4d38"
   bought
-  designation "Raspberry Pi Pico 2, three ADS9224R converters, amplifiers, laser and pump drivers"
-  // rough: plain boxes at the places and heights of the real layout, which is in the electronics folder.
-  frame back = place(origin: [0, 46.0, 0], z: [0, -1, 0], x: [1, 0, 0])
-  sketch p on back { board = rect(120, 90, center: [-57.0, 2.0], corner: 2) - repeat(circle(d: 3.2), at: [[-113, 43], [-113, -39], [-1, 43], [-1, -39]]) }
-  board = extrude(p, 1.6)
-  frame front = place(origin: [0, 44.41, 0], z: [0, -1, 0], x: [1, 0, 0])
-  sketch g0_plan on front { s = rect(4.0, 4.0, center: [-3.8, 27.3]) }
-  g0 = extrude(g0_plan, 2.0)
-  color g0.end "#3a3d42"
-  sketch g1_plan on front { s = rect(6.02, 6.0, center: [-79.85, -23.45]) + rect(6.02, 6.0, center: [-96.25, -24.55]) + rect(6.02, 6.0, center: [-93.6, -31.3]) }
-  g1 = extrude(g1_plan, 4.5)
-  color g1.end "#3a3d42"
-  sketch g2_plan on front { s = rect(7.8, 6.6, center: [-104.5, -38.65]) }
-  g2 = extrude(g2_plan, 7.75)
-  color g2.end "#3a3d42"
-  sketch g3_plan on front { s = rect(5.0, 5.0, center: [-22.6, -10.75]) + rect(2.5, 2.5, center: [-26.76, 21.06]) + rect(5.0, 5.0, center: [-42.4, -10.75]) + rect(5.0, 5.0, center: [-56.45, -10.4]) }
-  g3 = extrude(g3_plan, 0.75)
-  color g3.end "#14161a"
-  sketch g4_plan on front { s = rect(3.0, 3.0, center: [-77.45, 6.1]) + rect(1.93, 3.9, center: [0.35, 12.8]) + rect(4.9, 4.0, center: [-5.9, 19.65]) + rect(3.0, 3.0, center: [-80.45, 15.35]) + rect(1.93, 3.9, center: [0.45, 25.8]) + rect(3.0, 3.0, center: [-84.65, -9.55]) + rect(3.9, 1.93, center: [-0.2, 21.75]) }
-  g4 = extrude(g4_plan, 1.0)
-  color g4.end "#14161a"
-  sketch g5_plan on front { s = rect(2.5, 3.0, center: [-80.9, -2.1]) + rect(3.0, 2.5, center: [-97.0, 10.95]) + rect(0.8, 1.6, center: [-47.85, 5.2]) + rect(1.6, 0.8, center: [-71.45, 14.15]) + rect(1.6, 0.8, center: [-52.55, 13.25]) + rect(1.6, 0.8, center: [-75.3, -31.1]) + rect(0.8, 1.6, center: [-77.95, -9.2]) + rect(0.8, 1.6, center: [-71.4, -19.75]) + rect(1.6, 0.8, center: [-70.7, -31.3]) + rect(3.0, 2.5, center: [-44.65, 24.55]) + rect(1.6, 0.8, center: [-99.85, -0.05]) + rect(3.0, 2.5, center: [-90.7, -0.55]) + rect(2.5, 3.0, center: [-91.75, -14.25]) + rect(0.8, 1.6, center: [-49.6, 5.2]) + rect(2.5, 3.0, center: [-77.9, -5.75]) + rect(2.5, 3.0, center: [-72.1, 10.25]) }
-  g5 = extrude(g5_plan, 1.25)
-  color g5.end "#14161a"
-  sketch g6_plan on front { s = rect(3.0, 4.9, center: [-38.3, -21.0]) + rect(4.9, 3.0, center: [-54.7, -19.25]) + rect(4.9, 3.0, center: [-19.25, -17.4]) + rect(12.0, 12.0, center: [-81.0, 34.5]) + rect(4.9, 3.0, center: [-63.6, -18.0]) + rect(4.9, 3.0, center: [-27.55, -17.1]) + rect(4.9, 3.0, center: [-45.75, -18.25]) }
-  g6 = extrude(g6_plan, 1.5)
-  color g6.end "#14161a"
-  sketch g7_plan on front { s = rect(4.9, 6.0, center: [-85.8, 3.3]) + rect(7.0, 6.5, center: [-62.1, 14.9]) + rect(7.0, 6.5, center: [-100.55, 4.55]) + rect(6.5, 7.0, center: [-101.5, -8.05]) + rect(2.9, 2.8, center: [-60.0, 21.1]) + rect(6.0, 4.9, center: [-92.5, -7.9]) + rect(2.8, 2.9, center: [-99.25, -31.5]) + rect(2.8, 2.9, center: [-88.05, -23.45]) + rect(2.8, 2.9, center: [-65.8, 3.1]) + rect(2.8, 2.9, center: [-92.6, 3.35]) + rect(4.9, 6.0, center: [-90.75, 12.5]) + rect(7.0, 6.5, center: [-100.6, 16.75]) + rect(2.9, 2.8, center: [-97.4, -14.95]) + rect(7.0, 6.5, center: [-55.35, 7.45]) + rect(2.9, 2.8, center: [-101.55, -25.45]) + rect(2.8, 2.9, center: [-93.9, 18.45]) + rect(4.9, 6.0, center: [-25.35, 12.35]) }
-  g7 = extrude(g7_plan, 1.75)
-  color g7.end "#14161a"
-  sketch g8_plan on front { s = rect(2.7, 5.0, center: [-84.7, -36.6]) + rect(3.55, 5.3, center: [-106.95, -31.2]) + rect(2.7, 5.0, center: [-107.1, 14.75]) + rect(2.7, 5.0, center: [-107.1, -9.8]) + rect(2.7, 5.0, center: [-104.2, 35.9]) + rect(2.7, 5.0, center: [-107.1, 1.2]) + rect(2.7, 5.0, center: [0.8, 6.55]) }
-  g8 = extrude(g8_plan, 2.25)
-  color g8.end "#14161a"
-  sketch g9_plan on front { s = rect(52.3, 21.0, center: [-83.28, 34.5]) }
-  g9 = extrude(g9_plan, 6.5)
-  color g9.end "#2f7d52"
-  sketch g10_plan on front { s = rect(16.15, 13.85, center: [-5.53, -13.03]) }
-  g10 = extrude(g10_plan, 1.75)
-  color g10.end "#e8ebee"
-  sketch g11_plan on front { s = rect(7.0, 4.95, center: [-18.3, 17.4]) + rect(4.95, 10.75, center: [-112.4, -8.8]) + rect(4.95, 8.25, center: [-112.4, 3.3]) + rect(5.75, 4.95, center: [-38.6, 42.6]) + rect(4.95, 9.5, center: [-112.4, 14.6]) + rect(5.75, 4.95, center: [-31.4, 42.6]) + rect(5.75, 4.95, center: [-53.0, 42.6]) + rect(5.75, 4.95, center: [-45.8, 42.6]) }
-  g11 = extrude(g11_plan, 4.25)
-  color g11.end "#e8ebee"
-  sketch g12_plan on front { s = rect(3.6, 8.0, center: [-45.75, -37.3]) + rect(3.6, 8.0, center: [-27.95, -37.3]) + rect(3.6, 8.0, center: [-36.85, -37.3]) + rect(3.6, 8.0, center: [-19.05, -37.3]) + rect(3.6, 8.0, center: [-54.65, -37.3]) + rect(3.6, 8.0, center: [-63.55, -37.3]) + rect(6.0, 3.6, center: [-50.5, 24.4]) }
-  g12 = extrude(g12_plan, 4.5)
-  color g12.end "#e8ebee"
-  sketch g13_plan on front { s = rect(7.95, 5.0, center: [-77.0, -38.1]) }
-  g13 = extrude(g13_plan, 6.5)
-  color g13.end "#e8ebee"
-  sketch g14_plan on front { s = rect(7.4, 5.75, center: [-18.0, 6.49]) }
-  g14 = extrude(g14_plan, 7.0)
-  color g14.end "#e8ebee"
-  sketch g15_plan on front { s = rect(15.24, 2.54, center: [-32.6, 4.1]) }
-  g15 = extrude(g15_plan, 8.5)
-  color g15.end "#e8ebee"
-  sketch g16_plan on front { s = rect(8.5, 7.86, center: [-112.35, -21.6]) }
-  g16 = extrude(g16_plan, 9.5)
-  color g16.end "#e8ebee"
-  sketch g17_plan on front { s = rect(2.0, 1.2, center: [-92.85, 6.25]) + rect(2.0, 1.2, center: [-80.45, -12.55]) + rect(2.0, 1.2, center: [-72.6, 2.35]) + rect(2.0, 1.2, center: [-76.0, 12.35]) + rect(2.0, 1.2, center: [-92.5, -17.2]) + rect(2.0, 1.2, center: [-89.9, 19.4]) }
-  g17 = extrude(g17_plan, 0.5)
-  color g17.end "#8a8377"
-  sketch g18_plan on front { s = rect(1.6, 3.2, center: [-2.35, 10.0]) + rect(3.2, 6.3, center: [-10.15, 28.7]) + rect(1.6, 3.2, center: [-2.35, 14.85]) + rect(1.6, 3.2, center: [-4.9, 7.55]) + rect(1.6, 3.2, center: [-11.7, 9.75]) + rect(3.2, 1.6, center: [-8.65, 6.05]) + rect(1.6, 3.2, center: [-11.7, 14.6]) }
-  g18 = extrude(g18_plan, 0.75)
-  color g18.end "#8a8377"
-  sketch g19_plan on front { s = rect(3.2, 1.5, center: [-89.95, 37.15]) }
-  g19 = extrude(g19_plan, 1.0)
-  color g19.end "#8a8377"
-  sketch g20_plan on front { s = rect(1.25, 2.0, center: [-15.75, 0.4]) + rect(2.0, 1.25, center: [-28.35, -31.15]) + rect(1.25, 2.0, center: [-86.8, 12.25]) + rect(2.0, 1.25, center: [-63.65, 22.25]) + rect(2.0, 1.25, center: [-36.75, -12.55]) + rect(2.0, 1.25, center: [-85.8, -2.8]) + rect(2.0, 1.25, center: [-62.1, -12.85]) + rect(2.0, 1.25, center: [-58.65, -6.0]) + rect(1.25, 2.0, center: [-56.45, 13.95]) + rect(1.25, 2.0, center: [-16.0, -8.4]) + rect(2.0, 1.25, center: [-16.75, -31.15]) + rect(2.0, 1.25, center: [-55.75, 17.2]) + rect(1.25, 2.0, center: [-52.75, -30.45]) + rect(1.25, 2.0, center: [-61.0, 8.4]) + rect(2.0, 1.25, center: [-86.85, -5.15]) + rect(1.25, 2.0, center: [-44.3, -30.45]) + rect(2.0, 1.25, center: [-57.55, 2.6]) + rect(2.0, 1.25, center: [-103.25, 40.65]) + rect(2.0, 1.25, center: [-63.95, 6.05]) + rect(2.0, 1.25, center: [-47.5, -12.7]) + rect(2.0, 1.25, center: [-61.2, -31.15]) + rect(2.0, 1.25, center: [-89.65, 30.8]) + rect(2.0, 1.25, center: [-27.7, -12.5]) + rect(1.25, 2.0, center: [-35.45, -30.45]) }
-  g20 = extrude(g20_plan, 1.25)
-  color g20.end "#8a8377"
-  sketch g21_plan on front { s = rect(5.1, 7.4, center: [-112.45, -30.7]) }
-  g21 = extrude(g21_plan, 1.5)
-  color g21.end "#8a8377"
-  sketch g22_plan on front { s = rect(3.2, 1.6, center: [-92.85, -35.95]) + rect(1.6, 3.2, center: [-103.3, -31.9]) + rect(3.2, 1.6, center: [-87.25, -14.15]) + rect(1.6, 3.2, center: [-81.85, 10.85]) + rect(1.6, 3.2, center: [0.65, 17.9]) + rect(1.6, 3.2, center: [-81.3, -9.05]) + rect(1.6, 3.2, center: [-75.1, -24.9]) + rect(1.6, 3.2, center: [-84.6, -23.95]) + rect(1.6, 3.2, center: [-10.1, 22.3]) + rect(3.2, 1.6, center: [-87.7, -31.3]) + rect(1.6, 3.2, center: [-79.1, 10.85]) + rect(1.6, 3.2, center: [-4.9, 12.4]) + rect(1.6, 3.2, center: [-69.6, 5.85]) + rect(1.6, 3.2, center: [-73.5, 5.85]) + rect(1.6, 3.2, center: [-77.1, 15.85]) + rect(1.6, 3.2, center: [-9.1, 9.75]) + rect(3.2, 1.6, center: [-90.35, -26.55]) + rect(3.2, 1.6, center: [-95.45, -19.9]) + rect(1.6, 3.2, center: [-76.05, 1.6]) + rect(1.6, 3.2, center: [-77.35, -13.25]) + rect(3.2, 1.6, center: [-5.25, 23.35]) + rect(3.2, 1.6, center: [-79.05, -18.8]) + rect(1.6, 3.2, center: [-4.9, 2.7]) + rect(3.2, 1.6, center: [-102.15, -21.25]) }
-  g22 = extrude(g22_plan, 1.75)
-  color g22.end "#8a8377"
-  sketch g23_plan on front { s = rect(18.92, 12.01, center: [-39.0, 13.73]) }
-  g23 = extrude(g23_plan, 3.5)
-  color g23.end "#8a8377"
-  sketch g24_plan on front { s = rect(5.08, 2.54, center: [-71.58, -1.45]) + rect(5.08, 2.54, center: [-102.02, 10.55]) + rect(2.54, 5.08, center: [-72.4, -10.98]) }
-  g24 = extrude(g24_plan, 8.5)
-  color g24.end "#8a8377"
-  sketch jet_plan on front { s = rect(8, 13.4, center: [-20.799999999999997, 30]) }
-  jet_sensor = extrude(jet_plan, 7)
-  color jet_sensor.end "#5d6470"
-  sketch flowp_plan on front { s = rect(13.4, 8.6, center: [-49, 32.9]) }
-  flow_plug = extrude(flowp_plan, 6.6)
-  color flow_plug.end "#e8ebee"
-  sketch pins_plan on back { pins = rect(48.5, 1.5, center: [-83, 43.5]) + rect(48.5, 1.5, center: [-83, 25.7]) }
-  pins = extrude(pins_plan, 4.6, down: true)
-  frame jet_port0_at = place(origin: [-24.599999999999994, 40.4, 33], z: [-1, 0, 0], x: [0, 0, 1])
-  sketch jet_port0_plan on jet_port0_at { outline = circle(d: 1.93) - circle(d: 1.1) }
-  jet_port0 = extrude(jet_port0_plan, 6.5)
-  frame jet_port1_at = place(origin: [-24.599999999999994, 40.4, 27], z: [-1, 0, 0], x: [0, 0, 1])
-  sketch jet_port1_plan on jet_port1_at { outline = circle(d: 1.93) - circle(d: 1.1) }
-  jet_port1 = extrude(jet_port1_plan, 6.5)
+  body = import("main_pcb.step")
+  designation "Trio main board r4"
+  // Shape, holes and parts come from the KiCad file of the board. Only the colours are ours.
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

@@ -1,0 +1,23 @@
+partdown 2
+part "Push button 2" {
+  material "304 stainless"
+  color "#161616"
+  bought
+  designation "APEM IPR3SAD2, push button, sealed"
+  frame button_at = place(origin: [27, -57.5, 19], z: [0, 1, 0], x: [1, 0, 0])
+  sketch button_plan on button_at { outline = circle(d: 12) }
+  button = extrude(button_plan, 2.2)
+  frame bezel_at = place(origin: [27, -55.5, 19], z: [0, 1, 0], x: [1, 0, 0])
+  sketch bezel_plan on bezel_at { outline = circle(d: 17.5) }
+  bezel = extrude(bezel_plan, 4.98)
+  frame body_at = place(origin: [27, -50.6, 19], z: [0, 1, 0], x: [1, 0, 0])
+  sketch body_plan on body_at { outline = circle(d: 11.9) }
+  body = extrude(body_plan, 17.4)
+  frame nut_at = place(origin: [27, -46.85, 19], z: [0, 1, 0], x: [1, 0, 0])
+  sketch nut_plan on nut_at { outline = circle(d: 16) }
+  nut = extrude(nut_plan, 2.5)
+  frame lugs_at = place(origin: [27, -33.3, 19], z: [0, 1, 0], x: [1, 0, 0])
+  sketch lugs_plan on lugs_at { outline = circle(d: 2.8) }
+  lugs = extrude(lugs_plan, 3.4)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

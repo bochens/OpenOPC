@@ -1,0 +1,11 @@
+partdown 2
+part "Seal of the card door" {
+  material "Silicone rubber" (density: 0.0005 g/mm3)
+  color "#161616"
+  bought
+  designation "Soft black foam cord, 2 mm, pressed to 1.1 mm"
+  frame ring_at = place(origin: [0, 69.02, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch ring_plan on ring_at { s = rect(16.6, 28.6, center: [-32, 24], corner: 2.5) - rect(13.6, 25.6, center: [-32, 24], corner: 1.5) }
+  ring = extrude(ring_plan, 1.06)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

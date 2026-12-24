@@ -3,8 +3,8 @@ part "Sample needle" {
   material "304 stainless"
   color "#dfe3e7"
   bought
-  designation "20 gauge steel tube, 0.60 mm bore, 0.91 mm outside, 55 mm long"
-  sketch tube_half on xz { wall = polygon([[0.3015, 5], [0.454, 5], [0.454, 60], [0.3015, 60]]) }
+  designation "14 gauge steel tube, 1.60 mm bore, 2.11 mm outside, 55 mm long"
+  sketch tube_half on xz { wall = polygon([[0.8, 5], [1.054, 5], [1.054, 60], [0.8, 60]]) }
   tube = revolve(tube_half, axis: y)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

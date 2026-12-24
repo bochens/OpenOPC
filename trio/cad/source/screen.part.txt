@@ -1,0 +1,11 @@
+partdown 2
+part "Screen, 2.7 inch, black and white" {
+  material "Soda-lime glass" (density: 0.0025 g/mm3)
+  color "#c9cfc6"
+  bought
+  designation "Azumo 11103-06: Sharp LS027B7DH01A, 400 x 240 dots, 173 per inch, with front light"
+  sketch glass_plan on xy(-3.8000000000000007) { outline = rect(62.8, 2.0800000000000054, center: [-26.0, -52.44]) }
+  glass = extrude(glass_plan, 42.81999999999999)
+  color glass.front "#c9cfc6"
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -4,12 +4,12 @@ part "Sleeve, tee to thin tube" {
   color "#565c64"
   bought
   designation "Silicone tube, 3 mm bore, 6 mm outside"
-  hose = tube(along: spline([[-36.5, -18.6, 27.5], [-36.5, -24.0, 27.5]]), d: 6, wall: 1.5)
-  frame cuff0_at = place(origin: [-36.5, -18.9, 27.5], z: [0, 1, 0], x: [0, 0, 1])
+  hose = tube(along: spline([[-36.5, -19.299999999999997, 28.4], [-36.5, -24.7, 28.4]]), d: 6, wall: 1.5)
+  frame cuff0_at = place(origin: [-36.5, -19.6, 28.4], z: [0, 1, 0], x: [0, 0, 1])
   sketch cuff0_plan on cuff0_at { outline = circle(d: 6.26) - circle(d: 3.6) }
   cuff0 = extrude(cuff0_plan, 5.8)
-  frame cuff1_at = place(origin: [-36.5, -23.7, 27.5], z: [0, -1, 0], x: [0, 0, 1])
-  sketch cuff1_plan on cuff1_at { outline = circle(d: 6.16) - circle(d: 3.4) }
+  frame cuff1_at = place(origin: [-36.5, -24.4, 28.4], z: [0, -1, 0], x: [0, 0, 1])
+  sketch cuff1_plan on cuff1_at { outline = circle(d: 6.54) - circle(d: 4.07) }
   cuff1 = extrude(cuff1_plan, 5.8)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

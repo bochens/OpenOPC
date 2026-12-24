@@ -15,9 +15,10 @@ import numpy as np
 import model
 
 X, Y, Z = np.eye(3)
-SOFT = ("hose_", "cable_", "tube_flow", "tube_jet", "tube_chamber", "flow_coil", "coil_sleeve", "tee_clean", "glue", "seal_")
-KEY = {0: 1.5, 2: 1.5, 2.5: 2.0, 3: 2.5, 4: 3.0}                       # screw thread: width of its key, mm. 0 is a set screw
-LEGS = {1.5: (14, 45), 2.0: (16, 50), 2.5: (18, 56), 3.0: (20, 63)}    # short and long leg of an L key
+SOFT = ("hose_", "cable_", "tube_flow", "tube_jet", "tube_chamber", "flow_coil", "coil_sleeve", "tee_clean", "glue", "seal_", "power_pad", "lamp_laser_top")
+KEY = {0: 1.5, 2: 1.5, 2.5: 2.0, 3: 2.5, 4: 3.0}                       # cap screw thread: width of its key, mm. 0 is a set screw
+FLAT_KEY = {2: 1.3, 2.5: 1.5, 3: 2.0, 4: 2.5}                          # countersunk screws take the next smaller key, and their head is flush
+LEGS = {1.3: (12, 40), 1.5: (14, 45), 2.0: (16, 50), 2.5: (18, 56), 3.0: (20, 63)}    # short and long leg of an L key
 SENSORS = ("ring", "45", "90", "135", "tilt")
 solids, start = {}, {}
 
@@ -37,6 +38,9 @@ def plan():
     def add(what, parts, *way, give=()):
         steps.append((m, what, "part", parts, way, give))
 
+    def snap(what, parts, *way, past=()):
+        steps.append((m, what, "snap", parts, way, past))
+
     def hand(what, parts):
         steps.append((m, what, "by hand", parts, (), ()))
 
@@ -53,69 +57,129 @@ def plan():
     add("black plug, violet side", ["plug_violet"], (-Y, 12))
     add("black plug, green side", ["plug_green"], (Y, 12))
     for c in ("violet", "red", "green"):
-        add(f"{c} laser with its rubber ring and putty", [f"{p}_{c}" for p in ("laser", "diode", "lens", "focus_ring", "sleeve", "putty")], (-X, 45),
+        add(f"{c} laser in its holder, with pivot ring and putty", [f"{p}_{c}" for p in ("laser", "diode", "lens", "focus_ring", "sleeve", "putty")], (-X, 45),
             give=(f"aim_ball_{c}", f"aim_spring_{c}"))
     hand("a nylon ball and a spring under each laser", like("aim_ball", "aim_spring"))
     screws("set screws behind the springs", like("aim_back"))
-    screws("aiming screws", like("aim_screw"))
+    screws("aim screws", like("aim_screw"))
+    add("heat sink under the arm, with heat paste", ["heat_sink"], (-Z, 40))
+    screws("screws of the heat sink", like("sink_screw"))
+
     m = "top tray"
     hand("start", ["top_tray"])
-    add("air flow sensor", ["flow_sensor"], (X, 5), (Z, 45))
-    add("plug of the flow sensor", ["flow_plug"], (-X, 12))
-    screws("screws of the flow sensor", like("fs_screw"), 0.5)
     for s, way in (("a", -Y), ("b", Y)):
         add(f"cover switch {s}", [f"switch_{s}"], (way, 12))
         hand(f"nuts of switch {s}", like(f"switch_{s}_nut"))
         screws(f"screws of switch {s}", like(f"switch_{s}_screw"))
+
     m = "optics block"
     hand("start", ["block"])
-    add("beam trap tube with its mirror", ["trap_tube", "trap_mirror"], (Z, 48))
-    add("white patch and frame of the brightness monitor", ["monitor_frame", "monitor_white"], (-Z, 12))
-    add("brightness monitor", ["monitor"], (-Z, 12))
+    add("beam trap tube with its silicon chip", ["trap_tube", "trap_mirror"], (Z, 48))
+    add("white patch and frame of the monitor", ["monitor_frame", "monitor_white"], (-Z, 12))
+    add("monitor photodiode", ["monitor"], (-Z, 12))
     screws("screws of the monitor", like("monitor_screw"))
-    add("outlet funnel", ["outlet"], (-Z, 45))
-    hand("black silicone and lens glue", like("seal_", "glue4", "glue9", "glue1", "gluet", "gluer", "glue_wide"))
+    add("outlet tube", ["outlet"], (-Z, 45))
+    hand("black silicone and lens adhesive", like("seal_", "glue"))
     for s in SENSORS:
         add(f"lens stack, {s}", [p + s for p in ("front", "gap", "rear", "tube", "press")], (out_of_block(s), 35))
-        add(f"light sensor, {s}", [f"sensor{s}"], (out_of_block(s), 15))
-        screws(f"screws of light sensor {s}", like(f"sensor_screw_{s}"))
+        add(f"detector board, {s}", like(f"sensor{s}", f"sensor_can{s}"), (out_of_block(s), 15))
+        screws(f"screws of detector board {s}", like(f"sensor_screw_{s}"))
+        hand(f"plug, wires and small parts of detector {s}", like(f"sensor_plug{s}", f"sensor_loom{s}", f"sensor_bits{s}"))
     add("violet lens tube with its filter", ["wide_tube", "wide_lens", "wide_ring1", "wide_ring2", "wide_ring3", "violet_filter", "focus_lens", "wide_press"], (Y, 40))
     add("cap of the violet lens tube", ["wide_cap"], (Y, 15))
     screws("screws of the cap", like("cap_screw"))
-    add("violet light sensor on its washers", ["focus_washers", "sensorwide"], (Y, 15))
-    screws("screws of the violet sensor", like("sensor_screw_wide"))
+    hand("washers that set the focus of the violet detector", ["focus_washers"])
+    add("avalanche photodiode board", like("sensorwide", "sensor_canwide"), (Y, 15), give=("focus_washers",))
+    screws("screws of the avalanche photodiode board", like("sensor_screw_wide"))
+    hand("plug, wires and small parts of the violet detector", like("sensor_plugwide", "sensor_loomwide", "sensor_bitswide"))
     add("nozzle with its O-ring", ["nozzle", "oring"], (Z, 45))
     screws("screws of the nozzle", like("nozzle_screw"))
-    add("needle holder with needle and inlet tube", ["needle_holder", "needle", "needle_sleeve", "inlet_tube"], (Z, 65))
-    hand("hose barbs of the nozzle", ["barb1", "barb2", "barb3", "coil_sleeve"])
-    join("laser arm onto the optics block", "laser arm", (-X, 20))
+    add("needle holder with needle and inlet tube", like("needle_holder", "needle", "inlet_tube"), (Z, 65))
+    hand("barbs of the nozzle", like("barb1", "barb2", "barb3", "coil_sleeve"))
+    join("laser arm onto the optics block, on the bench", "laser arm", (-X, 20))
     screws("screws between arm and block", like("arm_screw"))
     join("top tray onto the laser arm", "top tray", (Z, 40))
     screws("screws of the top tray", like("tray_screw"))
-    hand("foil tape over the focus slots, pressure barb", ["focus_tape", "barb_chamber"])
-    add("clean-air filter into its clips", ["filter_clean"], (Z, 35), give=("top_tray",))
-    hand("flow coil, hose tee", ["flow_coil", "tee_clean"])
-    core, m = m, "board plate"
-    hand("start", ["board_frame", "heat_pad"])
-    add("main board, with its USB plug", ["main_board", "usb_plug"], (Z, 100))
+    core = m
+
+    m = "connector panel"
+    hand("start, with sockets, key socket, lamps and seals", ["port_panel", "power_socket", *like("data_socket", "main_switch", "lamp_power", "lamp_laser", "probe_socket", "probe_seal", "panel_seal")])
+
+    m = "screen panel"
+    hand("start, with window, seal, buttons and antenna", ["screen_panel", *like("screen_window", "screen_seal", "button", "antenna")])
+    add("screen on its board", like("screen_board", "screen_tail") + ["screen"], (Y, 30))
+    add("clamp bar behind the screen board", ["screen_clamp"], (Y, 30))
+    screws("screws of the clamp bar", like("clamp_screw"))
+
+    m = "card holder"
+    hand("start", ["card_bracket"])
+    add("card and radio board", like("card_board"), (-X, 30))
+    screws("screws of the card board", like("card_screw"))
+    add("lid of the card hood", ["card_hood_lid"], (-X, 30))
+    screws("screws of the hood lid", like("hood_screw"))
+    hand("foam round the card slot", like("card_light_seal"))
+
+    m = "rear plate"
+    hand("start, with gap filler", ["board_frame", "heat_pad"])
+    add("main board", [n for n in like("main_") if n != "main_switch"], (Z, 100), give=("heat_pad",))        # the pad is soft and squeezed by the board
     screws("screws of the board", like("board_screw"))
+
+    m = "service frame"
+    hand("start", ["service_frame"])
+    add("dust screen, from below", ["dust_screen"], (-Z, 50))
+    add("heat plate of the power board, onto its four bosses", ["power_plate"], (Y, 4), (Z, 60))
+    add("pin fins under the foot of the heat plate", ["power_fins"], (-Z, 40))
+    join("connector panel slid onto the service frame from the front, on the bench", "connector panel", (-Y, 60))
+
     m = "cover"
-    hand("start", ["cover", "collar", "collar_seal", "power_socket", "data_socket", "data_seal"])
+    hand("start, with collar, seal, lamp window and liner of the probe slot", ["cover", *like("collar", "lamp_window", "probe_liner")])
+
     m = "base"
     hand("start, with vent and feet", ["base", "vent", *like("foot")])
-    add("pump between its soft pads", ["pump_pad", "pump", "pump_pad_top"], (Z, 45))
-    add("clamp over the pump, with the sample filter in it", ["pump_strap", "filter_jet"], (Z, 45))
-    screws("screws of the clamp", like("clamp_screw"))
-    add("cover gasket", ["gasket"], (Z, 20))
-    join("optical core down onto its three posts", core, (Z, 110))
+    add("cover seal", ["gasket"], (Z, 20))
+    join("service frame with the connector panel down onto the base", "service frame", (Z, 110))
+    screws("screws of the connector panel, from below", like("panel_screw"))
+    screws("screws of the service frame, from below", like("frame_base_screw"))
+    add("fan", ["fan"], (Z, 60))
+    add("lid over the fan", ["fan_lid"], (Z, 60))
+    screws("screws of the fan lid", like("lid_screw"))
+    hand("grommet for the battery leads", like("lead_grommet"))
+    add("power board with its heat pad", like("power_pad", "power_board", "power_sockets"), (Y, 8), (Z, 90))
+    screws("screws of the power board", like("power_screw"))
+    add("pump cradle, stop and pads", like("pump_cradle", "pump_stop", "pump_pad", "pump_heat_pad"), (Z, 25), (X, 20), (Z, 60))
+    screws("screws of cradle and stop, from below", like("cradle_screw", "stop_screw"))
+    add("pump", ["pump"], (Z, 10), (X, 10), (Z, 70))
+    snap("clip over the pump", like("pump_clip", "pump_washer", "pump_nut"), (Z, 70), past=("pump",))
+    screws("screw of the clip, from below", ["pump_screw"])
+    hand("cable tie round the pump", like("pump_tie"))
+    add("rest of the jet filter", ["filter_rest"], (Z, 60))
+    screws("screws of the filter rest, from below", like("rest_screw"))
+    snap("jet filter into its rest", ["filter_jet"], (Z, 60), past=("filter_rest",))
+    join("screen panel down onto the base", "screen panel", (Z, 110))
+    screws("screws of the screen panel, from below", like("screen_screw"))
+    join("card holder down onto the base", "card holder", (Z, 110))
+    screws("screws of the card holder, from below", like("card_base_screw"))
+    join("rear plate down behind the fan", "rear plate", (Z, 110))
+    screws("screws of the rear plate, from below", like("frame_screw"))
+    join("core down onto its three posts, heat sink into the cooling channel", core, (Z, 110))
     screws("screws of the core, from below", like("block_screw"))
+    add("flow sensor", ["flow_sensor"], (X, 5), (Z, 45), give=tuple(like("fs_screw")))
+    add("plug of the flow sensor", ["flow_plug"], (-X, 12))
+    screws("screws of the flow sensor: 3 mm of thread, then they lift out with the sensor", like("fs_screw"), -10.5)
+    snap("clean-air filter into its clips", ["filter_clean"], (Z, 35), past=("top_tray",))
+    hand("flow tube, tee, capillary, foil tape, pressure barb", like("flow_coil", "tee_clean", "flow_passage", "passage_bush", "focus_tape", "barb_chamber"))
     hand("hoses", like("hose_"))
-    join("board plate in from the side", "board plate", (Z, 3.5), (Y, 60))
-    screws("screws of the board plate, from below", like("frame_screw"))
-    hand("cables and thin tubes", like("cable_", "tube_flow", "tube_jet", "tube_chamber"))
+    hand("cables, pressure tubes, plugs, flat cable", like("cable_", "tube_flow", "tube_jet", "tube_chamber", "usb_plug", "usb_elbow", "lamp_plug", "supply_plug", "card_ribbon"))
     join("cover straight down", "cover", (Z, 110))
     screws("screws of the cover, from below", like("cover_screw"))
-    add("rain hat, pushed onto the tube", ["rain_hat"], (Z, 20))
+    add("battery, through its door opening", ["battery"], (-X, 90))
+    add("battery door with its seal: onto the hooks, then down", ["battery_door", "door_seal"], (Z, 2.3), (-X, 30))
+    screws("screws of the battery door", like("door_screw"))
+    add("card door with its seal: hook in at the top, then up", ["card_door", "card_door_seal"], (-Z, 2.5), (Y, 30))
+    screws("screw of the card door", ["card_door_screw"])
+    add("rain hat, pushed onto the inlet tube", ["rain_hat"], (Z, 20))
+    add("air probe", like("air_probe", "probe_cap"), (Z, 40))
+    add("key plug", ["key_plug"], (-X, 40))
     return steps
 
 
@@ -145,7 +209,8 @@ def rod(at, along, length, radius):
 def tool(name, here):
     """a driver from straight behind, else a ball-end key leaning by up to 20 degrees, else the short leg of an L key with 60 degrees of swing"""
     seat, out, size, _ = model.screw(name)
-    key, top = KEY[size], seat + out * size
+    flat = model.countersunk(name)
+    key, top = (FLAT_KEY if flat else KEY)[size], seat + out * (0.2 if flat else size)
     r = 0.58 * key
     boxes = [(o, solids[o], model.box(solids[o])) for o in here if o != name]
 
@@ -197,7 +262,7 @@ if __name__ == "__main__":
             continue
         if kind == "screw":
             jobs += [(module, what, kind, [n], way, have | set(parts) - {n}, give) for n in parts]
-        elif kind == "part":
+        elif kind in ("part", "snap"):
             jobs.append((module, what, kind, parts, way, set(have), give))
         have |= set(parts)
     missing = sorted(set(everything) - built["base"])

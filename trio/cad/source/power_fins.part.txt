@@ -1,0 +1,61 @@
+partdown 2
+part "Fins for the power board" {
+  material "6063 aluminium" (density: 0.0027 g/mm3)
+  color "#2a2c30"
+  bought
+  designation "Same Sky HSB05-171711 pin-fin heat sink, 17 x 17 x 11.5 mm, stuck on with MG 8329TCS heat-conducting glue"
+  // rough: pins drawn from the outer sizes.
+  sketch base_plan on xy(-8.5) { outline = rect(17.0, 17.0, center: [-142.4, -43.0]) }
+  base = extrude(base_plan, 2.5)
+  sketch pin0_0_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-150.0, -50.6]) }
+  pin0_0 = extrude(pin0_0_plan, 9.02)
+  sketch pin0_1_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-150.0, -46.800000000000004]) }
+  pin0_1 = extrude(pin0_1_plan, 9.02)
+  sketch pin0_2_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-150.0, -43.0]) }
+  pin0_2 = extrude(pin0_2_plan, 9.02)
+  sketch pin0_3_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-150.0, -39.2]) }
+  pin0_3 = extrude(pin0_3_plan, 9.02)
+  sketch pin0_4_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-150.0, -35.4]) }
+  pin0_4 = extrude(pin0_4_plan, 9.02)
+  sketch pin1_0_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-146.2, -50.6]) }
+  pin1_0 = extrude(pin1_0_plan, 9.02)
+  sketch pin1_1_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-146.2, -46.800000000000004]) }
+  pin1_1 = extrude(pin1_1_plan, 9.02)
+  sketch pin1_2_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-146.2, -43.0]) }
+  pin1_2 = extrude(pin1_2_plan, 9.02)
+  sketch pin1_3_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-146.2, -39.2]) }
+  pin1_3 = extrude(pin1_3_plan, 9.02)
+  sketch pin1_4_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-146.2, -35.4]) }
+  pin1_4 = extrude(pin1_4_plan, 9.02)
+  sketch pin2_0_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-142.4, -50.6]) }
+  pin2_0 = extrude(pin2_0_plan, 9.02)
+  sketch pin2_1_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-142.4, -46.800000000000004]) }
+  pin2_1 = extrude(pin2_1_plan, 9.02)
+  sketch pin2_2_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-142.4, -43.0]) }
+  pin2_2 = extrude(pin2_2_plan, 9.02)
+  sketch pin2_3_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-142.4, -39.2]) }
+  pin2_3 = extrude(pin2_3_plan, 9.02)
+  sketch pin2_4_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-142.4, -35.4]) }
+  pin2_4 = extrude(pin2_4_plan, 9.02)
+  sketch pin3_0_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-138.6, -50.6]) }
+  pin3_0 = extrude(pin3_0_plan, 9.02)
+  sketch pin3_1_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-138.6, -46.800000000000004]) }
+  pin3_1 = extrude(pin3_1_plan, 9.02)
+  sketch pin3_2_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-138.6, -43.0]) }
+  pin3_2 = extrude(pin3_2_plan, 9.02)
+  sketch pin3_3_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-138.6, -39.2]) }
+  pin3_3 = extrude(pin3_3_plan, 9.02)
+  sketch pin3_4_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-138.6, -35.4]) }
+  pin3_4 = extrude(pin3_4_plan, 9.02)
+  sketch pin4_0_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-134.8, -50.6]) }
+  pin4_0 = extrude(pin4_0_plan, 9.02)
+  sketch pin4_1_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-134.8, -46.800000000000004]) }
+  pin4_1 = extrude(pin4_1_plan, 9.02)
+  sketch pin4_2_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-134.8, -43.0]) }
+  pin4_2 = extrude(pin4_2_plan, 9.02)
+  sketch pin4_3_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-134.8, -39.2]) }
+  pin4_3 = extrude(pin4_3_plan, 9.02)
+  sketch pin4_4_plan on xy(-17.5) { outline = rect(1.8000000000000114, 1.7999999999999972, center: [-134.8, -35.4]) }
+  pin4_4 = extrude(pin4_4_plan, 9.02)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

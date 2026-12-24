@@ -1,18 +1,24 @@
 partdown 2
-part "Power socket, 12 V" {
+part "Power socket" {
   material "360 brass"
   color "#3a3d42"
   bought
-  designation "Switchcraft L722AS, waterproof"
-  // rough: 26.3 mm long and an 11.18 mm hole come from the data sheet; the split into outside and inside is a guess.
-  frame nose_at = place(origin: [-143.02, -27.5, -24], z: [-1, 0, 0], x: [0, 1, 0])
-  sketch nose_plan on nose_at { outline = circle(d: 15) - circle(d: 8) }
-  nose = extrude(nose_plan, 2.5)
-  frame body_at = place(origin: [-143.1, -27.5, -24], z: [1, 0, 0], x: [0, 1, 0])
-  sketch body_plan on body_at { outline = circle(d: 11) }
-  body = extrude(body_plan, 23.8)
-  frame nut_at = place(origin: [-139.98, -27.5, -24], z: [1, 0, 0], x: [0, 1, 0])
-  sketch nut_plan on nut_at { outline = circle(d: 16) }
-  nut = extrude(nut_plan, 3)
+  designation "Switchcraft L722AS, waterproof, 2.0 mm pin"
+  // rough: 26.3 mm long, 7/16-32 thread and 11.18 mm hole come from the data sheet; how far it stands in front of the panel is an estimate.
+  frame barrel_at = place(origin: [-200.5, -36, -25], z: [1, 0, 0], x: [0, 1, 0])
+  sketch barrel_plan on barrel_at { outline = circle(d: 11.1) - circle(d: 5.6) }
+  barrel = extrude(barrel_plan, 12.4)
+  frame flange_at = place(origin: [-188.08, -36, -25], z: [1, 0, 0], x: [0, 1, 0])
+  sketch flange_plan on flange_at { outline = circle(d: 15.7) - circle(d: 5.6) }
+  flange = extrude(flange_plan, 2.3)
+  frame body_at = place(origin: [-185.8, -36, -25], z: [1, 0, 0], x: [0, 1, 0])
+  sketch body_plan on body_at { outline = circle(d: 9.4) }
+  body = extrude(body_plan, 8)
+  frame lugs_at = place(origin: [-177.9, -36, -25], z: [1, 0, 0], x: [0, 1, 0])
+  sketch lugs_plan on lugs_at { outline = circle(d: 5) }
+  lugs = extrude(lugs_plan, 3.7000000000000064)
+  frame pin_at = place(origin: [-199.5, -36, -25], z: [1, 0, 0], x: [0, 1, 0])
+  sketch pin_plan on pin_at { outline = circle(d: 2) }
+  pin = extrude(pin_plan, 16)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
