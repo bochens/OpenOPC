@@ -1,6 +1,6 @@
 # Building OpenOPC Trio
 
-- `openopc_trio.step`: the whole assembly, 373 bodies, with the boards as exported from KiCad
+- `openopc_trio.step`: the whole assembly, 374 bodies, with the boards as exported from KiCad
 - `source/`: the editable source, in Partdown, the text format of Claude's 3D Builds page. `main.asm.txt` holds the assembly
 - `tools/`: the camera holder, the gauge pins and the switch gauge, the camera program, and the scripts that test the drawing.
   See [Testing the drawing](#testing-the-drawing)
@@ -23,7 +23,7 @@ The three lasers are class 3B. The housing is meant to enclose them completely. 
 - The focus slots are closed with black foil tape, except during stage 1 of the calibration with the camera holder in place.
 - The cover must be aluminium. A printed cover is not a laser enclosure and does not carry the heat.
 - Pull the key before you take off the rain hat or a hose at the inlet. Put nothing into the inlet and do not look into it.
-- Eyewear: OD 4 or more at 400 to 410, 515 to 525 and 650 to 665 nm. Wear it whenever a laser can run and the search for light leaks in section 8 is not done.
+- Eyewear: OD 5 or more at 400 to 410 and 515 to 525 nm, and OD 3 or more at 650 to 665 nm, marked on the frame or lens. Wear it whenever a laser can run and the search for light leaks in section 8 is not done.
 
 ## Making the parts
 
@@ -41,6 +41,9 @@ The three lasers are class 3B. The housing is meant to enclose them completely. 
 | Trap tube | cut from 304 tube |
 | Tools: camera holder, press frame, switch gauge | printed, see `tools/` |
 | Tools: five gauge pins | turned and ground from 304 stainless, see `tools/gauge_pins/` |
+
+Holes in the printed parts are drawn at their finished size: the makers' mounting holes for sockets, lamps, buttons and fan, and clearance holes for
+screws. A printed hole comes out up to 0.2 mm small on each side, so ream or drill each one to the drawn size, and trim the screen window to its recess.
 
 Measure before the parts are machined: the battery pack (its data sheet allows ±4 mm, the box inside is 75 x 39 x 71.5 mm), the ports of the pump, and how deep
 the diodes sit in their holders. The drawing assumes the nominal values.
@@ -64,7 +67,7 @@ All outside screws are black countersunk M3 (ISO 10642) and sit flush. Put threa
 | Laser arm to block, nozzle | 4 x M3 x 10, 4 x M3 x 8 |
 | Heat sink, fan lid, main board | 4 + 2 + 4 x M3 x 6 |
 | Top tray, cap of the violet lens tube, flow sensor | 4 x M2.5 x 5, 4 x M2.5 x 8, 2 x M2.5 x 14 |
-| Detector boards, power board, hood lid | 10 x M2 x 6 and 2 x M2 x 4 (violet), 4 x M2 x 6, 2 x M2 x 6 |
+| Detector boards, power board, hood lid | 10 x M2 x 6 and 2 x M2 x 5 (violet), 4 x M2 x 6, 2 x M2 x 6 |
 | Monitor, screen clamp, card board, cover switches | 2 x M2 x 10, 2 x M2 x 8, 3 x M2 x 4, 4 x M2 x 12 with nuts |
 | Aim screws, screws behind the springs | 6 x M3 x 5 set screws with nylon tips, 3 x M3 x 3 set screws |
 
@@ -104,7 +107,10 @@ All outside screws are black countersunk M3 (ISO 10642) and sit flush. Put threa
 6. Pump cradle and stop with their soft pads, three screws from below. Lay the pump in, with the vacuum port away from the laser arm. Clip, rubber washer and nut,
    one screw from below, and a cable tie around pump and cradle.
 7. Filter rest, two screws from below. Snap the jet filter into it.
-8. **Screen panel.** Glue the window into the panel all round. Stick the screen board to the back of the screen, clamp it with the bar and two M2 x 8, fit the three
+8. **Screen panel.** Measure the bar and the flat cable of the front light on the screen in hand first: the maker's drawing of this type is preliminary. Glue the
+   window into the panel all round. Stick the screen board to the back of the screen, beside the bar of the front light. Push the screen's flat cable into J2. Fold the
+   flat cable of the front light twice in the slot under the glass: down by 2 mm, along the lower edge to J3, and up into J3, which opens downwards. Clamp the board with
+   the bar and two M2 x 8, fit the three
    buttons, and stick the antenna to the back of the panel. Lower the panel onto the base, two screws from below.
 9. **Card holder.** Card and radio board, three M2 x 4. Hood lid, two M2 x 6. Holder onto the base, two screws from below.
 10. **Rear plate.** Trim the pins on the back of the main board to under 1.5 mm. Stick the 2.5 mm gap filler on the plate behind the laser drivers and the processor,
@@ -159,7 +165,7 @@ the flow sensor are not on the tray yet: they would cover the focus slots.
 2. For each of the five photodiode channels (forward ring, 45°, 90°, 135°, out of plane): UV adhesive on the seat, front lens, spacer, rear lens, tube, silicone
    washer, detector board, two M2 x 6.
 3. Violet channel: wide lens glued into its tube, then ring, BG25 filter, two more rings and the second lens, pressed home by the O-ring. Epoxy the tube into the block.
-   Cap with four M2.5 x 8, then the avalanche photodiode board on three M2 washers (0.3 mm) under each of its two screws. The washers set the focus.
+   Cap with four M2.5 x 8, then the avalanche photodiode board on four M2 washers (0.3 mm) under each of its two M2 x 5 screws. The washers set the focus: two to six fit, and each moves the chip by 0.3 mm. With two or three washers, use M2 x 4 screws, because longer ones reach the lens tube.
 
 **Exchange.** Key out, green lamp dark, supply plug out, battery unplugged. The battery goes back in last. Take the plug wire of the holder out of J4. Unplug the lasers and switches at the main board, take the core out (three
 screws from below), and the camera holder off the arm. The top tray stays on: the ball-end driver reaches all four screws past it. Put the
@@ -209,7 +215,7 @@ Tape a 10 kΩ thermistor to the battery pack and plug it into J2 of the power bo
 3. Battery in through its door opening. Door onto its two hooks: hold it 2.3 mm high, push it in, let it down, three screws.
 4. Card door: hook in at the top, push up, one screw. Rain hat onto the inlet tube. Probe into its socket on top. Key in.
 5. **Light leaks.** In a dark room, at low laser current, go along every joint, both doors, the screen window, the grilles, the vent and the inlet with a bare
-   BPW34 photodiode on a microammeter. Limit for violet: 0.15 µA. Repeat with red at 100 mA. If a reading is higher, pull the key and find the gap.
+   BPW34 photodiode on a microammeter. Switch the front light of the screen off first, or the photodiode reads it at the window. Limit for violet: 0.15 µA. Repeat with red at 100 mA. If a reading is higher, pull the key and find the gap.
 6. **Flow leaks.** Close the inlet with a finger cot and run the pump with the lasers off. The sample flow must read under 0.02 cm³/s. The chamber runs below ambient
    pressure, so a small leak dilutes the sample. Never put a finger on the needle.
 7. **First run at full current,** once per instrument, with a computer: step 9 of the [checks on a new board](../firmware/control/README.md#checks-on-a-new-board).

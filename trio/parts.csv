@@ -5,7 +5,7 @@ Optics,Violet laser diode,"Sony SLD3237VF, 405 nm, 5.6 mm can",1,18.00,18.00,"sh
 Optics,Laser holder with collimating lens,"12 x 30 mm brass holder, M9 x 0.5 lens cell, f 4.02 mm",3,19.95,59.85,"shop page, Dec 2026",
 Optics,"Cylinder lens, f 50 mm","Edmund 48-354, 12.5 mm",2,87.50,175.00,"shop page, Dec 2026",
 Optics,First-surface mirror,"Edmund 69-244, 12.7 x 12.7 x 1.6 mm",4,19.00,76.00,"shop page, Dec 2026",
-Optics,"Side lens, 9 mm, f 12 mm","Edmund 49-895, plano-convex, coated",10,40.00,400.00,estimate,Price of similar coated 9 mm lenses
+Optics,"Side lens, 9 mm, f 12 mm","Edmund 49-895, plano-convex, coated",10,48.33,483.30,"shop page, Dec 2026",EUR 44.75 at 1.08
 Optics,"Wide lens, front","Edmund 21-195, aspheric, 12.7 mm, f 8 mm",1,52.00,52.00,"shop page, Dec 2026",
 Optics,"Wide lens, rear","Thorlabs ACL1210U-A, aspheric, 12 mm, f 10.5 mm",1,31.00,31.00,estimate,Uncoated type seen at about 27
 Optics,Violet filter,"Edmund 16-391, BG25 glass, 12.5 x 3 mm",1,49.00,49.00,"shop page, Dec 2026",
@@ -68,10 +68,10 @@ Boards,"Power, card and radio, and screen boards, assembled",One of each,1,240.0
 "Machined, aluminium 6061 or steel",Battery door,drawing in cad/,1,45.00,45.00,estimate,
 "Machined, aluminium 6061 or steel","Pivot rings of the lasers, PEEK",drawing in cad/,3,20.00,60.00,estimate,Spherical outside
 Printed,"14 printed parts (ASA, PETG, TPU) and 3 resin focus rings",cad/,1,20.00,20.00,estimate,
-"Tools for calibration, not part of the instrument",Camera for the camera holder,"Waveshare OV9281 USB camera, monochrome, 3 um pixels",1,45.00,45.00,estimate,
-"Tools for calibration, not part of the instrument","Absorptive filter, OD 4","Edmund 36-272, 12.5 mm",2,45.00,90.00,estimate,Two in series in front of the bare sensor
+"Tools for calibration, not part of the instrument",Camera for the camera holder,"Waveshare OV9281 1MP Mono USB Camera (A), 3 um pixels",1,26.99,26.99,"shop page, Dec 2026",
+"Tools for calibration, not part of the instrument","Absorptive filter, OD 4","Edmund 36-272, 12.5 mm",2,35.75,71.50,"shop page, Dec 2026",Two in series in front of the bare sensor
 "Tools for calibration, not part of the instrument","Camera holder, press frame, back plate, inserts","printed, 2 mm aluminium, brass inserts",1,15.00,15.00,estimate,cad/tools/camera_holder
 "Tools for calibration, not part of the instrument",Gauge pins,"Five pins, 304 stainless, tips ground",1,200.00,200.00,estimate,cad/tools/gauge_pins. Estimate for five small ground parts: 150 to 300
 "Tools for calibration, not part of the instrument",PSL spheres,"Monodisperse, about 1.0 um and 0.6 um, 15 ml each",2,150.00,300.00,estimate,Any traceable size standard from 0.5 to 2.0 um works
 "Tools for calibration, not part of the instrument",Photodiode for the search for light leaks,Vishay BPW34,1,1.37,1.37,"shop page, Dec 2026",Read with a microammeter
-"Tools for calibration, not part of the instrument",Laser eyewear,"OD 4 or more at 400 to 410, 515 to 525 and 650 to 665 nm",1,150.00,150.00,estimate,
+"Tools for calibration, not part of the instrument",Laser eyewear,"Phillips Safety LS-DFIU-300-BK: OD 7+ at 190 to 540 nm, OD 3+ at 650 to 690 nm",1,499.00,499.00,"shop page, Dec 2026","One pair for each person in the room. Marked to ANSI Z136.1, 21% visible transmission. Fit-over goggles with the same filter: LS-DFIU-55, 549.00. The seller states no EN 207 mark: where that is required, ask for eyewear marked for 405, 520 and 658 nm"

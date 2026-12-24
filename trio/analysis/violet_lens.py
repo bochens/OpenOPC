@@ -1,7 +1,7 @@
 """How much of a particle's violet light reaches the violet sensor through its two lenses?
 
 Rays start in the air jet, fill a cone, and are bent at every lens and filter face of the drawn tube. The front lens follows
-its maker's curve. The rear lens maker publishes none, so its curve is an estimate made from the stated focal length.
+its maker's curve, and so does the rear lens (radius 5.49 mm, conic -0.623, 5.8 mm thick, B270 glass).
 What the filter absorbs and reflects is left out here: the signal calculation counts it separately.
 Run:  python violet_lens.py      writes results/violet_lens.csv
 """
@@ -13,7 +13,9 @@ rng = np.random.default_rng(3)
 N = 200000
 NM = .405
 COAT = .45                                     # a face with the lenses' coating reflects about this much of what bare glass does
-CHIP = 35.9 - 2.7                             # the sensor's chip lies about 2.7 mm in front of its board (1 mm under the window)
+BOARD = 35.0                                   # mm from the violet sheet to the sensor board, on four 0.3 mm washers
+SEAT = 2.8                                     # the sensor's maker draws the chip 2.8 mm above the seat of the can
+CHIP = BOARD - SEAT
 JET = .036                                     # mm, half width of the particle stream
 
 
@@ -22,10 +24,16 @@ def glass(nd, v):
     b = (nd - 1)/v/(1/.4861**2 - 1/.6563**2); return nd - b/.5876**2 + b/NM**2
 
 
-CROWN = glass(1.523, 58.6); REAR = glass(1.520, 58.85); FILTER = glass(1.5231, 59)
+def b270(um):
+    """B270, the glass of the rear lens: the glass maker's dispersion formula"""
+    l = um*um; return np.sqrt(1 + 1.03620383*l/(l - .00636947962) + .249213863*l/(l - .0225584069) + .860667704*l/(l - 108.489755))
+
+
+CROWN = glass(1.523, 58.6); REAR = b270(NM); FILTER = glass(1.5231, 59)
 # curved face of the front lens, published (sag from its top, mm): radius, conic, r^4, r^6, ...
 FRONT = (4.7531, -1.205070933941, 5.3324182908e-4, 1.116288700581e-5, -3.745566605609e-7, -7.634201667258e-9, 1.360220018284e-10)
-BACK = (6.50, -.567)                           # curved face of the rear lens, estimated
+BACK = (5.49, -.623)                           # curved face of the rear lens, published: radius and conic, no higher terms
+REAR_THICK = 5.8                               # mm at its centre, published
 
 
 def sag(r2, shape):
@@ -57,7 +65,7 @@ def trace(at=(0, 0, 0), cone=50., front=(0, 0), rear=(0, 0), gap1=0., gap2=0., w
     r = p + d*((4.2 - p[:, 2])/d[:, 2])[:, None]; ok &= np.hypot(r[:, 0], r[:, 1]) < 5.8                      # front rim of the tube
     a = 3.7 + gap1; top = a + 7.5; b = top + 9.0 + gap2
     for z, sg, sh, off, n1, n2, cl in ((a, 1, (15.649, 0), front, 1, CROWN, 6.1), (top, -1, FRONT, front, CROWN, 1, 5.95), (12.2, 1, None, (0, 0), 1, FILTER, 6.2),
-                                       (15.2, 1, None, (0, 0), FILTER, 1, 5.99), (b, 1, back, rear, 1, REAR, 5.3), (b + 4.5, 1, None, rear, REAR, 1, 5.3)):
+                                       (15.2, 1, None, (0, 0), FILTER, 1, 5.99), (b, 1, back, rear, 1, REAR, 5.3), (b + REAR_THICK, 1, None, rear, REAR, 1, 5.3)):
         p, d, o, t = cross(p, d, z, sg, sh, off, n1, n2, cl); ok &= o; w = w*(1 - COAT*(1 - t)) if FILTER not in (n1, n2) else w
     return p, d, w, ok
 
@@ -82,10 +90,10 @@ if __name__ == "__main__":
     z0 = show("as drawn, 1.0 mm sensor")
     show("as drawn, 1.2 mm sensor", chip=.6)
     for n, kw in (("particle 0.1 mm off in x", dict(at=(.1, 0, 0))), ("particle 0.2 mm too near", dict(at=(0, 0, .2))), ("particle 0.2 mm too far", dict(at=(0, 0, -.2))), ("front lens 0.1 mm off", dict(front=(.1, 0))),
-                  ("rear lens 0.1 mm off", dict(rear=(.1, 0))), ("rear lens a perfect ball face", dict(back=(6.5, 0))), ("rear lens a parabola", dict(back=(6.5, -1.))), ("rear lens 5% weaker", dict(back=(6.84, -.567)))):
+                  ("rear lens 0.1 mm off", dict(rear=(.1, 0))), ("rear lens 5% stronger", dict(back=(BACK[0]/1.05, BACK[1]))), ("rear lens 5% weaker", dict(back=(BACK[0]*1.05, BACK[1])))):
         show(n, **kw); show(n + ", 1.2 mm sensor", chip=.6, **kw)
     ray = trace()
     for off in (.1, .2, .3): print(f"sensor {off} mm off: {100*caught(ray, z0, off=(off, 0)):.1f} %  (1.2 mm: {100*caught(ray, z0, chip=.6, off=(off, 0)):.1f} %)")
-    print("sensor", f"{CHIP:.1f}", "mm from the light sheet, as drawn with three washers:", f"{100*caught(ray, CHIP):.1f} %")
+    for n in range(7): print(f"{n} washers, chip {CHIP + .3*(n - 4):.1f} mm from the light sheet: {100*caught(ray, CHIP + .3*(n - 4)):.1f} %")
     for dz in (.3, .6, .9, 1.2, 1.5): print(f"sensor {dz} mm out of focus: {100*min(caught(ray, z0 - dz), caught(ray, z0 + dz)):.1f} %  (1.2 mm: {100*min(caught(ray, z0 - dz, chip=.6), caught(ray, z0 + dz, chip=.6)):.1f} %)")
     with open(HERE/"results/violet_lens.csv", "w", newline="") as f: csv.writer(f).writerows([["case", "through_the_lenses_pct", "on_the_sensor_pct", "middle_of_focus_mm", "95pct_from", "to"], *rows])

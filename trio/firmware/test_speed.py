@@ -57,7 +57,7 @@ def main():
         for d in (.13, .2, .3, .5, 1., 3., 8., 20.):
             x, _ = air.samples(rng, np.full(40, d), 5000. + 1500*np.arange(40), 65024); p = add(f"{d} um", "", x); q, _ = S.count(x)
             same = ~p["rough"]; assert len(p) == len(q) and (p["kind"] == q["kind"]).all() and np.allclose(p["um"][same], q["um"][same], rtol=3e-3), "board and computer version differ"
-        for name, times in (("city air", 1), ("smoke", 1), ("smoke", 2), ("smoke", 4)):
+        for name, times in (("city air", 1), ("smoke", 1), ("smoke", 1.4), ("smoke", 2), ("smoke", 4)):   # 1.4 times: 10,000 per cm3, the maximum concentration
             groups, kind = AIR[name]; air = S.Air(index=PARTICLES[kind]); d = draw(groups, 3., rng, .1, 30.); dense = len(d)/3*times; n = 450048; m = rng.poisson(dense*D.ins.flow*(n - 6000)/D.FS)
             x, _ = air.samples(rng, rng.choice(d, m), 5000 + np.sort(rng.random(m))*(n - 6000), n); add(name + (f", {times} times as dense" if times > 1 else ""), round(dense), x)
     print(f"code, tables and samples: {memory/1024:.0f} KB")
