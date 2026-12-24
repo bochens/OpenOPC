@@ -23,7 +23,7 @@ ins.stream_mm = put("air stream", 0.6, "data sheet", "3D printer nozzle", "mm")
 ins.lasers = [dict(name="red", nm=655,
                    power_w=put("laser power at the air", 0.0021, "calculated", "5 mW diode, slit and rod by wave and ray calculation, 0.92 each for lens, rod and dust (assumed)", "W"),
                    across_mm=put("light sheet, half across", 0.99, "calculated", "gives the calculated brightness at the middle; the real sheet is flatter and ends at 0.7 mm", "mm"),
-                   thick_um=put("light sheet, half thickness", 10.4, "calculated", "wave calculation, 12.2 um at half brightness; the lens's 4 mm focal length is assumed", "um"))]
+                   thick_um=put("light sheet, half thickness", 10.4, "calculated", "wave calculation, 12.2 um at half brightness, for a lens of 4 mm focal length; 2.5 to 4.6 mm pass as well", "um"))]
 
 
 def sees(d, at):

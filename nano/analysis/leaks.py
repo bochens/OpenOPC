@@ -5,10 +5,11 @@ The plug's opening and the lid's edge let room air into the space around the cir
 Fills a grid of 0.05 mm cubes from the drawn parts (nano/cad/openopc_nano.step) and makes two searches:
 
 light chamber: starts where the air jet crosses the light, with the nozzle's hole and the passage to the fan plugged.
-fan:           starts under the fan, where it draws its air, with the nozzle's hole and the extra air slot plugged.
+fan:           starts under the fan, where it draws its air, with the nozzle's hole, the extra air slot and the fan's outlet
+               plugged. It goes on through the fan's own openings, as the maker draws them.
 
 If a search reaches the space around the circuit board or the outside, there is a leak. Gaps narrower than one cube are
-not seen, and neither is silicone that a builder leaves out. The fan's outlet is not joined to its inlet in the drawing.
+not seen, and neither is silicone that a builder leaves out.
 
 Also runs with one seal missing at a time, to show that the searches find a leak when there is one.
 Needs numpy, scipy, cadquery, trimesh and embreex.
@@ -28,9 +29,10 @@ BOARD_SPACE = (-15, 3.3, -6)                            # a place in the air aro
 NOZZLE = ((-1.2, -1, 3), (1.2, 1, 3.6))                 # plugs, as opposite corners of a block
 PASSAGE = ((-7.6, -3.4, 0), (-4.6, -1.9, 0.3))
 EXTRA_AIR = ((-7.8, -3.4, 22.5), (-4.8, -0.7, 23))
-SEARCHES = {"light chamber": ((0, 0, -1.5), (NOZZLE, PASSAGE)), "fan": ((-12, -2.7, 12.8), (NOZZLE, EXTRA_AIR))}
+FAN_OUTLET = ((-24.5, -2.25, 21.4), (-9, 1.35, 21.7))
+SEARCHES = {"light chamber": ((0, 0, -1.5), (NOZZLE, PASSAGE)), "fan": ((-12, -2.7, 12.8), (NOZZLE, EXTRA_AIR, FAN_OUTLET))}
 SEALS = ["Photodiode foam", "Silicone sealant behind the nozzle", "Silicone sealant around the glass rod", "Silicone sealant under the light path cover",
-         "Silicone sealant around the fan"]
+         "Silicone sealant around the fan", "Black tape on the fan"]
 SHAPE = np.round((HIGH - LOW) / CUBE).astype(int)
 
 

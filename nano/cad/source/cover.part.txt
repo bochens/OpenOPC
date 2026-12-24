@@ -30,6 +30,9 @@ part "Light path cover" {
   tails = cut(tails_plan, depth: 1)
   sketch trap_plan on xz(-2) { trap = polygon([[5.1, -3.1], [9.4, -3.1], [9.4, -0.6], [9.58, 0.55], [6.75, 2.24], [6, 1.5], [5.1, 1.6]]) }
   trap = cut(trap_plan, depth: 1)
+  // Passage for the fan's wires.
+  sketch wires_plan on xz(-2) { wires = rect(2.5, 1.5, center: [-10.55, 3.25]) }
+  wire_groove = cut(wires_plan, depth: 2)
   // Window for the photodiode, a step for the foam frame around it, and room for its legs.
   sketch window_plan on xz(-2) { window = rect(4.2, 4.7, center: [2.2, -0.475]) }
   window = cut(window_plan, depth: 2)

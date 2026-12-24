@@ -1,0 +1,11 @@
+partdown 2
+part "Black tape on the fan" {
+  material "PET" (density: 0.00138 g/mm3)
+  designation "Black polyimide or polyester tape, 0.06 mm"
+  color "#17181a"
+  bought
+  // Closes the inlets in the fan's back and its three screw holes. Without it the fan draws the air around the circuit board, and the jet nearly stops.
+  sketch plan on xz(-1.86) { tape = rect(18, 18, center: [-16.7, 12.8], corner: 0.6) }
+  tape = extrude(plan, 0.06)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
