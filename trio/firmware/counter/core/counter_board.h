@@ -24,4 +24,5 @@ void board_screen_light(bool on);
  * counter_radio_byte. What does not fit in the line's memory is left out. */
 void board_radio_power(bool on);
 void board_radio_write(const char *text, int n);
+int board_radio_room(void);    /* bytes that fit now */
 #endif

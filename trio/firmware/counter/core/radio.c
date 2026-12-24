@@ -1,5 +1,6 @@
 #include "radio.h"
 #include "counter_board.h"
+#include "download.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -26,16 +27,24 @@ static void say(const char *text) { board_radio_write(text, (int)strlen(text)); 
 
 static void on(void)
 {
-    char t[PASSWORD_MOST + 16];
     board_radio_power(true);
     r.state = RADIO_STARTING;
     r.n = 0;
-    snprintf(t, sizeof t, "password %s\n", r.password); /* it waits in the line until the radio listens */
+}
+
+/* The radio has started, perhaps again. It keeps no password itself. */
+static void hello(void)
+{
+    char t[PASSWORD_MOST + 16];
+    download_stop();
+    r.state = RADIO_STARTING;
+    snprintf(t, sizeof t, "password %s\n", r.password);
     say(t);
 }
 
 static void off(void)
 {
+    download_stop();
     board_radio_power(false);
     r.state = RADIO_OFF;
 }
@@ -88,11 +97,16 @@ const char *radio_byte(char c)
     if (n >= sizeof r.line || memchr(r.line, 0, n))
         return NULL;
     r.line[n] = 0;
-    /* two words of its own, about its state */
-    if (!strcmp(r.line, "ready") || !strcmp(r.line, "left"))
+    /* words of its own, about its state */
+    if (!strcmp(r.line, "hello"))
+        hello();
+    else if (!strcmp(r.line, "ready") || !strcmp(r.line, "left")) {
         r.state = RADIO_WAITING;
-    else if (!strcmp(r.line, "joined"))
+        download_stop();
+    } else if (!strcmp(r.line, "joined"))
         r.state = RADIO_CONNECTED;
+    else if (r.state == RADIO_CONNECTED && download_ask(r.line))
+        ;
     else if (radio_allows(r.line))
         return r.line;
     else

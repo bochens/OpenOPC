@@ -109,6 +109,8 @@ void board_radio_power(bool on)
     }
 }
 
+int board_radio_room(void) { return radio_on ? (int)(OUT - (radio.out_put - radio.out_get)) : 0; }
+
 void board_radio_write(const char *text, int n)
 {
     if (radio_on)

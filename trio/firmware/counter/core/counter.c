@@ -5,6 +5,7 @@
 #include "front.h"
 #include "gate.h"
 #include "link.h"
+#include "download.h"
 #include "radio.h"
 #include "raw.h"
 #include "report.h"
@@ -88,6 +89,7 @@ void counter_init(void)
     raw_init();
     front_init();
     radio_init();
+    download_init();
     s.view.message = s.message;
     s.view.radio_name = "OpenOPC-Trio";
     s.view.card_free_gb = NAN;
@@ -542,6 +544,7 @@ void counter_poll(void)
     if (!s.closed) {
         card_poll();
         raw_poll();
+        download_poll();
     }
     board_leds(s.measuring, s.silent || card_state() == CARD_FAULT);
 }

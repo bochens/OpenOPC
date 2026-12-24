@@ -94,7 +94,7 @@ void board_start(void)
     (void)RCC->AHB4ENR;
     RCC->AHB5ENSR = RCC_AHB5ENSR_HPDMA1ENS;
     (void)RCC->AHB5ENR;
-    HAL_PWREx_EnableVddIO2();
+    HAL_PWREx_DisableVddIO2(); /* has no supply on this board; ST's start-up code says it has */
     HAL_PWREx_EnableVddIO3();
     HAL_PWREx_EnableVddIO4();
     HAL_PWREx_EnableVddIO5();

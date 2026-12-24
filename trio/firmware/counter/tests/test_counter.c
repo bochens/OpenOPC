@@ -393,6 +393,8 @@ static void wireless(void)
     }
     sim_clear();
     sim_host("wireless on correct-horse-9");
+    CHECK(!strstr(sim.radio_log, "password"), "sent before the radio listens");
+    from_radio("hello\n");
     CHECK(sim.radio && sim_saw("\"ok\"") && strstr(sim.radio_log, "password correct-horse-9\n"), "%s", sim.radio_log);
     CHECK(!*sim.command, "the password went to the control processor: %s", sim.command);
     from_radio("ready\njoined\n");
@@ -433,11 +435,98 @@ static void wireless(void)
     CHECK(!*sim.command, "heard though it is off");
 }
 
+static int sixty_four(char c)
+{
+    static const char sign[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    const char *p = c ? strchr(sign, c) : NULL;
+    return p ? (int)(p - sign) : -1;
+}
+
+/* Puts the pieces in the radio's text together. Returns the end. */
+static long pieces(char *to, long most, long at)
+{
+    const char *p = sim.radio_log;
+    long said;
+    static const char begin[] = "{\"type\":\"piece\",\"name\":\"OPC00001.TXT\",\"at\":";
+    while ((p = strstr(p, begin))) {
+        p += sizeof begin - 1;
+        CHECK(sscanf(p, "%ld", &said) == 1 && said == at, "a piece at %ld, not %ld", said, at);
+        p = strstr(p, "\"data\":\"") + 8;
+        for (; *p != '"'; p += 4) {
+            int a = sixty_four(p[0]), b = sixty_four(p[1]), c = sixty_four(p[2]), d = sixty_four(p[3]);
+            CHECK(a >= 0 && b >= 0 && at + 3 < most, "broken text");
+            to[at++] = (char)(a << 2 | b >> 4);
+            if (c >= 0)
+                to[at++] = (char)(b << 4 | c >> 2);
+            if (d >= 0)
+                to[at++] = (char)(c << 6 | d);
+        }
+    }
+    return at;
+}
+
+static void download(void)
+{
+    static char got[1 << 18], real[1 << 18];
+    sim_start(13);
+    sim_run(30);
+    from_radio("files\n");
+    sim_host("wireless on correct-horse-9");
+    from_radio("hello\nready\n");
+    from_radio("files\n");
+    sim_run(0.5);
+    CHECK(!strstr(sim.radio_log, "\"file"), "files for nobody");
+    from_radio("joined\nfiles\n");
+    sim_run(0.5);
+    CHECK(strstr(sim.radio_log, "\"file\",\"name\":\"OPC00001.TXT\",\"bytes\":") && strstr(sim.radio_log, "files_end"),
+          "%s", sim.radio_log);
+    memset(sim.radio_log, 0, sizeof sim.radio_log);
+    from_radio("file OPC00001.TXT\n");
+    sim_run(4);
+    CHECK(strstr(sim.radio_log, "\"file_end\""), "no end");
+    CHECK(strstr(sim.radio_log, "\"type\":\"result\""), "no results meanwhile");
+    long n = pieces(got, sizeof got, 0), all = sim_file("OPC00001.TXT", real, sizeof real);
+    CHECK(n > 5000 && n <= all && !memcmp(got, real, (size_t)n), "%ld bytes of %ld", n, all);
+    CHECK(sim.radio_lost == 0, "%u texts lost", sim.radio_lost);
+    /* go on in the middle */
+    memset(sim.radio_log, 0, sizeof sim.radio_log);
+    from_radio("file OPC00001.TXT 1001\n");
+    sim_run(4);
+    memset(got, 0, sizeof got);
+    n = pieces(got, sizeof got, 1001);
+    CHECK(n > 5000 && !memcmp(got + 1001, real + 1001, 4000), "a different middle");
+    static const char *const no[] = {"file ../OPC00001.TXT", "file RAW00001.BIN", "file OPC00001.TXT -1", "file OPC00001.TXT 1 2",
+        "file OPC0001.TXT", "file", "file OPC00001.TXT 9999999999", "files x", "file OPC00001.TXTX"};
+    for (unsigned i = 0; i < sizeof no / sizeof *no; i++) {
+        memset(sim.radio_log, 0, sizeof sim.radio_log);
+        *sim.command = 0;
+        from_radio(no[i]);
+        from_radio("\n");
+        CHECK(strstr(sim.radio_log, "not allowed") && !*sim.command, "%s", no[i]);
+    }
+    /* a file that isn't there, no end after "stop" and "left", and none without a card */
+    memset(sim.radio_log, 0, sizeof sim.radio_log);
+    from_radio("file OPC00007.TXT\n");
+    sim_run(0.5);
+    CHECK(strstr(sim.radio_log, "can't read OPC00007.TXT"), "%s", sim.radio_log);
+    from_radio("file OPC00001.TXT\nfile stop\n");
+    sim_run(0.5);
+    from_radio("file OPC00001.TXT\nleft\n");
+    sim_run(0.5);
+    CHECK(!strstr(sim.radio_log, "\"piece\""), "it goes on");
+    from_radio("joined\n");
+    sim.card_blocks = 0;
+    sim_run(12);
+    from_radio("files\n");
+    sim_run(0.2);
+    CHECK(strstr(sim.radio_log, "can't read the card"), "%s", sim.radio_log);
+}
+
 int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*run)(void); } parts[] = {
         {"gate", gate}, {"density", density}, {"air", air}, {"dense", dense}, {"trig", trig},
-        {"files", files}, {"link", link}, {"no_card", no_card}, {"screen", screen}, {"buttons", buttons}, {"wireless", wireless}};
+        {"files", files}, {"link", link}, {"no_card", no_card}, {"screen", screen}, {"buttons", buttons}, {"wireless", wireless}, {"download", download}};
     int ran = 0;
     for (unsigned i = 0; i < sizeof parts / sizeof *parts; i++)
         if (argc < 2 || !strcmp(argv[1], parts[i].name)) {

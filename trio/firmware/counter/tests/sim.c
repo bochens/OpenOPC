@@ -196,8 +196,20 @@ bool board_write(const char *text, int len)
 }
 
 void board_radio_power(bool on) { sim.radio = on; }
+/* A line of 460 800 bit/s that keeps 16 KB */
+static double line_free_at; /* s */
+int board_radio_room(void)
+{
+    double waits = (line_free_at - (double)taken / 3e6) * 46080;
+    return sim.radio ? 16384 - (int)(waits > 0 ? waits : 0) : 0;
+}
 void board_radio_write(const char *text, int n)
 {
+    if (n > board_radio_room()) {
+        sim.radio_lost++;
+        return;
+    }
+    line_free_at = fmax(line_free_at, (double)taken / 3e6) + n / 46080.0;
     size_t at = strlen(sim.radio_log);
     if (at + (size_t)n < sizeof sim.radio_log)
         memcpy(sim.radio_log + at, text, (size_t)n), sim.radio_log[at + (size_t)n] = 0;
