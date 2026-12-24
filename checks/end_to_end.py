@@ -49,6 +49,8 @@ def library():
 
 def mix(name, rng, volume):
     """Particle sizes in um for one volume of air."""
+    if name == "no particles":
+        return np.zeros(0)
     if name.startswith("spheres"):
         um, per = float(name.split()[1]), 200
         return np.full(rng.poisson(per * volume), um)
@@ -144,6 +146,7 @@ if __name__ == "__main__":
         for k in (("dust",) if air == "dust" else (1.50,) if air == "clean room" else (1.45, 1.50, 1.53, "soot")):
             jobs.append((air, str(k), tables[k], chain, 4, 0, T * times, seed, 1.0, 1))
     jobs.append(("city air", "1.50, 0.5 uW stray, 0.2% flicker", tables[1.50], chain, 200, 0.002, T, 25, 1.0, 1))
+    jobs += [("no particles", "", tables[1.50], chain, 4, 0, T * 3.75, 30 + i, 1.0, 1) for i in range(4)]
     with Pool(4) as p:
         rows = p.map(run, jobs, chunksize=1)
     lib = library_cached()
@@ -157,10 +160,12 @@ if __name__ == "__main__":
             right = f"{100 * r[j] / max(r[:BINS + 2].sum(), 1):.0f}%" if j >= 0 else "-"
             print(f"  {d:5.2f} um   {100 * r[:BINS + 2].sum() / r[BINS + 4] / n:4.0f}%   {np.median(um) if len(um) else 0:.3f} um   {right}")
     print(f"noise {rows[1][3][BINS + 5]:.3f} nA in the counting filter\n")
+    empty = [x for x in rows if x[0] == "no particles"]
+    print(f"Air without particles: {sum(x[3][:BINS + 2].sum() for x in empty):.0f} counted in {sum(x[5] for x in empty):.0f} s\n")
     print("Mixed air: particles per cm3 in each size class, true and reported")
     print(f"{'':44}" + "".join(f"{a:.2g}-{b:.2g}".rjust(12) for a, b in zip(edges, edges[1:])) + f"   all > {edges[0]:.2g}")
     for name, index, truth, r, um, t in rows:
-        if name.startswith("spheres"):
+        if name.startswith("spheres") or name == "no particles":
             continue
         a, b = truth[:BINS] / t / FLOW, r[:BINS] / t / FLOW / r[BINS + 4]
         print(f"{name + ', ' + index:44}" + "".join(f"{x:.3g}/{y:.3g}".rjust(12) for x, y in zip(a, b)) + f"   {a.sum():.4g}/{b.sum():.4g} ({100 * (b.sum() / a.sum() - 1):+.0f}%), live {r[BINS + 4]:.3f}")
