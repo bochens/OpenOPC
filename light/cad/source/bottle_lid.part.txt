@@ -4,7 +4,7 @@ part "Air manifold lid" {
   color "#1b1c1f"
   made by print(process: "SLA")
   // Closes the back of the air manifold. Put epoxy on every wall of the maze, then press it on. The origin is the instrument's origin.
-  sketch lid_plan on xz(-45) { lid = polygon([[-21, -38], [-9.5, -38], [-9.5, 10.5], [9, 10.5], [9, 21], [18, 21], [18, 39], [-21, 39]]) }
+  sketch lid_plan on xz(-45) { lid = polygon([[-21, -38], [-9.5, -38], [-9.5, 10.5], [9, 10.5], [9, 21], [18, 21], [18, 39], [-21, 39], [-21, 21.5], [-27.5, 21.5], [-27.5, 6.5], [-21, 6.5], [-21, -5.5], [-27.5, -5.5], [-27.5, -20.5], [-21, -20.5]]) }
   lid = extrude(lid_plan, 2, down: true)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

@@ -94,6 +94,9 @@ part "Base" {
   // Three screws hold the deck.
   sketch deck_post_plan on xy(f - 0.5) { deck_post = rect(7, 5.5, center: [27.5, 20]) }
   deck_post = extrude(deck_post_plan, 53.2)
+  // More plastic round the rear screw, above the widest part of the motor
+  sketch back_collar_plan on xy(6.7) { back_collar = rect(7, 2, center: [49, 45.2]) }
+  back_collar = extrude(back_collar_plan, 8)
   frame deck_top = place(origin: [0, 0, 14.7], z: [0, 0, 1], x: [1, 0, 0])
   deck_holes = hole(deck_top, at: [[50, 23.6], [50, 47], [27.5, 19.9]], d: 2.6, depth: 8)
 
