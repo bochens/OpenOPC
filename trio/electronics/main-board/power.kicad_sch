@@ -7,7 +7,7 @@
 	(title_block
 		(title "Power input and supplies")
 		(date "2026-12-23")
-		(rev "2")
+		(rev "4")
 		(company "OpenOPC")
 	)
 	(lib_symbols
@@ -7084,7 +7084,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0210_1x02-1MP_P3.00mm_Horizontal"
+		(property "Footprint" "Connector_JST:JST_PH_B2B-PH-SM4-TB_1x02-1MP_P2.00mm_Vertical"
 			(at 35.56 60.96 0)
 			(effects
 				(font
@@ -7111,7 +7111,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "43650-0210"
+		(property "MPN" "B2B-PH-SM4-TB(LF)(SN)"
 			(at 35.56 60.96 0)
 			(effects
 				(font

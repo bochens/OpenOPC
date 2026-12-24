@@ -12,6 +12,8 @@ board = pcbnew.LoadBoard(sys.argv[1])
 limit = pcbnew.FromMM(float(sys.argv[2]))
 SUPPLIES = {'GND', '+3V3', '+3.3VA', '+5VA', '+5VD', '+6V', '+9V', 'VIN12', ''}
 LASER = {p.GetNetname() for f in board.GetFootprints() if 'aser' in f.GetSheetname() for p in f.Pads()} - SUPPLIES
+if 'all' in sys.argv[4:]:                          # a board without lasers: look at every net
+    LASER = {p.GetNetname() for f in board.GetFootprints() for p in f.Pads()}
 layers = [l for l in board.GetEnabledLayers().CuStack()]
 
 items = {l: [] for l in layers}                      # (net, shape, box, name)

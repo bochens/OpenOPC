@@ -1,0 +1,47 @@
+
+Supply plugged in, charging 1 A, everything running, fan on: 2.33 W, air 45 C, plate 68 C, hottest spot of the board 109 C
+  U1   1.35 W  board  87.2  chip 106.1  limit 125  ok
+  L1   0.35 W  board  76.0  chip  83.0  limit 125  ok
+  U3   0.18 W  board  73.3  chip  80.5  limit 125  ok
+  L2   0.05 W  board  70.9  chip  72.4  limit 125  ok
+  U8   0.14 W  board  73.2  chip  78.8  limit 125  ok
+  L3   0.05 W  board  70.5  chip  72.0  limit 125  ok
+  F1   0.12 W  board  71.9  chip  75.5  limit 125  ok
+  U2   0.07 W  board  70.4  chip  73.2  limit 125  ok
+  U4   0.02 W  board  69.9  chip  71.1  limit 125  ok
+
+Battery only, everything running, fan on: 0.62 W, air 45 C, plate 51 C, hottest spot of the board 60 C
+  U1   0.05 W  board  51.9  chip  52.6  limit 125  ok
+  U3   0.18 W  board  56.2  chip  63.4  limit 125  ok
+  L2   0.05 W  board  53.6  chip  55.1  limit 125  ok
+  U8   0.14 W  board  56.1  chip  61.7  limit 125  ok
+  L3   0.05 W  board  53.1  chip  54.6  limit 125  ok
+  F2   0.05 W  board  52.4  chip  53.9  limit 125  ok
+  U2   0.10 W  board  54.0  chip  58.0  limit 125  ok
+
+Key out, charging 1 A, no fan (still air): 0.93 W, air 40 C, plate 59 C, hottest spot of the board 81 C
+  U1   0.75 W  board  68.9  chip  79.4  limit 125  ok
+  L1   0.15 W  board  62.3  chip  65.3  limit 125  ok
+  F1   0.03 W  board  59.9  chip  60.8  limit 125  ok
+
+Fan stopped, lasers and pump off, still charging: 1.78 W, air 45 C, plate 81 C, hottest spot of the board 109 C
+  U1   0.95 W  board  93.8  chip 107.1  limit 125  ok
+  L1   0.20 W  board  85.4  chip  89.4  limit 125  ok
+  U3   0.18 W  board  85.6  chip  92.8  limit 125  ok
+  L2   0.05 W  board  83.2  chip  84.7  limit 125  ok
+  U8   0.14 W  board  85.5  chip  91.1  limit 125  ok
+  L3   0.05 W  board  82.7  chip  84.2  limit 125  ok
+  F1   0.12 W  board  83.7  chip  87.3  limit 125  ok
+  U2   0.07 W  board  82.6  chip  85.4  limit 125  ok
+  U4   0.02 W  board  82.2  chip  83.4  limit 125  ok
+
+Fan stopped and the firmware does nothing: 2.33 W, air 45 C, plate 92 C, hottest spot of the board 132 C
+  U1   1.35 W  board 110.5  chip 129.4  limit 125  TOO HOT
+  L1   0.35 W  board  99.3  chip 106.3  limit 125  ok
+  U3   0.18 W  board  96.6  chip 103.8  limit 125  ok
+  L2   0.05 W  board  94.2  chip  95.7  limit 125  ok
+  U8   0.14 W  board  96.5  chip 102.1  limit 125  ok
+  L3   0.05 W  board  93.8  chip  95.3  limit 125  ok
+  F1   0.12 W  board  95.2  chip  98.8  limit 125  ok
+  U2   0.07 W  board  93.7  chip  96.5  limit 125  ok
+  U4   0.02 W  board  93.2  chip  94.4  limit 125  ok

@@ -38,11 +38,13 @@ or a 12 V field supply fits. The outside supply runs the instrument and charges 
 carries only data.
 
 The key plug carries the whole supply current of the main board. With the key pulled out, neither the battery nor the outside
-supply can reach the lasers. Only the charger stays live. The power board also switches itself off when the battery falls to about 11.2 V,
+supply can reach the lasers. Only the charger stays live. The green lamp must go dark when you pull the key. If it stays lit,
+the key's contacts are bridged: unplug the supply and the battery, and don't open the cover until the board is repaired. The power board also switches itself off when the battery falls to about 11.2 V,
 and stays off until the key is pulled and put back, or the outside supply is plugged in.
 
 **Cooling.** The fan has its own 12 V supply on the power board. The control processor sets its speed and counts its
-turns. If the fan stops, the firmware must switch the lasers off.
+turns. If the fan stops, the firmware must switch the lasers off and stop charging. The power board lies on an aluminium
+plate with fins in the cooling air.
 
 ## Calculated and simulated
 
@@ -52,10 +54,13 @@ turns. If the fan stops, the firmware must switch the lasers off.
 | Signal filter | 0.96 to 1.08 MHz over 200 boards with random part errors, 5% overshoot |
 | Sensor supply | 99 to 184 V, 98% of the way in 0.33 s, never above 187 V, ripple under 0.1 mV at the plug |
 | 9 V, 6 V, 5 V and pump supplies | inside their limits. 8.5 W in normal use, 1.9 A at most from an 11 V supply |
-| One broken part or one solder bridge, about 400 cases for each laser, at 11 V and at 17 V | at most 2.8 mA with a cover switch open. The lasers need tens of mA to start |
+| One broken part or one solder bridge, about 440 cases for each laser, at 11 V and at 17 V, with the laser lamps lit, dark and unplugged | at most 2.8 mA with a cover switch open. The lasers need tens of mA to start |
 | The same while a broken 9 V converter passes the full 17 V to the lasers | at most 3.4 mA with a cover switch open |
+| Power board, 411 broken parts and solder bridges in six situations | 360 change nothing outside or switch the board off. The others are listed below |
 | Power off | the laser supplies are below 0.5 V within 0.2 s, and the 184 V below 60 V within 0.5 s |
 | Heat in 58 °C air, with the heat pad | every part inside its limit. The data processor reaches 98 °C (limit 125 °C) and the clock battery 73 °C (limit 85 °C) |
+| Heat of the power board on its cooling plate, charging and running, cooling air at 45 °C | plate 68 °C, charger chip 106 °C (limit 125 °C). On battery only, the plate reaches 51 °C |
+| Charging with the key out, no fan, 40 °C air | plate 59 °C, charger chip 79 °C |
 
 The parts lists name two parts for the signal amplifier and for the sensor supply chip. Either fits.
 
@@ -68,6 +73,23 @@ laser cables in their own sleeves, away from everything else.
 With everything closed, one broken part can raise a laser's current above its set limit: to about
 220 mA for green and red, and 344 mA for violet. This can destroy the diode.
 
+**Broken parts on the power board.** Most faults leave the board working or switched off. The rest do this:
+
+- **Key.** One solder bridge, between the battery side and the output side of the key, keeps the instrument on with the key
+  out. The green lamp then stays lit. The cover switches still work.
+- **Low battery.** Ten faults stop the board from switching off at about 11.2 V. The firmware's own limit at 12.8 V and the
+  protection inside the pack still apply.
+- **Restarting.** With a weak battery, four faults let the output come back up to three times within a second before it stays
+  off. One fault makes it start twice when the outside supply is plugged in or pulled. The lasers stay off after every restart.
+- **Wrong voltage.** Faults around the 5 V converter can put up to 15 V on the radio and card board and destroy it. Faults
+  around the 12 V converter can give the fan up to 15 V. Neither line feeds the main board.
+- **Charger data lines.** Eight faults put 4 to 17 V on these lines to the main board. Resistors of 1 kΩ limit the
+  current, but the control processor can be damaged. A processor with every output stuck high cannot switch a laser on with
+  a cover open.
+
+In normal use the 3.3 V line of the simple converter model starts with a short peak of 3.7 V, so values up to 4 V in the
+list come from the model.
+
 ## Before ordering
 
 - Print the footprints 1:1 and lay the real parts on them, above all the pressure sensor `U33`: compare its
@@ -78,6 +100,8 @@ With everything closed, one broken part can raise a laser's current above its se
 
 ## Before building
 
+- **Power board plate.** A 1.6 mm aluminium plate covers the whole back, with an electrically insulating heat pad pressed to about 0.4 mm
+  between them. The plate carries fins in the incoming cooling air. Hold it with a plastic that stays stiff at 80 °C or more, such as ASA.
 - **Heat pad.** The bare copper strip on the back (x 8 to 22 mm, y 28.5 to 81 mm from the top left
   corner, seen from the front) must touch the metal plate through a soft, electrically insulating
   pad: 2.5 mm thick, at least 3 W/m/K. Fill the last 0.1 mm with a thin layer of non-conducting heat putty. A
@@ -108,7 +132,7 @@ With everything closed, one broken part can raise a laser's current above its se
   wire it to pins 4 and 5. Without it the charger does not charge. Charging runs at 1 A and stops at 45 °C.
 - **Key** (`KEY` on the power board). The key is a cord plug with a wire loop inside, rated for 3 A or more, that
   joins pins 1 and 2 to pins 6 and 7. Pull it before you open the cover. The power lamp must go dark.
-- **Flat cable** from `J30` to the card board: 24 ways, 0.5 mm pitch, contacts on the same side at both ends. The other type
+- **Flat cable** from `J30` to the card board: 24 ways, 0.5 mm pitch, contacts on the same side at both ends, gold-plated, 76 mm long (Molex 0150200253). The other type
   reverses the order of the wires.
 - **Antenna.** Connect one of a type listed in the radio module's certificate. Keep the card board at least 20 mm from the
   laser and switch cables.
@@ -143,7 +167,8 @@ A solder bridge to a digital line that happens to be low during the checks can b
 The processor cannot see a broken Q72, Q82 or Q92, the transistors that hold each laser's setting at zero. Only the second
 bench test below finds that.
 
-**Fan.** `PC11` counts the turns. No pulses means that the fan is blocked: switch the lasers off, then shut down. A high level
+**Fan.** `PC11` counts the turns. No pulses means that the fan is blocked: switch the lasers and the pump off and tell the
+charger to stop (`CE` bit over I2C), then shut down. Otherwise the charger chip passes its limit of 125 °C and starts to protect itself. A high level
 on `PB6` slows the fan, a low level runs it at full speed.
 
 **Radio and buttons.** Both reach only the data processor. A start over the radio is allowed only after someone has
@@ -229,4 +254,11 @@ SUPPLY=17 NINE=17 python3 analysis/laser_faults.py green main-board.net bridges.
 python3 analysis/power_off.py
 python3 analysis/board_copper.py main-board/main-board.kicad_pcb copper.json          # KiCad's Python
 python3 analysis/board_heat.py copper.json analysis/board_powers_heat_pad.json out
+SUPPLY=12 python3 analysis/laser_pair_search.py green main-board.net bridges.json analysis/laser_faults_green.txt pairs.txt   # two faults at once
+SUPPLY=12 python3 analysis/laser_pairs.py green main-board.net bridges.json pairs.txt                                       # which check finds each bad pair
+kicad-cli sch export netlist -o power-board.net power-board/power-board.kicad_sch
+python3 analysis/laser_bridges.py power-board/power-board.kicad_pcb 0.35 power-bridges.json all   # KiCad's Python
+python3 analysis/power_faults.py power-board.net power-bridges.json
+python3 analysis/board_copper.py power-board/power-board.kicad_pcb power-copper.json  # KiCad's Python
+python3 analysis/power_board_heat.py power-copper.json analysis/power_board_heat.json
 ```

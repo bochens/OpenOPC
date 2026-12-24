@@ -3,11 +3,11 @@
 	(generator "eeschema")
 	(generator_version "9.0")
 	(uuid "29473463-0c6d-55ad-ab3c-4f5331ea858e")
-	(paper "A4")
+	(paper "A3")
 	(title_block
 		(title "OpenOPC Trio main board")
 		(date "2026-12-23")
-		(rev "2")
+		(rev "4")
 		(company "OpenOPC")
 	)
 	(lib_symbols
@@ -322,8 +322,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d54011a0-8d1e-5abe-8891-484464404cad")
-		(property "Reference" "#PWR512"
+		(uuid "7e65832d-8ee1-55c2-8cbb-f2c65da0448d")
+		(property "Reference" "#PWR548"
 			(at 40.64 180.34 0)
 			(effects
 				(font
@@ -368,12 +368,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c5c1a2f1-54cc-5bbc-b48e-08335ca82d05")
+			(uuid "14247d56-d0cb-5e7e-904a-cef07a90a035")
 		)
 		(instances
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
-					(reference "#PWR512")
+					(reference "#PWR548")
 					(unit 1)
 				)
 			)
@@ -453,8 +453,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1613db39-c12d-5642-ae1c-2b644710fcff")
-		(property "Reference" "#PWR513"
+		(uuid "9b47b1b5-e2ce-505d-922c-359572247566")
+		(property "Reference" "#PWR549"
 			(at 60.96 180.34 0)
 			(effects
 				(font
@@ -499,12 +499,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "80c8deaf-a488-585b-b1d7-d97b9e26dab3")
+			(uuid "9ed8dfaf-3298-56c9-9aa4-80dfa4028947")
 		)
 		(instances
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
-					(reference "#PWR513")
+					(reference "#PWR549")
 					(unit 1)
 				)
 			)
@@ -584,8 +584,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "443bcf9a-d024-5a5b-94d5-1e91fc8eeb90")
-		(property "Reference" "#PWR514"
+		(uuid "1912cf8a-744d-56c4-b48d-a8305698e14b")
+		(property "Reference" "#PWR550"
 			(at 81.28 180.34 0)
 			(effects
 				(font
@@ -630,12 +630,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8f38ad03-809d-53f7-85f1-f69c8f0f0ac4")
+			(uuid "ec9d8256-57c3-5efc-b401-a55c51fc8aad")
 		)
 		(instances
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
-					(reference "#PWR514")
+					(reference "#PWR550")
 					(unit 1)
 				)
 			)
@@ -715,8 +715,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "db254eae-a847-5469-8ecc-950174e4f20a")
-		(property "Reference" "#PWR515"
+		(uuid "6a58c225-e61e-51af-9841-aa79634f1a15")
+		(property "Reference" "#PWR551"
 			(at 101.6 180.34 0)
 			(effects
 				(font
@@ -761,12 +761,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "53da3039-80b9-540a-ad27-fd3739bb8a45")
+			(uuid "30e95ce2-c69e-5f5e-b8cc-e29b41cffd02")
 		)
 		(instances
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
-					(reference "#PWR515")
+					(reference "#PWR551")
 					(unit 1)
 				)
 			)
@@ -1219,6 +1219,47 @@
 			(project "main-board"
 				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
 					(page "12")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 295 125)
+		(size 70 28)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "111293a4-0672-5c26-8484-1364678bcb19")
+		(property "Sheetname" "Screen and buttons"
+			(at 295 124.3 0)
+			(effects
+				(font
+					(size 1.6 1.6)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "screen.kicad_sch"
+			(at 295 153.6 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "main-board"
+				(path "/29473463-0c6d-55ad-ab3c-4f5331ea858e"
+					(page "13")
 				)
 			)
 		)

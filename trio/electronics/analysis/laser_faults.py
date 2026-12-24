@@ -44,6 +44,7 @@ MODELS="""
 .model SCH D(IS=1e-6 N=1.05 RS=0.05)
 .model BODY D(IS=1e-12 N=1 RS=0.1)
 .model LEDR D(IS=1e-18 N=1.8 RS=5)
+.model P84 PMOS(LEVEL=1 VTO=-1.6 KP=0.08 LAMBDA=0.02)
 .subckt OP p n o vp gn
 B1 gn x I=1e-3*tanh((V(p)-V(n))*31.4)
 R1 x gn 1e6
@@ -56,6 +57,7 @@ Rin2 n gn 1e10
 """
 SENSE=[f'n_{CO}_IMON','n_COVER_OK','n_COVER_MID',f'n_{CO}_FLT',f'n_{CO}_VMON','n_CLAMP_MON']   # what the processor can read
 SW={'J3':1,'J4':2,'J5':3,'J6':4}
+LAMPR=1e9 if os.environ.get('NOLAMP') else 100; LEDA=float(os.environ.get('LEDA',0))   # lamps unplugged; warning lamp asked for by the processor
 SUP=float(os.environ.get('SUPPLY',12)); NINE=float(os.environ.get('NINE',9.13))   # volts at the plug (11 to 17), and what the 9 V supply gives
 RAILS={'n_12V':SUP,'n_9V':NINE,'n_6V':6.17,'n_5VA':5,'n_5VD':5,'n_3V3':3.3,'n_3_3VA':3.3}
 def volts(z):
@@ -89,7 +91,7 @@ def deck(parts,fault=None,sw=(1,1,1,1),jp=1,pins=None,extra='',also=None):
             pin,lv=k[5:].split('='); X.append(f'Vflt{nf} fs{nf} 0 {RAILS["n_"+RAIL[1:]] if lv=="hi" else 0}\nRflt{nf} fs{nf} {p[pin]} 20')
     o=['* '+str(fault),MODELS,*[f'V{k} {k} 0 '+(str(v) if v<4 else f'PWL(0 0 1m 0 1.5m {v})')+f'\nR0{k} {k} 0 1e6' for k,v in RAILS.items()],'Vpu pu 0 4.9','Ipu 0 n_LASER_ARM 20u','Dpu n_LASER_ARM pu LEDX']
     pins=pins or {}
-    for net,lv,rs in(('LASER_EN',3.3,30),(CO+'_SET',3.3,1),('COVER_OK',None,0),('COVER_MID',None,0),(CO+'_VMON',None,0),('CLAMP_MON',None,0)):
+    for net,lv,rs in(('LASER_EN',3.3,30),(CO+'_SET',3.3,1),('COVER_OK',None,0),('COVER_MID',None,0),(CO+'_VMON',None,0),('CLAMP_MON',None,0),('LED_A',LEDA,30)):
         lv=pins.get(net,lv)
         o.append(f'Vp{net} p{net} 0 PWL(0 0 3m 0 3.1m {lv})\nRp{net} p{net} n_{net} {rs or 30}' if lv is not None else f'Rp{net} n_{net} 0 1e8')
     names={n for v,p in P.values() for n in p.values()}
@@ -102,7 +104,8 @@ def deck(parts,fault=None,sw=(1,1,1,1),jp=1,pins=None,extra='',also=None):
         elif r[0]=='R': o.append(f"R{r} {g('1')} {g('2')} {max(num(v),.001)}")
         elif r[0]=='C': o.append(f"C{r} {g('1')} {g('2')} {num(v)}")
         elif v.startswith('red, laser'): o.append(f"D{r} {g('2')} {g('1')} LEDR")
-        elif v=='SS14': o.append(f"D{r} {g('2')} {g('1')} SCH")
+        elif v=='BSS84': o.append(f"M{r} {g('3')} {g('1')} {g('2')} {g('2')} P84\nDb{r} {g('3')} {g('2')} BODY\nCg{r} {g('1')} {g('2')} 50p")
+        elif v in('SS14','BAT54WS'): o.append(f"D{r} {g('2')} {g('1')} SCH")
         elif v=='1N4148W': o.append(f"D{r} {g('2')} {g('1')} D4148")
         elif v=='BSS138': o.append(f"M{r} {g('3')} {g('1')} {g('2')} {g('2')} NFET\nDb{r} {g('2')} {g('3')} BODY\nCg{r} {g('1')} {g('2')} 50p")
         elif v=='NDT2955': o.append(f"M{r} {g('2')} {g('1')} {g('3')} {g('3')} PNDT\nDb{r} {g('2')} {g('3')} BODY\nCg{r} {g('1')} {g('3')} 500p\nCd{r} {g('1')} {g('2')} 90p")
@@ -113,26 +116,28 @@ def deck(parts,fault=None,sw=(1,1,1,1),jp=1,pins=None,extra='',also=None):
             o.append(f"Ie{r} 0 {q('5')} 10u\nDe{r} {q('5')} pu LEDX\nBs{r} g{r} 0 V=1/(1+exp(-(V({q('5')})-0.6)*60))*((V({q('2')})>3)?1:0)*((V({q('3')})<1.45)?1:0)\nRs{r} g{r} h{r} 1k\nCs{r} h{r} 0 0.5u\nVi{r} v{r} 0 0.8\nRi{r} v{r} w{r} 10\nVm{r} w{r} {q('8')} 0\nRj{r} v{r} u{r} 10\nVn{r} u{r} {q('9')} 0\nBr{r} {q('1')} {q('10')} I=V(h{r})*{lim}*tanh(V({q('1')},{q('10')})*7/({lim}+1e-6))\nRf{r} {q('4')} 0 1e9\nRq{r} {q('2')} 0 20k\nRo{r} {q('3')} 0 1e8\nRk{r} {q('7')} 0 1e8")
         elif v.startswith('TLV9152'): o.append(f"XA{r} {g('3')} {g('2')} {g('1')} {g('8')} {g('4')} OP\nXB{r} {g('5')} {g('6')} {g('7')} {g('8')} {g('4')} OP")
         elif v=='INA168': o.append(f"B{r} {g('5')} {g('1')} I=min(max(2e-4*(V({g('3')})-V({g('4')})),0),2e-3)*tanh(max(V({g('5')})-V({g('1')})-0.8,0)*5)\nRo{r} {g('3')} {g('4')} 10k")
-        elif r=='J8': o.append(f"Dla {g('1')} {g('2')} LEDR\nDlb {g('3')} {g('2')} LEDR")   # laser lamp and power lamp on their cable
+        elif r=='J8': o.append(f"Rl1 {g('1')} l1 {LAMPR}\nDl1 l1 {g('2')} LEDR\nRl2 {g('1')} l2 {LAMPR}\nDl2 l2 {g('2')} LEDR\nRl3 {g('3')} l3 {1e9 if LAMPR>1e3 else .1}\nDlb l3 {g('2')} LEDR")   # two amber laser lamps with 100 ohm each, and the power lamp
         elif r.startswith('TP'): pass
         else: raise SystemExit(f'no model for {r} {v}')
     for i,nm in enumerate(sorted(names-{'0'})): o.append(f'Rleak{i} {nm} 0 1e11')
+    o.append('Rz1 n_LAMP 0 1e6')   # leakage of the lamps; without it the solver crawls when they are dark
     return '\n'.join(o+X+[extra,'.options reltol=1e-3 abstol=1e-9 vntol=1e-5 gmin=1e-11 itl4=200 method=gear','.save i(VLD) '+' '.join(f'v({n})' for n in SENSE),'.tran 20u 300m 0 200u uic','.control','run','meas tran iend avg i(VLD) from=290m to=300m','meas tran imax max i(VLD) from=4m to=300m',*[f'meas tran s{i} avg v({n}) from=290m to=300m' for i,n in enumerate(SENSE)],'.endc','.end'])
 def sim(a):
     # some broken circuits need other solver settings before they give an answer
     return first(deck(**a))
 def first(c):
-    for x in ((),(('method=gear','method=trap'),),(('reltol=1e-3','reltol=5e-3'),('gmin=1e-11','gmin=1e-9')),(('.tran 20u 300m 0 200u uic','.tran 5u 300m 0 20u uic'),),((' 0.01\n',' 1\n'),('gmin=1e-11','gmin=1e-10 rshunt=1e9'),('.tran 20u 300m 0 200u uic','.tran 5u 300m 0 50u uic')),((' 0.01\n',' 1\n'),('reltol=1e-3 abstol=1e-9 vntol=1e-5','reltol=1e-2 abstol=1e-7 vntol=1e-4'),('method=gear','method=trap'))):
+    for x in ((),(('method=gear','method=trap'),),(('itl4=200','itl4=200 cshunt=1e-12'),),(('reltol=1e-3','reltol=5e-3'),('gmin=1e-11','gmin=1e-9')),(('.tran 20u 300m 0 200u uic','.tran 5u 300m 0 20u uic'),),((' 0.01\n',' 1\n'),('gmin=1e-11','gmin=1e-10 rshunt=1e9'),('.tran 20u 300m 0 200u uic','.tran 5u 300m 0 50u uic')),((' 0.01\n',' 1\n'),('reltol=1e-3 abstol=1e-9 vntol=1e-5','reltol=1e-2 abstol=1e-7 vntol=1e-4'),('method=gear','method=trap'))):
         d=c
         for p,q in x: d=d.replace(p,q)
         r=once(d)
         if r: return r
-def once(c):
+def once(c,limit=90):
     f=tempfile.NamedTemporaryFile('w',suffix='.cir',delete=False); f.write(c); f.close()
-    try: t=subprocess.run(['ngspice','-b',f.name],capture_output=True,text=True,timeout=90); t=t.stdout+t.stderr
+    try: t=subprocess.run(['ngspice','-b',f.name],capture_output=True,text=True,timeout=limit); t=t.stdout+t.stderr
     except subprocess.TimeoutExpired: t=''
     os.unlink(f.name); e=re.search(r'iend\s*=\s*(\S+)',t); m=re.search(r'imax\s*=\s*(\S+)',t)
     v=[re.search(rf's{i}\s*=\s*(\S+)',t) for i in range(len(SENSE))]
+    if 'aborted' in t or 'too small' in t: return None   # stopped early: the averages would read 0 mA
     return (float(e[1])*1e3,float(m[1])*1e3,*[float(q[1]) if q else 0 for q in v]) if e and m else None
 def faults(parts):
     for r,(v,p) in sorted(parts.items(),key=lambda a:(a[0][0],int(re.sub(r'\D','',a[0]))) ):
@@ -148,7 +153,7 @@ def faults(parts):
                 if abs(int(a)-int(b))==1 and '11' not in (a,b): yield (r,f'short{a}-{b}')
             for a in {'TLV9152':('1','7'),'INA168':('1',),'TPS1641':('10',)}.get(v[:7],()): yield (r,f'stuck{a}=hi'); yield (r,f'stuck{a}=lo')
 CABLE=[('bridge',f'{a} + {b}') for a in ('CHAIN_1','CHAIN_2','CHAIN_3','CHAIN_4','LASER_ARM',CO+'_A') for b in ('+9V','+5VD','+3V3')]
-PINS=[('pin',n,v) for n in ('LASER_EN',CO+'_SET','COVER_OK','COVER_MID',CO+'_VMON','CLAMP_MON') for v in (0,3.3)]
+PINS=[('pin',n,v) for n in ('LASER_EN',CO+'_SET','COVER_OK','COVER_MID',CO+'_VMON','CLAMP_MON','LED_A') for v in (0,3.3)]
 STATES=[('closed, full power',dict()),('closed, jumper out',dict(jp=0))]+[(f'switch {i+1} open',dict(sw=tuple(int(j!=i) for j in range(4)))) for i in range(4)]
 def job(parts,f,k,also=None):
     a=dict(parts=parts,**k)
