@@ -1,6 +1,7 @@
-/* The sensor outside the box, bit by bit. Implements board_wire() of outside.h. */
+/* The sensor outside the box, bit by bit. Implements board_wire() of wires.h. */
 #ifndef SIM_WIRE_H
 #define SIM_WIRE_H
+#include "wires.h"
 #include <stdbool.h>
 
 typedef struct {
@@ -15,4 +16,6 @@ typedef struct {
 extern sim_wire_t sim_wire;
 void sim_wire_reset(void);     /* an SHT30, fitted, 25 C, 40% */
 void sim_wire_cut(int bits);   /* pulled out after so many more clock pulses. -1: never */
+void sim_wire_set(wire_t w, bool high);
+bool sim_wire_level(wire_t w);
 #endif

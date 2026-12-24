@@ -11,7 +11,11 @@ the CC-BY-SA 4.0 license.
 
 The firmware contains no code from others. Its build downloads TinyUSB (MIT),
 ST's device files for the STM32G4 (Apache 2.0) and Arm's CMSIS 6 (Apache 2.0).
-The firmware of Light and Micro also downloads FatFs by ChaN, in ST's copy (a license
+The firmware of Light, Micro and Trio also downloads FatFs by ChaN, in ST's copy (a license
 like BSD with one clause). `firmware/core/ffconf.h` holds FatFs's settings, under the
 names that FatFs gives them. A compiled program contains parts of TinyUSB, ST's files and
 FatFs, so anyone who hands out compiled files must include those licenses.
+
+Trio's counting program also downloads ST's device files for the STM32N6 (Apache 2.0) and ST's drivers for it (BSD with three clauses). The letters on its
+screen, `trio/firmware/counter/core/font.c`, are drawn from the [DejaVu fonts](https://dejavu-fonts.github.io/License.html), whose license allows this.
+Trio's radio program is built with Espressif's ESP-IDF (Apache 2.0, with parts under other licenses that ESP-IDF lists).

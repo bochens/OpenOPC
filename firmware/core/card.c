@@ -98,6 +98,29 @@ static void stop(card_state_t why)
     c.tried_ms = board_ms();
 }
 
+/* Write what is waiting, up to the end of the ring. */
+static void write_out(void)
+{
+    UINT done = 0;
+    uint32_t at = c.out % QUEUE, n = c.in - c.out;
+    if (n > QUEUE - at)
+        n = QUEUE - at;
+    FRESULT r = f_write(&c.file, c.queue + at, n, &done);
+    c.out += done;
+    c.wrote_ms = board_ms();
+    c.unsynced = true;
+    if (r != FR_OK || done < n)
+        stop(r != FR_OK ? CARD_FAULT : CARD_FULL);
+}
+
+void card_flush(void)
+{
+    for (int i = 0; i < 4 && c.state == CARD_READY && c.in != c.out; i++)
+        write_out();
+    if (c.state == CARD_READY && f_sync(&c.file) != FR_OK)
+        stop(CARD_FAULT);
+}
+
 void card_poll(void)
 {
     uint32_t now = board_ms();
@@ -111,19 +134,10 @@ void card_poll(void)
     uint32_t n = c.in - c.out;
     bool due = c.spare ? now - c.wrote_ms >= SPARE_MS || n >= QUEUE / 4 * 3 : n >= 512 || now - c.wrote_ms >= WRITE_MS;
     if (n && (due || c.more)) {
-        UINT done = 0;
-        uint32_t at = c.out % QUEUE;
-        if (n > QUEUE - at)
-            n = QUEUE - at;
-        FRESULT r = f_write(&c.file, c.queue + at, n, &done);
-        c.out += done;
+        write_out();
         c.more = c.spare && c.out != c.in; /* the rest, from the start of the queue */
-        c.wrote_ms = now;
-        c.unsynced = true;
-        if (r != FR_OK || done < n) {
-            stop(r != FR_OK ? CARD_FAULT : CARD_FULL);
+        if (c.state != CARD_READY)
             return;
-        }
     }
     if (c.unsynced && (c.spare ? !c.more : now - c.synced_ms >= SYNC_MS)) {
         c.synced_ms = now;

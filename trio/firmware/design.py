@@ -1,4 +1,4 @@
-"""Trio's light, sensors and noise, as the converter sees them. Used to make tables.c and to test flashes.c.
+"""Trio's light, sensors and noise, as the converter sees them. Used to make tables.c and to test scatter.c.
 
 Light and noise come from the shared sizing test (checks/sizing), flight times from trio/analysis.
 VIOLET=plain in the environment is the build with a plain violet photodiode and no high voltage.
@@ -6,24 +6,24 @@ VIOLET=plain in the environment is the build with a plain violet photodiode and 
 import pathlib, sys
 import numpy as np
 
-HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent.parent
+HERE = pathlib.Path(__file__).resolve().parent; ROOT = pathlib.Path(__import__("os").environ.get("OPENOPC", HERE.parent.parent))
 sys.path[:0] = [str(ROOT/"checks/sizing"), str(ROOT/"checks/sizing/instruments"), str(ROOT/"trio/analysis")]
 import common as C                       # noqa: E402  the sizing test's rules
 import sizing as Z                       # noqa: E402
-import trio as shared                    # noqa: E402  checks/sizing/instruments/trio.py
+import trio as shared                    # noqa: E402
 ins = shared.ins
 OHM = np.array([d["rf"] for d in ins.detectors])[[1, 2, 3, 4, 5, 0]]; FARAD = (.8e-12, *[.3e-12]*5)
 # first amplifier of each sensor board. The ring's capacitor makes it as fast as the 45 degree sensor (75k x 0.8 pF = 200k x 0.3 pF)
 STEP = 2*4.096/65536/2.74/OHM            # A at the first amplifier for one converter step
 FULL = 1.45*2.74/(2*4.096/65536)         # steps at which the first amplifier is at its limit
 FS = ins.sample_hz
-ORDER = [1, 2, 3, 4, 5, 0]               # flashes.h order: ring, 45, 90, 135, tilted, violet
+ORDER = [1, 2, 3, 4, 5, 0]               # scatter.h order: ring, 45, 90, 135, tilted, violet
 op = Z.Optics(ins)
 SIGMA = [l["thick_um"]*1e-6/2/ins.speed for l in ins.lasers]          # s, green red violet
 
 
 def steps(index, sizes):
-    """Peak height of a flash, converter steps before any filter: [index][size][colour][sensor][place]"""
+    """Peak height of a signal, converter steps before any filter: [index][size][colour][sensor][place]"""
     t = op.table(index, sizes); out = np.zeros((*t.shape[:2], 3, 6, t.shape[3]))
     for c, (i, j) in enumerate(op.channels):
         s = ORDER.index(i)
@@ -44,7 +44,7 @@ def chain(sensor, case="expected", farad=None):
 
 
 def pulses(h, sigmas, t):
-    """flashes of height 1 and these lengths after the filter, at times t (s): [length][time]"""
+    """signals of height 1 and these lengths after the filter, at times t (s): [length][time]"""
     F = Z.F; w = np.gradient(F); w[0], w[-1] = (F[1] - F[0])/2, (F[-1] - F[-2])/2; s = np.asarray(sigmas)[:, None]; a = s*np.sqrt(2*np.pi)
     spec = np.exp(-2*(np.pi*F*s)**2)*h*w; out = np.empty((len(s), len(t)))
     for i in range(0, len(t), 64): e = np.exp(2j*np.pi*np.outer(F, t[i:i + 64])); out[:, i:i + 64] = spec.real@e.real - spec.imag@e.imag
