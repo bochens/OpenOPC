@@ -18,6 +18,7 @@ void counter_block(uint64_t taken, bool counts);
 void counter_poll(void);
 void counter_link_byte(uint8_t b);
 void counter_host_byte(char b);
+void counter_radio_byte(char b);
 /* The converters stopped and were started again, with sample 0. Call it with
  * the interrupt off. */
 void counter_restart(void);

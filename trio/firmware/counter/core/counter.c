@@ -5,6 +5,7 @@
 #include "front.h"
 #include "gate.h"
 #include "link.h"
+#include "radio.h"
 #include "raw.h"
 #include "report.h"
 #include "results.h"
@@ -86,8 +87,9 @@ void counter_init(void)
     card_init();
     raw_init();
     front_init();
+    radio_init();
     s.view.message = s.message;
-    s.view.radio_name = "";
+    s.view.radio_name = "OpenOPC-Trio";
     s.view.card_free_gb = NAN;
     begin_finder();
 }
@@ -121,6 +123,8 @@ void counter_block(uint64_t taken, bool counts)
 static bool send_report(void)
 {
     bool sent = report_send(&rep);
+    if (!rep.full)
+        radio_write(rep.text, rep.len + 2);
     return (!rep.full && card_queue(rep.text, rep.len + 2)) || sent;
 }
 
@@ -365,6 +369,7 @@ void counter_link_byte(uint8_t b)
         break;
     case LINK_LINE:
         board_write((const char *)s.link.data, s.link.length);
+        radio_write((const char *)s.link.data, s.link.length);
         card_queue((const char *)s.link.data, s.link.length);
         take_line((const char *)s.link.data);
         break;
@@ -374,6 +379,31 @@ void counter_link_byte(uint8_t b)
     default:
         break;
     }
+}
+
+static void command(const char *text)
+{
+    static uint8_t packet[sizeof s.host + LINK_EXTRA];
+    board_send(packet, link_pack(packet, LINK_COMMAND, text, (int)strlen(text)));
+}
+
+/* The password stays here: it is not sent to the control processor or the card. */
+static const char *wireless(uint32_t n)
+{
+    char t[sizeof s.host + 1];
+    memcpy(t, s.host, n);
+    t[n] = 0;
+    const char *wrong = radio_command(t);
+    if (!wrong)
+        board_write("{\"type\":\"ok\",\"message\":\"\"}\n", 27);
+    return wrong;
+}
+
+void counter_radio_byte(char b)
+{
+    const char *line = radio_byte(b);
+    if (line && s.heard && !s.silent)
+        command(line);
 }
 
 void counter_host_byte(char b)
@@ -392,6 +422,8 @@ void counter_host_byte(char b)
     const char *wrong = NULL;
     if (n > sizeof s.host)
         wrong = "line too long";
+    else if (n >= 8 && !memcmp(s.host, "wireless", 8))
+        wrong = wireless(n);
     else if (s.silent || !s.heard)
         wrong = "the control processor does not answer";
     else if (!board_send(packet, link_pack(packet, LINK_COMMAND, s.host, (int)n)))
@@ -459,10 +491,11 @@ static void urgent(void)
 /* Called while the memory card is busy */
 void card_wait(void) { urgent(); }
 
-static void command(const char *text)
+static void refuse(const char *why)
 {
-    static uint8_t packet[sizeof s.host + LINK_EXTRA];
-    board_send(packet, link_pack(packet, LINK_COMMAND, text, (int)strlen(text)));
+    snprintf(s.message, sizeof s.message, "%s", why);
+    s.view.refused = true;
+    s.refused_ms = board_ms();
 }
 
 static void poll_front(void)
@@ -470,6 +503,7 @@ static void poll_front(void)
     uint32_t now = board_ms();
     view_t *v = &s.view;
     v->heard = s.heard && !s.silent;
+    v->radio = radio_state();
     v->air = s.air;
     bool changed = v->card != card_state();
     v->card = card_state();
@@ -483,8 +517,12 @@ static void poll_front(void)
     v->clock = date_from_unix(t);
     if (now - s.refused_ms > REFUSED_MS)
         v->refused = false;
-    if (front_poll(v, urgent))
+    front_t f = front_poll(v, urgent);
+    if (f.start)
         command("start");
+    const char *wrong = f.wireless ? radio_switch() : NULL;
+    if (wrong)
+        refuse(wrong);
 }
 
 void counter_poll(void)

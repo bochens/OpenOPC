@@ -31,7 +31,8 @@ typedef struct {
     uint32_t sensors_n;
     uint8_t screen[SCREEN_BYTES]; /* the last picture sent */
     uint32_t pictures;
-    bool screen_light;
+    bool screen_light, radio;
+    char radio_log[1 << 16];   /* text for the radio */
     char command[256];         /* the last line passed on to the control processor */
 } sim_t;
 extern sim_t sim;

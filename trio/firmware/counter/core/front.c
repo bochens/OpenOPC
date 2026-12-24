@@ -9,7 +9,7 @@
 
 static struct {
     page_t page;
-    bool light, turn, asked, dirty;
+    bool light, turn, asked, dirty, refused;
     unsigned raw, down;
     uint32_t same_since, asked_ms, drawn_ms, turned_ms;
     picture_t picture;
@@ -40,25 +40,28 @@ static unsigned presses(uint32_t now)
     return went;
 }
 
-bool front_poll(const view_t *v, void (*pause)(void))
+front_t front_poll(const view_t *v, void (*pause)(void))
 {
     uint32_t now = board_ms();
     unsigned p = presses(now);
-    bool start = false;
-    s.dirty |= p != 0;
+    front_t ask = {false, false};
+    s.dirty |= p != 0 || v->refused != s.refused;
+    s.refused = v->refused;
     if (p & 1) {
         s.asked = button1(s.page, v) == B1_START;
         s.asked_ms = now;
     }
     if (p & 2)
         s.page = (page_t)((s.page + 1) % PAGES);
-    if (p & 4)
+    if (p & 4 && s.page == PAGE_WIRELESS)
+        ask.wireless = true;
+    else if (p & 4)
         s.light = !s.light;
     if (s.asked && now - s.asked_ms > ASK_MS)
         s.asked = false;
     if (s.asked && v->heard && (v->air.state & STATE_PERMIT)) {
         s.asked = false;
-        start = !(v->air.state & STATE_BUSY);
+        ask.start = !(v->air.state & STATE_BUSY);
     }
     /* Before a start the light blinks, also if it was off */
     bool soon = v->heard && v->air.starts_in_s > 0;
@@ -75,5 +78,5 @@ bool front_poll(const view_t *v, void (*pause)(void))
         screen_message(s.message, &s.picture, s.turn);
         board_screen(s.message, SCREEN_BYTES);
     }
-    return start;
+    return ask;
 }

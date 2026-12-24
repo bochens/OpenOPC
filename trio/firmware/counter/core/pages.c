@@ -86,7 +86,7 @@ static void frame(page_t page, const view_t *v)
     draw_box(p, WIDE * 2 / 3, FOOT, 1, TALL - FOOT, BLACK);
     text(&font_bold, WIDE / 6, FOOT + 6, CENTRE, label[button1(page, v)]);
     text(&font_small, WIDE / 2, FOOT + 6, CENTRE, "Next page");
-    text(&font_small, WIDE * 5 / 6, FOOT + 6, CENTRE, "Light");
+    text(&font_small, WIDE * 5 / 6, FOOT + 6, CENTRE, page != PAGE_WIRELESS ? "Light" : v->radio == RADIO_OFF ? "Switch on" : "Switch off");
 }
 
 /* A triangle with a mark in it */
@@ -183,7 +183,7 @@ static void alarm(const view_t *v)
         head = "Stopped by a fault";
         words = v->message;
     } else if (v->refused) {
-        head = "Not started";
+        head = "Not possible";
         words = v->message;
     } else {
         return;

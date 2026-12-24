@@ -195,6 +195,13 @@ bool board_write(const char *text, int len)
     return true;
 }
 
+void board_radio_power(bool on) { sim.radio = on; }
+void board_radio_write(const char *text, int n)
+{
+    size_t at = strlen(sim.radio_log);
+    if (at + (size_t)n < sizeof sim.radio_log)
+        memcpy(sim.radio_log + at, text, (size_t)n), sim.radio_log[at + (size_t)n] = 0;
+}
 unsigned board_buttons(void) { return sim.buttons; }
 void board_screen_light(bool on) { sim.screen_light = on; }
 bool board_screen(const uint8_t *message, int n)

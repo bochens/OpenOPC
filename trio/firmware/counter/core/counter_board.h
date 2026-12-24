@@ -19,4 +19,9 @@ unsigned board_buttons(void);
  * returns false. NULL: only ask whether it is sent. */
 bool board_screen(const uint8_t *message, int n);
 void board_screen_light(bool on);
+
+/* The radio: its power, and its serial line. Bytes from it go to
+ * counter_radio_byte. What does not fit in the line's memory is left out. */
+void board_radio_power(bool on);
+void board_radio_write(const char *text, int n);
 #endif

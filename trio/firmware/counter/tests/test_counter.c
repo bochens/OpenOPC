@@ -2,6 +2,7 @@
 #include "card.h"
 #include "check.h"
 #include "gate.h"
+#include "radio.h"
 #include "raw.h"
 #include "results.h"
 #include "sim.h"
@@ -354,6 +355,9 @@ static void buttons(void)
     sim_run(1);
     CHECK(!*sim.command, "%s from the wireless page", sim.command);
     push(4);
+    CHECK(shown(&font_middle, "Not possible", true) && !sim.radio && sim.screen_light, "radio without a password");
+    push(2);
+    push(4);
     CHECK(!sim.screen_light, "light");
     sim.air.starts_in_s = 8;
     int lit = 0;
@@ -368,11 +372,72 @@ static void buttons(void)
     CHECK(!sim.screen_light, "light stays on");
 }
 
+static void from_radio(const char *text)
+{
+    while (*text)
+        counter_radio_byte(*text++);
+    sim_run(0.02);
+}
+
+static void wireless(void)
+{
+    sim_start(12);
+    sim_run(0.3);
+    from_radio("stop\n");
+    CHECK(!*sim.command && !sim.radio, "the radio is heard though it is off");
+    static const char *const bad[] = {"wireless on short", "wireless on with a space in it", "wireless on", "wirelesson abcdefghijklm"};
+    for (int i = 0; i < 4; i++) {
+        sim_clear();
+        sim_host(bad[i]);
+        CHECK(sim_saw("\"error\"") && !sim.radio, "%s", bad[i]);
+    }
+    sim_clear();
+    sim_host("wireless on correct-horse-9");
+    CHECK(sim.radio && sim_saw("\"ok\"") && strstr(sim.radio_log, "password correct-horse-9\n"), "%s", sim.radio_log);
+    CHECK(!*sim.command, "the password went to the control processor: %s", sim.command);
+    from_radio("ready\njoined\n");
+    sim_run(1.5);
+    CHECK(strstr(sim.radio_log, "\"type\":\"result\""), "no live results");
+    /* what may pass, and all that may not */
+    static const char *const good[] = {"start", "stop", "status", "get", "time 1800000000"};
+    for (int i = 0; i < 5; i++) {
+        *sim.command = 0;
+        from_radio(good[i]);
+        from_radio("\n");
+        CHECK(!strcmp(sim.command, good[i]), "%s became %s", good[i], sim.command);
+    }
+    static const char *const no[] = {"laser on 66 80 90", "laser unlock", "set green_ma 100", "set autostart 1", "save", "defaults",
+        "pump on", "start ", " start", "Start", "start\r", "start;laser on 1 1 1", "time 18000000000", "time 1800000000 x",
+        "time -800000000", "wireless off", "wireless on another-password", "laser test 60 60 60 resistors", "",
+        "startstartstartstartstartstartstartstartstartstartstartstartstartstartstart"};
+    for (unsigned i = 0; i < sizeof no / sizeof *no; i++) {
+        *sim.command = 0;
+        from_radio(no[i]);
+        from_radio("\n");
+        CHECK(!*sim.command && sim.radio, "\"%s\" got through as \"%s\"", no[i], sim.command);
+    }
+    /* any bytes at all */
+    for (int i = 0; i < 300000; i++) {
+        *sim.command = 0;
+        counter_radio_byte((char)(sim_random() < 0.1 ? 10 : 256 * sim_random()));
+        CHECK(!*sim.command || radio_allows(sim.command), "%s", sim.command);
+    }
+    char file[4096] = "";
+    sim_run(3);
+    sim_file("OPC00001.TXT", file, sizeof file - 1);
+    CHECK(!strstr(file, "correct-horse"), "the password is on the card");
+    sim_host("wireless off");
+    CHECK(!sim.radio, "still on");
+    *sim.command = 0;
+    from_radio("\nstop\n");
+    CHECK(!*sim.command, "heard though it is off");
+}
+
 int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*run)(void); } parts[] = {
         {"gate", gate}, {"density", density}, {"air", air}, {"dense", dense}, {"trig", trig},
-        {"files", files}, {"link", link}, {"no_card", no_card}, {"screen", screen}, {"buttons", buttons}};
+        {"files", files}, {"link", link}, {"no_card", no_card}, {"screen", screen}, {"buttons", buttons}, {"wireless", wireless}};
     int ran = 0;
     for (unsigned i = 0; i < sizeof parts / sizeof *parts; i++)
         if (argc < 2 || !strcmp(argv[1], parts[i].name)) {
