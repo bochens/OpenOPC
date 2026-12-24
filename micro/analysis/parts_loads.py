@@ -22,7 +22,7 @@ ARM = 5 / .38                                                    # N per mm at t
 COVER = 50 / .43                                                 # N per mm, from the thumb test of the cover
 PUSH = 0.74                                                      # N, most the switch needs to close, maker's data
 print("2. Seals: sponge and rubber, squeeze at the drawn gap, and with the gap 0.3 mm wider or tighter")
-for name, thick, gap, err, lo, hi in (("Photodiode gasket, 1.5 mm sponge", 1.5, .7, .15, 25, 70), ("Fan gasket, 1 mm sponge", 1.0, .6, .2, 10, 70), ("Fan outlet seal, 2 mm sponge", 2.0, 1.2, ERR, 15, 65),  ("Foam ring behind the mirror, 2 mm sponge, inner edge", 2.0, .75, ERR, 30, 80), ("Pad under the board, 1 mm sponge", 1.0, .6, .3, 5, 75),
+for name, thick, gap, err, lo, hi in (("Photodiode gasket, 1.5 mm sponge", 1.5, .7, .15, 25, 70), ("Fan gasket, 1 mm sponge", 1.0, .6, .2, 10, 70), ("Fan outlet seal, 2 mm sponge", 2.0, 1.2, ERR, 15, 65),  ("Foam ring behind the mirror, 2 mm sponge, inner edge", 2.0, .75, ERR, 30, 80), ("Pad under the board, 3 mm sponge, fan 0.5 mm taller or shorter", 3.0, 1.6, .7, 5, 75),
                                   ("Switch pads, 1.5 mm rubber", 1.5, GAP, ERR, 5, 50)):
     a, b, c = (100 * (1 - g / thick) for g in (gap + err, gap, gap - err))
     show("seals", name + ": least, drawn, most", "%.0f, %.0f, %.0f" % (a, b, c), "%", f"{lo} to {hi}", a >= lo - .01 and c <= hi + .01)

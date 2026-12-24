@@ -62,7 +62,7 @@ bool board_read_pressure(uint8_t raw[6])
 
 float board_read_thermistor(void)
 {
-    double c = sim.air_c + 0.13 / 1.13 * (sim.board_c - sim.air_c);
+    double c = sim.air_c + 0.06 / 1.06 * (sim.board_c - sim.air_c);
     return sim.thermistor ? (float)(1 / (1 + exp(4075 * (1 / (c + 273.15) - 1 / 298.15)))) : 0.001f;
 }
 

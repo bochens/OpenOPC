@@ -25,10 +25,11 @@ EDGES = (0.30, 0.37, 0.60, 0.69, 0.88, 1.6, 3.1, 3.9, 4.9, 10, 14, 20, 28, 37)
 SIZES = np.geomspace(0.15, 45, 90)
 EACH = 24                                              # sizes averaged for one point
 # In the order of particles_t in firmware/core/sizing.h
-TABLES = (("calibration spheres", "polystyrene spheres, index 1.58"), ("outdoor", "outdoor air, index 1.50"))
-# Share of particles that reach the light, from the airflow calculation in
-# still air: size in um, one over that share
-INLET = ((1, 1.0), (1.2, 1.04), (5, 1.04), (15, 1.0), (20, 1.0), (30, 1.1), (40, 1.5))
+TABLES = (("calibration spheres", "polystyrene spheres, index 1.58"), ("outdoor", "outdoor air, index 1.50"),
+          ("moist", "humid outdoor air, index 1.45"))
+# Share of particles that reach the light, from the airflow calculation in still air: size in um, one over that share.
+# Large particles fall into the inlet by themselves, so a few more arrive than the sampled air held.
+INLET = ((1, 1.0), (1.2, 1.04), (5, 1.04), (15, 1.0), (20, 1.0), (30, 0.95), (40, 0.92))
 
 
 def heights(kind):

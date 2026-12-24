@@ -29,7 +29,7 @@ import sizing  # noqa: E402
 INS = micro.ins
 OVER, RATE = 4, 1_000_000                              # calculated points per sample, samples per second
 FLOW = INS.flow                                        # cm3/s
-SPHERES, AIR = 0, 1                                    # particles_t in firmware/core/sizing.h
+SPHERES, AIR, HUMID = 0, 1, 2                          # particles_t in firmware/core/sizing.h
 EDGES = [float(x) for x in re.findall(r"[\d.]+(?=f)", re.search(r"bin_edges_um.*?};", (CORE / "response_table.c").read_text(), re.S)[0])]
 SPREAD = float(re.search(r"SPREAD ([\d.]+)", (CORE / "air.c").read_text())[1])
 OPTICS = sizing.Optics(INS)
@@ -149,16 +149,16 @@ def pulses():
         _, _, got, _ = row("outdoor", AIR, np.full(1500, d), 5)
         share = len(got["na"]) / 1500
         say(d < 0.3 or share > (0.8 if d < 0.35 else 0.95), "%.2f um: %5.1f%%" % (d, 100 * share))
-    print("\n4. Sizes. Far off means wrong by more than a factor of 1.6. Particles that match neither table are shown without a limit")
-    for kind, table in (("calibration spheres", SPHERES), ("outdoor", AIR), ("moist", AIR), ("sulfate-like", AIR), ("mineral dust", AIR)):
+    print("\n4. Sizes. Far off means wrong by more than a factor of 1.6. At most 5% may be, 8% in humid air. Particles that are not like the table are shown without a limit")
+    for kind, table in (("calibration spheres", SPHERES), ("outdoor", AIR), ("moist", AIR), ("moist", HUMID), ("sulfate-like", AIR), ("mineral dust", AIR)):
         for d in (0.35, 0.5, 0.7, 1.0, 1.5, 2.5, 4.0, 7.0, 12.0, 25.0, 35.0):
             n = 500 if d < 20 else 150
             _, _, got, _ = row(kind, table, np.full(n, d), 6, every=1.2e-3 if d < 20 else 12e-3)
             um = got["um"]
             off = np.abs(np.log(um / d)) > math.log(1.6)
             lo, mid, hi = np.percentile(um, (16, 50, 84))
-            say(0.95 < len(um) / n < 1.03 and (off.mean() < 0.05 or table == AIR and kind != "outdoor"),
-                "%-20s %5.2f um: %3d of %d found, size %5.2f (%5.2f to %5.2f), %2.0f%% far off" % (kind, d, len(um), n, mid, lo, hi, 100 * off.mean()))
+            say(0.95 < len(um) / n < 1.03 and (off.mean() < (0.08 if table == HUMID else 0.05) or table == AIR and kind != "outdoor"),
+                "%-32s %5.2f um: %3d of %d found, size %5.2f (%5.2f to %5.2f), %2.0f%% far off" % (kind + (", humid air's table" if table == HUMID else ""), d, len(um), n, mid, lo, hi, 100 * off.mean()))
 
 
 def clean():
@@ -176,7 +176,9 @@ def mix():
     print("\n6. Known mixtures, sampled air as the firmware calculates it. Counts from 0.3 um up")
     vol = lambda d: (d**3).sum()
     rough = (0.3, 0.4, 0.6, 1.0, 2.5, 5.0, 10.0, 40.0)
-    for name, (groups, kind) in C.AIR.items():
+    airs = [(name, *air, AIR) for name, air in C.AIR.items()]
+    airs += [(name + ", its table", *air, HUMID) for name, air in C.AIR.items() if air[1] == "moist"]
+    for name, groups, kind, table in airs:
         rng = np.random.default_rng(8)
         seconds, parts = 4.0, 1 if name == "smoke" else 6
         truth, found, live = [], [], []
@@ -184,7 +186,7 @@ def mix():
             d = C.draw(groups, FLOW * seconds, rng, 0.12)
             t = np.sort(rng.random(len(d))) * (seconds - 0.2) + 0.15
             peak, sigma = particles(kind, d, rng)
-            got = firmware(signals(peak, sigma, t, seconds, rng), AIR)
+            got = firmware(signals(peak, sigma, t, seconds, rng), table)
             truth.append(d), found.append(got["um"]), live.append(got["live"])
         truth, found = np.concatenate(truth), np.concatenate(found)
         share = 1 / np.mean(live)
@@ -192,7 +194,7 @@ def mix():
         fine = lambda d: d[(d > 0.3) & (d < 2.5)]
         total = b.sum() / max(a.sum(), 1)
         pm = share * vol(fine(found)) / vol(fine(truth))
-        say(abs(total - 1) < 0.2 + 2 / math.sqrt(max(a.sum(), 1)) or kind in ("moist", "sulfate-like"), "%-24s %6d real, %6.0f counted (%+3.0f%%); volume of 0.3 to 2.5 um %3.0f%% of the real one; live %.3f" % (
+        say(abs(total - 1) < 0.2 + 2 / math.sqrt(max(a.sum(), 1)) or table == AIR and kind in ("moist", "sulfate-like"), "%-24s %6d real, %6.0f counted (%+3.0f%%); volume of 0.3 to 2.5 um %3.0f%% of the real one; live %.3f" % (
             name, a.sum(), b.sum(), 100 * (total - 1), 100 * pm, np.mean(live)))
         print("      from %s um" % "  ".join("%6.2f" % e for e in rough[:-1]))
         print("      real    %s" % "  ".join("%6d" % x for x in a))

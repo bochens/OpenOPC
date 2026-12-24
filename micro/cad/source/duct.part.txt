@@ -21,7 +21,15 @@ part "Catch cup and fan duct" {
   low_room = cut(low_room_plan, depth: 3.1)
   sketch plenum_room_plan on xz(13.2) { room = rect(43.2, 22.3, center: [-48.8, -2.35], corner: 0.8) }
   plenum_room = cut(plenum_room_plan, depth: 2.4)
-  sketch intake_plan on xz(15) { intake = circle(d: 19, center: [-56.4, 0]) }
-  intake = cut(intake_plan, depth: 3)
+  // Plate that closes the rest of the fan's intake.
+  sketch plate_plan on xz(13.2) { plate = rect(30.2, 5, center: [-56.4, 11.4], corner: 0.6) }
+  plate = extrude(plate_plan, 1.2)
+  param flow_hole: length = 1.1 in 0.8..2 "Hole that sets the air flow"
+  // All sampled and filtered air goes through this one hole. It takes up most of the fan's pressure, so fans that differ make little difference.
+  sketch flow_plan on xz(15) { flow = circle(d: flow_hole, center: [-56.6, 0]) }
+  flow = cut(flow_plan, depth: 3)
+  // Two holes above the duct let the fan pull air out of the box, which cools the boards and brings room air past the temperature sensor.
+  sketch vent_plan on xz(15) { vents = repeat(circle(d: 1.7), at: [[-58.6, 11.1], [-54.6, 11.1]]) }
+  vents = cut(vent_plan, depth: 3)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

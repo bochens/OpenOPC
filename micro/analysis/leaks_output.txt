@@ -1,7 +1,7 @@
-where the laser meets the air    space 2, 13.7 cm3
-beside the mirror's cone         space 2, 13.7 cm3
-catch cup                        space 2, 13.7 cm3
-fan's space                      space 2, 13.7 cm3
-around the boards                space 1, 75.6 cm3
-laser's bore, behind the lens    space 1, 75.6 cm3
+where the laser meets the air    space 2, 14.4 cm3
+beside the mirror's cone         space 2, 14.4 cm3
+catch cup                        space 2, 14.4 cm3
+fan's space                      space 2, 14.4 cm3
+around the boards                space 1, 76.8 cm3
+laser's bore, behind the lens    space 1, 76.8 cm3
 the air path is one space, closed off from the boards

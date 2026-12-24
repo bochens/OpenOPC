@@ -29,7 +29,7 @@ part "Cover" {
   sketch ports_plan on left {
     usb = rect(9.8, 4, center: [17, 18.9], corner: 1.6)
     host = rect(14.4, 5.4, center: [3.75, 19.6], corner: 0.8)
-    air = rect(7.4, 20, center: [20, 4], corner: 1)
+    air = rect(7.4, 16.6, center: [20, -1], corner: 1)
   }
   ports = cut(ports_plan, depth: 3)
   sketch usb_pocket_plan on left { pocket = rect(13.4, 7.4, center: [17, 18.9], corner: 2) }

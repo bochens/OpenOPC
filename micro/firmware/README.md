@@ -72,7 +72,7 @@ card that is missing, full or broken stops nothing: a message says so, and the p
 are empty and each result says "clock not set". `time_s` counts from the last power-up in any case.
 
 **Air.** `air_c` is the temperature at the opening of the case, `board_c` that of the board, and `pressure_hpa` the air pressure. The board warms the
-thermistor a little. The setting `board_warmth` (0.13) takes that off again. If a sensor does not answer, its values are `null`, a warning says so, and
+thermistor a little. The setting `board_warmth` (0.06) takes that off again. If a sensor does not answer, its values are `null`, a warning says so, and
 the counting goes on. From 75 °C on the board, until it is below 70 °C, every result says "too hot", and the card is written only once every 10 s, or
 sooner if the 8 KB kept for it are nearly full. This spares the clock's battery, which takes 85 °C at most.
 
@@ -112,7 +112,7 @@ the instrument has to learn its own.
 5. `start`, in ordinary room air. Once the results show `scatter_us`, hold a flow meter to the inlet and send `flow` with its reading in cm³/s. From
    then on the air is worked out from the length of the scatter signals. `save` after `stop`.
 6. With calibration spheres, send `set particles 0` and correct `size_scale` until the size is right. Then `set particles 1`,
-   `set size_calibrated 1` and `save`.
+   `set size_calibrated 1` and `save`. In humid air, above about 75% relative humidity, `set particles 2` picks the table for moist particles.
 
 Until steps 5 and 6 are done, every result says so.
 
@@ -143,7 +143,7 @@ up to about 6 µm), the second up to 0.63 µA, and the third beyond. `core/merge
 air. The median signal length of 0.35 to 1 µm particles is compared with the one stored by the command `flow`. This needs
 500 particles, so in clean air the stored flow is used, and the result says so.
 
-**Size.** The height of a scatter signal is compared with a table for outdoor particles, and corrected for the present light. Balls of 0.41 to 0.54 µm all give the same
+**Size.** The height of a scatter signal is compared with a table for outdoor particles or, on request, for moist ones, and corrected for the present light. Balls of 0.41 to 0.54 µm all give the same
 light in this design. No program can sort them, so there is one class from 0.37 to 0.60 µm, and **no edge at 0.5 µm**. There are 13 classes up to 37 µm. No class is narrower than two
 sizes that the [sizing test](../../checks/sizing/SIZING.md) can tell apart 90% right. Larger particles are counted in `above`.
 
@@ -171,6 +171,7 @@ These numbers show that the code does what it should with calculated signals. Th
   - Made-up city air, smoke and dust are counted 8 to 13% too high above 0.3 µm. Many particles are just below 0.3 µm, and some of them look a little
     larger than they are. The volume of the particles from 0.3 to 2.5 µm, which PM2.5 follows, is 108% of the real one in city air, 127% in smoke and 101% in dust.
   - Particles that are not like the table shift the counts: -9% for moist ones and +26% for sulfate-like ones in the same air.
+  - With the table for moist particles, moist air is counted like dry air: 13% too high, with 108% of the real volume. Of the moist 2.5 µm particles, 6% are sized wrong by more than a factor of 1.6.
   - In dust, only three quarters of the particles above 5 µm were counted there. The rest landed in smaller classes, because this dust absorbs some light.
   - No false counts in 5 minutes of air without particles.
   - After a very bright scatter signal the most sensitive signal needs 10 ms to recover. If particles above 20 µm come less than 2 ms apart, 10 to 20% false small counts appear with them.
