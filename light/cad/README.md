@@ -76,7 +76,7 @@ There are 18 printed parts, plus printed tools. Hardware:
 | Item | Count | Where |
 | --- | --- | --- |
 | M3 x 8 countersunk screw, black, ISO 10642 | 11 | all the screws on the outside: block to base 4, manifold 1, cover 4, hose fitting 2 (never longer ones, because the holes end in a thin floor). Their heads sit 0.2 mm below the surface |
-| M3 x 8 socket head screw | 7 | nozzle 2, outlet 2, and 3 for the camera cap while focusing |
+| M3 x 8 socket head screw | 7 | nozzle 2, outlet 2, and 3 for the camera cap while focusing. The blank plugs use the four of nozzle and outlet, and the camera key one of the deck's 10 mm screws |
 | M3 x 10 screw | 3 | pump deck. They cut their own thread in the plastic |
 | M3 x 16 screw | 4 | mirror cell, to adjust it |
 | O-ring, 3 x 2 mm, rubber of 50 to 70 Shore A | 12 | stacks of three round those screws, between the cell and the block |
@@ -281,7 +281,7 @@ Then do a zero test with everything closed: put a particle filter in front of th
 
 The lens is turned through a slot in the top of the block, with the laser left in place. **Only ever turn it with USB unplugged.**
 
-1. Take the mirror cell off, with its O-rings, and take out the sponge rings. Fit the camera cap with three M3 x 8 screws. Screws for it may be 12 mm long at most, because the holes behind it are 8 mm deep, so the cell's 16 mm screws are too long. Fit the two blank plugs. Close the cover, plug in and take a picture with the laser at 71 mA or less.
+1. Take the mirror cell off, with its O-rings, and take out the sponge rings. Before you fit the camera cap, look into its round seat: the glass must be there, whole, and glued all round, or the beam destroys the camera. Fit the camera cap, with its camera, by three M3 x 8 screws and the camera key by one M3 x 10 screw, taken from the pump deck (see Camera cap). Screws for it may be 12 mm long at most, because the holes behind it are 8 mm deep, so the cell's 16 mm screws are too long. Take out the nozzle and the outlet and fit the two blank plugs with their screws. Close the cover, plug in and take a picture with the laser at 71 mA or less.
 2. Unplug, then lift the cover. Put a 1.5 mm hex key straight down through the slot into a hole in the focus wheel, and swing it. The marks beside the slot are 8 degrees apart. If the key reaches the end of
    the slot, lift it out and use the next hole.
 3. Take the key out. Check that nothing has fallen in and that the black pad is still on its post. Close the cover, plug in, and take the next picture.
@@ -330,13 +330,25 @@ Screw A is on the front side of the box and screw B on the back side.
 
 ### Tools
 
-`tools/` has the depth gauge, a camera cap, a blank plug (print two), an alignment plug and an adapter for a stand-in laser, as STL, STEP and source.
-The adapter holds a 7 x 21 mm class 2 laser in the 12 mm sleeve. Print it in black PETG, front down, 0.2 mm layers, 5 walls, no supports. The camera cap replaces the mirror cell, and
-the blank plugs replace the nozzle and outlet, so a small camera can look at the light sheet with the light path closed.
-Its pocket is drawn for the Arducam B0066-02. Measure your camera's width and the depth of its chip, and change `head_size` and `chip_depth` before printing. Close the cable slot with black putty.
-The cap fits with the instrument's cover closed, and the cable can leave through the inlet opening. Never hold the cover switches down to use it. The
-direct beam can destroy a camera, so a second 12.5 mm trap glass (Edmund 16-657) is glued in the round seat in front of it.
-It passes 0.02 to 0.06% of this red light, more than the 0.01% on its label, which is for green. So start with the shortest exposure.
+`tools/` has the depth gauge, a camera cap with its key, a blank plug (print two), an alignment plug and an adapter for a stand-in laser, as STL, STEP and source.
+The adapter holds a 7 x 21 mm class 2 laser in the 12 mm sleeve. Print it in black PETG, front down, 0.2 mm layers, 5 walls, no supports.
+
+### Camera cap
+
+The camera cap replaces the mirror cell, and the blank plugs replace the nozzle and outlet, so a small camera can look at the light sheet with the light path closed. Its chip sits where the filter glass puts the focus, 0.95 mm behind the jet.
+
+![The camera cap taken apart: filter glass, camera, key and blank plugs around the optics block](../images/focusing-camera.png)
+
+1. The cap is drawn for the Arducam B0066-02 with its lens taken out. The height of the lens holder is not in the maker's data. Measure the camera's width, the distance from the rim to the chip and from the chip to the back of the camera, and set
+   `head_size`, `chip_depth` and `behind_chip` in `camera_cap.part.txt` and `camera_key.part.txt` before printing. Print cap, key and plugs in black PETG, solid, 5 walls, with the outer flat side down.
+   The key grips the narrow part of the cable, which must reach at least 11 mm past the camera.
+2. The direct beam can destroy a camera, so glue a second 12.5 mm trap glass (Edmund 16-657) into the round seat with black silicone all round. It passes 0.02 to 0.06% of this red light, more than the 0.01% on its label, which is for green. So start with the shortest exposure.
+3. Slide the camera into the slot from outside, chip toward the glass, until it stops. The cable stays outside.
+4. Glue an 8 x 8 mm piece of soft black foam, 1 mm thick, to the end of the key. Slip the cable sideways into the key's slit, then push the key in behind the camera. The foam holds the camera's rim against its ledge.
+5. Screw the cap to the block with three screws. The fourth, 10 mm long, goes through the key and the cap. Close the slit round the cable with black putty.
+6. The outlet's screw holes sit 2 mm further back than the nozzle's. The blank plug has long holes, so it fits both.
+
+The cap fits with the instrument's cover closed, and the cable can leave through the inlet opening. Never hold the cover switches down to use it.
 
 Before any step with the laser on, work through the [laser safety checklist](../../SAFETY.md).
 

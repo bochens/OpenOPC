@@ -1,0 +1,36 @@
+partdown 2
+part "Camera key (tool)" {
+  material "PETG"
+  color "#4a4e55"
+  // why: print in black, because it closes the camera slot of the cap.
+  made by print(walls: 5, infill: 100)
+  // Slides in behind the camera, presses it against its ledge through a foam pad, and closes the slot round the cable. The same numbers as in the camera cap.
+  param face_y: length = 8 in 5.7..11.7 "Chamber face to beam line"
+  param chip_x: length = 0.95 in -1..2 "Chip surface along the beam"
+  param chip_depth: length = 2.5 in 0.5..4 "Camera's front rim to its chip, lens removed"
+  param behind_chip: length = 0.75 in 0.4..1.5 "Chip surface to the back of the camera"
+  param head_size: length = 8.6 in 6..9.5 "Camera head, across"
+  let ledge = chip_x - chip_depth
+  let out = face_y + 4
+  let half = head_size / 2
+  sketch flange_plan on xz(-out) {
+    lid = rect(14, 14, center: [ledge + 3.3, 0], corner: 2)
+    strap = stroke([[ledge + 5, -4], [15.5, -15.5]], width: 8)
+    tip = circle(d: 8, center: [15.5, -15.5])
+  }
+  flange = extrude(flange_plan, 2, down: true)
+  // Back leg stands behind the camera and leaves 0.8 mm for a soft pad.
+  sketch back_plan on xz(half - 0.2) { back = rect(5.7 - chip_depth - behind_chip, 2 * half, center: [(chip_x + behind_chip + 0.8 + ledge + 6.5) / 2, 0]) }
+  back_leg = extrude(back_plan, out + half + 0.3, down: true)
+  // Above the camera the key fills the whole slot.
+  sketch top_plan on xz(-half - 0.4) { top = rect(6.4, 2 * half, center: [ledge + 3.3, 0]) }
+  top = extrude(top_plan, out - half + 0.1, down: true)
+  // The narrow part of the cable slips in here from the side.
+  sketch slit_plan on xz(-half) { slit = rect(0.6, 20, center: [chip_x + 0.35, 6.7]) }
+  slit = cut(slit_plan, depth: 40)
+  sketch screw_plan on xz(-out) { screw_hole = circle(d: 3.4, center: [15.5, -15.5]) }
+  screw_hole = cut(screw_plan, depth: 10)
+  frame print_bed = place(flange.end, at: [0, 0])
+  frame seat = place(origin: [15.5, out + 2, -15.5], z: [0, 1, 0], x: [1, 0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

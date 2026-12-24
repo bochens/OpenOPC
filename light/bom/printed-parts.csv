@@ -19,6 +19,7 @@ Pump spacer,1,FDM,Black PETG,"Rear face down, standing",A small one under the fr
 Pump deck,1,FDM,Black PETG,Flat top down,None,"5 walls, 100%","Presses the foam onto the pumps and carries the flow sensor"
 Tool: practice laser adapter,1,FDM,Black PETG,"Front face down, 0.2 mm layers",None,"5 walls, 60%",Fits the 7 mm practice laser into the 12 mm sleeve
 Tool: lens depth gauge,1,FDM,PETG,See model,See model,See model,"Sets the lens position in the dark, with no laser on"
-Tool: camera cap,1,FDM,Black PETG,See model,See model,See model,Use the newest file and measure the camera first. Replaces the mirror cell so a small camera can look at the light sheet with the light path closed
-Tool: blank plugs,2,FDM,Black PETG,See model,See model,See model,Replace the nozzle and outlet during the camera check
+Tool: camera cap,1,FDM,Black PETG,Flat side down,None,"5 walls, 100%",Measure the camera first. Replaces the mirror cell so a small camera can look at the light sheet with the light path closed
+Tool: camera key,1,FDM,Black PETG,Flat side down,None,"5 walls, 100%",Holds the camera in the cap and closes the slot round its cable
+Tool: blank plugs,2,FDM,Black PETG,Flat side down,See model,"5 walls, 100%",Replace the nozzle and outlet during the camera check
 Tool: alignment plug,1,FDM,Black PETG,Flange down,See model,"5 walls, 100%",Holds the fishing line where the air jet will be

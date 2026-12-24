@@ -1,20 +1,25 @@
 partdown 2
 part "Blank plug (tool)" {
   material "PETG"
-  color "#6b7078"
+  color "#33363b"
   // why: print in black, because it closes the light path in place of the nozzle or the outlet.
   made by print(walls: 5, infill: 100)
   // The origin is on the chamber's face, the plug points down.
+  // why: the outlet's screws sit 2 mm further back than the nozzle's, so the ears have long holes and the same plug fits both.
   sketch flange_plan on xy {
-    ears = stroke([[-14.5, -5], [0, 0], [14.5, -5]], width: 9)
-    tip_a = circle(d: 9, center: [-14.5, -5])
-    tip_b = circle(d: 9, center: [14.5, -5])
+    ears = stroke([[-14.5, -6], [0, 0], [14.5, -6]], width: 9)
+    tip_a = slot(from: [-14.5, -5], to: [-14.5, -7], width: 9)
+    tip_b = slot(from: [14.5, -5], to: [14.5, -7], width: 9)
     middle = circle(d: 15.6)
   }
   flange = extrude(flange_plan, 3.5)
   sketch plug_plan on xy(0.5) { plug = circle(d: 9.9) }
   plug = extrude(plug_plan, 7, down: true)
-  screw_holes = hole(flange.end.near([14.5, -5, 3.5]), at: [[-14.5, -5], [14.5, -5]], d: 3.4)
+  sketch screw_slot_plan on xy(4) {
+    slot_a = slot(from: [-14.5, -5], to: [-14.5, -7], width: 3.4)
+    slot_b = slot(from: [14.5, -5], to: [14.5, -7], width: 3.4)
+  }
+  screw_slots = cut(screw_slot_plan, depth: 10)
   frame print_bed = place(flange.end, at: [0, 0])
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
