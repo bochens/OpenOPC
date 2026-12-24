@@ -125,7 +125,7 @@ LOAD_NOTES = ["The optical core weighs 0.77 kg, the battery 0.36 kg, the pump 0.
 
 # For shaking.py. Materials by name, first match wins.
 MATERIALS = [("not a part|^cable|^hose|^tube_|glue|focus_tape|tape|flow_coil|coil_sleeve|tee_|white|card_ribbon|usb_|_plug$|sensor_loom|pump_tie|lamp_", "skip"),
-             ("^pump|^battery$", "skip"), ("foot", "rubber"), ("gasket|door_seal|card_light_seal", "foam"), ("putty|heat_pad|power_pad", "putty"),
+             ("^pump(_clip|_pad|_washer|_heat_pad|_nut|_screw)?$|^battery$", "skip"), ("foot", "rubber"), ("gasket|door_seal|card_light_seal", "foam"), ("putty|heat_pad|power_pad", "putty"),
              ("press|seal|oring|sleeve_|grommet|liner", "rubber"), ("aim_ball", "nylon"),
              ("wide_lens|focus_lens|sheet_lens|width_lens|mirror|filter$|front|rear|violet_filter|screen_window|lamp_window|^screen$", "glass"),
              ("^laser_(green|red|violet)|^lens_|gap|ring[123]|barb_chamber|power_socket$|data_socket|spacer|passage", "brass"),
