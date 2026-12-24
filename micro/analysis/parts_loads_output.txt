@@ -11,7 +11,7 @@
   Fan gasket, 1 mm sponge: least, drawn, most                        20, 40, 60 %    limit 10 to 70                   ok
   Fan outlet seal, 2 mm sponge: least, drawn, most                   25, 40, 55 %    limit 15 to 65                   ok
   Foam ring behind the mirror, 2 mm sponge, inner edge: least, drawn, most 48, 62, 78 %    limit 30 to 80                   ok
-  Pad under the board, 1 mm sponge: least, drawn, most               10, 40, 70 %    limit 5 to 75                    ok
+  Pad under the board, 3 mm sponge, fan 0.5 mm taller or shorter: least, drawn, most 23, 47, 70 %    limit 5 to 75                    ok
   Switch pads, 1.5 mm rubber: least, drawn, most                     7, 27, 47 %    limit 5 to 50                    ok
   Cover lift at which a cover switch has surely opened                   1.62 mm   limit at most 1.7, laser safety  ok
   Spare pin travel of the cover switches, loosest build                   0.1 mm   limit at least 0.05              ok

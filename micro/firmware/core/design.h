@@ -22,5 +22,6 @@
 
 #define BINS 13
 #define RESPONSE_POINTS 90        /* in response_table.c */
+#define PARTICLE_KINDS 3          /* also a table for humid air */
 #define REPORT_MAX 2600
 #endif

@@ -143,9 +143,9 @@ def counting():
         x, y = np.array([(float(k), v) for k, v in points.items()]).T
         b.plot(x, y, color=COLOUR[name], marker="o", ms=6, mec="white", mew=1.2)
     b.annotate("Nano, openings\nto the side", (12, 32), xytext=(-12, -14), textcoords="offset points", ha="right", va="center", weight="bold")
-    b.annotate("Micro", (34, 80), xytext=(6, 6), textcoords="offset points", ha="left", weight="bold")
+    b.annotate("Micro", (30, 100), xytext=(0, 9), textcoords="offset points", ha="center", weight="bold")
     b.annotate("Light", (2.2, 97), xytext=(0, 9), textcoords="offset points", ha="center", weight="bold")
-    sizes(b, (1, 2, 5, 10, 20, 40), 0.9, 60)
+    sizes(b, (1, 2, 5, 10, 20, 50), 0.9, 60)
     b.set_title("Transmission, still air to laser")
     for ax in (a, b):
         ax.set_ylim(0, 112)
@@ -284,7 +284,7 @@ def curves(ax, name, lines, ticks, still=False):
 
 def micro_inlet():
     f, ax = plt.subplots(figsize=(7.2, 4.3))
-    curves(ax, "Micro", (("0.5", "wind of 0.5 m/s", "#257de0"), ("2", "wind of 2 m/s", "#0f4a96")), (1, 3, 5, 10, 20, 40), still=True)
+    curves(ax, "Micro", (("0.5", "wind of 0.5 m/s", "#257de0"), ("2", "wind of 2 m/s", "#0f4a96")), (1, 3, 5, 10, 20, 50), still=True)
     f.tight_layout()
     save(f, "micro/images/inlet.png")
 

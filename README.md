@@ -39,8 +39,8 @@ Calculated for ambient aerosol with a refractive index of 1.50. All four go thro
 | Data goes to | computer or host device | memory card, computer or host device | memory card or computer | memory card, computer or wireless |
 | **Box** | | | | |
 | Size | 4.3 x 3.3 x 1.2 cm | 10.5 x 4.3 x 4.5 cm | 17.7 x 8.8 x 9 cm | 25.5 x 13 x 10.8 cm |
-| Power | 5 V, 1 W | 5 V, 1 W | 5 V, 2.5 W | 12 V, or built-in battery for about 6 h |
-| Parts cost | $106 | $274 | $645 plus circuit boards | about $5,500 |
+| Power | 5 V, 1 W | 5 V, 1.3 W | 5 V, 2.5 W | 12 V, or built-in battery for about 6 h |
+| Parts cost | $106 | $278 | $645 plus circuit boards | about $5,500 |
 
 Sizing accuracy is the largest error in optical diameter for ambient aerosol. At the maximum concentration, the coincidence loss is about
 10%. For Trio it is 2%, because the processor load sets its limit. Prices are for the parts of one instrument, in US dollars, from December 2026.
@@ -159,8 +159,9 @@ separate program.
 
 ![Two charts. Left, counting efficiency against optical diameter for all four. Right, transmission from still air to the laser against aerodynamic diameter for Nano, Micro and Light](images/counting.png)
 
-On the left, the counting efficiency falls at small optical diameters, where the scatter signal drops into the noise. On the right, the transmission from
-still air to the laser falls at large aerodynamic diameters, because of settling and inertia. Together the two limits set the usable size range.
+On the left, the counting efficiency falls at small optical diameters, where the scatter signal drops into the noise. On the right, the
+transmission from still air to the laser stays above 95% for the upright inlets of Micro and Light. The openings of Nano face to the side, so it loses large
+particles by settling and inertia.
 
 ### Flow simulations
 

@@ -22,7 +22,10 @@
 /* The same light means a larger particle in outdoor air than it does for a
  * calibration sphere, because polystyrene bends light more. So each kind of
  * particle has its own size table. */
-typedef enum { PARTICLES_SPHERES, PARTICLES_AIR, PARTICLE_KINDS } particles_t;
+typedef enum { PARTICLES_SPHERES, PARTICLES_AIR, PARTICLES_HUMID } particles_t;
+#ifndef PARTICLE_KINDS
+#define PARTICLE_KINDS 2                   /* tables in response_table.c */
+#endif
 
 /* Calculated response, made by tools/make_response_table.py */
 typedef struct { const char *name; float na[RESPONSE_POINTS]; } response_t;

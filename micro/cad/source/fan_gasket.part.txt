@@ -5,7 +5,7 @@ part "Fan gasket" {
   color "#22262b"
   designation "Black closed-cell EPDM sponge with glue on both sides, 1 mm thick"
   // Seals the fan's intake to the duct and holds the fan. Drawn squeezed.
-  sketch plan on xz(14.4) { ring = rect(29, 29, center: [-56.4, 0], corner: 2.5) - circle(d: 20, center: [-56.4, 0]) }
+  sketch plan on xz(14.4) { ring = rect(29, 28.2, center: [-56.4, -0.2], corner: 1.5) - circle(d: 25, center: [-56.6, 0]) }
   ring = extrude(plan, 0.6)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

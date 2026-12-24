@@ -7,7 +7,7 @@ part "Inlet slot" {
   param slot_x: length = 1.6 in 1.2..2 "Slot length along the beam"
   param slot_y: length = 0.7 in 0.6..0.8 "Slot width"
   param tip: length = 3 in 2.5..4 "Tip above the beam"
-  param slot_end: length = 22 in 22..30 "Slot end above the beam"
+  param slot_end: length = 18 in 14..24 "Slot end above the beam"
   param top: length = 27 in 26..36 "Top of the stem"
   sketch flange_plan on xy(9) { flange = rect(21, 5.2, center: [0, -2.9], corner: 1.2) + rect(13.4, 12, center: [0, -1.4], corner: 1.2) }
   flange = extrude(flange_plan, 2)
@@ -20,14 +20,14 @@ part "Inlet slot" {
   pipe = extrude(pipe_plan, top - 10)
   sketch slot_plan on xy(slot_end) { channel = rect(slot_x, slot_y, corner: 0.2) }
   channel = cut(slot_plan, depth: slot_end)
-  // Smooth funnel above the slot. A flat floor there would make particles over 10 um hit the slot's walls.
-  sketch funnel_0 on xy(22.000) { edge = rect(1.600, 0.700, corner: 0.200) }
-  sketch funnel_1 on xy(22.705) { edge = rect(1.776, 0.896, corner: 0.439) }
-  sketch funnel_2 on xy(23.410) { edge = rect(2.302, 1.483, corner: 0.727) }
-  sketch funnel_3 on xy(24.115) { edge = rect(3.179, 2.462, corner: 1.206) }
-  sketch funnel_4 on xy(24.820) { edge = rect(4.408, 3.832, corner: 1.878) }
-  sketch funnel_5 on xy(25.525) { edge = rect(5.987, 5.594, corner: 2.741) }
-  sketch funnel_6 on xy(26.136) { edge = rect(7.640, 7.437, corner: 3.644) }
+  // Smooth funnel above the slot. Long and gentle: in a short one, particles over 25 um keep moving sideways and hit the walls of the slot.
+  sketch funnel_0 on xy(18.000) { edge = rect(1.600, 0.700, corner: 0.200) }
+  sketch funnel_1 on xy(19.305) { edge = rect(1.776, 0.896, corner: 0.439) }
+  sketch funnel_2 on xy(20.610) { edge = rect(2.302, 1.483, corner: 0.727) }
+  sketch funnel_3 on xy(21.915) { edge = rect(3.179, 2.462, corner: 1.206) }
+  sketch funnel_4 on xy(23.220) { edge = rect(4.408, 3.832, corner: 1.878) }
+  sketch funnel_5 on xy(24.525) { edge = rect(5.988, 5.594, corner: 2.741) }
+  sketch funnel_6 on xy(25.656) { edge = rect(7.640, 7.437, corner: 3.644) }
   sketch funnel_7 on xy(26.700) { edge = rect(9.400, 9.400, corner: 4.606) }
   funnel = cut(loft: [funnel_0, funnel_1, funnel_2, funnel_3, funnel_4, funnel_5, funnel_6, funnel_7])
   sketch mouth_plan on xy(top) { mouth = circle(d: 9.4) }
