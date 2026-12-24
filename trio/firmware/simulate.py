@@ -1,4 +1,4 @@
-"""Make the converter's samples for particles of known size, and run them through flashes.c.
+"""Make the converter's samples for particles of known size, and run them through scatter.c.
 
 Every particle crosses at a random place of the air stream, at its own air speed, with photon noise, the noise of the
 sensors and amplifiers, stray light, converter steps and the limits of the sensors.
@@ -17,14 +17,14 @@ class Particle(ct.Structure):
 
 def build():
     global lib
-    so = pathlib.Path(tempfile.mkdtemp())/"flashes.so"
-    subprocess.run(["cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC", "-I", D.HERE, *(D.HERE/f for f in ("flashes.c", "tables.c", "bench.c")), "-lm", "-o", so], check=True)
+    so = pathlib.Path(tempfile.mkdtemp())/"scatter.so"
+    subprocess.run(["cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC", "-I", D.HERE, *(D.HERE/f for f in ("scatter.c", "tables.c", "bench.c")), "-lm", "-o", so], check=True)
     lib = ct.CDLL(str(so)); lib.bench_run.restype = ct.c_int
     lib.bench_run.argtypes = [ct.c_void_p, ct.c_long, ct.c_float, ct.c_void_p, ct.c_int, ct.c_uint32*2]
 
 
 def count(samples, speed=1., most=400000):
-    """all particles that flashes.c reports, as a structured array"""
+    """all particles that scatter.c reports, as a structured array"""
     a = np.ascontiguousarray(samples.T, np.int16); out = (Particle*most)(); lost = (ct.c_uint32*2)()
     n = lib.bench_run(a.ctypes.data, a.shape[1], speed, ct.addressof(out), most, lost); assert n < most and lost[1] == 0
     dt = np.dtype([("kind", "i4"), ("clipped", "?"), ("rough", "?"), ("time", "u8"), ("flight", "f4", 2), ("height", "f4", (3, 6)), ("um", "f4"), ("optical", "f4"), ("flight_um", "f4"), ("misfit", "f4")], align=True)
@@ -38,10 +38,10 @@ class Air:
     def __init__(self, case="expected", index=lambda nm: 1.50 + 0j, density=1.5, farad=D.FARAD):
         ch = [D.chain(s, case, f) for s, f in enumerate(farad)]; self.h = [c[0] for c in ch]; self.steady = np.array([c[2] for c in ch]); self.density = density
         self.cov = [D.alike(c[1], 64) for c in ch]
-        self.shot = np.array([c[3]*np.trapezoid(abs(h)**2, D.Z.F) for c, h in zip(ch, self.h)])        # noise of a flash: variance per step of height
-        self.um = np.geomspace(.05, 14, 420); self.light = np.log(np.maximum(D.steps(index, self.um)[0], 1e-9))      # size, colour, sensor, place
-        self.size, self.arrive = D.arrival(); self.vary = None        # vary(rng, particles): factor on each flash, [particle][colour][sensor]
-        self.wide = np.geomspace(60e-9, 900e-9, 160); self.fine = np.arange(-3e-6, 5e-6, FS**-1/24)
+        self.shot = np.array([c[3]*np.trapezoid(abs(h)**2, D.Z.F) for c, h in zip(ch, self.h)])        # noise of a signal: variance per step of height
+        self.um = np.geomspace(.05, 45, 500); self.light = np.log(np.maximum(D.steps(index, self.um)[0], 1e-9))      # size, colour, sensor, place
+        self.size, self.arrive = D.arrival(); self.vary = None; self.tilt = np.deg2rad((.05, 0, -.05)); self.x = D.op.at[:, 0]        # vary(rng, particles): factor on each signal, [particle][colour][sensor]
+        self.wide = np.geomspace(60e-9, 2200e-9, 200); self.fine = np.arange(-8e-6, 10e-6, FS**-1/24)
         self.shape = np.array([D.pulses(h, self.wide, self.fine) for h in self.h]); self.delay = self.fine[self.shape[1, np.searchsorted(self.wide, np.mean(D.SIGMA[:2]))].argmax()]*FS
 
     def noise(self, rng, n, c):
@@ -54,12 +54,13 @@ class Air:
         """d: sizes (um), t: time at the green sheet (samples). Returns samples and the true violet crossing"""
         da = np.clip(d*np.sqrt(self.density), self.size[0], self.size[-1]); lg = np.log(self.size); arr = np.array([np.interp(np.log(da), lg, self.arrive[:, j]) for j in range(3)]).T
         v = 1 + speed_spread*rng.standard_normal(len(d)); cross = t[:, None] + arr/v[:, None]
-        gap = np.diff(arr, axis=1); slow = np.stack([gap[:, 0]*1.02, (gap[:, 0] + gap[:, 1])/2, gap[:, 1]], 1)/7.5       # flash length: slower particles take longer
-        width = np.array(D.SIGMA)*slow; place = rng.integers(self.light.shape[-1], size=len(d))
+        place = rng.integers(self.light.shape[-1], size=len(d)); cross = cross + self.x[place][:, None]*1e-3*self.tilt/D.ins.speed*FS
+        gap = np.diff(arr, axis=1); slow = np.stack([gap[:, 0]*1.02, (gap[:, 0] + gap[:, 1])/2, gap[:, 1]], 1)/7.5       # signal length: slower particles take longer
+        width = np.hypot(np.array(D.SIGMA), (d*1e-6/4/D.ins.speed)[:, None])*slow      # a large particle also needs longer because of its own size
         i = np.clip(np.searchsorted(np.log(self.um), np.log(d)) - 1, 0, len(self.um) - 2); f = ((np.log(d) - np.log(self.um[i]))/np.log(self.um[1]/self.um[0]))[:, None, None]
         top = np.exp(self.light[i, :, :, place]*(1 - f) + self.light[i + 1, :, :, place]*f)
         if self.vary: top *= self.vary(rng, len(d))
-        x = np.zeros((n, 6)); reach = np.arange(-9, 15)
+        x = np.zeros((n, 6)); reach = np.arange(-23, 30)
         for j in range(3):
             w = np.clip(np.searchsorted(self.wide, width[:, j]), 0, len(self.wide) - 1); k = np.round(cross[:, j]).astype(int)[:, None] + reach
             tm = (k - cross[:, j][:, None])/FS; q = np.clip(np.round((tm - self.fine[0])*FS*24).astype(int), 0, len(self.fine) - 1); 

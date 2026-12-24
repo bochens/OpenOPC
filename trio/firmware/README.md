@@ -5,17 +5,24 @@ signal belong to the same particle, and gives each particle a size from its brig
 
 It is tested on simulated particles. The simulation and the tables in the code come from the same calculation, so a real
 instrument must first be calibrated with test particles of known size. It is plain C without hardware calls. Reading the
-converters and running the lasers and the pump are the job of the program around it.
+converters and running the lasers and the pump are the job of the programs around it:
+
+| Folder | Program |
+| --- | --- |
+| [`control/`](control/README.md) | Lasers, cover switches, pump, fan, battery, air sensors and clock |
+| [`counter/`](counter/README.md) | Reads the six sensors, counts, saves on the memory card, and runs the screen, the buttons and USB |
+| [`radio/`](radio/README.md) | The instrument's own wireless network with a live page and the result files |
 
 | File | What it is |
 | --- | --- |
-| `flashes.c`, `flashes.h` | The code itself. Plain C, no hardware calls, no memory allocation |
+| `scatter.c`, `scatter.h` | The code itself. Plain C, no hardware calls, no memory allocation |
 | `tables.c` | Numbers of the drawn instrument, made by `make_tables.py`. Calibration will replace them |
-| `design.py`, `trio_flight.py` | Light, noise and flight times of the drawn instrument, from [`checks/sizing`](../../checks/sizing/SIZING.md) and [`../analysis`](../analysis) |
-| `simulate.py`, `bench.c` | Makes the samples that the converters would deliver, and runs them through `flashes.c` on a computer |
-| `test_flashes.py` | Tests with particles of one size, pairs of particles, made-up outdoor air, and no particles |
+| `design.py`, `trio_flight.py` | Light, noise and flight times of the drawn instrument. Light and noise come from [`checks/sizing`](../../checks/sizing/SIZING.md) |
+| `flight.csv` | Flight times against size, from an airflow simulation of the drawn nozzle |
+| `simulate.py`, `bench.c` | Makes the samples that the converters would deliver, and runs them through `scatter.c` on a computer |
+| `test_scatter.py` | Tests with particles of one size, pairs of particles, made-up outdoor air, no particles, and stray light that swings or jumps |
 | `test_outdoor.py`, `grains.csv` | Mixes five kinds of outdoor air, sends it through the whole chain and compares the mass with that of a one-laser counter |
-| `test_speed.py` | Runs the code for the board on an emulated processor and adds up the clock cycles |
+| `test_speed.py`, `speed.c` | Runs the code for the board on an emulated processor and adds up the clock cycles |
 | `results/` | What the tests gave |
 
 ## How it works
@@ -26,7 +33,7 @@ converters and running the lasers and the pump are the job of the program around
    with the ring and 45 degree sensors, which see all three colours.
 3. **Pair.** The lasers come in a known order, so for each violet signal the code tries every green and red one before it. Both
    flight times and the brightness have to fit one particle. If two answers fit about equally well, it reports no flight time.
-4. **Size.** Up to 16 brightness values are compared with a table of 84 sizes and 21 materials. The result is the average of all
+4. **Size.** Up to 16 brightness values are compared with a table of 100 sizes and 21 materials. The result is the average of all
    that fit. Above 2 µm several sizes look alike, and the flight time helps to choose between them.
 5. **Judge the shape.** `misfit` says how badly the best round ball fits all these brightness values. Dust grains fit badly.
 
@@ -34,21 +41,20 @@ Below about 0.45 µm particles keep up with the air, so they get no flight-time 
 
 ## Is the processor fast enough?
 
-On an emulated Cortex-M7 at 480 MHz, yes. The six converter lines
-deliver 3 million samples a second each, so there are 160 clock cycles for one sample. `finder_search` does step 1 in an interrupt.
-`finder_look` does the rest in the main loop.
+On an emulated Cortex-M55 at 800 MHz, yes. The six converter lines deliver 3 million samples a second each, so there are 267 clock cycles
+for one sample. `finder_search` does step 1 in an interrupt. `finder_look` does the rest in the main loop.
 
 | Air | Particles per cm³ above 0.1 µm | Processor busy | Measured only roughly | Stretches of samples lost |
 | --- | --- | --- | --- | --- |
-| No particles | 0 | 17% | none | none |
-| City | 1,200 | 20% | none | none |
-| Smoke | 7,200 | 42% | none | none |
-| Dense smoke | 14,500 | 67% | none | none |
-| Very dense smoke | 28,600 | 98% | 20% | 2 of about 1,400 |
+| No particles | 0 | 11% | none | none |
+| City | 1,200 | 16% | none | none |
+| Smoke | 7,100 | 52% | none | none |
+| Dense smoke | 14,200 | 98% | 0.2% | 87 |
+| Very dense smoke | 28,700 | 99% | 39% | 2,430 |
 
 If the main loop falls behind, it first leaves out the table and takes the size from the violet signal alone. Such particles are marked
 `rough`. If that isn't enough, stretches of samples are lost, and `missed` and `late` count them. Saving data and talking to a computer
-are not included. The cycles are an estimate from the emulated machine code. They have to be measured on a board.
+are not included. The cycles are an estimate from the emulated machine code.
 
 ## Results
 
@@ -57,33 +63,35 @@ exactly here. Calibrating a real one leaves a few percent more.
 
 | Size | Counted | Size error | Flight-time size error | Density error |
 | --- | --- | --- | --- | --- |
-| 0.11 µm | 11% | +3 to +9% | none given | none given |
-| 0.12 µm | 71% | 0 to +5% | none given | none given |
-| 0.13 µm | 99% | 0 to +4% | none given | none given |
-| 0.15 µm | 100% | 0 to +4% | none given | none given |
-| 0.2 µm | 100% | -6 to +2% | none given | none given |
+| 0.12 µm | 1% | +9 to +15% | none given | none given |
+| 0.13 µm | 37% | +2 to +7% | none given | none given |
+| 0.15 µm | 99% | 0 to +5% | none given | none given |
+| 0.2 µm | 100% | -5 to +3% | none given | none given |
 | 0.3 µm | 100% | -3 to +2% | none given | none given |
-| 0.5 µm | 100% | -2 to +1% | -4 to +4% | -9 to +8% |
-| 0.7 µm | 100% | -2 to +1% | -2 to +2% | -3 to +6% |
-| 1 µm | 100% | -2 to +2% | -1 to +1% | -6 to +5% |
-| 2 µm | 100% | -2 to +2% | -1 to +1% | -5 to +5% |
-| 3 µm | 100% | -2 to +11% | -0.5 to +0.6% | -21 to +3% |
-| 4 µm | 100% | -5 to +21% | -0.5 to +0.5% | -34 to +10% |
-| 5 µm | 100% | -2 to +7% | -0.4 to +0.5% | -31 to -1% |
-| 9 µm | 100% | -6 to 0% | -0.5 to +0.5% | -1 to +13% |
+| 0.5 µm | 100% | -2 to +1% | -4 to +4% | -9 to +9% |
+| 0.7 µm | 100% | -2 to +1% | -2 to +2% | -4 to +5% |
+| 1 µm | 100% | 0 to +3% | -1 to +1% | -8 to +2% |
+| 2 µm | 100% | -1 to +7% | -0.6 to +0.6% | -14 to +2% |
+| 3 µm | 100% | -1 to +15% | -0.5 to +0.7% | -28 to 0% |
+| 5 µm | 100% | 0 to +7% | -0.5 to +0.5% | -35 to -3% |
+| 7 µm | 100% | -4 to +4% | -0.4 to +0.6% | -8 to +9% |
+| 10 µm | 100% | -7 to 0% | -0.5 to +0.5% | 0 to +17% |
+| 20 µm | 100% | -6 to +3% | -0.4 to +0.5% | -6 to +17% |
 
 The size to quote for Trio is the one from the [sizing test](../../checks/sizing/SIZING.md) shared by all four instruments: half of the
-particles are counted at 0.113 µm.
+particles are counted at 0.128 µm, and all six rules pass from 0.15 to 20 µm.
 
 - **No particle is counted twice,** and none was counted in 100 seconds without particles.
-- **Mixed air.** In city air, smoke and dust, the count above 0.3 µm is within 4%, or within 3% with 1 dB more noise and more stray light.
-  Clean room air has too few particles for a fair count. The density found is within 1%.
-- **Large mineral dust** comes out 7% too large at 5 µm and 14% at 7 µm, even when the grains are perfect balls.
+- **Mixed air.** In city air, smoke and dust, the count above 0.3 µm is within 2%, or within 5% with 1 dB more noise and more stray light.
+  Clean room air has too few particles for a fair count. The density found is within 2%.
+- **Large mineral dust** comes out 10% too large at 5 µm and 15% at 7 to 10 µm, even when the grains are perfect balls.
 - **Two at once.** When a second particle follows so closely that the signals could be swapped, the code gives up the flight time. A 1 µm particle was
   followed by a second one of four sizes at eight time gaps, 300 times each. It never got a wrong flight-time size.
 - **Different boards.** On six simulated boards whose small parts differ a little, every particle from 0.5 to 5 µm was counted. All three signals were
-  matched for at least 95% at 0.5 µm and 99% from 1 µm. The size moved by less than 2%.
-- **A plain violet photodiode** (`VIOLET=plain`) works as well, but it counts half of the particles only from 0.13 µm.
+  matched for at least 94% below 1 µm and 99% from 1 µm. The size moved by less than 2%.
+- **Stray light that changes.** Swings of 1 to 3 nA at 20 to 500 Hz changed neither the count nor the size at 0.15, 0.2 and 0.5 µm by more than 1%. After a
+  sudden jump of 300 nA no particle was missed, but about 100 false ones were counted in the first 0.7 ms.
+- **A plain violet photodiode** (`VIOLET=plain`) counts half of the particles only from 0.145 µm in the sizing test.
 
 ### Outdoor air
 
@@ -92,27 +100,25 @@ optics with an assumed density of 1.5 g/cm³. The table gives the typical error 
 
 | Day | One laser | One laser, corrected once with the best factor for all five days | Trio |
 | --- | --- | --- | --- |
-| Clean and dry | 22% | 8% | 4% |
-| Damp haze | 30% | 3% | 3% |
-| City in winter | 23% | 8% | 5% |
+| Clean and dry | 22% | 8% | 3% |
+| Damp haze | 30% | 3% | 4% |
+| City in winter | 23% | 8% | 4% |
 | Dust storm | 35% | 10% | 2% |
 | Damp sea air | 30% | 4% | 3% |
 
-With 1 dB more noise and more stray light, Trio's error stays between 2 and 5%. Each run draws its own six instruments, so small differences
-between the two runs mean nothing.
-
-Between 87 and 97% of the calculated dust grains are called not round, and 0 to 5% of the round particles. The comparison favours Trio: the round
+Trio also tells how much of the fine mass is dust: it calls 76% of it not round on the dust storm day, where 83% is dust, and 1 to 14% on the other days,
+where 0 to 12% is. The comparison favours Trio: the round
 particles follow the same theory that made the tables, and grains above 1 µm are scaled up from smaller ones. `grains.csv` holds the differences
 between 36 calculated grains (and 20 salt cubes) and balls of the same volume. The grains were cut into small cubes for that calculation.
 
 ## Run the tests
 
-Needs a C compiler and Python with numpy and scipy, and for the speed test `arm-none-eabi-gcc` with newlib, unicorn, capstone and pyelftools.
+Needs a C compiler and Python with numpy and scipy, and for the speed test `arm-none-eabi-gcc` with newlib and `qemu-system-arm` 7 or later.
 
 ```sh
 python make_tables.py                    # only after a change to the design
-python test_flashes.py                   # all tests, about 20 minutes. Or one: sizes, pairs, air, empty, height, spread
-python test_flashes.py air bad           # the same with 1 dB more noise and more stray light
+python test_scatter.py                   # all tests, about 20 minutes. Or one: sizes, pairs, air, empty, height, spread, swings, jump
+python test_scatter.py air bad           # the same with 1 dB more noise and more stray light
 python test_outdoor.py                   # outdoor air, about 15 minutes. "bad" works here too
 python test_speed.py                     # about 1 minute
 ```

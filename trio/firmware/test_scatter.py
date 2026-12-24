@@ -1,6 +1,6 @@
-"""Test flashes.c with simulated particles: sizes one by one, two at a time, and made-up outdoor air.
+"""Test scatter.c with simulated particles: sizes one by one, two at a time, and made-up outdoor air.
 
-    python test_flashes.py [height | sizes | pairs | air | empty | spread] [good | expected | bad]
+    python test_scatter.py [height | sizes | pairs | air | empty | spread | swings | jump] [good | expected | bad]
 
 Writes results/<test>_<case>.csv. A simulation: it can't show how real light, sensors and amplifiers behave.
 """
@@ -23,15 +23,15 @@ def save(name, head, rows):
 
 def one_size(a):
     kind, d, farad = a if len(a) == 3 else (*a, D.FARAD); S.build(); rng = np.random.default_rng(int(d*1000)); air = S.Air(CASE, PARTICLES[kind], DENSITY[kind], farad); m = 500
-    dd = d*np.exp(rng.uniform(-.05, .05, m)); t = 60000 + np.arange(m)*400. + rng.random(m); x, tv = air.samples(rng, dd, t, 62000 + 400*m)
+    dd = d*np.exp(rng.uniform(-.05, .05, m)); t = 60000 + np.arange(m)*700. + rng.random(m); x, tv = air.samples(rng, dd, t, 62000 + 700*m)
     p, _ = S.count(x); k = S.pair_up(tv[:, 2], dd, p); q, dq = p[k[k >= 0]], dd[k >= 0]; full = q["flight_um"] > 0; pc = lambda e: [100*float(v) for v in np.percentile(e, (50, 16, 84))] if len(e) else [np.nan]*3
     fl = q["flight_um"][full]/dq[full]/np.sqrt(DENSITY[kind]) - 1
     return [kind, d, 100*len(q)/m, 100*float((q["kind"] == 1).sum())/m, 100*float((abs(fl) > .15).sum())/m, *pc(q["um"]/dq - 1), *pc(fl), *pc((q["flight_um"][full]/q["optical"][full])**2/DENSITY[kind] - 1), len(p) - len(q)]
 
 
 def sizes(pool):
-    todo = [(k, d) for k in DENSITY for d in (.1, .11, .12, .13, .15, .2, .3, .4, .5, .7, 1., 1.5, 2., 2.5, 3., 4., 5., 7., 9.)]
-    save("sizes", ["particle", "um", "found_pct", "three_flashes_paired_pct", "wrong_flight_size_pct", "size_error_pct", "low", "high", "flight_size_error_pct", "low", "high", "density_error_pct", "low", "high", "extra_counts"], pool.map(one_size, todo, chunksize=1))
+    todo = [(k, d) for k in DENSITY for d in (.1, .11, .12, .13, .15, .2, .3, .4, .5, .7, 1., 1.5, 2., 2.5, 3., 4., 5., 7., 10., 15., 20., 25.)]
+    save("sizes", ["particle", "um", "found_pct", "three_signals_paired_pct", "wrong_flight_size_pct", "size_error_pct", "low", "high", "flight_size_error_pct", "low", "high", "density_error_pct", "low", "high", "extra_counts"], pool.map(one_size, todo, chunksize=1))
 
 
 def spread(pool):
@@ -39,11 +39,36 @@ def spread(pool):
     rng = np.random.default_rng(7); rows = []
     boards = [tuple(np.array(D.FARAD) + rng.uniform(-.05e-12, .05e-12, 6)) for _ in range(6)]; todo = [("outdoor", d, b) for b in boards for d in (.5, .7, 1., 2., 5.)]
     for (_, d, b), r in zip(todo, pool.map(one_size, todo, chunksize=1)): rows.append([boards.index(b) + 1, d, r[2], r[3], r[5], r[8]])
-    save("spread", ["board", "um", "found_pct", "three_flashes_paired_pct", "size_error_pct", "flight_size_error_pct"], rows)
+    save("spread", ["board", "um", "found_pct", "three_signals_paired_pct", "size_error_pct", "flight_size_error_pct"], rows)
+
+
+def swing(a):
+    """small particles while the stray light of every sensor swings: nA is the height of the swing above its middle"""
+    d, na, hz = a; S.build(); rng = np.random.default_rng(int(d*1000 + 10*na + hz)); air = S.Air(CASE); m = 500; dd = np.full(m, d); n = 62000 + 1600*m
+    t = 60000 + np.arange(m)*1600. + rng.random(m); wave = na*1e-9*np.sin(2*np.pi*hz*np.arange(n)/D.FS + rng.random()*6)[:, None]/D.STEP
+    x, tv = air.samples(rng, dd, t, n, bias=wave); p, _ = S.count(x); k = S.pair_up(tv[:, 2], dd, p); q = p[k[k >= 0]]
+    return [d, na, hz, 100*len(q)/m, 100*float(np.median(q["um"]/d) - 1), int((p["time"] > 8192).sum()) - len(q)]
+
+
+def swings(pool):
+    todo = [(d, *w) for d in (.15, .2, .5) for w in ((0., 0.), (3., 20.), (3., 50.), (3., 100.), (3., 200.), (1., 500.))]
+    save("swings", ["um", "swing_nA", "swing_Hz", "found_pct", "size_error_pct", "extra_counts"], pool.map(swing, todo, chunksize=1))
+
+
+def jumped(a):
+    """the stray light jumps and stays: how long until particles are found again?"""
+    na, dense = a; S.build(); rng = np.random.default_rng(5); air = S.Air(CASE); m = 2000; n = 60000 + dense*m; at = 60000 + dense*m//4; dd = np.full(m, .3)
+    t = 60000 + np.arange(m)*float(dense) + rng.random(m); step = na*1e-9*(np.arange(n) > at)[:, None]/D.STEP; x, tv = air.samples(rng, dd, t, n, bias=step); p, _ = S.count(x)
+    k = S.pair_up(tv[:, 2], dd, p); missed = tv[(tv[:, 2] > at) & (k < 0), 2]; extra = np.delete(p["time"], k[k >= 0]); ms = lambda v: 1e3*float(v.max() - at)/D.FS if len(v) else 0.
+    return [na, dense, len(missed), ms(missed), len(extra), ms(extra)]
+
+
+def jump(pool):
+    save("jump", ["jump_nA", "samples_between_particles", "missed", "ms_until_all_found", "extra_counts", "ms_until_no_extra_counts"], pool.map(jumped, [(j, g) for j in (-30., 3., 30., 300.) for g in (150, 800)], chunksize=1))
 
 
 def two(a):
-    """a 1 um particle and a second one whose violet flash comes dt later"""
+    """a 1 um particle and a second one whose violet signal comes dt later"""
     second, dt = a; S.build(); rng = np.random.default_rng(int(1e4*second + 100*dt + 5000)); air = S.Air(CASE); m = 300
     v = [np.interp(np.log(q*np.sqrt(1.5)), np.log(air.size), air.arrive[:, 2]) for q in (1., second)]; t = 60000 + np.arange(m)*500. + rng.random(m)
     d = np.r_[np.full(m, 1.), np.full(m, second)]; tt = np.r_[t, t + v[0] - v[1] + dt*3]; x, tv = air.samples(rng, d, tt, 62000 + 500*m)
@@ -62,11 +87,11 @@ EDGES = (.15, .2, .3, .5, 1., 2.5, 10.)
 def mixture(a):
     """particles at random times. Quiet stretches between them are shortened to 130 us, longer than any flight"""
     name, part = a; groups, kind = AIR[name]; S.build(); rng = np.random.default_rng(100 + part); air = S.Air(CASE, PARTICLES[kind], DENSITY.get(kind, 1.5))
-    volume = {"clean room": 60., "smoke": .6, "dust": 2.}.get(name, 2.); d = draw(groups, volume, rng, .07, 12.); rng.shuffle(d)
+    volume = {"clean room": 60., "smoke": .6, "dust": 2.}.get(name, 2.); d = draw(groups, volume, rng, .07, 30.); rng.shuffle(d)
     gap = rng.exponential(volume/FLOW*D.FS/len(d), len(d)); t = 60000 + np.cumsum(np.minimum(gap, 400.)); x, tv = air.samples(rng, d, t, int(t[-1]) + 2000)
     p, crowded = S.count(x); k = S.pair_up(tv[:, 2], d, p); h = lambda v: np.histogram(v, EDGES)[0]
     if not len(p): raise RuntimeError(f"{name}: nothing counted. Violet sensor at {x[:, 5].mean():.0f} of {D.FULL:.0f} steps")
-    big = (d > .5) & (d*np.sqrt(air.density) < 13); full = (k >= 0) & (p["kind"][k] == 1); timed = p["flight_um"][k] > 0; fl = p["flight_um"][k]/d/np.sqrt(air.density) - 1
+    big = (d > .5) & (d*np.sqrt(air.density) < 38); full = (k >= 0) & (p["kind"][k] == 1); timed = p["flight_um"][k] > 0; fl = p["flight_um"][k]/d/np.sqrt(air.density) - 1
     rho = p["flight_um"][p["kind"] == 1]; op = p["optical"][p["kind"] == 1]; use = (rho > .7) & (rho < 3)
     return volume, h(d), h(p["um"]), int(big.sum()), int((big & full).sum()), int((big & full & timed & (abs(fl) > .15)).sum()), list((rho[use]/op[use])**2), float((gap < 45).mean()), crowded, int((p["kind"] == 2).sum())
 
@@ -90,7 +115,7 @@ def empty(pool):
 
 
 def height(pool):
-    """converter steps of every flash against the noise and the limit, no filter in the way"""
+    """converter steps of every signal against the noise and the limit, no filter in the way"""
     um = np.array([.1, .12, .15, .2, .3, .5, 1., 2., 5., 10.]); top = D.steps(lambda nm: 1.5 + 0j, um)[0]; noise = [np.sqrt(D.alike(D.chain(s, CASE)[1], 1)[0]) for s in range(6)]
     names = "ring 45 90 135 tilted violet".split(); kept = np.array([D.pulses(D.chain(s)[0], D.SIGMA, np.arange(0, 1e-6, 1e-8)).max(1) for s in range(6)]).T
     save("height", ["sensor", "colour", "noise_steps", "limit_steps", *[f"{d}um" for d in um]], [[names[s], ("green", "red", "violet")[c], float(noise[s]), int(D.FULL), *[float(top[i, c, s].mean()*kept[c, s]) for i in range(len(um))]] for s in range(6) for c in range(3) if top[-1, c, s].mean() > 0])
@@ -98,4 +123,4 @@ def height(pool):
 
 if __name__ == "__main__":
     with ProcessPoolExecutor(4) as pool:
-        for n in ([sys.argv[1]] if len(sys.argv) > 1 else ["height", "sizes", "pairs", "air", "empty", "spread"]): globals()[n](pool)
+        for n in ([sys.argv[1]] if len(sys.argv) > 1 else ["height", "sizes", "pairs", "air", "empty", "spread", "swings", "jump"]): globals()[n](pool)

@@ -1,0 +1,34 @@
+  ok   starts, and answers over the link
+  ok   sets the clock
+  ok   no lasers by command before button 1 was pressed
+  ok   lasers on: 66, 80 and 90 mA
+  ok   stores the trap signal of each laser
+  ok   lasers off by command, all three settings switched off
+  ok   saves its settings
+  ok   counts: 81.2 m/s, pump 6.07 V, violet sensor 161.0 V
+  ok   TRIG high, yellow light on
+       {"type":"status","control_version":"0.1","state":"counting","lasers":"on","locked":"","cover_must_be_opened":false,"laser_ma":[65.9,80.0,89.9],"laser_target_ma":[66.0,80.0,90.0],"laser_trim_ma":[-0.00,0.00,-0.00],"laser_c":[31.4,31.4,31.4],"light":[1.000,1.000,1.000],"full_jumper":[1,1,1],"stray":0.0373,"speed_m_s":79.99,"nozzle_pa":3687,"sample_cm3_s":1.993,"pump_v":6.07,"pump_turned_v":3.64,"pump_fault":"none","violet_sensor_v":161.0,"input_v":14.40,"supply_9v":9.13,"supply_6v":6.17,"inside_c":31.9,"pump_c":31.4,"fan_rpm":3593,"power":"plug, charging","battery_percent":65,"battery_minutes":null,"battery_v":15.60,"battery_a":1.00,"start_allowed":true,"starts_in_s":0,"air_c":12.0,"pressure_hpa":1017.0,"humidity":60,"link_errors":0}
+  ok   10 air packets in a second
+  ok   time, air speed and outside temperature are right
+  ok   outside sensor, fan (3593 turns a minute) and charger (65%) answer
+  ok   currents and the violet sensor's supply are right
+  ok   no warning except that it isn't calibrated (flags 256)
+  ok   a switch opened: lasers and TRIG off within 3 ms
+  ok   stays off when it closes again, and the pump stops
+  ok   refuses to start until both switches were seen open
+  ok   counts again after the cover was open
+  ok   supply at 10.2 V: lasers and pump off, then the card's file is closed
+  ok   nothing starts by itself when the supply comes back
+  ok   resets the counter when that is silent
+  ok   stack: 110032 of 111072 bytes never used
+       COVER       3 times, longest    2 us, mean    1 us
+       FAN      7077 times, longest    2 us, mean    1 us
+       TIM7    89919 times, longest   25 us, mean   17 us
+  ok   longest time between watchdog signals 40 ms of 250
+  ok   flash written only where it was erased
+  ok   the two cover pins were never outputs
+  ok   the chip never charges the clock's battery
+  ok   after a power cut it waits for a command
+  ok   settings and stored light survived
+  ok   the clock went on for a day without power
+RESULT: pass

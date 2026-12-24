@@ -23,7 +23,7 @@
 #define COUNTER_BOOT_MAX_MS 80000u
 #define RESET_MS 20u
 #define KEEP_RETRY_MS 1000u
-#define AUTOSTART_MS 5000u
+#define AUTOSTART_MS 10000u
 #define AWAY_LEAST_S 60u          /* after a shorter power cut it does not start by itself */
 #define FAN_AGAIN_MS 600000u      /* try a stuck fan again, so that the battery can charge */
 #define INPUT_LOW_V 10.5f         /* as in lasers.c */

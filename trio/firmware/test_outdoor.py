@@ -3,13 +3,13 @@
     python test_outdoor.py [expected | bad]
 
 Five made-up days are mixed from five kinds of particles. Every particle goes through the simulated optics, sensors and
-converter, and then through flashes.c, which is not told what the particles are made of. Its sizes and flight times are
+converter, and then through scatter.c, which is not told what the particles are made of. Its sizes and flight times are
 added up to the mass and the number in the air, and compared with the truth. The same particles go through OpenOPC Light's
 optics (checks/sizing/instruments/light.py), which has one laser and one sensor and has to assume a density. Users often compare
 such a counter with a trusted instrument once and multiply by one factor, so the errors after that are given too.
 
-Simplified: soot with its coat is one ball of mixed material. A grain of dust is a ball whose flashes are changed as much as those of a
-calculated grain (grains.csv: 36 irregular grains of 0.4, 0.7 and 1 um, cut into small cubes; larger grains are a guess).
+Simplified: soot with its coat is one ball of mixed material. A grain of dust is a ball whose signals are changed as much as those of a
+calculated grain (grains.csv: 36 irregular grains of 0.4, 0.7 and 1 um, cut into small cubes; larger grains are scaled up from them).
 No particles are lost in the inlet, and none overlap. "bad" adds noise and doubles the errors of calibration.
 Writes results/outdoor_<case>.csv.
 """
@@ -21,8 +21,8 @@ import light as one, sizing as Z          # noqa: E401  found through design.py
 
 CASE = sys.argv[1] if len(sys.argv) > 1 else "expected"; WORSE = 2 if CASE == "bad" else 1
 BUILDS, COUNT, LOW, HIGH = 6, 1000, .09, 6.5
-GAIN, COLOUR, SPEED = .05*WORSE, .05*WORSE, .001*WORSE         # guesses: what calibration leaves, each sensor, each laser, air speed
-EACH, LARGE = .03, .25                                         # each flash of a particle, and of a grain above 1.2 um on top of grains.csv
+GAIN, COLOUR, SPEED = .05*WORSE, .05*WORSE, .001*WORSE         # chosen: what calibration leaves, each sensor, each laser, air speed
+EACH, LARGE = .03, .25                                         # each signal of a particle, and of a grain above 1.2 um on top of grains.csv
 LIGHT_FROM, TRIO_FROM = .2, .12                                # um: smallest size each instrument reports here
 
 # index at red, index at violet minus red, absorption at red and violet, density (g/cm3), shape factor

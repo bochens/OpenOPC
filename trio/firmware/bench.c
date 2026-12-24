@@ -1,5 +1,5 @@
-/* Lets the simulation on a computer call flashes.c. Not part of the firmware. */
-#include "flashes.h"
+/* Lets the simulation on a computer call scatter.c. Not part of the firmware. */
+#include "scatter.h"
 
 typedef struct { particle *out; int n, most; } list;
 

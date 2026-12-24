@@ -4,20 +4,20 @@ Design specifications, calculated with the same test for all four. The rules are
 
 |  | Nano | Micro | Light | Trio |
 | --- | --- | --- | --- | --- |
-| Required range, um | 0.35 to 10 | 0.3 to 40 | 0.2 to 10 | 0.15 to 10 |
-| Smallest outdoor particle, um: good / **expected** / bad case | 0.31 / **0.31** / 0.34 | 0.26 / **0.26** / 0.27 | 0.18 / **0.18** / 0.21 | 0.10 / **0.11** / 0.15 |
-| Smallest calibration sphere, um, expected | 0.29 | 0.25 | 0.17 | 0.11 |
+| Required range, um | 0.35 to 10 | 0.3 to 40 | 0.2 to 10 | 0.15 to 20 |
+| Smallest outdoor particle, um: good / **expected** / bad case | 0.31 / **0.31** / 0.34 | 0.26 / **0.26** / 0.27 | 0.18 / **0.18** / 0.21 | 0.11 / **0.13** / 0.17 |
+| Smallest calibration sphere, um, expected | 0.29 | 0.25 | 0.17 | 0.12 |
 | Largest outdoor particle, um | 18 | 40+ | 12 | 30 |
-| Largest size error, outdoor | 8% | 18% | 10% | 4% |
-| Two sizes told apart from a ratio of | 1.63 | 1.51 | 1.40 | 1.33 |
+| Largest size error, outdoor | 8% | 18% | 10% | 8% |
+| Two sizes told apart from a ratio of | 1.63 | 1.51 | 1.40 | 1.44 |
 | Missed at 1,000 particles per cm3 | 1% | 4% | 3% | 0% |
-| Worst count error in known mixtures | 5% | -5% | -10% | -7% |
-| Largest size error, other particles (not a rule) | +61% (calibration spheres, 0.5 um) | +27% (calibration spheres, 2.5 um) | -17% (mineral dust, 5.0 um) | -22% (mineral dust, 10.0 um) |
+| Worst count error in known mixtures | 5% | -5% | -10% | -8% |
+| Largest size error, other particles (not a rule) | +61% (calibration spheres, 0.5 um) | +27% (calibration spheres, 2.5 um) | -17% (mineral dust, 5.0 um) | -19% (mineral dust, 10.0 um) |
 | City air of moist particles: count from the smallest required size up | -20% | -22% | -11% | -15% |
-| City air of sulfate-like particles: count from the smallest required size up | +10% | +8% | +3% | -3% |
-| Scatter over noise at 0.3 um, outdoor | 5 | 10 | 71 | 298 |
+| City air of sulfate-like particles: count from the smallest required size up | +10% | +8% | +3% | -4% |
+| Scatter over noise at 0.3 um, outdoor | 5 | 10 | 71 | 145 |
 | Stray light in the expected case, nW | 50 | 8 | 58 | 169 |
-| Stray light traced in the drawn parts, nW | 50 | 3.8 | 0.15 | 0.8 / 41 |
+| Stray light traced in the drawn parts, nW | 50 | 3.8 | 0.15 | 3 to 163 |
 
 The three cases differ in stray light and laser flicker. Sizes are for ordinary outdoor particles unless the row says otherwise, and counts
 start at the smallest size of each instrument's range.

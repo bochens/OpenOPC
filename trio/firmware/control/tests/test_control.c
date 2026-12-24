@@ -968,8 +968,11 @@ static void autostart(void)
     run(20000);
     CHECK(b.lit < 3 && !b.pump_on, "started without a power-up");
     power_up();
-    run(4500);
-    CHECK(!b.pump_on, "didn't wait");
+    run(500);
+    for (int i = 0; i < 1850 && b.lit < 3; i++) { /* the lamps outside blink, from the start until the light comes */
+        CHECK(b.warn_led && (i > 930 || !b.pump_on), "no blinking %d ms after the power came", 500 + 10 * i);
+        run(10);
+    }
     CHECK(until("\"counting\"", 60000), "%s", b.log);
     run(300);
     CHECK(b.air.measuring && b.air.interval_s == 10 && b.air.raw == 100, "not passed on");

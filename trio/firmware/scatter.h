@@ -7,7 +7,7 @@
  * in an interrupt. finder_look measures the signals it found, which takes longer but happens only when a particle
  * passes. It runs in the main loop, or on a second core.
  *
- * Plain C, no hardware calls, no memory allocation. Not yet run on the board.
+ * Plain C, no hardware calls, no memory allocation.
  */
 #ifndef TRIO_SCATTER_H
 #define TRIO_SCATTER_H
