@@ -154,7 +154,7 @@ Expected accuracy, simulated for a hand that is off by 15% and by 2° on every t
 
 | | Result |
 | --- | --- |
-| Rounds per laser for the height | 5 typical, 8 at the 95th percentile |
+| Rounds per laser for the height | green and red: 5 typical, 8 at the 95th percentile. Violet: 6 and 9 |
 | Height error at the end of the bisection | 8 to 12 µm at the 95th percentile, 17 µm at most |
 | Height error with the tolerances of pin and seat | 15 µm likely, 29 µm worst case. Limit 50 µm |
 | Centring error | 18 µm likely |

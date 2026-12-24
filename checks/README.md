@@ -36,7 +36,8 @@ python mechanical.py light fits --step new.step --save results
 
 `plans/` holds what the tests need to know about each instrument: the assembly steps, which parts
 are printed and how, and which parts slide. `findpath.py` searches for any way out for a part that
-the written step can't move.
+the written step can't move. Trio has two plans: `trio` takes the closed instrument apart down to its optical core and
+the core itself, and `trio_box` takes apart what stays in the box (`python mechanical.py trio_box apart`).
 
 A test with nothing to test says "not done", and a part that the plan names but the drawing lacks fails by name.
 `--step` also takes a folder with one STL file per part.

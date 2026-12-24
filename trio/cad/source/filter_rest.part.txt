@@ -6,9 +6,9 @@ part "Jet filter holder" {
   // The filter snaps in from the front.
   sketch sheet_plan on xy(-44.98) { outline = rect(28.400000000000006, 28, center: [-80.0, 4.0]) }
   sheet = extrude(sheet_plan, 2.5799999999999983)
-  sketch clip0_plan on yz(-94.2) { s = rect(13.5, 17, center: [-2.25, -34.2]) - circle(d: 6.8, center: [-4, -29.4]) - rect(10, 6.25, center: [-9, -29.4]) }
+  sketch clip0_plan on yz(-94.2) { s = rect(13.5, 18.5, center: [-2.25, -33.45]) - circle(d: 6.8, center: [-4, -29.4]) - rect(10, 6.25, center: [-9, -29.4]) }
   clip0 = extrude(clip0_plan, 2.6)
-  sketch clip1_plan on yz(-68.4) { s = rect(13.5, 17, center: [-2.25, -34.2]) - circle(d: 6.8, center: [-4, -29.4]) - rect(10, 6.25, center: [-9, -29.4]) }
+  sketch clip1_plan on yz(-68.4) { s = rect(13.5, 18.5, center: [-2.25, -33.45]) - circle(d: 6.8, center: [-4, -29.4]) - rect(10, 6.25, center: [-9, -29.4]) }
   clip1 = extrude(clip1_plan, 2.6)
   sketch boss_plan on xy(-44.98) { outline = rect(28.400000000000006, 8, center: [-80.0, 14.0]) }
   boss = extrude(boss_plan, 7.979999999999997)

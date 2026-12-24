@@ -4,7 +4,7 @@ part "Power socket" {
   color "#3a3d42"
   bought
   designation "Switchcraft L722AS, waterproof, 2.0 mm pin"
-  // rough: 26.3 mm long, 7/16-32 thread and 11.18 mm hole come from the data sheet; how far it stands in front of the panel is a guess.
+  // rough: 26.3 mm long, 7/16-32 thread and 11.18 mm hole come from the data sheet; how far it stands in front of the panel is an estimate.
   frame barrel_at = place(origin: [-200.5, -36, -25], z: [1, 0, 0], x: [0, 1, 0])
   sketch barrel_plan on barrel_at { outline = circle(d: 11.1) - circle(d: 5.6) }
   barrel = extrude(barrel_plan, 12.4)

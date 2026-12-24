@@ -161,11 +161,12 @@ the flow sensor are not on the tray yet: they would cover the focus slots.
 3. Violet channel: wide lens glued into its tube, then ring, BG25 filter, two more rings and the second lens, pressed home by the O-ring. Epoxy the tube into the block.
    Cap with four M2.5 x 8, then the avalanche photodiode board on three M2 washers (0.3 mm) under each of its two screws. The washers set the focus.
 
-**Exchange.** Key out. Take the plug wire out of J4 and put the wire bridge back. Unplug the lasers and switches at the main board, take the core out (three
+**Exchange.** Key out. Take the plug wire of the holder out of J4. Unplug the lasers and switches at the main board, take the core out (three
 screws from below), and the camera holder off the arm. The top tray stays on: the ball-end driver reaches all four screws past it. Put the
 15 x 1.5 mm O-ring between arm and block and join them with the four M3 x 10. Close the three focus slots with black foil tape. Core back onto its
-posts, cables back in. Plug in the six detector cables, the 184 V lead in its
-silicone sleeve, and the monitor cable. Fit the three `FULL` jumpers.
+posts, cables back in. Measure each cover switch plug with a meter before it goes in: open with the lever free, closed with the lever pressed by hand.
+Plug in the six detector cables, the 184 V lead in its silicone sleeve, and the monitor cable. The wire bridge goes back into J4 only now, with the
+complete optics block and its beam trap on the arm. Fit the three `FULL` jumpers.
 
 **Stage 2.** With a gauge pin in the nozzle seat, on the nozzle's O-ring (13.4 x 1.3 mm) and held by two M3 x 8, set the height and the centring of each
 sheet: [calibration, stage 2](../calibration.md#stage-2-height-and-centring-with-gauge-pins). Nothing lies above the seat at this stage, so a pin lifts
@@ -180,7 +181,7 @@ measured as the pressure drop along the PTFE flow tube (2.4 mm bore, 509 mm) by 
 
 1. Nozzle with its O-ring in place of the gauge pin, four M3 x 8.
 2. Needle holder with the needle and the outer inlet tube. The needle must be within 0.05 mm of the nozzle axis.
-3. Clean-air filter into its clips on the tray, with the flow tube coiled beside it. Flow sensor on its wall of the tray, two M2.5 x 14.
+3. Clean-air filter into its clips on the tray, with the flow tube coiled beside it. Flow sensor on its wall of the tray, two M2.5 x 14, turned with the long leg of a 2 mm ball-end key leaning by 20°. A longer driver meets the optics block.
 4. Hoses (silicone, 4 x 8 mm): chamber outlet to jet filter, jet filter to pump, pump to clean-air filter, clean-air filter to tee. From the tee, 3 x 6 mm
    hose to the clean-air barb of the nozzle. Pressure tubes (2 x 4 mm): nozzle to flow sensor, nozzle to board, chamber to board.
 
@@ -222,20 +223,29 @@ Stage 1 is repeated after a laser diode or a lens of the laser arm has been repl
 Seven pieces come out, held by 17 screws. The top tray, the cover switches, their cables and all cable ties stay where they are, and no hose joint is added
 or cut. `tools/camera_swap.py` checks on the drawing that each piece is free to leave and that a driver reaches each screw.
 
-1. Pull the key and the supply plug. Battery door off (three screws, lift it 2.3 mm, pull it out) and the battery plug out. Card door off (one screw).
+1. Pull the key, wait until the green lamp is dark, then pull the supply plug. Battery door off (three screws, lift it 2.3 mm, pull it out) and unplug the
+   battery at once: its leads are live up to the key switch. Card door off (one screw).
 2. Turn the instrument over onto a soft pad. Take out the four cover screws and the three M4 x 20 of the core. Turn it back. Rain hat and air probe off,
    cover straight up.
 3. Lift the clean-air filter out of its clips, with the flow tube wound round it, and pull the pump hose off it. Pull the plug of the flow sensor, turn its
    two screws out of the wall (3 mm of thread) and lift the sensor out with them. Filter and sensor stay on their tubes. They hang on the nozzle and leave with the optics block in step 6.
 4. At the main board, pull the three laser plugs (J71, J81, J91), the switch plugs (J3, J6), the six detector plugs, the 184 V lead, the monitor cable,
    the two pressure tubes, and the cables that cross above the core (screen, control wires, antenna, flat cable and 5 V lead of the card board).
+   The core stays on its posts for this: the plugs face a 20 mm gap between the core and the board, open from above with the cover off. The switch plugs sit 4 mm
+   below the top edge of the board, the laser plugs 33, 44 and 56 mm below it.
 5. Lift the core straight up, 30 mm, pull the hose off the outlet tube under the block, and lift the core out.
 6. On the bench: four M3 x 10 between arm and block, with the ball-end driver leaning by 20°. Block off, with the nozzle, the filter and the flow sensor on it. The O-ring stays
    in the groove of the arm. Camera holder on with the same four screws.
-7. Peel the foil tape off the focus slots. Core back onto its posts, three M4 x 20. Lasers and switches plugged in, the plug wire of the holder in J4,
-   the three `FULL` jumpers off. Then [stage 1](../calibration.md#stage-1-focus-and-coarse-aim-with-the-camera) as in section 4, under the same rules.
-8. Back again in the reverse order, as in the exchange of section 5, with new foil tape on the slots. Then stages 2 to 4 and both leak searches of
-   section 8: the block never returns to exactly the same place, and the flow path was open.
+7. Peel the foil tape off the focus slots. Core back onto its posts, three M4 x 20. Before each cover switch plug goes back in, measure it with a meter
+   while it is still out: open with the lever free, closed with the lever pressed by hand. This is the only time a switch is pressed by hand. Then plug the
+   switches into `COVER SWITCH 1` and `COVER SWITCH 2` as they were, with their cables in their slots and ties and nothing under the rim. Lasers plugged in,
+   the plug wire of the holder in J4 in place of the wire bridge, the three `FULL` jumpers off. The key goes in only with core, tray and cover in place,
+   and nothing is powered while the core is on the bench. Then [stage 1](../calibration.md#stage-1-focus-and-coarse-aim-with-the-camera) as in section 4,
+   under the same rules.
+8. Back again in the reverse order, as in the exchange of section 5, with new foil tape on the slots. The plugs of the lasers and the switches come off
+   the main board and go back a second time, with the same meter check of both switches. The wire bridge returns to J4 only when the complete optics
+   block with its beam trap is on the arm. Then stages 2 to 4 and both leak searches of section 8: the block never returns to exactly the same place,
+   and the flow path was open.
 
 ## Testing the drawing
 
@@ -250,6 +260,6 @@ Each test below was run once on this version of the drawing. The scripts are in 
 | `loads.py` | a fall taken as 100 times the weight (about 10 cm onto a hard desk) in six directions, and a 50 N thumb, as static loads on the service frame, battery door, cover, base and rear plate. The limit is half the yield strength | 13 of 13 cases within the limit. Printed frame at most 12.2 MPa of 12.5, aluminium base at most 104 MPa of 120, rear plate 77 MPa |
 | `check_camera_holder.py` | camera holder against the 237 parts that stay in the box, 20,000 rays from the lasers into the holder, switch gauge beside both switches | no clash. All rays end in the first filter, with the second filter, the camera and the back plate behind. Gauge 0.00 and 0.96 mm above the lever |
 | `aim/test_aim_camera.py` | the camera program with a simulated rough hand | within 28 µm, 5.4 pictures per laser |
-| `aim/pin_loop.py` | the bisection of the gauge pin stage with a simulated rough hand | within 17 µm, 5 rounds typical |
+| `aim/pin_loop.py` | the bisection of the gauge pin stage with a simulated rough hand | within 17 µm. 5 rounds typical for green and red, 6 for violet |
 
 A second set of tests, written separately, is in `checks/`.

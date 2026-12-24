@@ -16,5 +16,7 @@ part "Liner of the probe slot" {
   finger = cut(finger_plan, depth: 11.7)
   sketch gutter_plan on yz(-71.5) { s = rect(3, 3, center: [38.9, 38]) }
   gutter = cut(gutter_plan, depth: 126)
+  sketch cap_gutter_plan on yz(-70.5) { s = rect(6.2, 2, center: [38.9, 37.7]) }
+  cap_gutter = cut(cap_gutter_plan, depth: 29)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

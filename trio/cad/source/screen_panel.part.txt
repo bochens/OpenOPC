@@ -47,6 +47,9 @@ part "Screen panel" {
   frame hole2_at = place(origin: [0, -57.0, 0], z: [0, -1, 0], x: [1, 0, 0])
   sketch hole2_plan on hole2_at { s = circle(d: 13.75, center: [27, 0.5]) - rect(2, 14, center: [34.17, 0.5]) }
   hole2 = cut(hole2_plan, depth: 12)
+  frame bezel_web_at = place(origin: [0, -57.0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch bezel_web_plan on bezel_web_at { s = rect(6.4, 37.0, center: [27, 19.0]) }
+  bezel_web = cut(bezel_web_plan, depth: 6.5)
   frame inserts_at = place(origin: [0, 0, -44.98], z: [0, 0, -1], x: [1, 0, 0])
   sketch inserts_plan on inserts_at { holes = repeat(circle(d: 4), at: [[-32, 46.5], [17, 46.5]]) }
   inserts = cut(inserts_plan, depth: 5.2)
