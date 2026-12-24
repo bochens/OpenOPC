@@ -39,7 +39,7 @@ Calculated for ordinary outdoor particles. All four go through the [same size te
 | Connection | USB or serial | USB-C or serial | USB-C | USB-C |
 | Data goes to | computer or host device | memory card, computer or host device | memory card or computer | computer |
 | **Box** | | | | |
-| Size | 4.3 x 3.3 x 1.2 cm | 10.5 x 4.3 x 4.5 cm | 17.7 x 8.8 x 9 cm | 18.4 x 10.4 x 10.8 cm |
+| Size | 6 x 3.3 x 1.2 cm with its screw ears | 10.5 x 4.3 x 4.5 cm | 17.7 x 8.8 x 9 cm | 18.4 x 10.4 x 10.8 cm |
 | Power | 5 V, 1 W | 5 V, 1 W | 5 V, 2.5 W | 12 V, 11 W |
 | Parts cost | $94 | $274 | $645 plus circuit boards | $3,300 to $4,200 |
 
@@ -48,8 +48,8 @@ two cross the light together. Prices are for the parts of one instrument, in US 
 
 ## OpenOPC Nano
 
-**A module that goes inside other equipment**, such as an air purifier, a weather station or a sensor box. It is 4.3 x 3.3 x 1.2 cm and
-connects with one 8-pin plug for power and data. Two screws hold it on your wall.
+**A module that goes inside other equipment**, such as an air purifier, a weather station or a sensor box. It is 6 x 3.3 x 1.2 cm with its
+two screw ears and connects with one 8-pin plug for power and data. Two screws hold it on your wall.
 
 <a href="https://claude.ai/artifact/VdHGTb18e8AyjdnEJPx6jS"><img src="nano/images/module.png" width="420" alt="The closed Nano module, a black block with an air inlet and an outlet on one side"></a>
 
