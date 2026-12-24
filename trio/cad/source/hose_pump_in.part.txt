@@ -4,11 +4,11 @@ part "Hose, jet filter to pump" {
   color "#565c64"
   bought
   designation "Silicone tube, 4 mm bore, 8 mm outside"
-  hose = tube(along: spline([[-105.2, -18.2, -29.4], [-114.223, -17.961, -28.758], [-122.054, -14.448, -26.568], [-124.832, -6.5, -23.95], [-120.752, 1.145, -22.297], [-112.35, 4.0, -22.0]]), d: 8, wall: 2.0)
-  frame cuff0_at = place(origin: [-105.5, -18.2, -29.4], z: [1, 0, 0], x: [0, 0, 1])
+  hose = tube(along: [[-102.2, -4.0, -29.4], [-105.397, -3.872, -29.343], [-109.629, -7.041, -30.174], [-112.302, -11.8, -31.335], [-112.082, -28.843, -34.214], [-116.006, -37.447, -33.333], [-118.176, -41.34, -30.251], [-118.11, -44.567, -26.793], [-115.556, -47.605, -23.387], [-111.492, -49.708, -20.917], [-108.3, -49.5, -21.0]], d: 8, bend: 6.47, wall: 2.0)
+  frame cuff0_at = place(origin: [-102.5, -4.0, -29.4], z: [1, 0, 0], x: [0, 0, 1])
   sketch cuff0_plan on cuff0_at { outline = circle(d: 9.43) - circle(d: 6.5) }
   cuff0 = extrude(cuff0_plan, 5.8)
-  frame cuff1_at = place(origin: [-112.65, 4.0, -22.0], z: [1, 0, 0], x: [0, 0, 1])
+  frame cuff1_at = place(origin: [-108.6, -49.5, -21.0], z: [1, 0, 0], x: [0, 0, 1])
   sketch cuff1_plan on cuff1_at { outline = circle(d: 8.08) - circle(d: 4.25) }
   cuff1 = extrude(cuff1_plan, 5.8)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

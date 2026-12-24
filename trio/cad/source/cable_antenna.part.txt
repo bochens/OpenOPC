@@ -1,0 +1,9 @@
+partdown 2
+part "Antenna cable" {
+  material "PVC" (density: 0.0016 g/mm3)
+  color "#24282f"
+  bought
+  designation "Loom of thin wires, 95 mm"
+  run = tube(along: [[11.6, -46.1, 15.0], [11.687, -44.603, 15.0], [29.514, 41.902, 14.6], [29.6, 43.4, 14.6]], d: 1.2, bend: 18.5)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

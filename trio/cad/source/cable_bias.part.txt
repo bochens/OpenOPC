@@ -3,7 +3,8 @@ part "Violet sensor supply, 184 V" {
   material "PVC" (density: 0.0016 g/mm3)
   color "#c98a2b"
   bought
-  designation "Loom of thin wires, 40 mm"
-  run = tube(along: spline([[1.5, 39.15, 7.3], [-0.45, 38.52, 11.71], [-4.63, 37.1, 14.06], [-8.92, 35.64, 16.21], [-13.29, 33.5, 16.6], [-16.29, 31.65, 13.25], [-17.44, 32.6, 8.63], [-18.0, 36.9, 6.5]]), d: 2.4)
+  designation "Loom of thin wires, 35 mm, in a silicone sleeve rated for 600 V that adds 0.3 mm all round and ends 4 mm before each plug"
+  // 184 V. Kept 3 mm from the laser monitor cable.
+  run = tube(along: [[4.5, 36.4, 4.65], [4.751, 37.878, 4.605], [3.202, 41.474, 4.919], [0.031, 43.868, 5.575], [-6.025, 44.552, 6.786], [-13.318, 43.033, 7.006], [-16.307, 44.493, 7.019], [-18.153, 47.108, 7.048], [-18.0, 48.6, 7.02]], d: 1.6, bend: 3.6)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

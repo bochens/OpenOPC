@@ -1,0 +1,38 @@
+partdown 2
+part "Fan, 40 mm" {
+  material "PBT" (density: 0.0008 g/mm3)
+  color "#25272b"
+  bought
+  designation "Sanyo Denki 9WPA0412P6G001, 40 x 40 x 20 mm, 12 V, sealed against water (IP68), speed signal and PWM"
+  // rough: frame outline only; blades are a picture, not the real shape.
+  sketch frame_plan on xy(-44.95) { outline = rect(40.0, 20.0, center: [-139.0, 48.0], corner: 3) }
+  frame = extrude(frame_plan, 40.0)
+  frame throat_at = place(origin: [0, 37.949999999999996, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch throat_plan on throat_at { s = circle(d: 37.6, center: [-139.0, -25]) }
+  throat = cut(throat_plan, depth: 20.3)
+  frame hub_at = place(origin: [-139.0, 38.5, -25], z: [0, 1, 0], x: [1, 0, 0])
+  sketch hub_plan on hub_at { outline = circle(d: 17) }
+  hub = extrude(hub_plan, 19)
+  frame blade0_at = place(origin: [-139.0, 48.0, -25], z: [1.0, 0, 0.0], x: [0, 1, 0])
+  sketch blade0_plan on blade0_at { s = rect(11, 1.2, center: [0, 0], turn: 32 deg) }
+  blade0 = extrude(blade0_plan, 18.4)
+  frame blade1_at = place(origin: [-139.0, 48.0, -25], z: [0.62347, 0, 0.78185], x: [0, 1, 0])
+  sketch blade1_plan on blade1_at { s = rect(11, 1.2, center: [0, 0], turn: 32 deg) }
+  blade1 = extrude(blade1_plan, 18.4)
+  frame blade2_at = place(origin: [-139.0, 48.0, -25], z: [-0.22257, 0, 0.97492], x: [0, 1, 0])
+  sketch blade2_plan on blade2_at { s = rect(11, 1.2, center: [0, 0], turn: 32 deg) }
+  blade2 = extrude(blade2_plan, 18.4)
+  frame blade3_at = place(origin: [-139.0, 48.0, -25], z: [-0.901, 0, 0.43382], x: [0, 1, 0])
+  sketch blade3_plan on blade3_at { s = rect(11, 1.2, center: [0, 0], turn: 32 deg) }
+  blade3 = extrude(blade3_plan, 18.4)
+  frame blade4_at = place(origin: [-139.0, 48.0, -25], z: [-0.90093, 0, -0.43397], x: [0, 1, 0])
+  sketch blade4_plan on blade4_at { s = rect(11, 1.2, center: [0, 0], turn: 32 deg) }
+  blade4 = extrude(blade4_plan, 18.4)
+  frame blade5_at = place(origin: [-139.0, 48.0, -25], z: [-0.2224, 0, -0.97496], x: [0, 1, 0])
+  sketch blade5_plan on blade5_at { s = rect(11, 1.2, center: [0, 0], turn: 32 deg) }
+  blade5 = extrude(blade5_plan, 18.4)
+  frame blade6_at = place(origin: [-139.0, 48.0, -25], z: [0.62361, 0, -0.78174], x: [0, 1, 0])
+  sketch blade6_plan on blade6_at { s = rect(11, 1.2, center: [0, 0], turn: 32 deg) }
+  blade6 = extrude(blade6_plan, 18.4)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

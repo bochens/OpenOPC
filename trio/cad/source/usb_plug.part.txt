@@ -1,10 +1,13 @@
 partdown 2
-part "Right-angle USB plug" {
+part "USB-C plug" {
   material "Nylon" (density: 0.00114 g/mm3)
   color "#161616"
   bought
-  designation "Micro-USB plug, right angle"
-  sketch body_plan on xy(29.0) { outline = rect(9.950000000000003, 8.0, center: [-114.525, 39.0], corner: 1) }
-  body = extrude(body_plan, 11.0)
+  designation "USB-C plug of the data lead"
+  // rough: usual outline of a USB-C plug.
+  sketch shell_plan on xy(23.049999999999997) { outline = rect(6.450000000000003, 2.6000000000000014, center: [-120.775, 56.75], corner: 0.6) }
+  shell = extrude(shell_plan, 8.300000000000004)
+  sketch body_plan on xy(21.2) { outline = rect(21.099999999999994, 6.5, center: [-134.45, 56.75], corner: 1) }
+  body = extrude(body_plan, 12.000000000000004)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

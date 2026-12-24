@@ -1,0 +1,13 @@
+partdown 2
+part "Gauge pin, blank (tool)" {
+  material "304 stainless"
+  color "#c3c8ce"
+  made by machine
+  // A solid copy of the air nozzle that is 1 mm shorter, so it closes the seat and touches no light sheet. Short knob without a groove.
+  // With it in place the brightness monitor reads the full brightness of each laser. The other pins are read against that.
+  sketch body_half on xz { wall = polygon([[0, 1.3], [0.9, 1.3], [2.3, 3.05], [2.8, 7.4], [7.95, 7.8], [7.95, 8.1], [6.95, 8.1], [6.95, 9.7], [7.95, 9.7], [7.95, 12], [13.5, 12], [13.5, 15], [5, 15], [5, 22], [0, 22]]) }
+  body = revolve(body_half, axis: y)
+  sketch holes_plan on xy(15) { h = repeat(circle(d: 3.2), at: [[7.4246, 7.4246], [-7.4246, -7.4246]]) }
+  holes = cut(holes_plan, depth: 3)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

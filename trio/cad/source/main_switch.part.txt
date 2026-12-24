@@ -1,0 +1,26 @@
+partdown 2
+part "Key socket" {
+  material "304 stainless"
+  color "#161616"
+  bought
+  designation "Switchcraft EN3P2FX, sealed 2-pin panel socket, mounted from behind"
+  // Sizes from the maker: hole 15.49 mm with a flat, panel up to 4.76 mm, flange 20.6 mm behind the panel, nut 5/8-27 in front, 13.5 mm forward of the flange.
+  frame thread_at = place(origin: [-199.5, -36, 22.2], z: [1, 0, 0], x: [0, 1, 0])
+  sketch thread_plan on thread_at { outline = circle(d: 15.4) - circle(d: 11) }
+  thread = extrude(thread_plan, 13.5)
+  frame thread_flat_at = place(origin: [-199.5, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch thread_flat_plan on thread_flat_at { s = rect(2, 17, center: [43.9, 22.2]) }
+  thread_flat = cut(thread_flat_plan, depth: 13.5)
+  frame flange_at = place(origin: [-185.98, -36, 22.2], z: [1, 0, 0], x: [0, 1, 0])
+  sketch flange_plan on flange_at { outline = circle(d: 20.6) }
+  flange = extrude(flange_plan, 3)
+  frame body_at = place(origin: [-183, -36, 22.2], z: [1, 0, 0], x: [0, 1, 0])
+  sketch body_plan on body_at { outline = circle(d: 15) }
+  body = extrude(body_plan, 4.5)
+  frame cups_at = place(origin: [-178.5, -36, 22.2], z: [1, 0, 0], x: [0, 1, 0])
+  sketch cups_plan on cups_at { outline = circle(d: 9) }
+  cups = extrude(cups_plan, 5.6)
+  sketch nut_plan on yz(-193.42) { hexagon = polygon([[-24.453, 22.2], [-30.226, 32.2], [-41.774, 32.2], [-47.547, 22.2], [-41.774, 12.2], [-30.226, 12.2]]) }
+  nut = extrude(nut_plan, 3.4)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

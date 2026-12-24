@@ -4,7 +4,7 @@ part "Needle holder" {
   color "#8b939d"
   made by machine then coat
   // The slim lower end is a baffle: the clean air blows against it and not against the needle. The needle and the outer tube are glued in. It is glued into the nozzle after the needle is centred.
-  sketch body_half on xz { wall = polygon([[0.49, 22.5], [2.6, 22.5], [2.6, 27.5], [3.95, 27.5], [3.95, 33], [7, 33], [7, 36], [4.2, 36], [4.2, 39], [2.035, 39], [2.035, 37], [0.49, 37]]) }
+  sketch body_half on xz { wall = polygon([[1.09, 22.5], [2.6, 22.5], [2.6, 27.5], [3.95, 27.5], [3.95, 33], [7, 33], [7, 36], [5.2, 36], [5.2, 40], [3.195, 40], [3.195, 37], [1.09, 37]]) }
   body = revolve(body_half, axis: y)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

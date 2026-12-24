@@ -6,7 +6,7 @@ part "UV glue" {
   designation "Clear UV-curing optical adhesive"
   param at: length = 11
   // A thin ring on the seat, hardened with a UV lamp through the lens. It holds the lens and keeps room air out of the chamber.
-  sketch half on xz { ring = polygon([[2.65, at - 0.065], [2.98, at - 0.065], [2.98, at - 0.005], [2.65, at - 0.005]]) }
+  sketch half on xz { ring = polygon([[4.15, at - 0.065], [4.48, at - 0.065], [4.48, at - 0.005], [4.15, at - 0.005]]) }
   ring = revolve(half, axis: y)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

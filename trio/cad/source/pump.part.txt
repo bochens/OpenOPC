@@ -1,17 +1,27 @@
 partdown 2
 part "Vane pump, 12 V" {
-  material "Aluminium" (density: 0.00242 g/mm3)
+  material "Aluminium" (density: 0.00312 g/mm3)
   color "#c4c8cc"
   bought
-  designation "Thomas G 12/01 EB (50096), 55 x 29 x 26 mm"
-  // rough: port places are a guess; no drawing found.
-  sketch body_plan on xy(-41.4) { outline = rect(55, 29.0, center: [-76.5, 11.3], corner: 2) }
-  body = extrude(body_plan, 26.0)
-  frame port0_at = place(origin: [-103.9, 4, -22.0], z: [-1, 0, 0], x: [0, 1, 0])
+  designation "Thomas G 12/02-8 (50165), 20 kPa continuous, 71.5 x 26 x 29 mm"
+  // The port away from the arm is the vacuum side.
+  frame head_at = place(origin: [-100, -41, -23], z: [1, 0, 0], x: [0, 1, 0])
+  sketch head_plan on head_at { outline = circle(d: 26) }
+  head = extrude(head_plan, 17)
+  frame motor_at = place(origin: [-83.1, -41, -23], z: [1, 0, 0], x: [0, 1, 0])
+  sketch motor_plan on motor_at { outline = circle(d: 26) }
+  motor = extrude(motor_plan, 46.6)
+  sketch strap_front_plan on yz(-101.5) { s = rect(8, 29, center: [-41, -23], corner: 0.5) }
+  strap_front = extrude(strap_front_plan, 1.6)
+  sketch strap_top_plan on yz(-101.5) { s = rect(8, 1.6, center: [-41, -9.3]) }
+  strap_top = extrude(strap_top_plan, 18.5)
+  sketch strap_low_plan on yz(-101.5) { s = rect(8, 1.6, center: [-41, -36.7]) }
+  strap_low = extrude(strap_low_plan, 18.5)
+  frame port0_at = place(origin: [-108, -49.5, -21], z: [1, 0, 0], x: [0, 1, 0])
   sketch port0_plan on port0_at { outline = circle(d: 4) - circle(d: 2.4) }
-  port0 = extrude(port0_plan, 8)
-  frame port1_at = place(origin: [-103.9, 18, -22.0], z: [-1, 0, 0], x: [0, 1, 0])
+  port0 = extrude(port0_plan, 8.2)
+  frame port1_at = place(origin: [-108, -32.5, -21], z: [1, 0, 0], x: [0, 1, 0])
   sketch port1_plan on port1_at { outline = circle(d: 4) - circle(d: 2.4) }
-  port1 = extrude(port1_plan, 8)
+  port1 = extrude(port1_plan, 8.2)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

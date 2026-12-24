@@ -1,0 +1,9 @@
+partdown 2
+part "Violet sensor board, small parts" {
+  material "Epoxy" (density: 0.0025 g/mm3)
+  color "#17191c"
+  bought
+  designation "Parts for the avalanche photodiode: R1 fitted, R7 not"
+  body = import("sensor_bits_violet.step")
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

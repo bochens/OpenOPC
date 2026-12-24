@@ -1,0 +1,9 @@
+partdown 2
+part "Key wires, key socket to power board" {
+  material "PVC" (density: 0.0016 g/mm3)
+  color "#24282f"
+  bought
+  designation "Loom of thin wires, 25 mm, in its own sleeve"
+  run = tube(along: [[-172.6, -36.0, 22.2], [-171.104, -35.895, 22.226], [-168.951, -36.962, 22.166], [-166.94, -38.73, 22.1], [-165.038, -41.645, 21.931], [-163.606, -44.423, 21.105], [-161.045, -47.167, 19.187], [-157.698, -48.607, 18.039], [-156.2, -48.54, 18.0]], d: 3.2, bend: 4.23)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

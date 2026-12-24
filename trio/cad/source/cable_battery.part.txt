@@ -1,0 +1,10 @@
+partdown 2
+part "Battery leads with the wires of the temperature sensor" {
+  material "PVC" (density: 0.0016 g/mm3)
+  color "#24282f"
+  bought
+  designation "Loom of thin wires, 70 mm, in its own braided sleeve from the grommet to 12 mm before the plug, where the six wires spread and bend one by one"
+  // Carries battery voltage before the key. Kept 5 mm from every other cable where the room allows it.
+  run = tube(along: [[-166.0, -22.9, 28.5], [-166.057, -24.898, 28.56], [-164.711, -26.989, 27.013], [-162.624, -28.242, 24.755], [-159.09, -28.61, 21.45], [-155.381, -28.382, 19.088], [-149.697, -27.854, 18.403], [-142.968, -28.003, 20.574], [-139.889, -28.705, 23.16], [-137.766, -29.926, 26.553], [-135.783, -33.645, 34.799], [-134.429, -36.96, 39.094], [-133.242, -40.03, 41.081], [-131.97, -43.411, 41.753], [-130.861, -46.457, 41.068], [-130.12, -48.516, 39.3], [-130.1, -48.54, 37.3]], d: 5.0, bend: 2.88)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

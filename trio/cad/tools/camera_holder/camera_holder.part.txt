@@ -4,11 +4,11 @@ part "Camera holder (tool)" {
   color "#232528"
   made by print(walls: 5, infill: 60)
   // Print in black, front face down. Never run the lasers without both filters glued in and the back plate screwed on.
-  // The arm bolts to the front face, the two feet to the base, just like the optics block.
-  sketch wall_plan on xy(-20) { b = rect(10.0, 50, center: [-26.5, 0.0]) }
+  // The arm bolts to the front face, the two feet to the base, just like the optics block. It stays inside the outline of the block, so the cables beside and above it are not touched.
+  sketch wall_plan on xy(-20) { b = rect(10.0, 28, center: [-26.5, 0.0]) }
   wall = extrude(wall_plan, 32)
   sketch core_plan on xy(-20.0) { b = rect(40.0, 40.0, center: [-2.0, 0.0]) }
-  core = extrude(core_plan, 40.0)
+  core = extrude(core_plan, 33.5)
   sketch foot1_plan on xy(-23.5) { b = rect(21.5, 14, center: [-20.75, -15.0]) }
   foot1 = extrude(foot1_plan, 4.5)
   sketch foot2_plan on xy(-31) { b = rect(21.5, 14, center: [-20.75, 15.0]) }
@@ -27,8 +27,8 @@ part "Camera holder (tool)" {
   pocket = cut(pocket_plan, depth: 25.3)
   sketch usb_room_plan on xy(5.5) { b = rect(15.1, 2.6, center: [10.55, -13.3]) }
   usb_room = cut(usb_room_plan, depth: 11.0)
-  sketch wires_plan on xy(20.1) { b = rect(7.1, 6, center: [14.55, 0.0]) }
-  wires = cut(wires_plan, depth: 8.1)
+  sketch wires_plan on xy(13.6) { b = rect(7.1, 6, center: [14.55, 0.0]) }
+  wires = cut(wires_plan, depth: 1.5999999999999996)
   sketch rib_plan on xy(3.1) { h = circle(d: 3.6, center: [-11, 23.2]) }
   rib_hole = cut(rib_plan, depth: 6.2)
   frame arm_inserts_at = place(origin: [-31.5, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
@@ -41,7 +41,7 @@ part "Camera holder (tool)" {
   sketch foot2_insert_plan on foot2_insert_at { b = repeat(circle(d: 5.6), at: [[0, 0]]) }
   foot2_insert = cut(foot2_insert_plan, depth: 9)
   frame back_inserts_at = place(origin: [18.0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
-  sketch back_inserts_plan on back_inserts_at { b = repeat(circle(d: 4.0), at: [[-16.3, -16.3], [-16.3, 16.3], [16.3, -16.3], [16.3, 16.3]]) }
+  sketch back_inserts_plan on back_inserts_at { b = repeat(circle(d: 4.0), at: [[-16.3, -16.3], [-16.3, 9.5], [16.3, -16.3], [16.3, 9.5]]) }
   back_inserts = cut(back_inserts_plan, depth: 7)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

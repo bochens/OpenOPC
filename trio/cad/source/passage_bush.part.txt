@@ -1,0 +1,11 @@
+partdown 2
+part "Bush of the narrow passage" {
+  material "Silicone rubber" (density: 0.00115 g/mm3)
+  color "#8a929b"
+  bought
+  designation "Silicone tube, 3 mm outside, 0.6 mm bore"
+  frame bush_at = place(origin: [-36.5, -19.5, 28.4], z: [0, -1, 0], x: [0, 0, 1])
+  sketch bush_plan on bush_at { outline = circle(d: 2.96) - circle(d: 0.66) }
+  bush = extrude(bush_plan, 5)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

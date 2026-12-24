@@ -1,0 +1,12 @@
+partdown 2
+part "Panel seal" {
+  material "Silicone rubber" (density: 0.0005 g/mm3)
+  color "#161616"
+  bought
+  designation "Soft silicone foam cord, 2 mm, drawn squeezed"
+  // Keeps rain and light out between the panel and the cover. The cover slides along it.
+  frame at = place(origin: [-200.01, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch p on at { ring = rect(27.4, 83.5, center: [36, 3.75], corner: 3) - rect(24.4, 80.5, center: [36, 3.75], corner: 1.5) }
+  ring = extrude(p, 0.97)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

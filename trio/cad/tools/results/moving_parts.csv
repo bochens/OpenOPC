@@ -1,8 +1,8 @@
 moved,position,smallest gap mm (0.6 = nothing nearer),between
-aim violet,"+0 mrad up, -25 sideways, lens -0.6 mm",0.098,laser_violet / laser_arm
-aim violet,"+0 mrad up, -25 sideways, lens +0.0 mm",0.098,laser_violet / laser_arm
-aim violet,"+0 mrad up, -25 sideways, lens +0.6 mm",0.098,laser_violet / laser_arm
-aim violet,"+0 mrad up, -20 sideways, lens -0.6 mm",0.238,laser_violet / laser_arm
+aim violet,"+0 mrad up, -25 sideways, lens -0.6 mm",0.102,laser_violet / laser_arm
+aim violet,"+0 mrad up, -25 sideways, lens +0.0 mm",0.102,laser_violet / laser_arm
+aim violet,"+0 mrad up, -25 sideways, lens +0.6 mm",0.102,laser_violet / laser_arm
+aim violet,"+0 mrad up, -20 sideways, lens -0.6 mm",0.241,laser_violet / laser_arm
 aim violet,"+0 mrad up, -20 sideways, lens +0.0 mm",0.234,focus_ring_violet / laser_arm
 aim violet,"+0 mrad up, -20 sideways, lens +0.6 mm",0.222,focus_ring_violet / laser_arm
 aim violet,"+0 mrad up, -15 sideways, lens -0.6 mm",0.271,focus_ring_violet / laser_arm
@@ -26,16 +26,16 @@ aim violet,"+0 mrad up, +10 sideways, lens +0.6 mm",0.284,focus_ring_violet / la
 aim violet,"+0 mrad up, +15 sideways, lens -0.6 mm",0.271,focus_ring_violet / laser_arm
 aim violet,"+0 mrad up, +15 sideways, lens +0.0 mm",0.262,focus_ring_violet / laser_arm
 aim violet,"+0 mrad up, +15 sideways, lens +0.6 mm",0.253,focus_ring_violet / laser_arm
-aim violet,"+0 mrad up, +20 sideways, lens -0.6 mm",0.238,laser_violet / laser_arm
+aim violet,"+0 mrad up, +20 sideways, lens -0.6 mm",0.241,laser_violet / laser_arm
 aim violet,"+0 mrad up, +20 sideways, lens +0.0 mm",0.234,focus_ring_violet / laser_arm
 aim violet,"+0 mrad up, +20 sideways, lens +0.6 mm",0.222,focus_ring_violet / laser_arm
-aim violet,"+0 mrad up, +25 sideways, lens -0.6 mm",0.098,laser_violet / laser_arm
-aim violet,"+0 mrad up, +25 sideways, lens +0.0 mm",0.098,laser_violet / laser_arm
-aim violet,"+0 mrad up, +25 sideways, lens +0.6 mm",0.098,laser_violet / laser_arm
-aim violet,"-25 mrad up, +0 sideways, lens -0.6 mm",0.099,laser_violet / laser_arm
-aim violet,"-25 mrad up, +0 sideways, lens +0.0 mm",0.099,laser_violet / laser_arm
-aim violet,"-25 mrad up, +0 sideways, lens +0.6 mm",0.099,laser_violet / laser_arm
-aim violet,"-20 mrad up, +0 sideways, lens -0.6 mm",0.238,laser_violet / laser_arm
+aim violet,"+0 mrad up, +25 sideways, lens -0.6 mm",0.102,laser_violet / laser_arm
+aim violet,"+0 mrad up, +25 sideways, lens +0.0 mm",0.102,laser_violet / laser_arm
+aim violet,"+0 mrad up, +25 sideways, lens +0.6 mm",0.102,laser_violet / laser_arm
+aim violet,"-25 mrad up, +0 sideways, lens -0.6 mm",0.102,laser_violet / laser_arm
+aim violet,"-25 mrad up, +0 sideways, lens +0.0 mm",0.102,laser_violet / laser_arm
+aim violet,"-25 mrad up, +0 sideways, lens +0.6 mm",0.102,laser_violet / laser_arm
+aim violet,"-20 mrad up, +0 sideways, lens -0.6 mm",0.241,laser_violet / laser_arm
 aim violet,"-20 mrad up, +0 sideways, lens +0.0 mm",0.234,focus_ring_violet / laser_arm
 aim violet,"-20 mrad up, +0 sideways, lens +0.6 mm",0.222,focus_ring_violet / laser_arm
 aim violet,"-15 mrad up, +0 sideways, lens -0.6 mm",0.303,focus_ring_violet / laser_arm
@@ -59,28 +59,28 @@ aim violet,"+10 mrad up, +0 sideways, lens +0.6 mm",0.284,focus_ring_violet / la
 aim violet,"+15 mrad up, +0 sideways, lens -0.6 mm",0.271,focus_ring_violet / laser_arm
 aim violet,"+15 mrad up, +0 sideways, lens +0.0 mm",0.262,focus_ring_violet / laser_arm
 aim violet,"+15 mrad up, +0 sideways, lens +0.6 mm",0.253,focus_ring_violet / laser_arm
-aim violet,"+20 mrad up, +0 sideways, lens -0.6 mm",0.238,laser_violet / laser_arm
+aim violet,"+20 mrad up, +0 sideways, lens -0.6 mm",0.241,laser_violet / laser_arm
 aim violet,"+20 mrad up, +0 sideways, lens +0.0 mm",0.234,focus_ring_violet / laser_arm
 aim violet,"+20 mrad up, +0 sideways, lens +0.6 mm",0.222,focus_ring_violet / laser_arm
-aim violet,"+25 mrad up, +0 sideways, lens -0.6 mm",0.098,laser_violet / laser_arm
-aim violet,"+25 mrad up, +0 sideways, lens +0.0 mm",0.098,laser_violet / laser_arm
-aim violet,"+25 mrad up, +0 sideways, lens +0.6 mm",0.098,laser_violet / laser_arm
-aim violet,"-18 mrad up, -18 sideways, lens -0.6 mm",0.105,laser_violet / laser_arm
-aim violet,"-18 mrad up, -18 sideways, lens +0.0 mm",0.105,laser_violet / laser_arm
-aim violet,"-18 mrad up, -18 sideways, lens +0.6 mm",0.105,laser_violet / laser_arm
-aim violet,"-18 mrad up, +18 sideways, lens -0.6 mm",0.105,laser_violet / laser_arm
-aim violet,"-18 mrad up, +18 sideways, lens +0.0 mm",0.105,laser_violet / laser_arm
-aim violet,"-18 mrad up, +18 sideways, lens +0.6 mm",0.105,laser_violet / laser_arm
-aim violet,"+18 mrad up, -18 sideways, lens -0.6 mm",0.106,laser_violet / laser_arm
-aim violet,"+18 mrad up, -18 sideways, lens +0.0 mm",0.106,laser_violet / laser_arm
-aim violet,"+18 mrad up, -18 sideways, lens +0.6 mm",0.106,laser_violet / laser_arm
-aim violet,"+18 mrad up, +18 sideways, lens -0.6 mm",0.106,laser_violet / laser_arm
-aim violet,"+18 mrad up, +18 sideways, lens +0.0 mm",0.106,laser_violet / laser_arm
-aim violet,"+18 mrad up, +18 sideways, lens +0.6 mm",0.106,laser_violet / laser_arm
-aim red,"+0 mrad up, -25 sideways, lens -0.6 mm",0.098,laser_red / laser_arm
-aim red,"+0 mrad up, -25 sideways, lens +0.0 mm",0.098,laser_red / laser_arm
-aim red,"+0 mrad up, -25 sideways, lens +0.6 mm",0.098,laser_red / laser_arm
-aim red,"+0 mrad up, -20 sideways, lens -0.6 mm",0.238,laser_red / laser_arm
+aim violet,"+25 mrad up, +0 sideways, lens -0.6 mm",0.102,laser_violet / laser_arm
+aim violet,"+25 mrad up, +0 sideways, lens +0.0 mm",0.102,laser_violet / laser_arm
+aim violet,"+25 mrad up, +0 sideways, lens +0.6 mm",0.102,laser_violet / laser_arm
+aim violet,"-18 mrad up, -18 sideways, lens -0.6 mm",0.108,laser_violet / laser_arm
+aim violet,"-18 mrad up, -18 sideways, lens +0.0 mm",0.108,laser_violet / laser_arm
+aim violet,"-18 mrad up, -18 sideways, lens +0.6 mm",0.108,laser_violet / laser_arm
+aim violet,"-18 mrad up, +18 sideways, lens -0.6 mm",0.108,laser_violet / laser_arm
+aim violet,"-18 mrad up, +18 sideways, lens +0.0 mm",0.108,laser_violet / laser_arm
+aim violet,"-18 mrad up, +18 sideways, lens +0.6 mm",0.108,laser_violet / laser_arm
+aim violet,"+18 mrad up, -18 sideways, lens -0.6 mm",0.109,laser_violet / laser_arm
+aim violet,"+18 mrad up, -18 sideways, lens +0.0 mm",0.109,laser_violet / laser_arm
+aim violet,"+18 mrad up, -18 sideways, lens +0.6 mm",0.109,laser_violet / laser_arm
+aim violet,"+18 mrad up, +18 sideways, lens -0.6 mm",0.109,laser_violet / laser_arm
+aim violet,"+18 mrad up, +18 sideways, lens +0.0 mm",0.109,laser_violet / laser_arm
+aim violet,"+18 mrad up, +18 sideways, lens +0.6 mm",0.109,laser_violet / laser_arm
+aim red,"+0 mrad up, -25 sideways, lens -0.6 mm",0.102,laser_red / laser_arm
+aim red,"+0 mrad up, -25 sideways, lens +0.0 mm",0.102,laser_red / laser_arm
+aim red,"+0 mrad up, -25 sideways, lens +0.6 mm",0.102,laser_red / laser_arm
+aim red,"+0 mrad up, -20 sideways, lens -0.6 mm",0.241,laser_red / laser_arm
 aim red,"+0 mrad up, -20 sideways, lens +0.0 mm",0.234,focus_ring_red / laser_arm
 aim red,"+0 mrad up, -20 sideways, lens +0.6 mm",0.222,focus_ring_red / laser_arm
 aim red,"+0 mrad up, -15 sideways, lens -0.6 mm",0.271,focus_ring_red / laser_arm
@@ -104,16 +104,16 @@ aim red,"+0 mrad up, +10 sideways, lens +0.6 mm",0.284,focus_ring_red / laser_ar
 aim red,"+0 mrad up, +15 sideways, lens -0.6 mm",0.271,focus_ring_red / laser_arm
 aim red,"+0 mrad up, +15 sideways, lens +0.0 mm",0.262,focus_ring_red / laser_arm
 aim red,"+0 mrad up, +15 sideways, lens +0.6 mm",0.253,focus_ring_red / laser_arm
-aim red,"+0 mrad up, +20 sideways, lens -0.6 mm",0.238,laser_red / laser_arm
+aim red,"+0 mrad up, +20 sideways, lens -0.6 mm",0.241,laser_red / laser_arm
 aim red,"+0 mrad up, +20 sideways, lens +0.0 mm",0.234,focus_ring_red / laser_arm
 aim red,"+0 mrad up, +20 sideways, lens +0.6 mm",0.222,focus_ring_red / laser_arm
-aim red,"+0 mrad up, +25 sideways, lens -0.6 mm",0.098,laser_red / laser_arm
-aim red,"+0 mrad up, +25 sideways, lens +0.0 mm",0.098,laser_red / laser_arm
-aim red,"+0 mrad up, +25 sideways, lens +0.6 mm",0.098,laser_red / laser_arm
-aim red,"-25 mrad up, +0 sideways, lens -0.6 mm",0.099,laser_red / laser_arm
-aim red,"-25 mrad up, +0 sideways, lens +0.0 mm",0.099,laser_red / laser_arm
-aim red,"-25 mrad up, +0 sideways, lens +0.6 mm",0.099,laser_red / laser_arm
-aim red,"-20 mrad up, +0 sideways, lens -0.6 mm",0.238,laser_red / laser_arm
+aim red,"+0 mrad up, +25 sideways, lens -0.6 mm",0.102,laser_red / laser_arm
+aim red,"+0 mrad up, +25 sideways, lens +0.0 mm",0.102,laser_red / laser_arm
+aim red,"+0 mrad up, +25 sideways, lens +0.6 mm",0.102,laser_red / laser_arm
+aim red,"-25 mrad up, +0 sideways, lens -0.6 mm",0.102,laser_red / laser_arm
+aim red,"-25 mrad up, +0 sideways, lens +0.0 mm",0.102,laser_red / laser_arm
+aim red,"-25 mrad up, +0 sideways, lens +0.6 mm",0.102,laser_red / laser_arm
+aim red,"-20 mrad up, +0 sideways, lens -0.6 mm",0.241,laser_red / laser_arm
 aim red,"-20 mrad up, +0 sideways, lens +0.0 mm",0.234,focus_ring_red / laser_arm
 aim red,"-20 mrad up, +0 sideways, lens +0.6 mm",0.222,focus_ring_red / laser_arm
 aim red,"-15 mrad up, +0 sideways, lens -0.6 mm",0.303,focus_ring_red / laser_arm
@@ -137,28 +137,28 @@ aim red,"+10 mrad up, +0 sideways, lens +0.6 mm",0.284,focus_ring_red / laser_ar
 aim red,"+15 mrad up, +0 sideways, lens -0.6 mm",0.271,focus_ring_red / laser_arm
 aim red,"+15 mrad up, +0 sideways, lens +0.0 mm",0.262,focus_ring_red / laser_arm
 aim red,"+15 mrad up, +0 sideways, lens +0.6 mm",0.253,focus_ring_red / laser_arm
-aim red,"+20 mrad up, +0 sideways, lens -0.6 mm",0.238,laser_red / laser_arm
+aim red,"+20 mrad up, +0 sideways, lens -0.6 mm",0.241,laser_red / laser_arm
 aim red,"+20 mrad up, +0 sideways, lens +0.0 mm",0.234,focus_ring_red / laser_arm
 aim red,"+20 mrad up, +0 sideways, lens +0.6 mm",0.222,focus_ring_red / laser_arm
-aim red,"+25 mrad up, +0 sideways, lens -0.6 mm",0.098,laser_red / laser_arm
-aim red,"+25 mrad up, +0 sideways, lens +0.0 mm",0.098,laser_red / laser_arm
-aim red,"+25 mrad up, +0 sideways, lens +0.6 mm",0.098,laser_red / laser_arm
-aim red,"-18 mrad up, -18 sideways, lens -0.6 mm",0.105,laser_red / laser_arm
-aim red,"-18 mrad up, -18 sideways, lens +0.0 mm",0.105,laser_red / laser_arm
-aim red,"-18 mrad up, -18 sideways, lens +0.6 mm",0.105,laser_red / laser_arm
-aim red,"-18 mrad up, +18 sideways, lens -0.6 mm",0.105,laser_red / laser_arm
-aim red,"-18 mrad up, +18 sideways, lens +0.0 mm",0.105,laser_red / laser_arm
-aim red,"-18 mrad up, +18 sideways, lens +0.6 mm",0.105,laser_red / laser_arm
-aim red,"+18 mrad up, -18 sideways, lens -0.6 mm",0.105,laser_red / laser_arm
-aim red,"+18 mrad up, -18 sideways, lens +0.0 mm",0.105,laser_red / laser_arm
-aim red,"+18 mrad up, -18 sideways, lens +0.6 mm",0.105,laser_red / laser_arm
-aim red,"+18 mrad up, +18 sideways, lens -0.6 mm",0.105,laser_red / laser_arm
-aim red,"+18 mrad up, +18 sideways, lens +0.0 mm",0.105,laser_red / laser_arm
-aim red,"+18 mrad up, +18 sideways, lens +0.6 mm",0.105,laser_red / laser_arm
-aim green,"+0 mrad up, -25 sideways, lens -0.6 mm",0.098,laser_green / laser_arm
-aim green,"+0 mrad up, -25 sideways, lens +0.0 mm",0.098,laser_green / laser_arm
-aim green,"+0 mrad up, -25 sideways, lens +0.6 mm",0.098,laser_green / laser_arm
-aim green,"+0 mrad up, -20 sideways, lens -0.6 mm",0.238,laser_green / laser_arm
+aim red,"+25 mrad up, +0 sideways, lens -0.6 mm",0.102,laser_red / laser_arm
+aim red,"+25 mrad up, +0 sideways, lens +0.0 mm",0.102,laser_red / laser_arm
+aim red,"+25 mrad up, +0 sideways, lens +0.6 mm",0.102,laser_red / laser_arm
+aim red,"-18 mrad up, -18 sideways, lens -0.6 mm",0.108,laser_red / laser_arm
+aim red,"-18 mrad up, -18 sideways, lens +0.0 mm",0.108,laser_red / laser_arm
+aim red,"-18 mrad up, -18 sideways, lens +0.6 mm",0.108,laser_red / laser_arm
+aim red,"-18 mrad up, +18 sideways, lens -0.6 mm",0.108,laser_red / laser_arm
+aim red,"-18 mrad up, +18 sideways, lens +0.0 mm",0.108,laser_red / laser_arm
+aim red,"-18 mrad up, +18 sideways, lens +0.6 mm",0.108,laser_red / laser_arm
+aim red,"+18 mrad up, -18 sideways, lens -0.6 mm",0.109,laser_red / laser_arm
+aim red,"+18 mrad up, -18 sideways, lens +0.0 mm",0.109,laser_red / laser_arm
+aim red,"+18 mrad up, -18 sideways, lens +0.6 mm",0.109,laser_red / laser_arm
+aim red,"+18 mrad up, +18 sideways, lens -0.6 mm",0.109,laser_red / laser_arm
+aim red,"+18 mrad up, +18 sideways, lens +0.0 mm",0.109,laser_red / laser_arm
+aim red,"+18 mrad up, +18 sideways, lens +0.6 mm",0.109,laser_red / laser_arm
+aim green,"+0 mrad up, -25 sideways, lens -0.6 mm",0.102,laser_green / laser_arm
+aim green,"+0 mrad up, -25 sideways, lens +0.0 mm",0.102,laser_green / laser_arm
+aim green,"+0 mrad up, -25 sideways, lens +0.6 mm",0.102,laser_green / laser_arm
+aim green,"+0 mrad up, -20 sideways, lens -0.6 mm",0.241,laser_green / laser_arm
 aim green,"+0 mrad up, -20 sideways, lens +0.0 mm",0.234,focus_ring_green / laser_arm
 aim green,"+0 mrad up, -20 sideways, lens +0.6 mm",0.222,focus_ring_green / laser_arm
 aim green,"+0 mrad up, -15 sideways, lens -0.6 mm",0.271,focus_ring_green / laser_arm
@@ -182,16 +182,16 @@ aim green,"+0 mrad up, +10 sideways, lens +0.6 mm",0.284,focus_ring_green / lase
 aim green,"+0 mrad up, +15 sideways, lens -0.6 mm",0.271,focus_ring_green / laser_arm
 aim green,"+0 mrad up, +15 sideways, lens +0.0 mm",0.262,focus_ring_green / laser_arm
 aim green,"+0 mrad up, +15 sideways, lens +0.6 mm",0.253,focus_ring_green / laser_arm
-aim green,"+0 mrad up, +20 sideways, lens -0.6 mm",0.238,laser_green / laser_arm
+aim green,"+0 mrad up, +20 sideways, lens -0.6 mm",0.241,laser_green / laser_arm
 aim green,"+0 mrad up, +20 sideways, lens +0.0 mm",0.234,focus_ring_green / laser_arm
 aim green,"+0 mrad up, +20 sideways, lens +0.6 mm",0.222,focus_ring_green / laser_arm
-aim green,"+0 mrad up, +25 sideways, lens -0.6 mm",0.098,laser_green / laser_arm
-aim green,"+0 mrad up, +25 sideways, lens +0.0 mm",0.098,laser_green / laser_arm
-aim green,"+0 mrad up, +25 sideways, lens +0.6 mm",0.098,laser_green / laser_arm
-aim green,"-25 mrad up, +0 sideways, lens -0.6 mm",0.099,laser_green / laser_arm
-aim green,"-25 mrad up, +0 sideways, lens +0.0 mm",0.099,laser_green / laser_arm
-aim green,"-25 mrad up, +0 sideways, lens +0.6 mm",0.099,laser_green / laser_arm
-aim green,"-20 mrad up, +0 sideways, lens -0.6 mm",0.238,laser_green / laser_arm
+aim green,"+0 mrad up, +25 sideways, lens -0.6 mm",0.102,laser_green / laser_arm
+aim green,"+0 mrad up, +25 sideways, lens +0.0 mm",0.102,laser_green / laser_arm
+aim green,"+0 mrad up, +25 sideways, lens +0.6 mm",0.102,laser_green / laser_arm
+aim green,"-25 mrad up, +0 sideways, lens -0.6 mm",0.102,laser_green / laser_arm
+aim green,"-25 mrad up, +0 sideways, lens +0.0 mm",0.102,laser_green / laser_arm
+aim green,"-25 mrad up, +0 sideways, lens +0.6 mm",0.102,laser_green / laser_arm
+aim green,"-20 mrad up, +0 sideways, lens -0.6 mm",0.241,laser_green / laser_arm
 aim green,"-20 mrad up, +0 sideways, lens +0.0 mm",0.234,focus_ring_green / laser_arm
 aim green,"-20 mrad up, +0 sideways, lens +0.6 mm",0.222,focus_ring_green / laser_arm
 aim green,"-15 mrad up, +0 sideways, lens -0.6 mm",0.303,focus_ring_green / laser_arm
@@ -215,24 +215,24 @@ aim green,"+10 mrad up, +0 sideways, lens +0.6 mm",0.284,focus_ring_green / lase
 aim green,"+15 mrad up, +0 sideways, lens -0.6 mm",0.271,focus_ring_green / laser_arm
 aim green,"+15 mrad up, +0 sideways, lens +0.0 mm",0.262,focus_ring_green / laser_arm
 aim green,"+15 mrad up, +0 sideways, lens +0.6 mm",0.253,focus_ring_green / laser_arm
-aim green,"+20 mrad up, +0 sideways, lens -0.6 mm",0.238,laser_green / laser_arm
+aim green,"+20 mrad up, +0 sideways, lens -0.6 mm",0.241,laser_green / laser_arm
 aim green,"+20 mrad up, +0 sideways, lens +0.0 mm",0.234,focus_ring_green / laser_arm
 aim green,"+20 mrad up, +0 sideways, lens +0.6 mm",0.222,focus_ring_green / laser_arm
-aim green,"+25 mrad up, +0 sideways, lens -0.6 mm",0.098,laser_green / laser_arm
-aim green,"+25 mrad up, +0 sideways, lens +0.0 mm",0.098,laser_green / laser_arm
-aim green,"+25 mrad up, +0 sideways, lens +0.6 mm",0.098,laser_green / laser_arm
-aim green,"-18 mrad up, -18 sideways, lens -0.6 mm",0.105,laser_green / laser_arm
-aim green,"-18 mrad up, -18 sideways, lens +0.0 mm",0.105,laser_green / laser_arm
-aim green,"-18 mrad up, -18 sideways, lens +0.6 mm",0.105,laser_green / laser_arm
-aim green,"-18 mrad up, +18 sideways, lens -0.6 mm",0.105,laser_green / laser_arm
-aim green,"-18 mrad up, +18 sideways, lens +0.0 mm",0.105,laser_green / laser_arm
-aim green,"-18 mrad up, +18 sideways, lens +0.6 mm",0.105,laser_green / laser_arm
-aim green,"+18 mrad up, -18 sideways, lens -0.6 mm",0.106,laser_green / laser_arm
-aim green,"+18 mrad up, -18 sideways, lens +0.0 mm",0.106,laser_green / laser_arm
-aim green,"+18 mrad up, -18 sideways, lens +0.6 mm",0.106,laser_green / laser_arm
-aim green,"+18 mrad up, +18 sideways, lens -0.6 mm",0.106,laser_green / laser_arm
-aim green,"+18 mrad up, +18 sideways, lens +0.0 mm",0.106,laser_green / laser_arm
-aim green,"+18 mrad up, +18 sideways, lens +0.6 mm",0.106,laser_green / laser_arm
+aim green,"+25 mrad up, +0 sideways, lens -0.6 mm",0.102,laser_green / laser_arm
+aim green,"+25 mrad up, +0 sideways, lens +0.0 mm",0.102,laser_green / laser_arm
+aim green,"+25 mrad up, +0 sideways, lens +0.6 mm",0.102,laser_green / laser_arm
+aim green,"-18 mrad up, -18 sideways, lens -0.6 mm",0.108,laser_green / laser_arm
+aim green,"-18 mrad up, -18 sideways, lens +0.0 mm",0.108,laser_green / laser_arm
+aim green,"-18 mrad up, -18 sideways, lens +0.6 mm",0.108,laser_green / laser_arm
+aim green,"-18 mrad up, +18 sideways, lens -0.6 mm",0.108,laser_green / laser_arm
+aim green,"-18 mrad up, +18 sideways, lens +0.0 mm",0.108,laser_green / laser_arm
+aim green,"-18 mrad up, +18 sideways, lens +0.6 mm",0.108,laser_green / laser_arm
+aim green,"+18 mrad up, -18 sideways, lens -0.6 mm",0.109,laser_green / laser_arm
+aim green,"+18 mrad up, -18 sideways, lens +0.0 mm",0.109,laser_green / laser_arm
+aim green,"+18 mrad up, -18 sideways, lens +0.6 mm",0.109,laser_green / laser_arm
+aim green,"+18 mrad up, +18 sideways, lens -0.6 mm",0.109,laser_green / laser_arm
+aim green,"+18 mrad up, +18 sideways, lens +0.0 mm",0.109,laser_green / laser_arm
+aim green,"+18 mrad up, +18 sideways, lens +0.6 mm",0.109,laser_green / laser_arm
 focus violet,-1.2 turns,0.05,focus_ring_violet / laser_violet
 focus violet,-1.0 turns,0.15,focus_ring_violet / laser_violet
 focus violet,-0.8 turns,0.25,focus_ring_violet / laser_violet
@@ -272,26 +272,83 @@ focus green,+0.6 turns,0.345,focus_ring_green / laser_arm
 focus green,+0.8 turns,0.345,focus_ring_green / laser_arm
 focus green,+1.0 turns,0.345,focus_ring_green / laser_arm
 focus green,+1.2 turns,0.345,focus_ring_green / laser_arm
-cover,lifted 0.25 mm,0.2,cover / switch_a
-cover,lifted 0.5 mm,0.25,collar / inlet_tube
-cover,lifted 1 mm,0.25,collar / inlet_tube
-cover,lifted 1.5 mm,0.25,collar / inlet_tube
-cover,lifted 2 mm,0.25,collar / inlet_tube
-cover,lifted 3 mm,0.25,collar / inlet_tube
-cover,lifted 5 mm,0.25,collar / inlet_tube
-cover,lifted 8 mm,0.25,collar / inlet_tube
-cover,lifted 12 mm,0.25,collar / inlet_tube
-cover,lifted 16 mm,0.35,cover / inlet_tube
-cover,lifted 20 mm,0.6,nothing within 0.6 mm
-cover,lifted 25 mm,0.6,nothing within 0.6 mm
-cover,lifted 30 mm,0.6,nothing within 0.6 mm
-cover,lifted 35 mm,0.6,nothing within 0.6 mm
-cover,lifted 40 mm,0.6,nothing within 0.6 mm
-cover,lifted 45 mm,0.6,nothing within 0.6 mm
-cover,lifted 50 mm,0.6,nothing within 0.6 mm
-cover,lifted 55 mm,0.6,nothing within 0.6 mm
-cover,lifted 60 mm,0.6,nothing within 0.6 mm
-cover,lifted 70 mm,0.6,nothing within 0.6 mm
-cover,lifted 80 mm,0.6,nothing within 0.6 mm
-cover,lifted 90 mm,0.6,nothing within 0.6 mm
-cover,lifted 100 mm,0.6,nothing within 0.6 mm
+"cover, key out",lifted 0.25 mm,0.1,cover / service_frame
+"cover, key out",lifted 0.5 mm,0.1,cover / service_frame
+"cover, key out",lifted 1 mm,0.1,cover / service_frame
+"cover, key out",lifted 1.5 mm,0.1,cover / service_frame
+"cover, key out",lifted 2 mm,0.1,cover / service_frame
+"cover, key out",lifted 3 mm,0.1,cover / service_frame
+"cover, key out",lifted 4 mm,0.1,cover / service_frame
+"cover, key out",lifted 5 mm,0.1,cover / service_frame
+"cover, key out",lifted 6 mm,0.1,cover / service_frame
+"cover, key out",lifted 8 mm,0.1,cover / service_frame
+"cover, key out",lifted 10 mm,0.1,cover / service_frame
+"cover, key out",lifted 12 mm,0.1,cover / service_frame
+"cover, key out",lifted 16 mm,0.1,cover / service_frame
+"cover, key out",lifted 20 mm,0.1,cover / service_frame
+"cover, key out",lifted 25 mm,0.1,cover / service_frame
+"cover, key out",lifted 30 mm,0.1,cover / service_frame
+"cover, key out",lifted 35 mm,0.1,cover / service_frame
+"cover, key out",lifted 40 mm,0.1,cover / service_frame
+"cover, key out",lifted 45 mm,0.1,cover / service_frame
+"cover, key out",lifted 50 mm,0.1,cover / service_frame
+"cover, key out",lifted 55 mm,0.1,cover / service_frame
+"cover, key out",lifted 60 mm,0.1,cover / service_frame
+"cover, key out",lifted 70 mm,0.1,cover / service_frame
+"cover, key out",lifted 80 mm,0.5,cover / lamp_power
+"cover, key out",lifted 90 mm,0.6,nothing within 0.6 mm
+"cover, key out",lifted 100 mm,0.6,nothing within 0.6 mm
+"cover, key in",lifted 0.25 mm,0.1,cover / service_frame
+"cover, key in",lifted 0.5 mm,0.1,cover / service_frame
+"cover, key in",lifted 1 mm,0.046,cover / key_plug
+"cover, key in",lifted 1.5 mm,-13.382,cover / key_plug
+key plug,pulled 1 mm,0.1,key_plug / main_switch
+key plug,pulled 2 mm,0.1,key_plug / main_switch
+key plug,pulled 4 mm,0.1,key_plug / main_switch
+key plug,pulled 6 mm,0.6,nothing within 0.6 mm
+key plug,pulled 8 mm,0.6,nothing within 0.6 mm
+key plug,pulled 10 mm,0.6,nothing within 0.6 mm
+key plug,pulled 14 mm,0.6,nothing within 0.6 mm
+key plug,pulled 18 mm,0.6,nothing within 0.6 mm
+key plug,pulled 24 mm,0.6,nothing within 0.6 mm
+key plug,pulled 30 mm,0.6,nothing within 0.6 mm
+battery door,lifted 0.25 mm,0.2,battery_door / service_frame
+battery door,lifted 0.5 mm,0.2,battery_door / service_frame
+battery door,lifted 1 mm,0.2,battery_door / service_frame
+battery door,lifted 1.5 mm,0.2,battery_door / service_frame
+battery door,lifted 2 mm,0.3,battery_door / cover
+battery door,lifted 2.3 mm,0.2,battery_door / cover
+battery door,"lifted 2.3 mm, 0.5 mm out",0.2,battery_door / cover
+battery door,"lifted 2.3 mm, 1 mm out",0.2,battery_door / cover
+battery door,"lifted 2.3 mm, 2 mm out",0.2,battery_door / cover
+battery door,"lifted 2.3 mm, 3 mm out",0.361,battery_door / cover
+battery door,"lifted 2.3 mm, 4 mm out",0.6,battery_door / cover
+battery door,"lifted 2.3 mm, 6 mm out",0.6,nothing within 0.6 mm
+battery door,"lifted 2.3 mm, 8 mm out",0.6,nothing within 0.6 mm
+battery door,"lifted 2.3 mm, 12 mm out",0.6,nothing within 0.6 mm
+battery door,"lifted 2.3 mm, 20 mm out",0.6,nothing within 0.6 mm
+battery,pulled 1 mm,0.3,battery / base
+battery,pulled 2 mm,0.3,battery / base
+battery,pulled 5 mm,0.3,battery / base
+battery,pulled 10 mm,0.249,battery / cover
+battery,pulled 20 mm,0.139,battery / cover
+battery,pulled 30 mm,0.139,battery / cover
+battery,pulled 40 mm,0.3,battery / cover
+battery,pulled 50 mm,0.6,nothing within 0.6 mm
+battery,pulled 60 mm,0.6,nothing within 0.6 mm
+battery,pulled 70 mm,0.6,nothing within 0.6 mm
+battery,pulled 80 mm,0.6,nothing within 0.6 mm
+card door,dropped 0.25 mm,0.289,card_door / cover
+card door,dropped 0.5 mm,0.3,card_door / cover
+card door,dropped 1 mm,0.3,card_door / cover
+card door,dropped 1.5 mm,0.3,card_door / cover
+card door,dropped 2 mm,0.3,card_door / cover
+card door,dropped 2.5 mm,0.3,card_door / cover
+card door,"dropped 2.5 mm, 0.5 mm out",0.3,card_door / cover
+card door,"dropped 2.5 mm, 1 mm out",0.3,card_door / cover
+card door,"dropped 2.5 mm, 2 mm out",0.3,card_door / cover
+card door,"dropped 2.5 mm, 3 mm out",0.583,card_door / cover
+card door,"dropped 2.5 mm, 4 mm out",0.6,nothing within 0.6 mm
+card door,"dropped 2.5 mm, 6 mm out",0.6,nothing within 0.6 mm
+card door,"dropped 2.5 mm, 8 mm out",0.6,nothing within 0.6 mm
+card door,"dropped 2.5 mm, 12 mm out",0.6,nothing within 0.6 mm

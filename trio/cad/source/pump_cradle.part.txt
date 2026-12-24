@@ -1,0 +1,21 @@
+partdown 2
+part "Pump cradle (machine this)" {
+  material "6061-T6"
+  color "#8b939d"
+  made by machine
+  // Carries the pump heat into the base, and holds the motor in a fall. The tie goes through the slot under the motor. Thin heat paste goes under it.
+  sketch body_plan on xy(-44.98) { outline = rect(30, 26, center: [-52.0, -41.0]) }
+  body = extrude(body_plan, 12.279999999999994)
+  sketch trough_plan on yz(-67) { round = circle(d: 30, center: [-41, -23]) }
+  trough = cut(trough_plan, from: -30, depth: 30)
+  sketch tie_plan on xz(54.2) { slot = rect(5.6, 2.2, center: [-52, -41.4]) }
+  tie_way = cut(tie_plan, depth: 27)
+  sketch lip_low_plan on xy(-44.98) { outline = rect(2.700000000000003, 12.600000000000001, center: [-35.75, -36.3]) }
+  lip_low = extrude(lip_low_plan, 8.379999999999995)
+  sketch lip_plan on xy(-36.7) { outline = rect(1.8999999999999986, 12.600000000000001, center: [-35.349999999999994, -36.3]) }
+  lip = extrude(lip_plan, 5.700000000000003)
+  frame taps_at = place(origin: [0, 0, -44.98], z: [0, 0, -1], x: [1, 0, 0])
+  sketch taps_plan on taps_at { holes = repeat(circle(d: 2.5), at: [[-62, 41], [-42, 41]]) }
+  taps = cut(taps_plan, depth: 5.5)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

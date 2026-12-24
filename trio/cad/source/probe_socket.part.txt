@@ -1,0 +1,19 @@
+partdown 2
+part "Socket for the air probe" {
+  material "360 brass" (density: 0.0060 g/mm3)
+  color "#c9ccd0"
+  bought
+  designation "Tensility 54-00293, M8, 4 contacts, A-coded, IP67"
+  // Sealed also without the probe. The nut is tightened from outside.
+  sketch lugs_plan on xy(40.1) { s = circle(d: 4.6, center: [-175, -8]) }
+  lugs = extrude(lugs_plan, 2.25)
+  sketch flange_plan on xy(42.25) { s = circle(d: 14, center: [-175, -8]) }
+  flange = extrude(flange_plan, 2.2)
+  sketch thread_plan on xy(44.4) { s = circle(d: 10.05, center: [-175, -8]) }
+  thread = extrude(thread_plan, 10.8)
+  sketch nut_plan on xy(47.55) { s = circle(d: 13.2, center: [-175, -8]) - circle(d: 10, center: [-175, -8]) }
+  nut = extrude(nut_plan, 2.7)
+  sketch barrel_plan on xy(55.1) { s = circle(d: 9.5, center: [-175, -8]) - circle(d: 8.2, center: [-175, -8]) }
+  barrel = extrude(barrel_plan, 3.8)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

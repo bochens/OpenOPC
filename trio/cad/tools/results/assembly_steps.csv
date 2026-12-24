@@ -3,103 +3,164 @@ laser arm,four mirrors into their slots,,,passed
 laser arm,"width lens, spacer, sheet lens, seal",,,passed
 laser arm,"black plug, violet side",,,passed
 laser arm,"black plug, green side",,,passed
-laser arm,violet laser with its rubber ring and putty,,,passed
-laser arm,red laser with its rubber ring and putty,,,passed
-laser arm,green laser with its rubber ring and putty,,,passed
+laser arm,"violet laser in its holder, with pivot ring and putty",,,passed
+laser arm,"red laser in its holder, with pivot ring and putty",,,passed
+laser arm,"green laser in its holder, with pivot ring and putty",,,passed
 laser arm,set screws behind the springs: aim_back_green,straight driver,,passed
 laser arm,set screws behind the springs: aim_back_red,straight driver,,passed
 laser arm,set screws behind the springs: aim_back_violet,straight driver,,passed
-laser arm,aiming screws: aim_screw_green1,straight driver,,passed
-laser arm,aiming screws: aim_screw_green2,straight driver,,passed
-laser arm,aiming screws: aim_screw_red1,straight driver,,passed
-laser arm,aiming screws: aim_screw_red2,straight driver,,passed
-laser arm,aiming screws: aim_screw_violet1,straight driver,,passed
-laser arm,aiming screws: aim_screw_violet2,straight driver,,passed
-top tray,air flow sensor,,,passed
-top tray,plug of the flow sensor,,,passed
-top tray,screws of the flow sensor: fs_screw1,straight driver,,passed
-top tray,screws of the flow sensor: fs_screw2,straight driver,,passed
+laser arm,aim screws: aim_screw_green1,straight driver,,passed
+laser arm,aim screws: aim_screw_green2,straight driver,,passed
+laser arm,aim screws: aim_screw_red1,straight driver,,passed
+laser arm,aim screws: aim_screw_red2,straight driver,,passed
+laser arm,aim screws: aim_screw_violet1,straight driver,,passed
+laser arm,aim screws: aim_screw_violet2,straight driver,,passed
+laser arm,"heat sink under the arm, with heat paste",,,passed
+laser arm,screws of the heat sink: sink_screw1,straight driver,,passed
+laser arm,screws of the heat sink: sink_screw2,straight driver,,passed
+laser arm,screws of the heat sink: sink_screw3,straight driver,,passed
+laser arm,screws of the heat sink: sink_screw4,straight driver,,passed
 top tray,cover switch a,,,passed
 top tray,screws of switch a: switch_a_screw1,"ball-end key, leaning 10 degrees",,passed
 top tray,screws of switch a: switch_a_screw2,straight driver,,passed
 top tray,cover switch b,,,passed
 top tray,screws of switch b: switch_b_screw1,straight driver,,passed
 top tray,screws of switch b: switch_b_screw2,straight driver,,passed
-optics block,beam trap tube with its mirror,,,passed
-optics block,white patch and frame of the brightness monitor,,,passed
-optics block,brightness monitor,,,passed
+optics block,beam trap tube with its silicon chip,,,passed
+optics block,white patch and frame of the monitor,,,passed
+optics block,monitor photodiode,,,passed
 optics block,screws of the monitor: monitor_screw1,straight driver,,passed
 optics block,screws of the monitor: monitor_screw2,straight driver,,passed
-optics block,outlet funnel,,,passed
+optics block,outlet tube,,,passed
 optics block,"lens stack, ring",,,passed
-optics block,"light sensor, ring",,,passed
-optics block,screws of light sensor ring: sensor_screw_ring1,straight driver,,passed
-optics block,screws of light sensor ring: sensor_screw_ring2,straight driver,,passed
+optics block,"detector board, ring",,,passed
+optics block,screws of detector board ring: sensor_screw_ring1,straight driver,,passed
+optics block,screws of detector board ring: sensor_screw_ring2,straight driver,,passed
 optics block,"lens stack, 45",,,passed
-optics block,"light sensor, 45",,,passed
-optics block,screws of light sensor 45: sensor_screw_451,straight driver,,passed
-optics block,screws of light sensor 45: sensor_screw_452,straight driver,,passed
+optics block,"detector board, 45",,,passed
+optics block,screws of detector board 45: sensor_screw_451,straight driver,,passed
+optics block,screws of detector board 45: sensor_screw_452,straight driver,,passed
 optics block,"lens stack, 90",,,passed
-optics block,"light sensor, 90",,,passed
-optics block,screws of light sensor 90: sensor_screw_901,straight driver,,passed
-optics block,screws of light sensor 90: sensor_screw_902,straight driver,,passed
+optics block,"detector board, 90",,,passed
+optics block,screws of detector board 90: sensor_screw_901,straight driver,,passed
+optics block,screws of detector board 90: sensor_screw_902,straight driver,,passed
 optics block,"lens stack, 135",,,passed
-optics block,"light sensor, 135",,,passed
-optics block,screws of light sensor 135: sensor_screw_1351,straight driver,,passed
-optics block,screws of light sensor 135: sensor_screw_1352,straight driver,,passed
+optics block,"detector board, 135",,,passed
+optics block,screws of detector board 135: sensor_screw_1351,straight driver,,passed
+optics block,screws of detector board 135: sensor_screw_1352,straight driver,,passed
 optics block,"lens stack, tilt",,,passed
-optics block,"light sensor, tilt",,,passed
-optics block,screws of light sensor tilt: sensor_screw_tilt1,straight driver,,passed
-optics block,screws of light sensor tilt: sensor_screw_tilt2,straight driver,,passed
+optics block,"detector board, tilt",,,passed
+optics block,screws of detector board tilt: sensor_screw_tilt1,straight driver,,passed
+optics block,screws of detector board tilt: sensor_screw_tilt2,straight driver,,passed
 optics block,violet lens tube with its filter,,,passed
 optics block,cap of the violet lens tube,,,passed
 optics block,screws of the cap: cap_screw1,straight driver,,passed
 optics block,screws of the cap: cap_screw2,straight driver,,passed
 optics block,screws of the cap: cap_screw3,straight driver,,passed
 optics block,screws of the cap: cap_screw4,straight driver,,passed
-optics block,violet light sensor on its washers,,,passed
-optics block,screws of the violet sensor: sensor_screw_wide1,straight driver,,passed
-optics block,screws of the violet sensor: sensor_screw_wide2,straight driver,,passed
+optics block,avalanche photodiode board,,,passed
+optics block,screws of the avalanche photodiode board: sensor_screw_wide1,straight driver,,passed
+optics block,screws of the avalanche photodiode board: sensor_screw_wide2,straight driver,,passed
 optics block,nozzle with its O-ring,,,passed
 optics block,screws of the nozzle: nozzle_screw1,straight driver,,passed
 optics block,screws of the nozzle: nozzle_screw2,straight driver,,passed
 optics block,screws of the nozzle: nozzle_screw3,straight driver,,passed
 optics block,screws of the nozzle: nozzle_screw4,straight driver,,passed
 optics block,needle holder with needle and inlet tube,,,passed
-optics block,laser arm onto the optics block,,,passed
-optics block,screws between arm and block: arm_screw1,"ball-end key, leaning 10 degrees",,passed
+optics block,"laser arm onto the optics block, on the bench",,,passed
+optics block,screws between arm and block: arm_screw1,"ball-end key, leaning 20 degrees",,passed
 optics block,screws between arm and block: arm_screw2,"ball-end key, leaning 10 degrees",,passed
-optics block,screws between arm and block: arm_screw3,"ball-end key, leaning 10 degrees",,passed
+optics block,screws between arm and block: arm_screw3,"ball-end key, leaning 20 degrees",,passed
 optics block,screws between arm and block: arm_screw4,"ball-end key, leaning 10 degrees",,passed
 optics block,top tray onto the laser arm,,,passed
 optics block,screws of the top tray: tray_screw1,straight driver,,passed
 optics block,screws of the top tray: tray_screw2,straight driver,,passed
 optics block,screws of the top tray: tray_screw3,straight driver,,passed
 optics block,screws of the top tray: tray_screw4,straight driver,,passed
-optics block,clean-air filter into its clips,,,passed
-board plate,"main board, with its USB plug",,,passed
-board plate,screws of the board: board_screw1,straight driver,,passed
-board plate,screws of the board: board_screw2,straight driver,,passed
-board plate,screws of the board: board_screw3,straight driver,,passed
-board plate,screws of the board: board_screw4,straight driver,,passed
-base,pump between its soft pads,,,passed
-base,"clamp over the pump, with the sample filter in it",,,passed
-base,screws of the clamp: clamp_screw1,straight driver,,passed
-base,screws of the clamp: clamp_screw2,straight driver,,passed
-base,cover gasket,,,passed
-base,optical core down onto its three posts,,,passed
+screen panel,screen on its board,,,passed
+screen panel,clamp bar behind the screen board,,,passed
+screen panel,screws of the clamp bar: clamp_screw1,straight driver,,passed
+screen panel,screws of the clamp bar: clamp_screw2,straight driver,,passed
+card holder,card and radio board,,,passed
+card holder,screws of the card board: card_screw1,straight driver,,passed
+card holder,screws of the card board: card_screw2,straight driver,,passed
+card holder,screws of the card board: card_screw3,straight driver,,passed
+card holder,lid of the card hood,,,passed
+card holder,screws of the hood lid: hood_screw1,straight driver,,passed
+card holder,screws of the hood lid: hood_screw2,straight driver,,passed
+rear plate,main board,,,passed
+rear plate,screws of the board: board_screw1,straight driver,,passed
+rear plate,screws of the board: board_screw2,straight driver,,passed
+rear plate,screws of the board: board_screw3,straight driver,,passed
+rear plate,screws of the board: board_screw4,straight driver,,passed
+service frame,"dust screen, from below",,,passed
+service frame,"heat plate of the power board, onto its four bosses",,,passed
+service frame,pin fins under the foot of the heat plate,,,passed
+service frame,"connector panel slid onto the service frame from the front, on the bench",,,passed
+base,cover seal,,,passed
+base,service frame with the connector panel down onto the base,,,passed
+base,"screws of the connector panel, from below: panel_screw1",straight driver,,passed
+base,"screws of the connector panel, from below: panel_screw2",straight driver,,passed
+base,"screws of the connector panel, from below: panel_screw3",straight driver,,passed
+base,"screws of the service frame, from below: frame_base_screw1",straight driver,,passed
+base,"screws of the service frame, from below: frame_base_screw2",straight driver,,passed
+base,"screws of the service frame, from below: frame_base_screw3",straight driver,,passed
+base,"screws of the service frame, from below: frame_base_screw4",straight driver,,passed
+base,"screws of the service frame, from below: frame_base_screw5",straight driver,,passed
+base,"screws of the service frame, from below: frame_base_screw6",straight driver,,passed
+base,fan,,,passed
+base,lid over the fan,,,passed
+base,screws of the fan lid: lid_screw1,straight driver,,passed
+base,screws of the fan lid: lid_screw2,straight driver,,passed
+base,power board with its heat pad,,,passed
+base,screws of the power board: power_screw1,straight driver,,passed
+base,screws of the power board: power_screw2,"ball-end key, leaning 10 degrees",,passed
+base,screws of the power board: power_screw3,straight driver,,passed
+base,screws of the power board: power_screw4,"ball-end key, leaning 10 degrees",,passed
+base,"pump cradle, stop and pads",,,passed
+base,"screws of cradle and stop, from below: cradle_screw1",straight driver,,passed
+base,"screws of cradle and stop, from below: cradle_screw2",straight driver,,passed
+base,"screws of cradle and stop, from below: stop_screw",straight driver,,passed
+base,pump,,,passed
+base,clip over the pump,,,passed
+base,"screw of the clip, from below: pump_screw",straight driver,,passed
+base,rest of the jet filter,,,passed
+base,"screws of the filter rest, from below: rest_screw1",straight driver,,passed
+base,"screws of the filter rest, from below: rest_screw2",straight driver,,passed
+base,jet filter into its rest,,,passed
+base,screen panel down onto the base,,,passed
+base,"screws of the screen panel, from below: screen_screw1",straight driver,,passed
+base,"screws of the screen panel, from below: screen_screw2",straight driver,,passed
+base,card holder down onto the base,,,passed
+base,"screws of the card holder, from below: card_base_screw1",straight driver,,passed
+base,"screws of the card holder, from below: card_base_screw2",straight driver,,passed
+base,rear plate down behind the fan,,,passed
+base,"screws of the rear plate, from below: frame_screw1",straight driver,,passed
+base,"screws of the rear plate, from below: frame_screw2",straight driver,,passed
+base,"screws of the rear plate, from below: frame_screw3",straight driver,,passed
+base,"screws of the rear plate, from below: frame_screw4",straight driver,,passed
+base,"screws of the rear plate, from below: frame_screw5",straight driver,,passed
+base,"core down onto its three posts, heat sink into the cooling channel",,,passed
 base,"screws of the core, from below: block_screw1",straight driver,,passed
 base,"screws of the core, from below: block_screw2",straight driver,,passed
 base,"screws of the core, from below: block_screw3",straight driver,,passed
-base,board plate in from the side,,,passed
-base,"screws of the board plate, from below: frame_screw1",straight driver,,passed
-base,"screws of the board plate, from below: frame_screw2",straight driver,,passed
-base,"screws of the board plate, from below: frame_screw3",straight driver,,passed
-base,"screws of the board plate, from below: frame_screw4",straight driver,,passed
-base,"screws of the board plate, from below: frame_screw5",straight driver,,passed
+base,flow sensor,,,passed
+base,plug of the flow sensor,,,passed
+base,"screws of the flow sensor: 3 mm of thread, then they lift out with the sensor: fs_screw1","ball-end key, leaning 20 degrees",,passed
+base,"screws of the flow sensor: 3 mm of thread, then they lift out with the sensor: fs_screw2","ball-end key, leaning 20 degrees",,passed
+base,clean-air filter into its clips,,,passed
 base,cover straight down,,,passed
 base,"screws of the cover, from below: cover_screw1",straight driver,,passed
 base,"screws of the cover, from below: cover_screw2",straight driver,,passed
 base,"screws of the cover, from below: cover_screw3",straight driver,,passed
 base,"screws of the cover, from below: cover_screw4",straight driver,,passed
-base,"rain hat, pushed onto the tube",,,passed
+base,"battery, through its door opening",,,passed
+base,"battery door with its seal: onto the hooks, then down",,,passed
+base,screws of the battery door: door_screw1,straight driver,,passed
+base,screws of the battery door: door_screw2,straight driver,,passed
+base,screws of the battery door: door_screw3,straight driver,,passed
+base,"card door with its seal: hook in at the top, then up",,,passed
+base,screw of the card door: card_door_screw,straight driver,,passed
+base,"rain hat, pushed onto the inlet tube",,,passed
+base,air probe,,,passed
+base,key plug,,,passed

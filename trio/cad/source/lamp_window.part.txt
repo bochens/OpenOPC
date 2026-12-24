@@ -1,0 +1,12 @@
+partdown 2
+part "Window over the top laser lamp" {
+  material "Acrylic" (density: 0.00118 g/mm3)
+  color "#e9eef0"
+  bought
+  designation "Clear acrylic disc, 8 mm across, cut from 1.5 mm sheet, glued in flush with clear epoxy"
+  // Keeps rain out. The lamp stays on the base when the cover comes off.
+  frame disc_at = place(origin: [-191, -8, 50.52], z: [0, 0, 1], x: [1, 0, 0])
+  sketch disc_plan on disc_at { outline = circle(d: 8) }
+  disc = extrude(disc_plan, 1.48)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

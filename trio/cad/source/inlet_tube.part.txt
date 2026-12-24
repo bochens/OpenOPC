@@ -3,9 +3,9 @@ part "Outer inlet tube" {
   material "304 stainless"
   color "#c3c8ce"
   bought
-  designation "4 mm steel tube, 3 mm bore"
-  // Shields the thin needle.
-  sketch tube_half on xz { wall = polygon([[1.5, 37.02], [2, 37.02], [2, 68], [1.5, 68]]) }
+  designation "1/4 inch steel tube, 4.57 mm bore"
+  // Shields the thin needle. Pull the rain hat off and a 1/4 inch hose or tube fitting goes straight on.
+  sketch tube_half on xz { wall = polygon([[2.285, 37.02], [3.175, 37.02], [3.175, 74], [2.285, 74]]) }
   tube = revolve(tube_half, axis: y)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

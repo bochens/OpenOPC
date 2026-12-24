@@ -1,137 +1,255 @@
-# Building, aiming and focusing OpenOPC Trio
+# Building OpenOPC Trio
 
-- `openopc_trio.step`: the whole assembly
+- `openopc_trio.step`: the whole assembly, 373 bodies, with the boards as exported from KiCad
 - `source/`: the editable source, in Partdown, the text format of Claude's 3D Builds page. `main.asm.txt` holds the assembly
-- `tools/`: the camera holder and the switch gauge, which you print, and the scripts that test the drawing. See [Testing the drawing](#testing-the-drawing)
+- `tools/`: the camera holder, the gauge pins and the switch gauge, the camera program, and the scripts that test the drawing.
+  See [Testing the drawing](#testing-the-drawing)
 
-The origin is where the air crosses the red laser. The lasers sit at -X, the wide violet sensor at +Y, and air flows down.
+Coordinates: the origin is where the jet crosses the red sheet. The lasers sit at -X, the screen at -Y (front), the main board at +Y, the
+battery and the connector panel at the -X end. Air flows down, -Z.
+
+The steps below follow the order that was tested on the drawing: 165 steps, none blocked, and a driver reaches every one of the 101 screws.
+Calibration is part of the build. Its four stages are described in [calibration.md](../calibration.md), and the steps here say when each one is due.
 
 ## Rules for the lasers
 
-- Never switch a laser on with the cover off. All aiming is done unplugged: turn, close, power, look, unplug, open, turn again.
-- Unplug **both** the 12 V plug and the USB cable before you lift the cover.
-- Never switch a laser on with the beam trap, the ring sensor or one of the two M6 side plugs missing, and never without the black tape over
-  the focus slots, except while focusing with the camera holder in place and the cover closed.
-- Never switch a laser on with the vent missing from the base. Its hole lets violet light out.
-- Wear eyewear whenever the 12 V plug or the USB cable is in, until the search for leaks in step 6 is done. It must have OD 4 or more for all three colours:
-  400 to 410, 515 to 525 and 650 to 665 nm. The eyewear for OpenOPC Light covers neither violet nor green light.
-- Put nothing in the inlet, and don't look into it.
+The three lasers are class 3B. The housing is meant to enclose them completely. Read the [laser safety checklist](../../SAFETY.md) first.
+
+- A laser runs only with the cover closed. Two cover switches in series cut the laser supply, and the cover cannot be lifted while the key plug is in.
+- Before you lift the cover: wait until the amber laser lamps are dark, pull the key, and see the green power lamp go dark. If it stays lit with the key out, do not open: pull the supply plug and the battery plug and find the fault.
+- Never hold a cover switch down, never bridge one, and never look inside with the key in.
+- Never run a laser with the beam trap, a detector, a light seal, one of the two M6 side plugs or the base vent missing, or with the nozzle seat open.
+  The seat holds the nozzle or a gauge pin, on its O-ring and with at least two screws.
+- The focus slots are closed with black foil tape, except during stage 1 of the calibration with the camera holder in place.
+- The cover must be aluminium. A printed cover is not a laser enclosure and does not carry the heat.
+- Pull the key before you take off the rain hat or a hose at the inlet. Put nothing into the inlet and do not look into it.
+- Eyewear: OD 4 or more at 400 to 410, 515 to 525 and 650 to 665 nm. Wear it whenever a laser can run and the search for light leaks in section 8 is not done.
 
 ## Making the parts
 
 | Part | How |
 | --- | --- |
-| Core block, laser arm, base, cover, rear plate, monitor frame, violet lens tube and cap | milled from 6061 aluminium, black anodised |
-| Pump clamp | cut by water jet from 10 mm aluminium plate |
-| Air nozzle, needle holder | turned from stainless steel. The nozzle's 0.20 mm hole needs a shop that does small holes |
-| Top tray, rain hat, inlet collar | printed in black PETG. The tray needs support under one ledge |
+| Base, cover, battery door, core block, laser arm, rear plate, monitor frame, needle holder, violet lens tube and cap, pump cradle and stop | milled from 6061-T6, black anodised. The base is 4 mm thick |
+| Nozzle | turned and ground from 304 stainless. Bore 0.45 mm, round |
+| Three pivot rings | turned from PEEK, with a spherical outside |
+| Service frame (battery box and cooling channel), fan lid, card holder, card door, hood lid, probe rain cap | printed in black ASA |
+| Top tray, connector panel, screen panel, screen clamp, inlet collar, rain hat, filter rest | printed in black PETG |
 | Three focus rings | printed in black resin |
+| Liner of the probe slot | printed in TPU 95A |
+| Four spacer rings | sawn from brass tube, blackened inside |
+| Heat plate of the power board | cut and bent from 1.6 mm 5052 sheet |
+| Trap tube | cut from 304 tube |
+| Tools: camera holder, press frame, switch gauge | printed, see `tools/` |
+| Tools: five gauge pins | turned and ground from 304 stainless, see `tools/gauge_pins/` |
 
-The cover has to be metal. It carries the heat of the lasers out, and a printed one bends too far.
+Measure before the parts are machined: the battery pack (its data sheet allows ±4 mm, the box inside is 75 x 39 x 71.5 mm), the ports of the pump, and how deep
+the diodes sit in their holders. The drawing assumes the nominal values.
+
+The gauge pins set the height of the sheets, so three of their dimensions matter: the length from the seat to the tip (nozzle length +0.10, +0.30,
++0.50 mm for the height pins), the flatness of the tip, and the fit in the seat. Have these ground, not turned, and measured.
+
+## Screws
+
+All outside screws are black countersunk M3 (ISO 10642) and sit flush. Put thread sealant on the screws that pass through the base.
+
+| Where | Screw |
+| --- | --- |
+| Cover, from below | 4 x M3 x 10 countersunk |
+| Service frame, connector panel, screen panel, card holder, filter rest, cradle and stop, from below | 18 x M3 x 8 countersunk |
+| Rear plate, from below | 2 x M3 x 8 and 3 x M3 x 6 countersunk |
+| Pump clip, from below | 1 x M3 x 10 countersunk |
+| Battery door | 2 x M3 x 12 and 1 x M3 x 10 countersunk |
+| Card door | 1 x M3 x 6 countersunk |
+| Core onto its three posts, from below | 3 x M4 x 20 cap screws |
+| Laser arm to block, nozzle | 4 x M3 x 10, 4 x M3 x 8 |
+| Heat sink, fan lid, main board | 4 + 2 + 4 x M3 x 6 |
+| Top tray, cap of the violet lens tube, flow sensor | 4 x M2.5 x 5, 4 x M2.5 x 8, 2 x M2.5 x 14 |
+| Detector boards, power board, hood lid | 10 x M2 x 6 and 2 x M2 x 4 (violet), 4 x M2 x 6, 2 x M2 x 6 |
+| Monitor, screen clamp, card board, cover switches | 2 x M2 x 10, 2 x M2 x 8, 3 x M2 x 4, 4 x M2 x 12 with nuts |
+| Aim screws, screws behind the springs | 6 x M3 x 5 set screws with nylon tips, 3 x M3 x 3 set screws |
 
 ## 1. Laser arm
 
-1. Glue the four mirrors into their slots. Glue in the two lenses with the spacer ring between them, and seal the edge of the sheet lens all round.
-2. Close the two drilled side holes with the black M6 screws.
-3. Glue a focus ring on each lens cell and turn the cell into its holder.
-4. Put a 12 x 1 mm O-ring on each holder and heat putty around it. The holders must **not** touch the arm, because the metal cans of the
-   diodes are connected to different poles.
-5. Slide in the three holders. From below, add a nylon ball, a spring and a 3 mm set screw behind each. From above, add two set
-   screws with nylon tips. The spring pushes the holder against those two tips.
-6. Check with a meter that no holder is connected to the arm.
+1. Glue the four first-surface mirrors into their slots, the coated face against the front wall of each slot.
+2. Glue in the width lens, the spacer ring and the sheet lens. Seal the sheet lens all round with UV adhesive: it closes the measuring chamber.
+3. Close the two drilled side holes with the black M6 set screws.
+4. Press each diode into its brass holder. Glue a focus ring on each lens cell and turn the cell into the holder.
+   Coat the lens thread with a removable thread-locking coating (Vibra-Tite VC-3) and let it dry first, so that the focus holds without a lock nut.
+5. Push a PEEK pivot ring onto the front of each holder and pack heat putty around the holder behind it. The holders must **not** touch the arm:
+   the cans of the diodes are at different potentials, and the green one is at plus.
+6. Slide the three holders in from the left end. From below add the nylon ball, the spring and the M3 x 3 set screw behind each. From above add
+   the two M3 x 5 aim screws with nylon tips, also coated with VC-3. Turn them in until the holder sits in the middle of its bore.
+7. Check with a meter that no holder is connected to the arm.
+8. Screw the heat sink under the plate of the arm with heat paste, four M3 x 6 from below.
 
-## 2. Optics block
+## 2. Top tray and cover switches
 
-1. Lower the trap tube with its silicon chip in from above. Fit the brightness monitor and the outlet from below, and close both with black silicone.
-2. For each of the five plain sensors: UV glue on the seat, front lens, spacer, rear lens, tube, silicone washer, sensor board, two screws.
-3. For the violet sensor: wide lens glued into its tube, then ring, filter, two more rings and the second lens. Saw the middle ring to 7.5 mm and the
-   last one to 5.7 mm. Glue the tube into the block, then add the O-ring, the cap and the board. Put three M2 washers, 0.3 mm thick, under the board at
-   each screw. They set the focus: after the first test particles, try one washer more and one less, and keep what gives the strongest violet scatter signals.
-4. Nozzle with its O-ring, then the needle holder. The needle must sit within 0.05 mm of the middle.
-5. Join the arm to the block, with the 15 x 1.5 mm O-ring between them. Its four screws need a **ball-end** key, which leans by 10 degrees.
-   The top tray goes on the arm.
+1. Mount cover switch A and B on the tray with their M2 x 12 screws and nuts, loosely. Wire each switch at COM (outer lug) and the **middle** lug (NO).
+   The third lug stays empty.
+2. Set each switch with the printed gauge (`tools/switch_gauge.stl`, printed lying on its side). Stand the gauge on the tray sheet beside the switch, with its lip
+   over the lever. At switch A it stands 5 mm clear of the tray screw. With **SHUT** at the bottom, a meter across the switch must show contact.
+   Turn the gauge over so that **OPEN** is at the bottom: the contact must be open. The two ends differ by 1.0 mm. Slide the switch until both hold, then tighten.
+3. Each switch cable goes in its own sleeve.
 
-## 3. Base and housing
+## 3. Box
 
-1. Pump between its two soft pads, clamp and first filter on the base. The pump must lie flat.
-2. Optical core down onto its three posts, three screws from below, then the hoses.
-3. Trim the pins on the back of the main board to under 1.5 mm. Stick the 2.5 mm heat pad on the rear plate in its two pieces, wipe a thin layer of
-   the non-conducting heat putty on it, and screw on the board. A thicker pad would bend the board. Plug in the cables while the plate is still 40 mm out, then slide it in.
-   Five screws from below hold it.
-4. Each cover switch cable goes in its own sleeve, with its own cable ties, so that one crushed spot can't bridge both.
-5. **Leak check.** Close the inlet with a finger cot and run the pump with the lasers off. The flow sensor must read under 0.02 cm³ a second. Do this before every calibration.
-   Never put your finger on the needle itself.
+1. **Service frame.** Glue the dust screen over the mouth of the cooling channel, from below. Lay the heat plate of the power board on its four bosses and glue the pin
+   fins under its foot with heat-conducting adhesive, so that they hang in the channel.
+2. **Connector panel.** Fit the power socket, the key socket (from behind), the USB-C socket with its gasket, the probe socket with its foam ring, and the three
+   lamps: two amber laser lamps, each with 100 Ω in its plus lead, and the green power lamp. Glue the lamps in with black epoxy.
+3. Slide the connector panel onto the service frame from the front, on the bench. The two hook into each other. Lower both onto the base and fix them from below:
+   three screws for the panel, six for the frame.
+4. Fan into the channel, its arrow towards the back wall. Fan lid, two screws.
+5. Power board with its 0.5 mm heat pad onto the heat plate, four M2 x 6. Two of them need a ball-end driver.
+6. Pump cradle and stop with their soft pads, three screws from below. Lay the pump in, with the vacuum port away from the laser arm. Clip, rubber washer and nut,
+   one screw from below, and a cable tie around pump and cradle.
+7. Filter rest, two screws from below. Snap the jet filter into it.
+8. **Screen panel.** Glue the window into the panel all round. Stick the screen board to the back of the screen, clamp it with the bar and two M2 x 8, fit the three
+   buttons, and stick the antenna to the back of the panel. Lower the panel onto the base, two screws from below.
+9. **Card holder.** Card and radio board, three M2 x 4. Hood lid, two M2 x 6. Holder onto the base, two screws from below.
+10. **Rear plate.** Trim the pins on the back of the main board to under 1.5 mm. Stick the 2.5 mm gap filler on the plate behind the laser drivers and the processor,
+    and screw the board on with four M3 x 6. Hold the plate 40 mm above its place behind the fan, plug in the cables already in the box (section 7), then lower
+    it. Five screws from below.
+11. Screw the vent into the base and stick on the five feet.
 
-## 4. Before any laser is plugged in
+## 4. Aiming core with the camera holder
 
-1. Set both cover switches with the printed gauge (`tools/switch_gauge.stl`, printed lying on its side), before the clean-air filter goes into its clips. Stand it on the
-   top tray beside the switch, with its arm over the lever. With **SHUT** at the bottom, a meter on the switch must beep. Press the lever down, turn the gauge
-   over so that **OPEN** is at the bottom, and let the lever rise against it: the meter must go silent. Slide the switch until both are true, then tighten it.
-2. Plug switch A into J3 and switch B into J6. J4 and J5 each get a plug with its two wires joined.
-3. Put a 10 ohm, 1 W resistor in place of each laser. Hold both levers down, then let go of one at a time. The current through every resistor must stop each time.
-4. Lay the cover on two strips, 1 mm thick. All three currents must be zero. Take the strips out: they must come back.
-5. Screw the vent into the base. Only then plug in the lasers.
-
-## 5. Aiming and focusing
-
-A small camera takes the place of the optics block. Its holder bolts to the arm and the base like the block does, so the cover closes over it
-and both cover switches work.
+The camera holder takes the place of the optics block for stage 1 of the calibration. It has the outline of the block, so it goes into the finished
+box the same way.
 
 ![The camera holder in place of the optics block, with the cover left out](../images/camera-holder.png)
 
 **Make the holder.** Print `tools/camera_holder/camera_holder.stl` in black, front face down, and `press_frame.stl`. Saw the back plate, 40 x 40 mm, from 2 mm
-aluminium. Melt in eight M3 and two M4 brass inserts.
+aluminium. Melt in the brass inserts.
 
-1. Unscrew the lens of the camera (Waveshare OV9281 USB camera, type A, 25 x 25 mm, black and white). The bare chip looks at the beams.
-2. Glue two dark glass filters (Edmund 36-272, OD 4, 12.5 mm) into the front bore, one behind the other, with black silicone all round. They stop
-   nearly all the light, so the camera is not blinded.
-3. Measure from the front face of the holder to the chip. It should be 31.5 mm plus 0.35 times the thickness of both filters together, about 33.5 mm.
-   Up to 0.5 mm off does no harm. If it is
-   short, put a thin frame of card between the seat and the camera board. If it is long, file the seat down.
-4. Camera, press frame with a dot of soft foam on each leg, back plate, four screws. **Never use the holder without both filters and the back plate.** The plate is what stops
-   a beam if a filter breaks.
-5. The holder has its own plug: two joined wires, tied to the rib on its side with 60 mm free. With 12 V **and** USB unplugged, it replaces the
-   joined plug in J4. It is too short to reach J4 unless the holder is screwed in. Without it, no laser can start. Put the old plug back only
-   when the optics block is screwed in again.
-6. The camera's four thin wires leave through the inlet hole. Close the hole around them with black putty, and join the USB plug on outside.
+1. Unscrew the lens of the camera (Waveshare OV9281 USB camera, monochrome, 3 µm pixels). The bare sensor looks at the beams.
+2. Glue two absorptive filters (Edmund 36-272, OD 4, 12.5 mm) into the front bore, one behind the other, with black silicone all round.
+3. Camera, press frame with a dot of soft foam on each leg, back plate, four screws. **Never use the holder without both filters and the back plate.** The plate
+   stops a beam if a filter breaks.
+4. The holder has its own plug wire, tied to its rib. It replaces the wire bridge in J4, and it is too short to reach J4 unless the holder is screwed in.
 
-| To change | Turn | Effect of one full turn |
-| --- | --- | --- |
-| Where a sheet crosses, sideways and in height | the two set screws above that laser | about 1 mm at the crossing, at 45 degrees. 5 degrees of the key move it 14 µm |
-| How thin a sheet is | the focus ring, with a 1.5 mm key through its slot | moves the focus by about 77 mm. One degree of the key moves it 0.2 mm |
+**Assemble the core.**
 
-1. Unplugged: take out all three jumpers marked FULL, so that the lasers run at low power (at most 67, 71 and 92 mA for green, red and violet).
-   Look at the three jumpers again every time before you close the cover. At full power the violet laser could crack a filter.
-2. Before the first picture, search for leaks with the holder in place: cover closed, eyewear on, one laser at a time. Go along every joint, the putty round the
-   wires and the vent with a bare BPW34B photodiode, as in step 6. Violet: stop above 0.15 µA.
-3. Start with every focus ring in the middle of its travel. Close the cover, plug in, and take a picture of **one** laser, starting at its lowest
-   current. The filters let a different share of each colour through, so set the camera's exposure again for each. Unplug, open, turn, repeat.
-4. Focus first, until the sheet is as thin as it gets. The goal is 31 µm for green, 39 µm for red and 24 µm for violet. One pixel is 3 µm.
-5. Then aim, with red as the reference: green 0.2 mm above it, violet 0.2 mm below, all three on one upright line within 0.02 mm. Expect to tilt the
-   green and violet holders by about 0.6 degrees sideways. The screws allow 1.4 degrees.
-6. If the picture suddenly gets brighter or shows a crack, unplug and replace both filters.
+1. On the bench: laser arm onto the camera holder, four M3 x 10 with a ball-end driver, which leans by 10 to 20°. With the core in the box these four
+   screws are not reachable, so arm and block, or arm and holder, are always joined on the bench.
+2. Top tray onto the arm, four M2.5 x 5.
+3. Lower the core onto its three posts. The heat sink goes into the cooling channel. Three M4 x 20 from below.
+4. Plug switch A into J3 and switch B into J6. J5 gets its wire bridge, J4 the plug wire of the holder. Lead the camera cable out through the inlet hole of
+   the cover and close the hole around it with black putty.
 
-The camera shows how the three sheets lie to each other. It can't show where the needle is. Test particles do that in step 6.
+**Before any laser is plugged in.**
 
-## 6. Closing up
+1. Put a 10 Ω, 1 W resistor in place of each laser and do steps 1 to 8 of the [checks on a new board](../firmware/control/README.md#checks-on-a-new-board).
+   They include the cover switches, the cut-off, the watchdog, and the test with the cover off.
+2. Lay the cover on two strips 1 mm thick: no current may flow in any resistor. Take the strips out: the currents return after a press of button 1.
+3. Pull the key: the green lamp must go dark.
+4. Only then plug the three lasers into J71, J81 and J91, each cable in its own braided sleeve. The pin order and the polarity test are in the
+   [electronics README](../electronics/README.md).
 
-1. Unplugged: put the optics block back, put the joined plug back into J4 and close the focus slots with the black foil tape.
-2. Search for leaks in the dark, still at low power, with a bare BPW34B photodiode along every joint. Violet has its own limit: 0.15 µA. If you read more, stop.
-3. Only after that search, run test particles of known size. If all three scatter signals are weaker than calculated, the needle and the sheets don't
-   meet: move all three lasers sideways together, unplugged and with the block in place. The particles also give the exact
-   distances between the sheets, which the flight time needs to 0.2 µm.
+**Stage 1.** Take the three `FULL` jumpers off. Before the first picture, search for light leaks with the holder in place, as in section 8. Then focus and
+coarse-aim the three lasers: [calibration, stage 1](../calibration.md#stage-1-focus-and-coarse-aim-with-the-camera). The clean-air filter, its coil and
+the flow sensor are not on the tray yet: they would cover the focus slots.
+
+## 5. Optics block in place of the camera holder
+
+**Build the optics block** on the bench:
+
+1. Lower the trap tube with its silicon chip in from above. Stick the white PTFE patch in place, fit the monitor frame and the monitor board with two M2 x 10, and the
+   outlet tube from below. Close both with a bead of black silicone.
+2. For each of the five photodiode channels (forward ring, 45°, 90°, 135°, out of plane): UV adhesive on the seat, front lens, spacer, rear lens, tube, silicone
+   washer, detector board, two M2 x 6.
+3. Violet channel: wide lens glued into its tube, then ring, BG25 filter, two more rings and the second lens, pressed home by the O-ring. Epoxy the tube into the block.
+   Cap with four M2.5 x 8, then the avalanche photodiode board on three M2 washers (0.3 mm) under each of its two screws. The washers set the focus.
+
+**Exchange.** Key out. Take the plug wire out of J4 and put the wire bridge back. Unplug the lasers and switches at the main board, take the core out (three
+screws from below), and the camera holder off the arm. The top tray stays on: the ball-end driver reaches all four screws past it. Put the
+15 x 1.5 mm O-ring between arm and block and join them with the four M3 x 10. Close the three focus slots with black foil tape. Core back onto its
+posts, cables back in. Plug in the six detector cables, the 184 V lead in its
+silicone sleeve, and the monitor cable. Fit the three `FULL` jumpers.
+
+**Stage 2.** With a gauge pin in the nozzle seat, on the nozzle's O-ring (13.4 x 1.3 mm) and held by two M3 x 8, set the height and the centring of each
+sheet: [calibration, stage 2](../calibration.md#stage-2-height-and-centring-with-gauge-pins). Nothing lies above the seat at this stage, so a pin lifts
+straight out and the next one drops in.
+
+## 6. Flow path
+
+Sample air enters through the needle on the axis of the nozzle. Filtered sheath air enters the nozzle from the side and surrounds it. The jet crosses the
+sheets and leaves through the outlet to the jet filter and the pump. The pump's exhaust passes the clean-air filter and returns as sheath air. Two
+capillaries fix the split: 0.51 mm bore, 12.5 mm long, in the clean-air barb, and 0.34 mm bore, 19 mm long, in the outgoing air. The sample flow is the difference, and it is
+measured as the pressure drop along the PTFE flow tube (2.4 mm bore, 509 mm) by the differential pressure sensor.
+
+1. Nozzle with its O-ring in place of the gauge pin, four M3 x 8.
+2. Needle holder with the needle and the outer inlet tube. The needle must be within 0.05 mm of the nozzle axis.
+3. Clean-air filter into its clips on the tray, with the flow tube coiled beside it. Flow sensor on its wall of the tray, two M2.5 x 14.
+4. Hoses (silicone, 4 x 8 mm): chamber outlet to jet filter, jet filter to pump, pump to clean-air filter, clean-air filter to tee. From the tee, 3 x 6 mm
+   hose to the clean-air barb of the nozzle. Pressure tubes (2 x 4 mm): nozzle to flow sensor, nozzle to board, chamber to board.
+
+## 7. Cables
+
+Wiring, plug numbers and pin orders are in the [electronics README](../electronics/README.md). The routes in the drawing keep these rules, and the test of the
+drawing counts cables as parts:
+
+| Cable | Rule |
+| --- | --- |
+| Three laser cables | each in its own braided sleeve |
+| Two cover switch cables | each in its own sleeve. The cable of switch B is tied to the top tray on both sides of switch A, so that it can't slip under the tab of the cover |
+| Battery leads with the thermistor wires | in their own braided sleeve, through the rubber grommet of the battery box, 5 mm from other cables where there is room |
+| Supply wires, socket to power board and power board to main board | each in its own braided sleeve |
+| Key wires | in their own sleeve |
+| 184 V lead of the avalanche photodiode | in a silicone sleeve rated for 600 V, 3 mm from the monitor cable |
+| All cables | clear of the six key ways above the aim screws and of the space above the three focus slots. Tie them as drawn |
+
+Tape a 10 kΩ thermistor to the battery pack and plug it into J2 of the power board. Without it the pack is not charged.
+
+## 8. Closing up and first light
+
+1. Press the 2 mm silicone foam cord into the groove of the base, and the foam seals onto both doors, the connector panel and the screen panel.
+2. Cover straight down, four M3 x 10 from below. The inlet collar with its O-ring (6.3 x 1.8 mm) slides over the inlet tube.
+3. Battery in through its door opening. Door onto its two hooks: hold it 2.3 mm high, push it in, let it down, three screws.
+4. Card door: hook in at the top, push up, one screw. Rain hat onto the inlet tube. Probe into its socket on top. Key in.
+5. **Light leaks.** In a dark room, at low laser current, go along every joint, both doors, the screen window, the grilles, the vent and the inlet with a bare
+   BPW34 photodiode on a microammeter. Limit for violet: 0.15 µA. Repeat with red at 100 mA. If a reading is higher, pull the key and find the gap.
+6. **Flow leaks.** Close the inlet with a finger cot and run the pump with the lasers off. The sample flow must read under 0.02 cm³/s. The chamber runs below ambient
+   pressure, so a small leak dilutes the sample. Never put a finger on the needle.
+7. **First run at full current,** once per instrument, with a computer: step 9 of the [checks on a new board](../firmware/control/README.md#checks-on-a-new-board).
+8. **Stages 3 and 4** of the calibration: [flow check and PSL spheres](../calibration.md#stage-3-flow).
+
+Once a year, and after any work on the cover switches: take the cover off once, put the key in, and confirm that no laser current flows (step 8 of the checks).
+
+## 9. Camera holder into a finished instrument
+
+Stage 1 is repeated after a laser diode or a lens of the laser arm has been replaced. The camera holder then takes the place of the optics block again.
+Seven pieces come out, held by 17 screws. The top tray, the cover switches, their cables and all cable ties stay where they are, and no hose joint is added
+or cut. `tools/camera_swap.py` checks on the drawing that each piece is free to leave and that a driver reaches each screw.
+
+1. Pull the key and the supply plug. Battery door off (three screws, lift it 2.3 mm, pull it out) and the battery plug out. Card door off (one screw).
+2. Turn the instrument over onto a soft pad. Take out the four cover screws and the three M4 x 20 of the core. Turn it back. Rain hat and air probe off,
+   cover straight up.
+3. Lift the clean-air filter out of its clips, with the flow tube wound round it, and pull the pump hose off it. Pull the plug of the flow sensor, turn its
+   two screws out of the wall (3 mm of thread) and lift the sensor out with them. Filter and sensor stay on their tubes. They hang on the nozzle and leave with the optics block in step 6.
+4. At the main board, pull the three laser plugs (J71, J81, J91), the switch plugs (J3, J6), the six detector plugs, the 184 V lead, the monitor cable,
+   the two pressure tubes, and the cables that cross above the core (screen, control wires, antenna, flat cable and 5 V lead of the card board).
+5. Lift the core straight up, 30 mm, pull the hose off the outlet tube under the block, and lift the core out.
+6. On the bench: four M3 x 10 between arm and block, with the ball-end driver leaning by 20°. Block off, with the nozzle, the filter and the flow sensor on it. The O-ring stays
+   in the groove of the arm. Camera holder on with the same four screws.
+7. Peel the foil tape off the focus slots. Core back onto its posts, three M4 x 20. Lasers and switches plugged in, the plug wire of the holder in J4,
+   the three `FULL` jumpers off. Then [stage 1](../calibration.md#stage-1-focus-and-coarse-aim-with-the-camera) as in section 4, under the same rules.
+8. Back again in the reverse order, as in the exchange of section 5, with new foil tape on the slots. Then stages 2 to 4 and both leak searches of
+   section 8: the block never returns to exactly the same place, and the flow path was open.
 
 ## Testing the drawing
 
-These scripts read `openopc_trio.step` and repeat what was tested on it. Their results are in `tools/results/`. Set up Python as in [checks/README.md](../../checks/README.md).
+Each test below was run once on this version of the drawing. The scripts are in `tools/` and read `openopc_trio.step`. Their results are in `tools/results/`.
 
-| Script in `tools/` | What it does |
-| --- | --- |
-| `assembly_steps.py` | builds the instrument in 104 steps, and tries a straight driver, a ball-end key and an L key on all 63 screws |
-| `moving_parts.py` | tilts, focuses and lifts everything that moves, through its full travel, and measures the smallest gap |
-| `seals.py` | squeeze, stretch and room for every O-ring, at the worst sizes |
-| `loads.py` | bending and stress when pressed by hand or dropped |
-| `check_camera_holder.py` | fit of the camera holder and the gauge, and 20,000 rays that must all end in the holder |
-| `export_stl.py` | writes one STL file per part, which `../analysis/ray_trace.py` and `stray_light.py` need |
+| Script | What it does | Result |
+| --- | --- | --- |
+| `assembly_steps.py` | builds the instrument in 165 steps along straight paths, with everything fitted before still in place, and tries a straight driver, a ball-end driver and an L key on all 101 screws | no step blocked. 92 screws straight, 5 at 10°, 4 at 20° |
+| `camera_swap.py` | takes a finished instrument apart for the camera holder, as in section 9: 25 steps | no piece blocked, a driver reaches every screw. The top tray stays on |
+| `moving_parts.py` | aim screws to their stops, focus rings over 1.2 turns each way, cover lifted with the key out and in, key plug, both doors, battery | smallest gap 0.05 mm (focus ring at its end stop). With the key in, the cover stops after 1.5 mm |
+| `seals.py` | squeeze, stretch and groove fill of the four O-rings and seven foam seals, at the drawn and the worst sizes | 11 of 11 within their limits |
+| `loads.py` | a fall taken as 100 times the weight (about 10 cm onto a hard desk) in six directions, and a 50 N thumb, as static loads on the service frame, battery door, cover, base and rear plate. The limit is half the yield strength | 13 of 13 cases within the limit. Printed frame at most 12.2 MPa of 12.5, aluminium base at most 104 MPa of 120, rear plate 77 MPa |
+| `check_camera_holder.py` | camera holder against the 237 parts that stay in the box, 20,000 rays from the lasers into the holder, switch gauge beside both switches | no clash. All rays end in the first filter, with the second filter, the camera and the back plate behind. Gauge 0.00 and 0.96 mm above the lever |
+| `aim/test_aim_camera.py` | the camera program with a simulated rough hand | within 28 µm, 5.4 pictures per laser |
+| `aim/pin_loop.py` | the bisection of the gauge pin stage with a simulated rough hand | within 17 µm, 5 rounds typical |
 
-A second set of tests, written separately, is in `checks/`: `python checks/mechanical.py trio`.
+A second set of tests, written separately, is in `checks/`.

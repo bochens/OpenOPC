@@ -1,0 +1,10 @@
+partdown 2
+part "Sensor cable plug" {
+  material "Nylon" (density: 0.00114 g/mm3)
+  color "#f2efe6"
+  bought
+  designation "JST SHR-06V-S-B"
+  sketch plan on xy(1.75) { housing = rect(3, 7, center: [-7.9, -1.92]) }
+  housing = extrude(plan, 2.6)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

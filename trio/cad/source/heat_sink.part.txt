@@ -1,0 +1,32 @@
+partdown 2
+part "Heat sink" {
+  material "6061-T6"
+  color "#b4b9bf"
+  bought
+  designation "Wakefield 537-95AB, aluminium heat sink 36.8 x 57.9 x 24.1 mm, 8 fins, base 2.87 mm"
+  // rough: fin thickness 1.2 mm is estimated from the weight; the maker gives outline, base, tabs and slots.
+  // Screwed to the plate of the laser arm from below with heat paste, before the arm goes into the box.
+  sketch plate_plan on xy(-18.9) { outline = rect(36.80000000000001, 57.9, center: [-139.0, 0.0]) }
+  plate = extrude(plate_plan, 2.8699999999999974)
+  sketch fin0_plan on xy(-40.13) { outline = rect(1.1999999999999886, 57.9, center: [-156.8, 0.0]) }
+  fin0 = extrude(fin0_plan, 21.330000000000002)
+  sketch fin1_plan on xy(-40.13) { outline = rect(1.1999999999999886, 57.9, center: [-151.7143, 0.0]) }
+  fin1 = extrude(fin1_plan, 21.330000000000002)
+  sketch fin2_plan on xy(-40.13) { outline = rect(1.1999999999999886, 57.9, center: [-146.6286, 0.0]) }
+  fin2 = extrude(fin2_plan, 21.330000000000002)
+  sketch fin3_plan on xy(-40.13) { outline = rect(1.1999999999999886, 57.9, center: [-141.5429, 0.0]) }
+  fin3 = extrude(fin3_plan, 21.330000000000002)
+  sketch fin4_plan on xy(-40.13) { outline = rect(1.1999999999999886, 57.9, center: [-136.4572, 0.0]) }
+  fin4 = extrude(fin4_plan, 21.330000000000002)
+  sketch fin5_plan on xy(-40.13) { outline = rect(1.1999999999999886, 57.9, center: [-131.3715, 0.0]) }
+  fin5 = extrude(fin5_plan, 21.330000000000002)
+  sketch fin6_plan on xy(-40.13) { outline = rect(1.1999999999999886, 57.9, center: [-126.28580000000001, 0.0]) }
+  fin6 = extrude(fin6_plan, 21.330000000000002)
+  sketch fin7_plan on xy(-40.13) { outline = rect(1.1999999999999886, 57.9, center: [-121.20010000000002, 0.0]) }
+  fin7 = extrude(fin7_plan, 21.330000000000002)
+  sketch tabs_plan on xy(-17.81) { s = rect(9.8, 9.9, center: [-152.5, -24.05]) + rect(9.8, 9.9, center: [-152.5, 24.05]) + rect(9.8, 9.9, center: [-125.5, -24.05]) + rect(9.8, 9.9, center: [-125.5, 24.05]) }
+  tab_room = cut(tabs_plan, depth: 23)
+  sketch slot_plan on xy(-16.03) { s = circle(d: 3.17, center: [-152.1, -23.6]) + rect(3.17, 5.4, center: [-152.1, -26.3]) + circle(d: 3.17, center: [-152.1, 23.6]) + rect(3.17, 5.4, center: [-152.1, 26.3]) + circle(d: 3.17, center: [-125.9, -23.6]) + rect(3.17, 5.4, center: [-125.9, -26.3]) + circle(d: 3.17, center: [-125.9, 23.6]) + rect(3.17, 5.4, center: [-125.9, 26.3]) }
+  slots = cut(slot_plan, depth: 2)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

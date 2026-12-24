@@ -40,7 +40,7 @@ Calculated for ambient aerosol with a refractive index of 1.50. All four go thro
 | **Box** | | | | |
 | Size | 4.3 x 3.3 x 1.2 cm | 10.5 x 4.3 x 4.5 cm | 17.7 x 8.8 x 9 cm | 25.5 x 13 x 10.8 cm |
 | Power | 5 V, 1 W | 5 V, 1 W | 5 V, 2.5 W | 12 V, or built-in battery for about 6 h |
-| Parts cost | $93 | $274 | $645 plus circuit boards | about $5,300 |
+| Parts cost | $93 | $274 | $645 plus circuit boards | about $5,400 |
 
 Sizing accuracy is the largest error in optical diameter for ambient aerosol. At the maximum concentration, the coincidence loss is about
 10%. Prices are for the parts of one instrument, in US dollars, from December 2026.
@@ -130,7 +130,7 @@ It is designed to record the raw signals of every particle, for example to train
 through the calibration. Trio runs from 12 V or from its built-in battery.
 
 [Trio's page](trio/README.md) · [3D model](trio/cad/openopc_trio.step) · [building steps](trio/cad/README.md) ·
-[circuit boards](trio/electronics/README.md) · [firmware](trio/firmware/README.md) · [parts list](trio/parts.csv)
+[calibration](trio/calibration.md) · [circuit boards](trio/electronics/README.md) · [firmware](trio/firmware/README.md) · [parts list](trio/parts.csv)
 
 ## How the designs were checked
 

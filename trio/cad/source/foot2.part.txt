@@ -4,7 +4,7 @@ part "Rubber foot" {
   color "#161616"
   bought
   designation "Stick-on rubber foot, 14 x 7 mm"
-  sketch foot_plan on xy(-56) { outline = circle(d: 14, center: [-122, 42]) }
+  sketch foot_plan on xy(-56) { outline = circle(d: 14, center: [-183, 56]) }
   foot = extrude(foot_plan, 6.980000000000004)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

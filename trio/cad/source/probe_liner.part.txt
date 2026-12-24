@@ -1,0 +1,20 @@
+partdown 2
+part "Liner of the probe slot" {
+  material "TPU 95A" (density: 0.00121 g/mm3)
+  color "#2b2d30"
+  made by print(walls: 4, infill: 25)
+  // Glued into the closed slot. The openings are 1.6 mm narrower than the probe, so it clicks in and can't rattle. Rain runs out through the gutter.
+  sketch block_plan on xy(37.2) { s = rect(126.8, 17.8, center: [-132.5, 38.9], corner: 3.9) }
+  block = extrude(block_plan, 13.8)
+  frame probe_way_at = place(origin: [-73.5, 38.9, 44.5], z: [1, 0, 0], x: [0, 1, 0])
+  sketch probe_way_plan on probe_way_at { s = circle(d: 10.2) + rect(8.6, 12, center: [0, 6]) }
+  probe_way = cut(probe_way_plan, depth: 121.5)
+  frame cap_way_at = place(origin: [-70.5, 38.9, 44.5], z: [1, 0, 0], x: [0, 1, 0])
+  sketch cap_way_plan on cap_way_at { s = circle(d: 14.2) + rect(12.6, 12, center: [0, 6]) }
+  cap_way = cut(cap_way_plan, depth: 29.0)
+  sketch finger_plan on xy(51.2) { s = rect(52, 14.4, center: [-136.5, 38.9], corner: 5) }
+  finger = cut(finger_plan, depth: 11.7)
+  sketch gutter_plan on yz(-71.5) { s = rect(3, 3, center: [38.9, 38]) }
+  gutter = cut(gutter_plan, depth: 126)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

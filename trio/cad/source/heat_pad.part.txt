@@ -1,12 +1,14 @@
 partdown 2
-part "Heat pad" {
+part "Heat pads" {
   material "Silicone rubber" (density: 0.0025 g/mm3)
   color "#8fa3b5"
   bought
-  designation "Insulating gap filler sheet, 2.5 mm, at least 3 W/m/K, two pieces behind the laser drivers, with a gap for the pins of JP7"
-  sketch pad_plan on xy(-33.5) { outline = rect(13.0, 2.5600000000000023, center: [-102.0, 47.3]) }
-  pad = extrude(pad_plan, 40.7)
-  sketch pad_top_plan on xy(13.799999999999997) { outline = rect(13.0, 2.5600000000000023, center: [-102.0, 47.3]) }
-  pad_top = extrude(pad_top_plan, 4.200000000000003)
+  designation "Insulating gap filler sheet, 2.5 mm, at least 3 W/m/K, behind the laser drivers and the processor"
+  sketch pad_plan on xy(-13) { outline = rect(13.0, 2.5600000000000023, center: [-102.0, 61.3]) }
+  pad = extrude(pad_plan, 21.4)
+  sketch pad_top_plan on xy(12.700000000000003) { outline = rect(13.0, 2.5600000000000023, center: [-102.0, 61.3]) }
+  pad_top = extrude(pad_top_plan, 7.799999999999997)
+  sketch pad_cpu_plan on xy(3) { outline = rect(14, 2.5600000000000023, center: [-40.0, 61.3]) }
+  pad_cpu = extrude(pad_cpu_plan, 14)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

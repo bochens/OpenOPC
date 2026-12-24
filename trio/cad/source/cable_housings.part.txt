@@ -1,0 +1,46 @@
+partdown 2
+part "Cable plugs on the main board" {
+  material "Nylon" (density: 0.00114 g/mm3)
+  color "#f2efe6"
+  bought
+  // rough: usual outlines of the JST plugs that sit in the sockets.
+  sketch c0_plan on xy(40.5) { outline = rect(5.0, 2.25, center: [-53.0, 53.025]) }
+  c0 = extrude(c0_plan, 4.200000000000003)
+  sketch c1_plan on xy(40.5) { outline = rect(5.0, 2.25, center: [-31.400000000000006, 53.025]) }
+  c1 = extrude(c1_plan, 4.200000000000003)
+  sketch c2_plan on xy(40.5) { outline = rect(5.0, 2.25, center: [-45.8, 53.025]) }
+  c2 = extrude(c2_plan, 4.200000000000003)
+  sketch c3_plan on xy(40.5) { outline = rect(5.0, 2.25, center: [-38.599999999999994, 53.025]) }
+  c3 = extrude(c3_plan, 4.200000000000003)
+  sketch c4_plan on xy(15.299999999999999) { outline = rect(6.399999999999999, 2.25, center: [-18.299999999999997, 53.025]) }
+  c4 = extrude(c4_plan, 4.200000000000001)
+  sketch c5_plan on xy(22.9) { outline = rect(5.400000000000006, 2.1499999999999986, center: [-50.5, 52.974999999999994]) }
+  c5 = extrude(c5_plan, 3.0)
+  sketch c6_plan on xy(9.399999999999999) { outline = rect(4.199999999999989, 2.25, center: [-112.4, 53.025]) }
+  c6 = extrude(c6_plan, 9.0)
+  sketch c7_plan on xy(-0.6000000000000028) { outline = rect(4.199999999999989, 2.25, center: [-112.4, 53.025]) }
+  c7 = extrude(c7_plan, 7.800000000000001)
+  sketch c8_plan on xy(-13.799999999999997) { outline = rect(4.199999999999989, 2.25, center: [-112.4, 53.025]) }
+  c8 = extrude(c8_plan, 10.0)
+  sketch c9_plan on xy(4.720000000000003) { outline = rect(5.700000000000001, 2.700000000000003, center: [-18.0, 50.0]) }
+  c9 = extrude(c9_plan, 4.6000000000000005)
+  sketch c10_plan on xy(-40.3) { outline = rect(7.0, 1.4000000000000057, center: [-77.0, 51.15]) }
+  c10 = extrude(c10_plan, 4.400000000000006)
+  sketch c11_plan on xy(30.7) { outline = rect(9.0, 1.4000000000000057, center: [-49.0, 51.15]) }
+  c11 = extrude(c11_plan, 4.400000000000002)
+  sketch c12_plan on xy(-3.7) { outline = rect(3.0, 2.1499999999999986, center: [-20.0, 52.974999999999994]) }
+  c12 = extrude(c12_plan, 7.4)
+  sketch c13_plan on xy(-41.0) { outline = rect(3.0, 2.1499999999999986, center: [-63.55, 52.974999999999994]) }
+  c13 = extrude(c13_plan, 7.400000000000006)
+  sketch c14_plan on xy(-41.0) { outline = rect(3.0, 2.1499999999999986, center: [-54.65, 52.974999999999994]) }
+  c14 = extrude(c14_plan, 7.400000000000006)
+  sketch c15_plan on xy(-41.0) { outline = rect(3.0, 2.1499999999999986, center: [-45.75, 52.974999999999994]) }
+  c15 = extrude(c15_plan, 7.400000000000006)
+  sketch c16_plan on xy(-41.0) { outline = rect(3.0, 2.1499999999999986, center: [-36.849999999999994, 52.974999999999994]) }
+  c16 = extrude(c16_plan, 7.400000000000006)
+  sketch c17_plan on xy(-41.0) { outline = rect(3.0, 2.1499999999999986, center: [-27.950000000000003, 52.974999999999994]) }
+  c17 = extrude(c17_plan, 7.400000000000006)
+  sketch c18_plan on xy(-41.0) { outline = rect(3.0, 2.1499999999999986, center: [-19.049999999999997, 52.974999999999994]) }
+  c18 = extrude(c18_plan, 7.400000000000006)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

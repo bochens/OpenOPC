@@ -3,43 +3,75 @@ Optics,Green laser diode,"ams OSRAM PLT5 520FB_P, 520 nm, 5.6 mm can",1,32.90,32
 Optics,Red laser diode,"ML101J25, 658 nm, 5.6 mm can",1,7.12,7.12,"shop page, Dec 2026",
 Optics,Violet laser diode,"Sony SLD3237VF, 405 nm, 5.6 mm can",1,18.00,18.00,"shop page, Dec 2026",
 Optics,Laser holder with collimating lens,"12 x 30 mm brass holder, M9 x 0.5 lens cell, f 4.02 mm",3,19.95,59.85,"shop page, Dec 2026",
-Optics,"Cylinder lens, f 50 mm","Edmund 48-354, 12.5 mm",2,87.50,175.00,"shop page, Dec 2026","One makes the sheets thin, the other sets their width"
+Optics,"Cylinder lens, f 50 mm","Edmund 48-354, 12.5 mm",2,87.50,175.00,"shop page, Dec 2026",
 Optics,First-surface mirror,"Edmund 69-244, 12.7 x 12.7 x 1.6 mm",4,19.00,76.00,"shop page, Dec 2026",
-Optics,"Lens, 6 mm, f 12 mm",Edmund 32-964 or 32-471,10,29.25,292.50,"shop page, Dec 2026",Two for each of the five plain sensors
+Optics,"Side lens, 9 mm, f 12 mm","Edmund 49-895, plano-convex, coated",10,40.00,400.00,estimate,Price of similar coated 9 mm lenses
 Optics,"Wide lens, front","Edmund 21-195, aspheric, 12.7 mm, f 8 mm",1,52.00,52.00,"shop page, Dec 2026",
-Optics,"Wide lens, rear","Edmund 35-065, aspheric, 12 mm, f 12.5 mm",1,47.75,47.75,"shop page, Dec 2026",
+Optics,"Wide lens, rear","Thorlabs ACL1210U-A, aspheric, 12 mm, f 10.5 mm",1,31.00,31.00,estimate,Uncoated type seen at about 27
 Optics,Violet filter,"Edmund 16-391, BG25 glass, 12.5 x 3 mm",1,49.00,49.00,"shop page, Dec 2026",
-Optics,Light sensor,Hamamatsu S5971 photodiode,5,9.83,49.15,"shop page, Dec 2026",Comes soldered on its board
-Optics,Violet light sensor,Hamamatsu S12053-10 avalanche photodiode,1,149.00,149.00,"shop page, Dec 2026",Price seen for five or more. One alone may cost more
+Optics,Light sensor,Hamamatsu S5971 photodiode,5,9.83,49.15,"shop page, Dec 2026",
+Optics,Violet light sensor,Hamamatsu S12053-10 avalanche photodiode,1,149.00,149.00,"shop page, Dec 2026",Price for five or more
 Optics,Laser monitor,Vishay BPW34 photodiode,1,1.37,1.37,"shop page, Dec 2026",
-Optics,Trap chip,"Polished silicon wafer, 0.5 mm thick, 2.1 x 2.8 mm piece",1,10.00,10.00,estimate,A small whole wafer is enough for many
-Optics,Trap tube and spacer tubes,"14 gauge extra-thin-wall steel tube, 1/2 inch and 6 mm brass tube",1,20.00,20.00,estimate,
-Air path,Pump,"Thomas G 12/01 EB (50096), rotary vane, 12 V",1,416.00,416.00,"shop page, Dec 2026","Lies flat. Its port positions are not in any drawing found, so measure them first"
-Air path,Filter,"United Filtration DIF-MN50, in line",2,3.45,6.90,estimate,
+Optics,Trap chip,"Polished silicon wafer, 0.5 mm thick, cut to 2.1 x 2.8 mm",1,10.00,10.00,estimate,
+Optics,Trap tube and spacer tubes,"14 gauge extra-thin-wall steel tube, brass tube 9 mm and 1/2 inch",1,20.00,20.00,estimate,
+Air path,Pump,"Thomas G 12/02-8 (50165), rotary vane, 12 V",1,719.00,719.00,"shop page, Dec 2026",
+Air path,Filter,"United Filtration DIF-MN50, in line",2,3.45,6.90,"shop page, Dec 2026",
 Air path,Flow sensor,Sensirion SDP810-125Pa,1,30.85,30.85,"shop page, Dec 2026",
-Air path,Jet pressure sensor,"Honeywell HSCMRRN100MD2A3, on the main board",1,51.01,51.01,"shop page, Dec 2026",
-Air path,Needle,"20 gauge steel tube, 0.60 mm bore, 0.91 mm outside",1,17.75,17.75,"shop page, Dec 2026",The same tube makes the 11.5 mm flow restrictor
-Air path,Hoses and thin tubes,"Silicone 4 x 8, 3 x 6 and 2 x 4 mm; PTFE 1.6 x 3.2 and 1 x 2 mm",1,25.00,25.00,estimate,
-Air path,"Steel tubes, barbs, tee and elbow","4 mm, 3 mm and 2 mm steel tube, M5 barb, 3/16 x 3/16 x 1/8 inch tee",1,20.00,20.00,estimate,
-Hardware,O-rings,"12 x 1 (3), 15 x 1.5, 13.4 x 1.3, 9.5 x 1.5, 4 x 2 mm",1,12.00,12.00,estimate,
-Hardware,Screws and nuts,"M2 and M3 cap screws, M3 set screws (six with nylon tips), two M6 x 4 set screws, M2 nuts",1,20.00,20.00,estimate,
-Hardware,Springs and nylon balls,"0.3 mm wire, 2.2 mm outside, 7 mm long, 8 active turns (3); 3/32 inch nylon balls (3)",1,12.00,12.00,estimate,
-Hardware,"Glues, putty, pads","UV-curing optical glue, epoxy, black neutral-cure silicone, heat putty that does not conduct electricity, 2.5 mm gap filler, sorbothane 2 and 3.5 mm",1,60.00,60.00,estimate,
-Hardware,"Foam cord, foil tape, PTFE sheet, feet, cable ties",,1,20.00,20.00,estimate,
-Hardware,Vent,"Amphenol LTW VENT-MS1NMS-O8001, M12",1,11.00,11.00,"shop page, Dec 2026",Converted from Canadian dollars
-Hardware,Power socket,"Switchcraft L722AS, 5.5 x 2.0 mm, waterproof",1,20.00,20.00,"shop page, Dec 2026",Converted from British pounds
-Hardware,Data socket,"Amphenol MUSBRM5C130, USB-C, waterproof",1,21.50,21.50,"shop page, Dec 2026",Converted from Canadian dollars
-Hardware,Cover switch,Omron D2F-01L-D3,2,2.60,5.20,"shop page, Dec 2026",
-Hardware,Cables and plugs,"Thin wire, JST PH and GH plugs, PTFE sleeves for the cover switch wires",1,25.00,25.00,estimate,
-Boards,"Main board and six sensor boards, assembled","One main board, six sensor boards",1,870.00,870.00,"estimate, no quote","Guess: $790 to 940. Some shops make at least two of each, which adds about $350"
-"Machined, aluminium 6061 or steel",Core block,drawing in cad/,1,130.00,130.00,"estimate, no quote",Guess for one piece: $80 to 180
-"Machined, aluminium 6061 or steel",Laser arm,drawing in cad/,1,130.00,130.00,"estimate, no quote",Guess for one piece: $80 to 180
-"Machined, aluminium 6061 or steel",Base,drawing in cad/,1,160.00,160.00,"estimate, no quote",Guess for one piece: $120 to 200
-"Machined, aluminium 6061 or steel",Cover,drawing in cad/,1,375.00,375.00,"estimate, no quote","Guess for one piece: $250 to 500, milled from a block"
-"Machined, aluminium 6061 or steel",Rear plate,drawing in cad/,1,60.00,60.00,"estimate, no quote",Guess for one piece: $40 to 80
-"Machined, aluminium 6061 or steel",Air nozzle,drawing in cad/,1,80.00,80.00,"estimate, no quote",Guess for one piece: $50 to 110
-"Machined, aluminium 6061 or steel",Needle holder,drawing in cad/,1,40.00,40.00,"estimate, no quote",Guess for one piece: $25 to 55
-"Machined, aluminium 6061 or steel",Violet lens tube and cap,drawing in cad/,1,60.00,60.00,"estimate, no quote",Guess for one piece: $40 to 80
-"Machined, aluminium 6061 or steel",Monitor frame,drawing in cad/,1,30.00,30.00,"estimate, no quote",Guess for one piece: $20 to 40
-"Machined, aluminium 6061 or steel",Pump clamp,drawing in cad/,1,30.00,30.00,"estimate, no quote",Guess for one piece: $25 to 35
-Printed,"Top tray, rain hat, inlet collar in black PETG; three focus rings in resin",cad/,1,5.00,5.00,estimate,
+Air path,Sample needle,"14 gauge steel tube, 1.60 mm bore, 55 mm",1,17.75,17.75,"shop page, Dec 2026",
+Air path,Hoses and thin tubes,"Silicone 4 x 8, 3 x 6 and 2 x 4 mm, PTFE 2.4 x 4.0 mm, 21 and 23 gauge steel tube",1,35.00,35.00,estimate,
+Air path,"Steel tubes, barbs, tee and elbow","1/4 inch, 4 mm, 3 mm and 2 mm steel tube, M5 barb, hose tee",1,20.00,20.00,estimate,
+Air path,Air temperature and humidity probe,"Dracal I2C-M8-TRH320-P12, 12 cm",1,94.99,94.99,"shop page, Dec 2026",
+Air path,Socket for the probe,"Tensility 54-00293, M8, 4 contacts",1,5.59,5.59,"shop page, Dec 2026",
+Power and cooling,Battery,"Ansmann 2447-3035, lithium-ion, 14.4 V, 5.2 Ah, 74.8 Wh",1,196.08,196.08,"shop page, Dec 2026",GBP 147.43 at 1.33
+Power and cooling,Battery temperature sensor,Semitec 103AT-2,1,0.73,0.73,"shop page, Dec 2026",
+Power and cooling,Key socket and plug,Switchcraft EN3P2FX and EN3C2MX,1,21.51,21.51,"shop page, Dec 2026",
+Power and cooling,Power socket,"Switchcraft L722AS, 5.5 x 2.0 mm, waterproof",1,19.72,19.72,"shop page, Dec 2026",GBP 14.83 at 1.33
+Power and cooling,Power plug and 12 V desk adapter,"Switchcraft S761KS15, Mean Well GSM36B12-P1J",1,28.56,28.56,"shop page, Dec 2026",
+Power and cooling,Fan,"Sanyo Denki 9WPA0412P6G001, 40 x 40 x 20 mm, 12 V",1,56.16,56.16,"shop page, Dec 2026",
+Power and cooling,"Heat sink, lasers",Wakefield 537-95AB,1,5.49,5.49,"shop page, Dec 2026",
+Power and cooling,"Heat sink, power board",Same Sky HSB05-171711,1,1.50,1.50,"shop page, Dec 2026",
+Power and cooling,Heat pads and putty,"t-Global TG-A3500 0.5 mm, 2.5 mm gap filler, 2 mm soft pad, heat putty",1,30.00,30.00,estimate,
+Power and cooling,Heat-conducting glue,MG Chemicals 8329TCS-6ML,1,33.17,33.17,"shop page, Dec 2026",
+Power and cooling,Dust screen,"Stainless mesh, 0.5 mm openings",1,2.70,2.70,"shop page, Dec 2026",
+Screen and controls,Screen with front light,"Azumo 11103-06, 2.7 inch, 400 x 240",1,80.84,80.84,"shop page, Dec 2026",GBP 60.78 at 1.33
+Screen and controls,Push button,APEM IPR3SAD2,3,16.16,48.48,"shop page, Dec 2026",
+Screen and controls,Screen window,"Polycarbonate sheet, 1.5 mm, hard-coated",1,8.00,8.00,estimate,
+Screen and controls,Lamps and their resistors,"Cree C566D-AFE (2), Kingbright WP483GDT, 100 ohm (2)",1,1.50,1.50,"shop page, Dec 2026",
+Screen and controls,Lamp window,"Clear acrylic sheet, 1.5 mm",1,11.98,11.98,"shop page, Dec 2026",
+Screen and controls,Antenna,Linx ANT-2.4-FPC-SAH100UF,1,6.62,6.62,"shop page, Dec 2026",
+Hardware,Data socket,"Multicomp Pro MP009822, USB-C, waterproof",1,40.28,40.28,"shop page, Dec 2026",
+Hardware,Short USB-C lead with a right-angled plug,15 cm,1,8.00,8.00,estimate,
+Hardware,Flat cable,"Molex 0150200253, 24 ways, 76 mm",1,4.00,4.00,"shop page, Dec 2026",
+Hardware,Vent,"Amphenol LTW VENT-MS1NMS-O8001, M12",1,11.00,11.00,"shop page, Dec 2026",
+Hardware,Cover switch,Omron D2F-L,2,2.60,5.20,"shop page, Dec 2026",
+Hardware,O-rings,"15 x 1.5, 13.4 x 1.3, 9.5 x 1.5, 6.3 x 1.8",1,12.00,12.00,estimate,
+Hardware,Screws and nuts,"Black countersunk M3, cap screws M2 and M3, set screws M3 and M6, screws for plastic M2",1,35.00,35.00,estimate,
+Hardware,Springs and nylon balls,"0.3 mm wire, 2.2 mm outside, 7 mm long; 2.38 mm balls",1,12.00,12.00,estimate,
+Hardware,Glues and sealant,"UV-curing optical glue, epoxy, black silicone",1,60.00,60.00,estimate,
+Hardware,Screw lock,"Vibra-Tite VC-3, 5 ml",1,6.50,6.50,"shop page, Dec 2026",
+Hardware,Seals and small items,"Silicone foam cord 2 mm, foam ring 3 mm, black foil tape, PTFE sheet, soft pad, rubber feet, grommet",1,30.00,30.00,estimate,
+Hardware,Cables and plugs,"Thin wire, JST PH and SH plugs, crimp contacts",1,35.00,35.00,estimate,
+Hardware,Cable sleeves and ties,"Braided sleeve 3 and 6 mm, silicone sleeve rated 600 V, Panduit PLT1.5S-C0 ties",1,10.00,10.00,estimate,"Each laser, switch, battery, supply and key cable has its own sleeve"
+Hardware,Aluminium sheet for the heat plate,"5052, 1.6 mm",1,12.82,12.82,"shop page, Dec 2026",
+Boards,"Main board and six sensor boards, assembled","One main board, six sensor boards",1,870.00,870.00,estimate,Middle of 790 to 940
+Boards,"Power, card and radio, and screen boards, assembled",One of each,1,240.00,240.00,estimate,
+"Machined, aluminium 6061 or steel",Core block,drawing in cad/,1,130.00,130.00,estimate,
+"Machined, aluminium 6061 or steel",Laser arm with heat sink plate,drawing in cad/,1,170.00,170.00,estimate,
+"Machined, aluminium 6061 or steel",Base,drawing in cad/,1,180.00,180.00,estimate,
+"Machined, aluminium 6061 or steel",Cover,drawing in cad/,1,450.00,450.00,estimate,
+"Machined, aluminium 6061 or steel",Rear plate,drawing in cad/,1,60.00,60.00,estimate,
+"Machined, aluminium 6061 or steel",Air nozzle,drawing in cad/,1,80.00,80.00,estimate,
+"Machined, aluminium 6061 or steel",Needle holder,drawing in cad/,1,40.00,40.00,estimate,
+"Machined, aluminium 6061 or steel",Violet lens tube and cap,drawing in cad/,1,60.00,60.00,estimate,
+"Machined, aluminium 6061 or steel",Monitor frame,drawing in cad/,1,30.00,30.00,estimate,
+"Machined, aluminium 6061 or steel",Pump cradle and stop,drawing in cad/,1,45.00,45.00,estimate,
+"Machined, aluminium 6061 or steel",Battery door,drawing in cad/,1,45.00,45.00,estimate,
+"Machined, aluminium 6061 or steel","Pivot rings of the lasers, PEEK",drawing in cad/,3,20.00,60.00,estimate,Spherical outside
+Printed,"14 printed parts (ASA, PETG, TPU) and 3 resin focus rings",cad/,1,20.00,20.00,estimate,
+"Tools for calibration, not part of the instrument",Camera for the camera holder,"Waveshare OV9281 USB camera, monochrome, 3 um pixels",1,45.00,45.00,estimate,
+"Tools for calibration, not part of the instrument","Absorptive filter, OD 4","Edmund 36-272, 12.5 mm",2,45.00,90.00,estimate,Two in series in front of the bare sensor
+"Tools for calibration, not part of the instrument","Camera holder, press frame, back plate, inserts","printed, 2 mm aluminium, brass inserts",1,15.00,15.00,estimate,cad/tools/camera_holder
+"Tools for calibration, not part of the instrument",Gauge pins,"Five pins, 304 stainless, tips ground",1,200.00,200.00,estimate,cad/tools/gauge_pins. Guess for five small ground parts: 150 to 300
+"Tools for calibration, not part of the instrument",PSL spheres,"Monodisperse, about 1.0 um and 0.6 um, 15 ml each",2,150.00,300.00,estimate,Any traceable size standard from 0.5 to 2.0 um works
+"Tools for calibration, not part of the instrument",Photodiode for the search for light leaks,Vishay BPW34,1,1.37,1.37,"shop page, Dec 2026",Read with a microammeter
+"Tools for calibration, not part of the instrument",Laser eyewear,"OD 4 or more at 400 to 410, 515 to 525 and 650 to 665 nm",1,150.00,150.00,estimate,

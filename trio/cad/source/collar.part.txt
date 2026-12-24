@@ -4,7 +4,7 @@ part "Inlet collar" {
   color "#1c1e21"
   made by print(walls: 4, infill: 25)
   // Glued into the cover. It holds the rubber ring down in its seat.
-  sketch body_half on xz { wall = polygon([[2.25, 53.05], [2.25, 57], [9, 57], [12, 54], [12, 52.02], [6.75, 52.02], [6.75, 50.03], [3.5, 50.03], [3.5, 53.05]]) }
+  sketch body_half on xz { wall = polygon([[3.45, 53.05], [3.45, 57], [9, 57], [12, 54], [12, 52.02], [8.25, 52.02], [8.25, 50.03], [4.63, 50.03], [4.63, 53.05]]) }
   body = revolve(body_half, axis: y)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

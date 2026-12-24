@@ -1,0 +1,17 @@
+partdown 2
+part "Power lamp" {
+  material "Polycarbonate"
+  color "#49c26b"
+  bought
+  designation "5 mm LED, glued in with black epoxy. Laser lamp: amber Cree C566D-AFE, with a 100 ohm resistor in its plus lead. Power lamp: green Kingbright WP483GDT."
+  frame dome_at = place(origin: [-200.5, -42, 40], z: [1, 0, 0], x: [0, 1, 0])
+  sketch dome_plan on dome_at { outline = circle(d: 5) }
+  dome = extrude(dome_plan, 6)
+  frame rim_at = place(origin: [-196.98, -42, 40], z: [1, 0, 0], x: [0, 1, 0])
+  sketch rim_plan on rim_at { outline = circle(d: 5.8) }
+  rim = extrude(rim_plan, 1)
+  frame legs_at = place(origin: [-196, -42, 40], z: [1, 0, 0], x: [0, 1, 0])
+  sketch legs_plan on legs_at { outline = circle(d: 2.6) }
+  legs = extrude(legs_plan, 9)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

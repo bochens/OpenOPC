@@ -1,0 +1,9 @@
+partdown 2
+part "Sensor board, small parts" {
+  material "Epoxy" (density: 0.0025 g/mm3)
+  color "#17191c"
+  bought
+  designation "Parts for a plain photodiode: R7 fitted, R1 not"
+  body = import("sensor_bits.step")
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

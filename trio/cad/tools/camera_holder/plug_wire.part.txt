@@ -3,8 +3,8 @@ part "Plug wire for socket J4 (tool)" {
   material "PVC" (density: 0.0016 g/mm3)
   color "#b8892f"
   bought
-  designation "JST PH 2-pin lead with its two wires joined, 60 mm free"
+  designation "JST GH 2-pin lead with its two wires joined, 65 mm free"
   // It closes the laser switch line only when the holder is bolted in its place. A cable tie through the rib keeps the wire from reaching the socket from anywhere else.
-  run = tube(along: spline([[-11, 23.2, -5], [-11, 23.2, 5], [-13, 24, 16], [-22, 27.5, 27], [-36, 31.2, 37.5], [-43.5, 33, 42], [-45.8, 37.8, 42.5]]), d: 2.0)
+  run = tube(along: spline([[-11, 23.2, -5], [-11, 23.2, 5], [-12.5, 24.5, 14], [-18, 29, 24], [-28, 37, 34], [-39, 45, 40.5], [-44.5, 49, 42.4], [-45.8, 50.9, 42.6]]), d: 2.0)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

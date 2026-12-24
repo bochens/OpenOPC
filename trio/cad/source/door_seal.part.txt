@@ -1,0 +1,11 @@
+partdown 2
+part "Door seal" {
+  material "Silicone foam" (density: 0.0005 g/mm3)
+  color "#161616"
+  bought
+  designation "Soft silicone foam cord, 2 mm, drawn squeezed"
+  frame at = place(origin: [-204.02, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch p on at { ring = (rect(81.4, 77.9, center: [-17.4, -3.25], corner: 2.5) + rect(54.0, 89.0, center: [-3.6999999999999993, 2.3000000000000007], corner: 2.5)) - (rect(77.4, 73.9, center: [-17.4, -3.25], corner: 2) + rect(50.0, 85.0, center: [-3.6999999999999993, 2.3000000000000007], corner: 2)) }
+  ring = extrude(p, 1.05)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,15 +1,21 @@
 partdown 2
-part "Data socket, USB-C" {
+part "Data socket, USB-C to USB-C" {
   material "Nylon" (density: 0.00114 g/mm3)
-  color "#2a2d31"
+  color "#161616"
   bought
-  designation "Amphenol MUSBRM5C130, waterproof"
-  // rough: opening 18.5 x 10.55 mm and flange 23.5 mm come from the data sheet; its height and depth are guesses.
-  sketch neck_plan on yz(-144.5) { s = rect(10.4, 18.4, center: [-28.5, 2], corner: 1.2) }
-  neck = extrude(neck_plan, 5.6)
-  sketch flange_plan on yz(-138.98) { s = rect(15, 23.5, center: [-28.5, 2], corner: 1.5) }
-  flange = extrude(flange_plan, 1.98)
-  sketch body_plan on yz(-137.1) { s = rect(9.2, 16, center: [-28.5, 2], corner: 1) }
-  body = extrude(body_plan, 12.1)
+  designation "Multicomp Pro MP009822, IP67, with gasket and nut"
+  // rough: lengths come from the data sheet; the width of its front, 21.3 mm, is read off the drawing.
+  frame front_at = place(origin: [-200.5, -36, -1.5], z: [1, 0, 0], x: [0, 1, 0])
+  sketch front_plan on front_at { outline = circle(d: 21.3) }
+  front = extrude(front_plan, 3.3)
+  sketch thread_plan on yz(-197.25) { s = circle(d: 15.7, center: [-36, -1.5]) - rect(2, 16, center: [-43.85, -1.5]) }
+  thread = extrude(thread_plan, 17.75)
+  sketch nut_plan on yz(-194.18) { hexagon = polygon([[-24.107, -1.5], [-30.053, 8.8], [-41.947, 8.8], [-47.893, -1.5], [-41.947, -11.8], [-30.053, -11.8]]) }
+  nut = extrude(nut_plan, 3)
+  sketch rear_plan on yz(-179.6) { s = rect(8.9, 3.2, center: [-36, -1.5], corner: 1.5) }
+  rear = extrude(rear_plan, 9.3)
+  frame mouth_at = place(origin: [-200.5, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch mouth_plan on mouth_at { s = rect(9, 3.3, center: [36, -1.5], corner: 1.6) }
+  mouth = cut(mouth_plan, depth: 6)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

@@ -1,0 +1,11 @@
+partdown 2
+part "USB-C plug, right-angled" {
+  material "Nylon" (density: 0.00114 g/mm3)
+  color "#161616"
+  bought
+  designation "Short USB-C cable, one plug straight and one right-angled, 15 cm"
+  // rough: usual outline of such a plug.
+  sketch body_plan on xy(-4.9) { outline = rect(11.5, 11.5, center: [-164.45, -36.0], corner: 1) }
+  body = extrude(body_plan, 22.0)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

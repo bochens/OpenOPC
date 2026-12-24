@@ -1,11 +1,15 @@
-122 parts stay in the box. Clashes: none
+237 parts stay in the box. Clashes: none
 nearest:
   0.0 mm  Camera holder (tool) / base
   0.0 mm  Camera holder (tool) / laser_arm
+  0.47 mm  Plug wire for socket J4 (tool) / cable_housings
   0.5 mm  Camera holder (tool) / arm_screw1
   0.5 mm  Camera holder (tool) / arm_screw2
   0.5 mm  Camera holder (tool) / arm_screw3
   0.5 mm  Camera holder (tool) / arm_screw4
+  0.56 mm  Camera holder (tool) / cable_pump
+  0.71 mm  Back plate (tool) / cable_antenna
+  0.76 mm  Camera holder (tool) / cable_antenna
 rays, % that meet it first, % that meet it at all:
   Dark filter: 100.0, 100.0
   Dark filter #2: 0.0, 100.0

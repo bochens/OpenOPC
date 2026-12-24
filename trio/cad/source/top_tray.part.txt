@@ -4,20 +4,21 @@ part "Top tray" {
   color "#2b2d31"
   made by print(walls: 4, infill: 25)
   // Closes the laser arm and carries the clean-air filter, the flow sensor and the two cover switches.
+  // The slanted hole under switch B is the way for the key to the red laser's front aim screw.
   sketch sheet_plan on xy(9) { outline = rect(48.8, 49.6, center: [-78.9, 0.0]) }
   sheet = extrude(sheet_plan, 2)
   sketch wing_plan on xy(11.02) { outline = rect(16, 10.5, center: [-109.0, -19.75]) }
   wing = extrude(wing_plan, 1.9800000000000004)
   sketch bridge_plan on xy(9.5) { outline = rect(2.299999999999997, 10.5, center: [-102.15, -19.75]) }
   bridge = extrude(bridge_plan, 3.5)
-  sketch clip0_plan on yz(-90.2) { clip = rect(10.4, 24, center: [-9.5, 22.5]) - circle(d: 6.8, center: [-9.5, 27.5]) - rect(6.25, 10, center: [-9.5, 32.5]) }
+  sketch clip0_plan on yz(-90.2) { clip = rect(10.4, 24, center: [-10.2, 22.5]) - circle(d: 6.8, center: [-10.2, 28.4]) - rect(6.25, 10, center: [-10.2, 33.4]) }
   clip0 = extrude(clip0_plan, 2.6)
-  sketch clip1_plan on yz(-64.4) { clip = rect(10.4, 24, center: [-9.5, 22.5]) - circle(d: 6.8, center: [-9.5, 27.5]) - rect(6.25, 10, center: [-9.5, 32.5]) }
+  sketch clip1_plan on yz(-64.4) { clip = rect(10.4, 24, center: [-10.2, 22.5]) - circle(d: 6.8, center: [-10.2, 28.4]) - rect(6.25, 10, center: [-10.2, 33.4]) }
   clip1 = extrude(clip1_plan, 2.6)
-  sketch fs_plan on yz(-97) { wall = rect(18, 33.5, center: [16.4, 27.2]) - rect(9, 9, center: [19.2, 27]) - repeat(rect(3.2, 2.4), at: [[10.9, 15.8], [10.9, 38.2], [21.9, 15.8], [21.9, 38.2]]) }
+  sketch fs_plan on yz(-97) { wall = rect(18, 33.5, center: [18.2, 27.2]) - rect(9, 9, center: [21.0, 27]) - repeat(rect(3.2, 2.4), at: [[12.7, 15.8], [12.7, 38.2], [23.7, 15.8], [23.7, 38.2]]) }
   fs_wall = extrude(fs_plan, 3)
   frame fs_taps_at = place(origin: [-94, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
-  sketch fs_taps_plan on fs_taps_at { holes = repeat(circle(d: 2.05), at: [[16.4, 15], [16.4, 39]]) }
+  sketch fs_taps_plan on fs_taps_at { holes = repeat(circle(d: 2.05), at: [[18.2, 15], [18.2, 39]]) }
   fs_taps = cut(fs_taps_plan, depth: 3)
   sketch sw0_plan on xy(10.9) { outline = rect(16.0, 3.3999999999999986, center: [-59.5, 23.099999999999998]) }
   sw0 = extrude(sw0_plan, 29.1)
@@ -29,6 +30,9 @@ part "Top tray" {
   sw_slots1 = cut(sw_slots1_plan, depth: 3.7)
   sketch focus_plan on xy(11) { keys = repeat(slot(from: [-85.35, -4], to: [-85.35, 4], width: 2.8), at: [[0, -16], [0, 0], [0, 16]]) }
   focus_slots = cut(focus_plan, depth: 3)
+  frame key_r1 = place(origin: [-108, -30.05, 30.05], z: [0, -0.70710678, 0.70710678], x: [1, 0, 0])
+  sketch key_r1_plan on key_r1 { way = circle(d: 5) }
+  key_way_red = cut(key_r1_plan, depth: 26)
   frame holes_at = place(origin: [0, 0, 11], z: [0, 0, 1], x: [1, 0, 0])
   sketch holes_plan on holes_at { holes = repeat(circle(d: 3.0), at: [[-57, -12], [-101, -8], [-70, 20], [-101, 8]]) }
   holes = cut(holes_plan, depth: 3)

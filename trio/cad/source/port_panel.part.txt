@@ -1,0 +1,61 @@
+partdown 2
+part "Connector panel" {
+  material "PETG"
+  color "#2b2d31"
+  made by print(walls: 4, infill: 25)
+  // Holds the socket, USB, main switch and both lamps. It stays on the base when the cover comes off.
+  sketch body_plan on xy(-44.98) { outline = rect(14, 28, center: [-193.0, -36.0]) }
+  body = extrude(body_plan, 90.97999999999999)
+  sketch plinth_plan on xy(-44.98) { outline = rect(14.099999999999994, 28, center: [-179.05, -36.0]) }
+  plinth = extrude(plinth_plan, 6.079999999999998)
+  sketch lipway_plan on xy(-38.4) { way = rect(3, 40, center: [-199.4, -36]) }
+  lip_way = cut(lipway_plan, depth: 8)
+  frame power_front_at = place(origin: [-200, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch power_front_plan on power_front_at { s = circle(d: 22, center: [36, -25]) }
+  power_front = cut(power_front_plan, depth: 8.9)
+  frame power_hole_at = place(origin: [-200, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch power_hole_plan on power_hole_at { s = circle(d: 11.2, center: [36, -25]) }
+  power_hole = cut(power_hole_plan, depth: 20)
+  frame power_back_at = place(origin: [-188.1, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch power_back_plan on power_back_at { s = circle(d: 18, center: [36, -25]) }
+  power_back = cut(power_back_plan, depth: 20)
+  frame usb_front_at = place(origin: [-200, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch usb_front_plan on usb_front_at { s = circle(d: 21.8, center: [36, -1.5]) }
+  usb_front = cut(usb_front_plan, depth: 2.8)
+  frame usb_hole_at = place(origin: [-200, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch usb_hole_plan on usb_hole_at { s = circle(d: 16, center: [36, -1.5]) - rect(2, 16, center: [43.9, -1.5]) }
+  usb_hole = cut(usb_hole_plan, depth: 20)
+  frame usb_back_at = place(origin: [-194.2, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch usb_back_plan on usb_back_at { s = circle(d: 24.6, center: [36, -1.5]) }
+  usb_back = cut(usb_back_plan, depth: 20)
+  frame switch_front_at = place(origin: [-200, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch switch_front_plan on switch_front_at { s = circle(d: 24, center: [36, 22.2]) }
+  switch_front = cut(switch_front_plan, depth: 10)
+  frame switch_hole_at = place(origin: [-200, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch switch_hole_plan on switch_hole_at { s = circle(d: 15.6, center: [36, 22.2]) - rect(2, 16.5, center: [44.04, 22.2]) }
+  switch_hole = cut(switch_hole_plan, depth: 20)
+  frame lamp_holes_at = place(origin: [-200, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch lamp_holes_plan on lamp_holes_at { s = circle(d: 5.1, center: [42, 40]) + circle(d: 5.3, center: [30, 40]) }
+  lamp_holes = cut(lamp_holes_plan, depth: 20)
+  frame lamp_backs_at = place(origin: [-197, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch lamp_backs_plan on lamp_backs_at { s = circle(d: 6.4, center: [42, 40]) + circle(d: 6.4, center: [30, 40]) }
+  lamp_backs = cut(lamp_backs_plan, depth: 20)
+  sketch head_plan on xy(45.9) { outline = rect(14, 28, center: [-193.0, -36.0]) }
+  head = extrude(head_plan, 1.6000000000000014)
+  sketch lamp_tab_plan on xy(44.5) { outline = rect(10.150000000000006, 12, center: [-191.02499999999998, -8.0]) }
+  lamp_tab = extrude(lamp_tab_plan, 3.0)
+  sketch shelf_plan on xy(44.5) { outline = rect(21.099999999999994, 46.5, center: [-175.55, -23.75], corner: 1) }
+  shelf = extrude(shelf_plan, 3.0)
+  sketch rib_a_plan on xy(38.5) { outline = rect(19.099999999999994, 2.5, center: [-176.55, -45.75]) }
+  rib_a = extrude(rib_a_plan, 6.100000000000001)
+  sketch probe_hole_plan on xy(48.5) { s = circle(d: 11.1, center: [-175, -8]) & rect(10.1, 12, center: [-175, -8]) }
+  probe_hole = cut(probe_hole_plan, depth: 5)
+  sketch lamp_top_plan on xy(48.5) { s = circle(d: 5.3, center: [-191, -8]) }
+  lamp_top_hole = cut(lamp_top_plan, depth: 5)
+  sketch post_way_plan on xy(48.5) { s = circle(d: 10.6, center: [-196, -53]) }
+  post_way = cut(post_way_plan, depth: 100)
+  frame inserts_at = place(origin: [0, 0, -44.98], z: [0, 0, -1], x: [1, 0, 0])
+  sketch inserts_plan on inserts_at { holes = repeat(circle(d: 4), at: [[-193, 45], [-193, 27], [-175, 36]]) }
+  inserts = cut(inserts_plan, depth: 5.2)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

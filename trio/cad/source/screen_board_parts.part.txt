@@ -1,0 +1,8 @@
+partdown 2
+part "Screen board, parts" {
+  material "Epoxy" (density: 0.0019 g/mm3)
+  color "#17191c"
+  bought
+  body = import("screenb_parts.step")
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

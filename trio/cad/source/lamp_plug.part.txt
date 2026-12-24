@@ -1,0 +1,11 @@
+partdown 2
+part "Lamp plug" {
+  material "Nylon" (density: 0.00114 g/mm3)
+  color "#e8ebee"
+  bought
+  designation "JST SHR-03V-S, all three lamps"
+  // rough: typical outline.
+  sketch body_plan on xy(33.55) { outline = rect(2.3500000000000085, 2.799999999999997, center: [-118.225, 56.5]) }
+  body = extrude(body_plan, 5.0)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

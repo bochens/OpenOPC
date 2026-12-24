@@ -5,6 +5,6 @@ part "Camera wires (tool)" {
   bought
   designation "Four thin wires, up to 0.8 mm each"
   // They leave through the inlet hole of the cover, which is then closed around them with black putty. The USB plug is joined on outside.
-  run = tube(along: spline([[7.6,0,10.4],[10.5,0,10.6],[13.6,0,14],[14.6,0,21],[11,0,31],[3.5,0,39.5],[0.2,0,46],[0,0,50],[0,0,54]]), d: 2.4)
+  run = tube(along: spline([[7.6,0,10.4],[10.5,0,10.6],[13.4,0,12.5],[14.2,0,15],[13,0,24],[8,0,34],[2.5,0,42],[0.2,0,47],[0,0,52],[0,0,60]]), d: 2.4)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

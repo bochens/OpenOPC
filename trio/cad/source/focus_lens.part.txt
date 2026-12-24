@@ -3,9 +3,9 @@ part "Focusing lens" {
   material "N-BK7 glass" (density: 0.00251 g/mm3)
   color "#a9cfe0"
   bought
-  designation "Edmund 35-065, aspheric condenser, 12 mm, f 12.5 mm"
+  designation "Thorlabs ACL1210U-A, aspheric condenser, 12 mm, f 10.5 mm"
   // rough: its free-form side is drawn as part of a ball.
-  sketch half on xz { glass = path([0, 20.2], arc([5.4, 22.8], radius: 6.91, way: ccw), line([6, 22.8]), line([6, 24.7]), line([0, 24.7]), line([0, 20.2])) }
+  sketch half on xz { glass = path([0, 20.2], arc([6, 24.08], radius: 6.58, way: ccw), line([6, 26]), line([0, 26]), line([0, 20.2])) }
   body = revolve(half, axis: y)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

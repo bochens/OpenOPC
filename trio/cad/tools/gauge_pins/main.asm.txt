@@ -1,0 +1,12 @@
+partdown 2
+assembly "Gauge pins" {
+  use gauge_pin_green = part("gauge_pin_green.part")
+  use gauge_pin_red = part("gauge_pin_red.part")
+  joint pin_red_at = fixed(gauge_pin_green.spot, gauge_pin_red.spot, same_way: true, offset_a: place(origin: [0, 32, 0], z: [0, 0, 1], x: [1, 0, 0]))
+  use gauge_pin_violet = part("gauge_pin_violet.part")
+  joint pin_violet_at = fixed(gauge_pin_green.spot, gauge_pin_violet.spot, same_way: true, offset_a: place(origin: [0, 64, 0], z: [0, 0, 1], x: [1, 0, 0]))
+  use gauge_pin_blank = part("gauge_pin_blank.part")
+  joint pin_blank_at = fixed(gauge_pin_green.spot, gauge_pin_blank.spot, same_way: true, offset_a: place(origin: [0, 128, 0], z: [0, 0, 1], x: [1, 0, 0]))
+  use gauge_pin_centre = part("gauge_pin_centre.part")
+  joint pin_centre_at = fixed(gauge_pin_green.spot, gauge_pin_centre.spot, same_way: true, offset_a: place(origin: [0, 96, 0], z: [0, 0, 1], x: [1, 0, 0]))
+}

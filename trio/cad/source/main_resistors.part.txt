@@ -1,0 +1,8 @@
+partdown 2
+part "Main board, resistors" {
+  material "Alumina" (density: 0.0035 g/mm3)
+  color "#2b2e33"
+  bought
+  body = import("main_resistors.step")
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

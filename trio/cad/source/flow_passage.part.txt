@@ -1,0 +1,12 @@
+partdown 2
+part "Narrow passage, outgoing air" {
+  material "304 stainless"
+  color "#dfe3e7"
+  bought
+  designation "23 gauge steel tube, 0.337 mm bore, 19 mm long"
+  // Holds back the outgoing air by about 3 kPa. Together with the one in the clean air barb it keeps the sample steady with a hose, filter or dryer at the inlet.
+  frame tube_at = place(origin: [-36.5, -10.8, 28.4], z: [0, -1, 0], x: [0, 0, 1])
+  sketch tube_plan on tube_at { outline = circle(d: 0.642) - circle(d: 0.337) }
+  tube = extrude(tube_plan, 19.05)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

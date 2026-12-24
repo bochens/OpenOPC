@@ -1,0 +1,9 @@
+partdown 2
+part "Avalanche photodiode" {
+  material "304 stainless" (density: 0.005 g/mm3)
+  color "#d6b25e"
+  bought
+  designation "Hamamatsu S12053-10"
+  body = import("sensor_can.step")
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

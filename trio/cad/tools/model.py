@@ -82,6 +82,10 @@ def frame_of(part, name):
     return origin, np.c_[x, np.cross(z, x), z]
 
 
+def countersunk(name):
+    return f'use {name} = part("flat_screw.part"' in ASSEMBLY
+
+
 def screw(name):
     """where a screw's head sits, the way it comes out, its thread size and its length"""
     m = re.search(rf"joint {name}_in = fixed\(block\.(\w+), .*?offset_a: place\(origin: \[([^\]]*)\], z: \[([^\]]*)\]", ASSEMBLY)

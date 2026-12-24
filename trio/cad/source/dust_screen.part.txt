@@ -1,0 +1,11 @@
+partdown 2
+part "Dust screen" {
+  material "304 stainless"
+  color "#9aa0a6"
+  bought
+  designation "Stainless mesh, 0.5 mm openings, cut to size"
+  // Glued over the mouth of the channel behind the grille. Keeps insects and fluff out of the fins.
+  sketch mesh_plan on xy(-44.95) { outline = rect(29.99999999999997, 0.5, center: [-144.05, -54.75]) }
+  mesh = extrude(mesh_plan, 37.300000000000004)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,11 @@
+partdown 2
+part "Screen window" {
+  material "Polycarbonate"
+  color "#dfe8ea"
+  bought
+  designation "Polycarbonate sheet, 1.5 mm, hard-coated, 65.8 x 43.8 mm"
+  // Glued in all round, so no rain gets past it.
+  sketch sheet_plan on xy(-3.8999999999999986) { outline = rect(65.8, 1.5, center: [-26.0, -56.23], corner: 0.7) }
+  sheet = extrude(sheet_plan, 43.8)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

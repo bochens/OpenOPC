@@ -1,0 +1,14 @@
+partdown 2
+part "Gauge pin, green (tool)" {
+  material "304 stainless"
+  color "#c3c8ce"
+  made by machine then grind
+  // A solid copy of the air nozzle that is 0.1 mm longer: its flat tip ends where the middle of the green light sheet belongs. 1 groove on the knob.
+  // It sits in the seat of the nozzle, on the same O-ring and two of the same screws. With it in place the green laser is aimed until the brightness monitor reads half.
+  // Grind the tip to length against the finished nozzle: flange face to tip, 11.8 mm, within 0.01 mm of the nozzle's own length plus 0.1 mm.
+  sketch body_half on xz { wall = polygon([[0, 0.2], [0.45, 0.2], [2.3, 3.05], [2.8, 7.4], [7.95, 7.8], [7.95, 8.1], [6.95, 8.1], [6.95, 9.7], [7.95, 9.7], [7.95, 12], [13.5, 12], [13.5, 15], [5, 15], [5, 19.0], [4.4, 19.0], [4.4, 19.6], [5, 19.6], [5, 26], [0, 26]]) }
+  body = revolve(body_half, axis: y)
+  sketch holes_plan on xy(15) { h = repeat(circle(d: 3.2), at: [[7.4246, 7.4246], [-7.4246, -7.4246]]) }
+  holes = cut(holes_plan, depth: 3)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

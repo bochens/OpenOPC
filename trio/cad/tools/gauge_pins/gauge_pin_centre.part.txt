@@ -1,0 +1,16 @@
+partdown 2
+part "Gauge pin, centre (tool)" {
+  material "304 stainless"
+  color "#c3c8ce"
+  made by machine then grind
+  // A solid copy of the air nozzle that reaches 0.75 mm further down, through all three light sheets. Half of its tip is ground away, up to the middle line of the nozzle.
+  // With it in place each laser is aimed sideways until the brightness monitor reads half: then the sheet is centred under the nozzle. The small neck on the knob tells it from the other three.
+  // Grind the flat within 0.01 mm of the middle line, parallel to the line through the two screw holes turned by 45 degrees (it runs along the laser beams).
+  sketch body_half on xz { wall = polygon([[0, -0.45], [0.45, -0.45], [2.3, 3.05], [2.8, 7.4], [7.95, 7.8], [7.95, 8.1], [6.95, 8.1], [6.95, 9.7], [7.95, 9.7], [7.95, 12], [13.5, 12], [13.5, 15], [5, 15], [5, 26], [3, 26], [3, 28], [0, 28]]) }
+  body = revolve(body_half, axis: y)
+  sketch flat_plan on xy(1.2) { b = rect(1.6, 0.8, center: [0, -0.405]) }
+  flat = cut(flat_plan, depth: 1.7)
+  sketch holes_plan on xy(15) { h = repeat(circle(d: 3.2), at: [[7.4246, 7.4246], [-7.4246, -7.4246]]) }
+  holes = cut(holes_plan, depth: 3)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
