@@ -60,7 +60,7 @@ sheath. The particles cross the laser at 2.1 m/s on average, all between 1.8 and
 ![Left, a cut through the funnel in a 2 m/s wind, coloured by air speed. Right, the inlet efficiency against aerodynamic diameter](images/inlet-in-wind.png)
 
 **Inlet efficiency in wind.** The same simulation with a crosswind over the funnel in its flat top. At 3 µm aerodynamic diameter, the inlet efficiency is
-78% in a 2 m/s wind and 96% at 0.5 m/s.
+95% at 0.5 m/s, 87% at 1 m/s and 62% at 2 m/s. At 10 µm it falls to 12% at 2 m/s, so sample coarse particles out of the wind.
 
 ![Inside the instrument, seen from behind, with the main parts labelled](images/inside.png)
 
