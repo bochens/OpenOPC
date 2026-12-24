@@ -16,7 +16,7 @@ import re
 import numpy as np
 import pypardiso
 from scipy.ndimage import label
-from scipy.sparse import coo_matrix
+from scipy.sparse import coo_matrix, triu
 
 from strength import CORNERS, KE
 
@@ -126,9 +126,10 @@ class Body:
         v = (self.k_cell[:, None] * KE.ravel()).ravel()
         ok = (back[r] >= 0) & (back[c] >= 0)
         A = coo_matrix((v[ok], (back[r[ok]], back[c[ok]])), shape=(len(free),) * 2).tocsr()
+        A = triu(A, format="csr")
         del r, c, v, ok
         m = np.repeat(self.mass, 3)[free]
-        solver = pypardiso.PyPardisoSolver()
+        solver = pypardiso.PyPardisoSolver(mtype=2)          # symmetric, so only the upper half is kept
         solver.factorize(A)
         load = np.hstack([w.T.toarray()[free] for w in ways])
         basis = np.zeros((len(free), 0))
@@ -184,10 +185,12 @@ def pump_mass(grams, size):
 
 
 def response(body, outs, pumps, hz, soften=1.0, stiffen=lambda f: 1.0):
-    """Movement of every output and pump for one N on each pump's middle along x, y and z: {name: (hz, 6, pump, 3)}."""
+    """Movement of every output and pump for one N along x, y and z on each pushed spot: {name: (hz, 6, spot, 3)}.
+    A pump is pushed in its middle, or at the places in its "pushed" list if one weight holds several pumps."""
     K0 = body.stiffness(soften)
     n, p = len(K0), len(pumps)
-    got = {k: np.zeros((len(hz), 6, p, 3), complex) for k in [*outs, *[f"pump {i + 1}" for i in range(p)]]}
+    spots = [(j, r) for j, q in enumerate(pumps) for r in q.get("pushed", [(0, 0, 0)])]
+    got = {k: np.zeros((len(hz), 6, len(spots), 3), complex) for k in [*outs, *[f"pump {i + 1}" for i in range(p)]]}
     seat = [[(w, carry(r), k) for w, r, k in q["links"]] for q in pumps]
     for i, f in enumerate(hz):
         w2 = (2 * np.pi * f) ** 2
@@ -202,14 +205,14 @@ def response(body, outs, pumps, hz, soften=1.0, stiffen=lambda f: 1.0):
                 big[s, :n] -= c.T @ k @ way
                 big[:n, s] -= way.T @ k @ c
                 big[:n, :n] += way.T @ k @ way
-        rhs = np.zeros((n + 6 * p, 3 * p))
-        for j in range(p):
-            rhs[n + 6 * j:n + 6 * j + 3, 3 * j:3 * j + 3] = np.eye(3)
+        rhs = np.zeros((n + 6 * p, 3 * len(spots)))
+        for c, (j, r) in enumerate(spots):
+            rhs[n + 6 * j:n + 6 * j + 6, 3 * c:3 * c + 3] = carry(r).T[:, :3]
         u = np.linalg.solve(big, rhs)
         for name, way in outs.items():
-            got[name][i] = (way @ u[:n]).reshape(6, p, 3)
+            got[name][i] = (way @ u[:n]).reshape(6, len(spots), 3)
         for j in range(p):
-            got[f"pump {j + 1}"][i] = u[n + 6 * j:n + 6 * j + 6].reshape(6, p, 3)
+            got[f"pump {j + 1}"][i] = u[n + 6 * j:n + 6 * j + 6].reshape(6, len(spots), 3)
     return got
 
 
@@ -239,17 +242,19 @@ class Light:
         n = b.nodes
         outs = dict(laser=b.rigid(n("Laser module"), O), lens=b.rigid(n("Cylindrical lens"), (-50, 0, 0)), nozzle=b.rigid(n("Inlet nozzle"), O),
                     mirror=b.rigid(n("Concave mirror"), (0, 14, 0)), detector=b.rigid(n("^Detector board$"), (0, -17, 0)))
-        seats = dict(tray=b.rigid(n("^Base$", box=((9, 22, -42), (27, 49, -27))), (18, 35.5, -37.5)),
-                     manifold=b.rigid(n("manifold", box=((-10, 24, -32), (2, 47, -20))), (-3, 35.5, -26)))
+        seats = dict(floor=b.rigid(n("^Base$", box=((13, 26, -42), (52, 45, -35))), (17, 35.5, -38)), deck=b.rigid(n("Pump deck"), (17, 35.5, 17.3)),
+                     manifold=b.rigid(n("^Air manifold$", box=((-12, 24, -26), (0, 47, 8))), (-5, 35.5, -8.5)))
         return outs, seats
 
     def cases(s):
-        hose = lambda area, free: np.diag([3 * area / free] + [area / free] * 2 + [1] * 3) * (1 + 0.1j)
-        one, two = pump_mass(30, (40, 20, 20)), pump_mass(60, (40, 20, 42))
-        stiff = pad((19, 20, 0.5), 0.5, 0.2) * 2
-        return {"One pump on 0.5 mm foam under a cable tie": (30, [dict(mass=one, links=[(s["tray"], (9, 0, -10), stiff), (s["manifold"], (22, 7, 0), hose(24, 2)), (s["manifold"], (22, -7, 0), hose(24, 2))])], None),
-                "Two pumps on a 20 Hz mount, short hoses": (60, [dict(mass=two, links=[(s["tray"], (9, 0, -21), soft(60, 20)), (s["manifold"], (22, 0, 0), hose(48, 2))])], None),
-                "Two pumps on a 20 Hz mount, long hoses": (60, [dict(mass=two, links=[(s["tray"], (9, 0, -21), soft(60, 20))])], None)}
+        # both pumps, spacer and link are one weight, with its middle at (30, 35.5, -8.5)
+        def mount(foam, hose, wire=0.05):
+            f = lambda side, side2, t: pad((side, side2, t), foam, 0.3, False)
+            links = [(s["floor"], (-13, 0, -21.5), f(12, 6, 7.6)), (s["floor"], (12, 0, -20), f(18, 8, 7.6)), (s["deck"], (-13, 0, 21.5), f(10, 5, 4.6)), (s["deck"], (12, 0, 20), f(10, 6, 6.1))]
+            k = np.diag([1.5 * hose, 0.2 * hose + wire, 0.2 * hose + wire, 1, 1, 1]) * (1 + 0.1j)
+            return [dict(mass=pump_mass(65, (46, 20, 43)), links=links + [(s["manifold"], (-28, -7, -11.5), k), (s["manifold"], (-28, 7, 11.5), k)], pushed=[(0, 0, -11.5), (0, 0, 11.5)])]
+        return {"Two pumps on soft foam, foam at its softest": (30, mount(0.03, 1), None), "Two pumps on soft foam, foam at its stiffest": (30, mount(0.06, 1), None),
+                "Two pumps on foam that has set hard, hoses 5 times stiffer": (30, mount(0.3, 5), None)}
 
     def moves(u):
         m, n, d, m2 = u["mirror"], u["nozzle"], u["detector"], 2.2                  # the picture is 2.2 times larger than the object
@@ -268,15 +273,15 @@ class Trio:
         for m, at in dict(green1=(-76, 17, 0), green2=(-75, -7, 0), violet1=(-65, -17, 0), violet2=(-64, 7, 0)).items():
             outs[m] = b.rigid(n(f"^mirror_{m}$"), at)
         outs.update(nozzle=b.rigid(n("^nozzle$"), O), arm=b.rigid(n("^laser_arm$"), O))
-        seats = dict(pad=b.rigid(n("^base$", box=((-103, -2, -60), (-50, 25, -44))), (-76.5, 11.3, -45)),
-                     clip=b.rigid(n("^base$", box=((-102, -47, -60), (-86, -20, -44))), (-94, -34, -45)))
+        seats = dict(cradle=b.rigid(n("^pump_cradle$"), (-56, -41, -40)), clip=b.rigid(n("^base$", box=((-88, -56, -60), (-72, -26, -44))), (-80, -41, -45)))
         return outs, seats
 
     def cases(s):
-        m = pump_mass(100, (55, 29, 26))
-        return {"Pump strapped down on a 3.5 mm pad": (100, [dict(mass=m, links=[(s["pad"], (0, 0, -14.8), pad((53, 26.6, 3.56), *SORBOTHANE) + pad((10, 28.8, 1.96), *SORBOTHANE))])], firmer),
-                "Pump in a spring clip on a 3 mm pad": (100, [dict(mass=m, links=[(s["clip"], (5, 0, -18), pad((12, 28, 3), *SORBOTHANE) + pad((8, 8, 1.5), *SORBOTHANE))])], firmer),
-                "Pump on a 20 Hz mount": (100, [dict(mass=m, links=[(s["clip"], (0, 0, -18), soft(100, 20))])], None)}
+        m, middle = pump_mass(130, (64, 26, 26)), (-72, -41, -23)
+        gel = pad((29.8, 22, 2), 0.6, 0.2)                      # soft heat pad under the motor, stiffness assumed
+        clip = pad((13.6, 28, 2), *SORBOTHANE) + pad((8, 8, 1.5), *SORBOTHANE)
+        return {"Pump in its cradle, tie and clip tight": (130, [dict(mass=m, links=[(s["cradle"], (16, 0, -15), gel), (s["clip"], (-8, 0, -20), clip)])], firmer),
+                "Pump bolted down hard": (130, [dict(mass=m, links=[(s["cradle"], (16, 0, -15), gel * 50)])], None)}
 
     def moves(u):
         h, up = 2**-0.5, {}
@@ -360,7 +365,7 @@ def study(name, step, grid=None):
         for soften in (1.0, 0.6):                      # printed plastic as listed, and 40% softer: keep the worse
             u = response(b, outs, pumps, hz, soften, stiffen or (lambda f: 1.0))
             for what, parts in kind.moves(u).items():
-                a = np.sqrt(sum((abs(v) ** 2).sum((1, 2)) for v in parts)) * push(grams, FREE_SPEED, hz) * 1e3
+                a = np.sqrt(sum((abs(v).sum(1) ** 2).sum(1) for v in parts)) * push(grams, FREE_SPEED, hz) * 1e3
                 key = (case, what)
                 rows[key] = np.maximum(rows[key], a) if key in rows else a
         for what in kind.limits:

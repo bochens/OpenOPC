@@ -114,7 +114,7 @@ This holds from 0.75 to 1.4 times the design flow velocity.
 - **Humid and absorbing aerosol.** Hygroscopic growth lowers the refractive index. In humid urban aerosol the size table for ambient aerosol gives 9% too few particles and 20% too little volume. Above
   about 75% relative humidity, send `set particles 2`, which picks a table for a refractive index of 1.45. Count and volume then come out as for ambient aerosol. Soot is undersized by about a third.
 - **The largest particles** are rare, so counting statistics need a longer sampling time.
-- **Wind.** In a crosswind of 0.5 m/s, the inlet efficiency is 90% at 5 µm and 78% at 20 µm. At 2 m/s it is 86% and 54%.
+- **Wind.** In a crosswind of 0.5 m/s, the inlet efficiency is 89% at 5 µm and 74% at 20 µm. At 2 m/s it is 80% at 5 µm, 63% at 10 µm and 13% at 20 µm.
 - **Dense aerosol.** Above 1000 particles per cm³, coincidence becomes noticeable.
 - **Fan.** The duct, the seals and the base fit the fan in the parts list. Another blower of the same size has its outlet and wires elsewhere.
 - **Fog and droplets** count as particles. The sample is not dried.

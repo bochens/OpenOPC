@@ -103,27 +103,47 @@ Right: the side under the lid, with the processor.
 
 The plug's opening and the edge of the lid are not airtight, so there is always outside air around the circuit board. It must not
 get any further. If it reaches the fan, the jet almost stops. If it reaches the light, the jet slows down. So the way from the nozzle to the fan
-is one closed duct: the light path cover is its lid, and a roof in the base covers its last part, beside the fan. Black silicone and a foam
-frame close the seams. All five seals are needed: [`analysis/leaks.py`](analysis/leaks.py) follows every gap wider than 0.05 mm through
+is one closed duct: the light path cover is its lid, and a roof in the base covers its last part, beside the fan. Black silicone, black tape on the fan and a foam
+frame close the seams. All six seals are needed: [`analysis/leaks.py`](analysis/leaks.py) follows every gap wider than 0.05 mm through
 the drawing, and finds a way in as soon as one of them is left out.
 
 1. **Nozzle.** Put silicone on its flat back face and around the last millimetre of its thread, then press it into its seat. Keep the hole free.
 2. **Glass rod.** Put silicone into the bottom corners of its seat, press the rod in, and close both ends and the corners on top.
    Keep the middle of the glass clean, where the light goes through.
-3. **Fan.** Measure it first: more than 4.2 mm thick, and it touches the parts on the circuit board. Spread a thin film of silicone, about 0.1 mm, on the ledge
-   under it, up to the round edge but not over it. Press the fan down. Then put a bead along the gap between the fan and the roof beside it, and
-   fill the fan's two corners at the ends of the roof. Keep silicone out of the fan.
-4. **Light path cover.** Spread the same thin film on the ledge around the light path, on the three low walls below the air jet and
+3. **Tape on the fan.** The fan draws air through both faces. Cover its plastic back completely with black tape of about 0.06 mm, including the arcs and the
+   screw holes, and trim the tape at the edge. The metal face stays open.
+4. **Fan.** It fits up to 4.3 mm thick and 18.2 mm wide. Spread a thin film of silicone, about 0.1 mm, on the ledge
+   under it, up to the round edge but not over it. Lay the two wires into the groove beside the light path and press the fan down, metal face first. Then put a bead
+   along the gap between the fan and the roof beside it, and fill the fan's two corners at the ends of the roof. Keep silicone out of the fan.
+5. **Light path cover.** Spread the same thin film on the ledge around the light path, on the three low walls below the air jet and
    around the top of the rod's seat. Put a little on the side of the cover's small tooth too. Set the cover on it and press it down until the silicone
    has set. Then close the gap between the cover's end and the block above the nozzle. Keep the silicone out of the light path. Cover and
    fan can be cut free later with a thin blade.
-5. **Photodiode.** Cut a frame of 6 x 6.5 mm with a hole of 4.2 x 4.7 mm from 0.8 mm foam, and stick it on the step around the photodiode's
+6. **Photodiode.** Cut a frame of 6 x 6.5 mm with a hole of 4.2 x 4.7 mm from 0.8 mm foam, and stick it on the step around the photodiode's
    window. The circuit board squeezes it to about 0.5 mm.
+7. **Fan wires.** The two wires come up through the notch in the light path cover, next to the fan. Lay them flat on the cover and the fan, as drawn: red to pad 1 of J2, black to
+   pad 2. Cover them over their whole length with polyimide tape, from the groove to 3 mm before J2. **They pass 2.6 mm under parts of the laser circuit,
+   and a bare red wire there could light the laser past both lid switches.** No bare wire may show except in the solder holes. Cut the ends flush on the far
+   side of J2. Before you close the board, check that no wire is nicked and that none can lift toward the board.
 
 Let all the silicone set before the circuit board goes in. Cut away anything that stands above the edge beside the lower switch. Then push
 down the small tilting lever of both lid switches with a toothpick: each must spring back by itself. Do the same once
 more after fitting the circuit board. A switch that sticks no longer turns the laser off. Print the base from the present
 [`base.stl`](cad/print/base.stl): in a base from an older file, the pocket of one switch is too small and can jam it.
+
+### Choosing the laser's lens
+
+The lens in the holder must have a focal length of 2.5 to 4.6 mm. The seller does not list it, so check it before you glue anything: hold the lens
+in front of a sheet of paper, opposite a bright window a few metres away, and move it until the window is sharp on the paper. The distance from the lens
+to the paper is the focal length. The calculations on this page use 4 mm.
+
+| Focal length | Laser power in the sheet | 50% counting efficiency at, ambient aerosol |
+| --- | --- | --- |
+| 2.5 mm | 3.5 mW | 0.29 µm |
+| 4.0 mm | 2.1 mW | 0.31 µm |
+| 4.6 mm | 1.6 mW | 0.33 µm |
+
+The sheet is 12 to 14 µm thick in all three cases, and each passes the size test.
 
 ### Setting the laser's brightness
 
@@ -187,17 +207,17 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | Parts cut into each other | passed | no two parts overlap | [`checks/mechanical.py`](../checks/) |
 | Fit with printing errors | passed | every part keeps 0.16 mm or more of room | `checks/mechanical.py` |
 | Taking it apart in order, screwdriver access | passed | 10 steps, 4 of 4 screws | `checks/mechanical.py` |
-| Thumb press, 50 N on lid and base | passed | 16.5 MPa, limit 17.5 (half the resin's strength), bends 0.20 mm | `checks/mechanical.py` |
-| Walls and overhangs for printing | passed | thinner than 0.4 mm: 5 mm² at most in one place, limit 10 | `checks/mechanical.py` |
+| Thumb press, 50 N on lid and base | passed | 16.7 MPa, limit 17.5 (half the resin's strength), bends 0.21 mm | `checks/mechanical.py` |
+| Walls and overhangs for printing | passed | thinner than 0.4 mm: 1 mm² at most in one place, limit 10 | `checks/mechanical.py` |
 | Module in a device: overlaps, order, screwdriver access | passed | no overlaps, 3 steps, 4 of 4 screws | `checks/mechanical.py nano_mount` |
 | Screw points: 50 N pull off the floor, 50 N sideways, 30 N on the cable | passed | 13.9 MPa at most, limit 17.5 (half the resin's strength), bends 0.19 mm | `checks/mechanical.py nano_mount` |
 | Print files against the 3D model | passed | the same within 0.01 mm | `analysis/print_files.py` |
 | Board lifted or tilted: does the laser go off first? | passed | after 0.48 mm, light could get out at 1.0 mm | `analysis/board_tilt.py` |
 | Rays through the drawn parts | passed | nothing touches an edge after the slit | `analysis/light_path.py` |
 | Stray light | passed | 0.05 µW on the photodiode, 0.13 µW if the black plate is dusty, none found leaving the closed module in clean air | `analysis/stray_light.py` |
-| Something white in the light, module closed | passed for a blink | about 0.1 mW up the air inlet, 0.5 mW with the worst single fault on the board, limit 1 mW. The firmware must then switch off within 0.1 s | separate ray trace |
+| Something white in the light, module closed | passed for a blink | about 0.1 mW up the air inlet, 0.5 mW with the worst single fault on the board, limit 1 mW, for any lens in the range. The firmware must then switch off within 0.1 s | separate ray trace |
 | 200 modules with printing and gluing errors | passed | 96% of them count 95% of 0.5 µm particles | `analysis/tolerance.py` |
-| Air jet in 3D, with room air around the circuit board | passed | 1.26 m/s at the laser with the fan at about 2.8 V, 0.6 mm wide, 7 µm off centre. 93% of particles up to 5 µm reach the laser, 89% at 10 µm, 67% at 20 µm | 3D flow model |
+| Air jet in 3D, with room air around the circuit board | passed | 1.18 m/s at the laser with the fan at about 3.1 V, 0.6 mm wide, 6 µm off centre. 92% of particles up to 5 µm reach the laser, 90% at 10 µm, 68% at 20 µm | 3D flow model |
 | Scatter signals through the real counting code | passed | 0 false counts in 60 s, 99.8% at 1000 per cm³ | `analysis/counting_test.py` |
 | Sizes and PM10 | passed | 7 of 7 rules. PM10 in model aerosols 17 to 49% too low before the firmware's correction, limit 50% | [`checks/sizing/`](../checks/sizing/) |
 | Inlet efficiency with settling | no limit set | openings sideways: 87 to 91% at 5 µm and 51 to 64% at 10 µm, in still air and in draughts up to 0.3 m/s. Facing down: none of 10 µm in still air | 3D flow model |
@@ -207,14 +227,14 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | Two faults at once | see below | 396 of 54,615 pairs leave the laser on | the same, with `pairs` |
 | Heat | passed | laser 23 °C above the air around it at worst | `analysis/heat.py` |
 | Laser light in warm air | passed for a typical diode | full 5 mW up to 35 °C. A weak diode: 4.8 mW at 20 °C, 1.8 mW at 35 °C | `analysis/laser_warmth.py` |
-| Gaps in the drawing that let room air into the light chamber or the fan | passed | none wider than 0.05 mm. Without any one of the five seals there is a leak | `analysis/leaks.py` |
+| Gaps in the drawing that let room air into the light chamber or the fan | passed | none wider than 0.05 mm. Without any one of the six seals there is a leak | `analysis/leaks.py` |
 | Exhaust drawn back into the inlet | use the divider under a cover | 3 to 5% of the sample in the open, in a draught of 0.3 m/s. With a cover 15 to 30 mm in front 7 to 27%, and at most 0.02% if the divider touches the cover | 3D flow model |
 
 Two faults at once can leave the laser on with the lid open. In 73 of those pairs one of the two faults could have been there
 unnoticed. The tests for builders below look for these hidden faults one at a time.
 
-**Measure on your own parts:** the focal length of the laser's lens (the seller gives none, 4 mm is assumed), how
-black the prints are, the stray light and laser flicker, the fan's pull, whether it runs evenly at 2.5 to 3 V, and where exactly its openings are.
+**Measure on your own parts:** how black the prints are, the stray light and laser flicker, the fan's pull with its back taped, and whether it
+starts and runs evenly at about 3 V.
 
 ## Tests for builders, before the laser is fitted
 
@@ -261,7 +281,7 @@ with OpenOPC Light and was used in the tests above.
 
 ## Cost
 
-About $93 for one and $30 each for 100, without shipping, tax and calibration. Many of the prices are estimates, marked in
+About $106 for one and $30 each for 100, without shipping, tax and calibration. Prices that are estimates are marked in
 [`parts.csv`](parts.csv) and [`electronics/board-parts.csv`](electronics/board-parts.csv). The price for one assumes that you
 solder the board yourself. Factory soldering of the smallest order adds about $150.
 

@@ -68,9 +68,8 @@ STEPS = [
     ("top tray with the cover switches", TRAY, [(Z, 40)], None, []),
     ("laser arm screws", few("arm_screw", 4), [(-X, 16)], -X, ["block", "laser_arm"]),
     ("laser arm with its lasers and heat sink", ARM, [(-X, 20)], None, []),
-    ("needle and inlet tube", ["needle_holder", "needle", "inlet_tube"], [(Z, 65)], None, []),
     ("nozzle screws", few("nozzle_screw", 4), [(Z, 20)], Z, ["block", "nozzle"]),
-    ("nozzle with its O-ring", ["nozzle", "oring"], [(Z, 45)], None, []),
+    ("nozzle with its O-ring, needle holder, needle and inlet tube glued on", ["nozzle", "oring", "needle_holder", "needle", "inlet_tube"], [(Z, 65)], None, []),
     ("violet detector screws", few("sensor_screw_wide", 2), [(Y, 15)], Y, ["wide_cap", "block", "sensorwide", "focus_washers"]),
     ("violet detector and its washers", [*BOARD["wide"], "focus_washers"], [(Y, 15)], None, []),
     ("cap screws of the violet lens tube", few("cap_screw", 4), [(Y, 20)], Y, ["block", "wide_cap"]),
@@ -126,10 +125,10 @@ LOAD_NOTES = ["The optical core weighs 0.77 kg, the battery 0.36 kg, the pump 0.
 
 # For shaking.py. Materials by name, first match wins.
 MATERIALS = [("not a part|^cable|^hose|^tube_|glue|focus_tape|tape|flow_coil|coil_sleeve|tee_|white|card_ribbon|usb_|_plug$|sensor_loom|pump_tie|lamp_", "skip"),
-             ("^pump|^battery$", "skip"), ("foot", "rubber"), ("gasket|door_seal|card_light_seal", "foam"), ("putty|heat_pad|power_pad", "putty"),
+             ("^pump(_clip|_pad|_washer|_heat_pad|_nut|_screw)?$|^battery$", "skip"), ("foot", "rubber"), ("gasket|door_seal|card_light_seal", "foam"), ("putty|heat_pad|power_pad", "putty"),
              ("press|seal|oring|sleeve_|grommet|liner", "rubber"), ("aim_ball", "nylon"),
              ("wide_lens|focus_lens|sheet_lens|width_lens|mirror|filter$|front|rear|violet_filter|screen_window|lamp_window|^screen$", "glass"),
              ("^laser_(green|red|violet)|^lens_|gap|ring[123]|barb_chamber|power_socket$|data_socket|spacer|passage", "brass"),
              ("focus_ring", "resin"), ("top_tray|collar|rain_hat|service_frame|fan_lid|card_bracket|card_door|card_hood_lid|port_panel|screen_panel|screen_clamp|filter_rest|probe_cap", "petg"),
-             ("flow_sensor|filter_|socket|plug|switch|button|antenna|^fan$|dust_screen|probe", "plastic"), ("board|sensor|^monitor$|^main_|screen_tail", "board"),
+             ("flow_sensor|filter_|socket|plug|switch|button|antenna|^fan$|dust_screen|probe", "plastic"), ("board|sensor|^monitor$|^main_|screen_tail|light_tail", "board"),
              ("screw|nut|washer|diode|needle$|nozzle|outlet|inlet_tube|barb|vent|aim_|trap_tube|pump_clip", "steel"), (".*", "aluminium")]

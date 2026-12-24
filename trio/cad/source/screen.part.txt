@@ -4,8 +4,13 @@ part "Screen, 2.7 inch, black and white" {
   color "#c9cfc6"
   bought
   designation "Azumo 11103-06: Sharp LS027B7DH01A, 400 x 240 dots, 173 per inch, with front light"
+  // rough: the bar of the front light behind the glass and the rolled film at the far end are drawn as plain blocks from the maker's sheet, which marks this type as preliminary.
   sketch glass_plan on xy(-3.8000000000000007) { outline = rect(62.8, 2.0800000000000054, center: [-26.0, -52.44]) }
   glass = extrude(glass_plan, 42.81999999999999)
   color glass.front "#c9cfc6"
+  sketch light_bar_plan on xy(1) { outline = rect(7, 2.460000000000001, center: [-0.5, -50.17]) }
+  light_bar = extrude(light_bar_plan, 37.5)
+  sketch light_roll_plan on xy(-3) { outline = rect(1.8000000000000043, 2.0800000000000054, center: [-58.3, -52.44]) }
+  light_roll = extrude(light_roll_plan, 41.5)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

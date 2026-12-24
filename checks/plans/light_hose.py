@@ -4,12 +4,13 @@ There is no full STEP file of this version in the repository, only light/cad/hos
 """
 from . import light
 from .light import *  # noqa: F401,F403
-from .light import Z, screw
+from .light import Z
 
-WHERE = {**light.WHERE, screw(33): (-11.8, 0.0, 45.6), screw(34): (11.8, 0.0, 45.6)}
-SOFT = [*light.SOFT, "Short hose #7"]
+HOLD = "Countersunk screw #33", "Countersunk screw #34"
+WHERE = {**light.WHERE, HOLD[0]: (-11.8, 0.0, 44.0), HOLD[1]: (11.8, 0.0, 44.0)}
+SOFT = [*light.SOFT, "Short hose #9"]
 FITTING = [
-    ("hose fitting screws", [screw(33), screw(34)], [(Z, 30)], Z, ["Cover"]),
+    ("hose fitting screws", [*HOLD], [(Z, 30)], Z, ["Cover"]),
     ("hose fitting with its tube", ["Hose fitting", "Hose tube, 1/4 inch steel"], [(Z, 40)], None, []),
 ]
 at = next(k for k, step in enumerate(light.STEPS) if step[1] == ["Inlet funnel"])

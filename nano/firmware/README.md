@@ -131,7 +131,13 @@ A watchdog resets the chip if the program hangs for 250 ms, and that lets the en
 
 **Air speed.** There is no flow meter. A particle crosses a sheet of light of known thickness, so the length of its scatter signal gives its
 speed. The fan is then adjusted to hold 1.1 m/s. Only particles below 1.5 µm are used, because larger ones overshoot in
-the jet and cross the light faster than the air. This needs particles: in very clean air the fan stays where it was.
+the jet and cross the light faster than the air. This needs particles: in very clean air the fan stays where it was, and after
+one minute without a new air speed the results carry a warning.
+
+The fan has two wires and no speed signal. It gets 4.4 V for the first second, because a small fan can need more voltage to
+start than to run, and 3.4 V (`fan_v`) until the air speed is known. If the fan is stuck, the few particles that drift through the light take
+much too long, and the results say that the air stands still. In clean air a stuck fan can't be told from an absence of particles,
+and the warning names both.
 
 **Size.** The height of a scatter signal is compared with a table for outdoor particles, and corrected for the present light. There are
 four wide classes, 0.35 to 1, 2.5, 5 and 10 µm, and `above` counts the rest. Between 0.45 and 0.9 µm the signals hardly differ in
@@ -171,7 +177,8 @@ These numbers show that the code does what it should with calculated signals. Th
 - **Steady light.** 5.05 mW at the start at any temperature from 0 to 50 °C. At 58 °C the current limit is reached and the light falls to 86%;
   the sizes are corrected for that.
 - **Counting.** 997 for 1000 particles per cm³. No false counts in 60 s of filtered air.
-- **Air speed.** Held at 1.10 m/s with fans that pull 72 to 140% of the expected air.
+- **Air speed.** Held at 1.10 m/s with fans that pull 72 to 140% of the expected air. A simulated fan that needs 4 V to start runs at
+  2.1 to 3.1 V afterwards, and a stuck one is reported.
 - **PM values** in made-up air, for particles of four kinds (`tests/chain_test.py`). True values count all particles, also unseen ones:
 
   | Air | PM10 true | PM10 reported | PM2.5 true | PM2.5 reported |
@@ -218,6 +225,6 @@ These numbers show that the code does what it should with calculated signals. Th
 9. **With the laser:** the steps under [Set up a new module](#set-up-a-new-module). Then watch `light` in the results while the module
    warms up. It should stay within 2% of 1. Take a `burst` in clean air and look for flicker, for steps every 1 ms, and at `noise_na`
    (0.026 nA expected).
-10. **Fan.** Check `air_speed` with the module mounted as it will be used, also with an inlet that is half covered.
+10. **Fan.** Send `fan off` and `fan on` ten times, cold and warm: it has to turn every time. Check `air_speed` with the module mounted as it will be used, also with an inlet that is half covered.
 
 The USB id 1209:0001 is for testing only and has to be replaced before anyone sells or hands out boards.

@@ -49,8 +49,9 @@ for one sample. `finder_search` does step 1 in an interrupt. `finder_look` does 
 | No particles | 0 | 11% | none | none |
 | City | 1,200 | 16% | none | none |
 | Smoke | 7,100 | 52% | none | none |
-| Dense smoke | 14,200 | 98% | 0.2% | 87 |
-| Very dense smoke | 28,700 | 99% | 39% | 2,430 |
+| Smoke at the maximum concentration | 9,900 | 72% | none | none |
+| Dense smoke | 14,400 | 97% | none | 84 |
+| Very dense smoke | 28,600 | 99% | 35% | 2,340 |
 
 If the main loop falls behind, it first leaves out the table and takes the size from the violet signal alone. Such particles are marked
 `rough`. If that isn't enough, stretches of samples are lost, and `missed` and `late` count them. Saving data and talking to a computer
@@ -84,7 +85,10 @@ particles are counted at 0.128 µm, and all six rules pass from 0.15 to 20 µm.
 - **No particle is counted twice,** and none was counted in 100 seconds without particles.
 - **Mixed air.** In city air, smoke and dust, the count above 0.3 µm is within 2%, or within 5% with 1 dB more noise and more stray light.
   Clean room air has too few particles for a fair count. The density found is within 2%.
-- **Large mineral dust** comes out 10% too large at 5 µm and 15% at 7 to 10 µm, even when the grains are perfect balls.
+- **Counting efficiency at 0.15 µm** depends on the refractive index: 100% for sulfate and for dust, 99% for the ambient mixture, and 93% for
+  water-rich particles, whose index is lowest.
+- **Large mineral dust** comes out 10% too large at 5 µm, 15% at 7 to 10 µm and 29% at 20 µm in optical diameter, even when the grains are perfect
+  balls. Its refractive index lies at the edge of the table. The time-of-flight diameter of the same particles is within 0.1%.
 - **Two at once.** When a second particle follows so closely that the signals could be swapped, the code gives up the flight time. A 1 µm particle was
   followed by a second one of four sizes at eight time gaps, 300 times each. It never got a wrong flight-time size.
 - **Different boards.** On six simulated boards whose small parts differ a little, every particle from 0.5 to 5 µm was counted. All three signals were

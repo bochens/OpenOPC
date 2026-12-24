@@ -1,0 +1,15 @@
+partdown 2
+part "Flat cable of the front light" {
+  material "Polyimide" (density: 0.0014 g/mm3)
+  color "#b8772c"
+  bought
+  designation "Part of the screen: 2.64 mm wide, two contacts"
+  // rough: folded twice under the glass and pushed up into its socket; drawn with square corners.
+  sketch down_plan on xy(-7.12) { outline = rect(2.64, 0.19999999999999574, center: [0.7, -49.7]) }
+  down = extrude(down_plan, 8.120000000000001)
+  sketch along_plan on xy(-7.12) { outline = rect(19.84, 0.19999999999999574, center: [-7.9, -49.7]) }
+  along = extrude(along_plan, 2.6399999999999997)
+  sketch up_plan on xy(-7.12) { outline = rect(2.6400000000000006, 0.19999999999999574, center: [-16.5, -49.7]) }
+  up = extrude(up_plan, 8.67)
+  frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

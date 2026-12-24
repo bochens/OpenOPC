@@ -28,7 +28,6 @@ bool board_store_cover_needed(bool needed);
 
 void board_base_set(uint16_t code);   /* offset of the high-gain channel */
 void board_fan(bool enable, float volts);
-uint32_t board_fan_pulses(void);      /* count from the fan's speed signal */
 void board_light(bool on);
 
 /* These take between 3 and 30 us and are called from the main loop. */

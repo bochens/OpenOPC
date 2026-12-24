@@ -75,6 +75,26 @@ def sizing_test(job):
     return rows
 
 
+def told_apart(k, n=20000):
+    """The test's rule for telling sizes apart, with n particles for each size in place of 300. That leaves out most of the luck.
+    [(size, ratio)]"""
+    speed, span, flow = ins.speed, ins.speed_range, ins.flow
+    ins.speed, ins.speed_range, ins.flow = speed * k, tuple(v * k for v in span), flow * k
+    op, spheres, rows = Z.Optics(ins), "calibration spheres", []
+    tables = {name: op.table(f, Z.C.GRID)[0] for name, f in Z.C.PARTICLES.items()}
+    run = Z.Run(op, tables, Z.C.CASES["expected"], np.random.default_rng(1))
+    ratios = np.geomspace(1.03, 6, 70)
+    for d in (d for d in Z.C.SIZES if ins.claimed[0] <= d <= ins.claimed[1] / 1.6):
+        top, right = np.percentile(run.sizes(spheres, d, n), 90), []
+        for r in ratios:
+            right.append(100 * np.mean(run.sizes(spheres, d * r, n) > top))
+            if len(right) > 2 and min(right[-3:]) > 90:
+                break
+        rows.append((d, ratios[len(right) - 3]))
+    ins.speed, ins.speed_range, ins.flow = speed, span, flow
+    return rows
+
+
 if __name__ == "__main__":
     print("fan                 supply  intake   slot                 at the laser   clean air   room air through the box")
     for name, spin, volt in (("slowest allowed", 1 - SPIN, 4.75), ("slowest allowed", 1 - SPIN, 5), ("usual", 1, 5), ("fastest allowed", 1 + SPIN, 5), ("fastest allowed", 1 + SPIN, 5.25)):
@@ -87,7 +107,12 @@ if __name__ == "__main__":
     todo = [(k, seed) for k in (LOW, 1.0, HIGH) for seed in SEEDS]
     with multiprocessing.get_context("fork").Pool() as pool:
         rows = dict(zip(todo, pool.map(sizing_test, todo, chunksize=1)))
+        many = dict(zip((LOW, 1.0, HIGH), pool.map(told_apart, (LOW, 1.0, HIGH), chunksize=1)))
     for k in (LOW, 1.0, HIGH):
         r = [rows[k, seed] for seed in SEEDS]
         print("%.2f times: %d of %d runs pass; smallest size %.3f um, size error %.1f%%, sizes told apart from a ratio of %.2f (worst run, limit 1.6)"
               % (k, sum(all(x[-1] for x in q) for q in r), len(r), max(q[0][1] for q in r), max(q[2][1] for q in r), max(q[3][1] for q in r)))
+    print("\nsizes told apart, with 20,000 particles for each size in place of 300")
+    for k, r in many.items():
+        d, ratio = max(r, key=lambda x: x[1])
+        print("%.2f times: from a ratio of %.2f, at %g um (limit 1.6)" % (k, ratio, d))

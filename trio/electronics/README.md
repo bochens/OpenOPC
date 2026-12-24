@@ -6,7 +6,8 @@ Five boards, drawn in KiCad 9.
   line, six fast sensor inputs, a data processor, pump supply, sensor supply, air and flow sensors, clock and USB-C.
 - `power-board/`: 55 × 38 mm, 4 layers, 94 parts. Battery charger, key switch, and the supplies for the fan and the radio.
 - `card-board/`: 46 × 34 mm, 4 layers, 25 parts. Memory card, Wi-Fi and Bluetooth.
-- `screen-board/`: 60 × 38 mm, 4 layers, 17 parts. Sits behind the screen, with plugs for three buttons.
+- `screen-board/`: screen board r2, 51 × 38 mm, 4 layers, 17 parts. Sits behind the screen, beside the LED bar of its front light,
+  with plugs for three buttons.
 - `sensor-board/`: sensor board r2, 14 × 14 mm, 4 layers, one light sensor with its amplifier. The instrument needs six.
 - `analysis/`: the simulations, each with its output.
 - `trio.kicad_sym`, `trio.pretty/`, `trio.3dshapes/`: symbols, footprints and simple bodies.
@@ -218,6 +219,17 @@ In simulation, test 2 gives at most 0.022 V on a good board and about 1.3 V with
 - `J2` is a single wire for the 184 V. Its return runs through `J1`.
 - The two holes take M2 screws and are 2.8 mm wide, so the board can be shifted to centre the sensor.
   Use washers of at most 4.5 mm: a larger one could touch the plug.
+
+### Fitting the screen board
+
+- Glue the board flat to the back of the screen (Azumo 11103-06), its lower edge level with the lower edge of the glass.
+  The LED bar of the front light lies beside the board, 1 mm from it.
+- The screen's flat cable folds round the lower edge into `J2`.
+- The front light's flat cable leaves the lower edge near the corner. Lead it down 2 mm, fold it flat at 45 degrees, lead it along
+  below the glass, fold it at 45 degrees again and push it up into `J3`. Lift the black bar of `J3` first, press it down afterwards.
+  `J3` has contacts on both faces and the board accepts either polarity, so the cable works whichever face is towards the board.
+- The maker marks the drawing of this front light as preliminary. Measure the cable and the LED bar on the part before you
+  glue anything.
 
 ## Wiring the lasers
 

@@ -1963,7 +1963,7 @@
    "value": "10.4",
    "unit": "um",
    "kind": "calculated",
-   "why": "wave calculation, 12.2 um at half brightness; the lens's 4 mm focal length is assumed"
+   "why": "wave calculation, 12.2 um at half brightness, for a lens of 4 mm focal length; 2.5 to 4.6 mm pass as well"
   },
   {
    "what": "stray light, traced",

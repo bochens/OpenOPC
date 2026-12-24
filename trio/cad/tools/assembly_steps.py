@@ -92,9 +92,8 @@ def plan():
     add("avalanche photodiode board", like("sensorwide", "sensor_canwide"), (Y, 15), give=("focus_washers",))
     screws("screws of the avalanche photodiode board", like("sensor_screw_wide"))
     hand("plug, wires and small parts of the violet detector", like("sensor_plugwide", "sensor_loomwide", "sensor_bitswide"))
-    add("nozzle with its O-ring", ["nozzle", "oring"], (Z, 45))
+    add("nozzle with its O-ring, the needle holder, needle and inlet tube glued on", ["nozzle", "oring"] + like("needle_holder", "needle", "inlet_tube"), (Z, 65))
     screws("screws of the nozzle", like("nozzle_screw"))
-    add("needle holder with needle and inlet tube", like("needle_holder", "needle", "inlet_tube"), (Z, 65))
     hand("barbs of the nozzle", like("barb1", "barb2", "barb3", "coil_sleeve"))
     join("laser arm onto the optics block, on the bench", "laser arm", (-X, 20))
     screws("screws between arm and block", like("arm_screw"))
@@ -107,7 +106,7 @@ def plan():
 
     m = "screen panel"
     hand("start, with window, seal, buttons and antenna", ["screen_panel", *like("screen_window", "screen_seal", "button", "antenna")])
-    add("screen on its board", like("screen_board", "screen_tail") + ["screen"], (Y, 30))
+    add("screen on its board", like("screen_board", "screen_tail", "light_tail") + ["screen"], (Y, 30))
     add("clamp bar behind the screen board", ["screen_clamp"], (Y, 30))
     screws("screws of the clamp bar", like("clamp_screw"))
 

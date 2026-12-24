@@ -15,7 +15,7 @@ STEPS = [
     ("circuit board", ["pcb"], [(Y, 20)], None, []),
     ("light path cover, with its foam and silicone", ["Light path cover", "Silicone sealant under the light path cover", "Photodiode foam"], [(Y, 20)], None, []),
     ("black plate in the light trap", ["Black trap plate"], [(Y, 20)], None, []),
-    ("fan, with its foam and silicone", ["Fan", "Fan foam", "Silicone sealant around the fan"], [(Y, 20)], None, []),
+    ("fan, with its tape, wires, foam and silicone", ["Fan", "Black tape on the fan", "Wires of the fan", "Fan foam", "Silicone sealant around the fan"], [(Y, 20)], None, []),
     ("laser in its holder", ["Laser in its holder"], [(Y, 20)], None, []),
     ("glass rod, with the silicone around it", ["Glass rod", "Silicone sealant around the glass rod"], [(Y, 20)], None, []),
     ("nozzle, with the silicone behind it", ["Brass nozzle, 0.6 mm", "Silicone sealant behind the nozzle"], [(Y, 20)], None, []),
@@ -40,5 +40,5 @@ LOAD_NOTES = ["Where a peg meets the lid, the sharp inner corner makes the calcu
               "The thumb presses on 10 x 10 mm", "The whole module weighs about 20 g, so a 10 cm fall pushes with about 20 N, less than the thumb"]
 
 # For shaking.py. Materials by name, first match wins.
-MATERIALS = [("Laser light|Foam seal|Photodiode foam", "skip"), ("foam", "foam"), ("Silicone", "silicone"), ("Glass rod|trap plate", "glass"), ("insert|screw", "steel"),
+MATERIALS = [("Laser light|Foam seal|Photodiode foam|Wires|tape", "skip"), ("foam", "foam"), ("Silicone", "silicone"), ("Glass rod|trap plate", "glass"), ("insert|screw", "steel"),
              ("Brass|Laser in", "brass"), ("pcb|switch|Photodiode", "board"), ("Fan", "plastic"), (".*", "resin")]

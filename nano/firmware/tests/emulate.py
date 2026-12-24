@@ -62,8 +62,6 @@ class Nano(Chip):
         fan = 4.468 - 0.789 * 3.3 * min(1, self.r(TIM3 + 0x34) / (self.r(TIM3 + 0x2C) + 1))
         on = self.r(GPIOB + 0x14) >> 1 & 1
         self.speed += (0.5 * (fan - 1) * on - self.speed) * ms / 300
-        if int(self.next_ms) // (1000 * MHZ) % 4 == 0 and self.speed > 0.1:
-            self.edge(13, "FAN")
 
     def samples(self):
         light, n = self.mw / 5, self.BLOCK
