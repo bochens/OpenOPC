@@ -194,7 +194,7 @@ Fit a 10 Ω resistor of at least 2 W in place of each laser, never the laser its
 3. Close every switch, then open each cover switch alone. All three currents must stop each time, and the
    processor must read `COVER_OK` as low while `LASER_EN` is still high.
 4. Switch the power off and open the switches. `TP9` to ground must read about 1 kΩ. 2 kΩ means that R53 or R54 is
-   missing or badly soldered.
+   missing or badly soldered. With the power off, R55 and R56 must each read about 100 kΩ.
 5. Power on, `LASER_EN` low, `J5` and `J6` unplugged. Connect 100 kΩ from pin 1 of `J6` to ground and measure across it.
    About 1.6 V is right. About 2.2 V means that R51 or R52 is shorted.
 
