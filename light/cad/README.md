@@ -75,7 +75,8 @@ There are 18 printed parts, plus printed tools. Hardware:
 
 | Item | Count | Where |
 | --- | --- | --- |
-| M3 x 8 screw | 18 | nozzle 2, outlet 2, block to base 4, cover 4, hose fitting 2 (never longer ones, because the holes end in a thin floor), manifold 1, and 3 for the camera cap while focusing |
+| M3 x 8 countersunk screw, black, ISO 10642 | 11 | all the screws on the outside: block to base 4, manifold 1, cover 4, hose fitting 2 (never longer ones, because the holes end in a thin floor). Their heads sit 0.2 mm below the surface |
+| M3 x 8 socket head screw | 7 | nozzle 2, outlet 2, and 3 for the camera cap while focusing |
 | M3 x 10 screw | 3 | pump deck. They cut their own thread in the plastic |
 | M3 x 16 screw | 4 | mirror cell, to adjust it |
 | O-ring, 3 x 2 mm, rubber of 50 to 70 Shore A | 12 | stacks of three round those screws, between the cell and the block |
@@ -168,7 +169,7 @@ Do steps 1 to 6 with no laser connected.
    Before the epoxy sets, wrap the bare end of the ground wire tightly twice round the steel tube just above the nozzle, and lay the wire in the groove in the nozzle's top.
    It must not stand higher than the nozzle, or the cover presses on it. Check with a meter that the tube and the wire's ring are connected.
 6. Base: solder the probe socket to its cable (see Temperature and humidity probe), put it through the left end wall from inside and tighten its nut. Lay the cable along the floor at the front.
-   Fit the trap switch and the front cover switch to the front post, and the other cover switch to the rear post, with their cables soldered on. Lower the block straight down and screw it on from below. Push the
+   Fit the trap switch and the front cover switch to the front post, and the other cover switch to the rear post, with their cables soldered on. Lower the block straight down and screw it on from below with four countersunk screws. Push the
    clock battery (CR1220, plus side up) into its holder, then slip the main board onto its peg, low at the left end, and fix it with three screws. Clamp the ring of the inlet's ground wire under the board screw nearest DETECTOR. The front cover switch plugs into COVER FRONT (J5) and the rear one into COVER REAR (J10), never the other
    way round. The cables of the trap switch and the front cover switch share a post, so tie each to its own pair of holes in the tab beside the post, one low and one high.
    Put the front cover switch's cable in its own braided sleeve, right from its plug to at least 20 mm past the pump cable, because their plugs are neighbours.
@@ -185,7 +186,7 @@ Do steps 1 to 6 with no laser connected.
 10. Manifold: glue in the four steel tubes with a little epoxy round each one where it goes through a wall. Keep glue off their ends. Look through each tube when the glue is hard, then glue the lid on all the way round. Close the lower
     of the two small barbs with a finger and pull on the long barb of the lower filter with a syringe and a piece of hose. When you let go, the plunger should spring back slowly. Join the manifold to the pumps with the two 20.1 mm hoses.
     Lay the lower foam pads on the floor, one under the pump head and one under the motor, and glue the four bumpers to the walls. Lower pumps and manifold together straight down, with the spacer's two ears in the guides on the
-    walls and the wires at the right end. Fix the manifold with one screw from below. The pumps must hang only on foam and hoses: push them with a finger, and they should move about 1 mm and come back.
+    walls and the wires at the right end. Fix the manifold with one countersunk screw from below. The pumps must hang only on foam and hoses: push them with a finger, and they should move about 1 mm and come back.
     Lead the pump cable along the floor behind the optics block, then under the block to PUMP, and tie it to the tab above its plug.
     Glue the upper foam pads inside the deck. Pull the flow sensor's cable tie through the deck's slots, slide the deck in from the right over the pumps and screw it down with the three 10 mm screws.
 11. Filters: push the two 13 mm hoses all the way onto the manifold's long barbs. Press both filters into the stand from the back, one above the other, and slide the hoses back over their stubs. Hold each filter with a cable tie through its two small holes.
@@ -400,7 +401,7 @@ The funnel and the hose fitting swap from outside, with the cover on.
 1. Unplug USB. The open hole is 16 mm wide, and a screw that falls through it could touch the electronics.
    If one does fall in, leave USB unplugged, open the cover and take it out.
 2. Lift the funnel out with a fingernail in the hollow behind it.
-3. Push the fitting down over the steel tube, with its soft sleeve inside, and hold it with two M3 x 8 screws. Never use longer ones.
+3. Push the fitting down over the steel tube, with its soft sleeve inside, and hold it with two black M3 x 8 countersunk screws. Never use longer ones.
 4. Push your hose onto the 1/4 inch steel tube, or join it with a standard union for 1/4 inch tube. A soft hose of 4.8 mm (3/16 inch) bore
    stretches over it and holds by itself. A hose of 1/4 inch bore needs a clamp.
 5. Plug USB in again only when the fitting or the funnel is fully seated.
@@ -452,7 +453,7 @@ These were calculated, or done in the 3D model.
 | Cover lifted 110 mm in steps, with a memory card left in | Passed. It touches nothing. Its switches open after about 0.5 mm, while it still overlaps the base by 6.5 mm | |
 | Plugs pulled with the cover off | Passed, with at least 3.7 mm of room. Cut the laser cable's tie before pulling its plug | |
 | O-rings squeezed when parts sit to one side and holes are printed 0.1 mm too large | Passed. Every ring is still squeezed by at least 9% | `tools/parts_loads.py` |
-| Springs, hose bends, barbs, posts, tabs and the funnel's snap lip | Passed. The funnel goes in with about 28 N, a firm thumb. A 10 cm drop can still make the laser jump off its aiming screws and back, so check its aim after a drop | same |
+| Springs, hose bends, barbs, posts, tabs, screw seats in the floor and the funnel's snap lip | Passed. The funnel goes in with about 28 N, a firm thumb. A 10 cm drop can still make the laser jump off its aiming screws and back, so check its aim after a drop | same |
 | Pull on the hose: 50 N up, or 30 N sideways | Passed for a normal print. The fitting could take 2.4 times as much and moves at most 0.7 mm. A badly printed cover could crack at these sideways loads, so don't carry the box by its hose | [pull_test.txt](tools/results/pull_test.txt) |
 | Light coming up the air inlet | Up to 0.6 mW with the funnel, with the hose fitting and no hose, or with neither, in the worst fault. The limit for a blink is 1 mW | `light/analysis/inlet_light.py` |
 | Air drawn in from wind | Passed on a flat top with the funnel: at 2 m/s it takes in 79%, 78%, 75% and 63% of 1, 3, 5 and 10 um particles. | 3D air calculation |

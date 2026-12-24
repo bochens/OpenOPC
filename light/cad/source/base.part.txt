@@ -23,7 +23,7 @@ part "Base" {
     left_pads = repeat(rect(9, 10), at: [[-107.2, -20], [-107.2, 8]])
     right_pads = repeat(rect(7.6, 10), at: [[54.4, -21.5], [54.4, 10]])
   }
-  pads = extrude(pads_plan, 7)
+  pads = extrude(pads_plan, 8.5)
   // Open at the top, so nothing has to print across a gap.
   // Upright frame that carries the main board beside the laser, behind the front wall.
   sketch frame_plan on xz(31.6) {
@@ -123,6 +123,9 @@ part "Base" {
   mount_holes = hole(plate.bottom, at: [[-84, 17], [-84, -17], [42, 8], [42, -8]], d: 3.4)
   // One more holds the air manifold.
   manifold_hole = hole(plate.bottom, at: [[-15.25, -35]], d: 3.4)
+  // Cones for countersunk screws, so the heads sit flush with the floor.
+  mount_cones = chamfer(edges(mount_holes, plate.bottom), 1.7)
+  manifold_cone = chamfer(edges(manifold_hole, plate.bottom), 1.7)
   // Floor slots let air out toward the table, never straight toward an eye.
   sketch vent_plan on xy(f) { slots = repeat(slot(from: [0, -40], to: [0, -24], width: 2.4), at: row(from: [-50, 32], to: [-22, 32], count: 8)) }
   vents = cut(vent_plan, depth: 4)
@@ -161,8 +164,8 @@ part "Base" {
   // Cover screws go in from the sides.
   frame left_side = place(origin: [-111.7, 0, 0], z: [-1, 0, 0], x: [0, -1, 0])
   frame right_side = place(origin: [58.2, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
-  left_holes = hole(left_side, at: [[20, f + 3.5], [-8, f + 3.5]], d: 4, depth: 7)
-  right_holes = hole(right_side, at: [[-21.5, f + 3.5], [10, f + 3.5]], d: 4, depth: 6)
+  left_holes = hole(left_side, at: [[20, f + 5], [-8, f + 5]], d: 4, depth: 7)
+  right_holes = hole(right_side, at: [[-21.5, f + 5], [10, f + 5]], d: 4, depth: 6)
   // Shallow seats for four rubber feet.
   foot_holes = hole(plate.bottom, at: grid(center: [-26.75, -9], count: [2, 2], step: [148, 68]), d: 14.2, depth: 0.8)
   // Two more feet carry the optics block's own feet from below, so the floor hardly bends if the instrument is dropped. They sit 0.2 mm deeper, so it doesn't rock.
