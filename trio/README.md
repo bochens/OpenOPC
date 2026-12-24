@@ -53,7 +53,7 @@ fourth at 90°, 55° out of that plane, senses the polarization dependence. The 
 | Sizing error (simulated) | within 8% for ambient aerosol (refractive index 1.50) | the sizing test |
 | 50% counting efficiency at | 0.13 µm for ambient aerosol | the sizing test |
 | Coincidence loss | 0.2% at 1,000 particles per cm³, 2% at 10,000 per cm³ | the sizing test |
-| Maximum concentration | 10,000 particles per cm³, set by the processor load of 72% | [`firmware/test_speed.py`](firmware/README.md#is-the-processor-fast-enough) |
+| Maximum concentration | 10,000 particles per cm³, set by the processor load of 76% | [`firmware/test_speed.py`](firmware/README.md#is-the-processor-fast-enough) |
 | Sizing resolution | separates two diameters with a ratio of 1.44 | the sizing test |
 | Aerodynamic diameter from time of flight | 0.5 to 10 µm | flow simulation |
 | Below 0.5 µm | particles follow the gas and time of flight carries no size information. Light scattering is used | `analysis/trio.py` |
@@ -73,7 +73,7 @@ Both are calibrated with PSL spheres.
 | Ray tracing through the drawn lenses and mirrors | passed for the beams: 98 to 99% of each reaches the sensing volume, and all of that goes into the trap. The ring detector receives 38 to 45% of its annulus, depending on the wavelength, because the trap obstructs part of it. The other four receive 83 to 90%. The photodiode chip lies 0.8 mm behind the top of its can, and the result holds from 0.5 to 1.1 mm |
 | The two collection lenses of the violet detector | passed. 79% of the light in their collection cone reaches the detector. Both lenses are traced with their makers' surface data. The focus is 1.5 mm deep, and four washers under each screw put the chip in its middle |
 | Simulated particles through the real counting code | passed. In mixed aerosols, counts above 0.3 µm are accurate within about 5%. See [`firmware/`](firmware/README.md) |
-| Processor time for the counting code | passed on an emulated processor: 16% load in urban aerosol, 72% at 10,000 particles per cm³ |
+| Processor time for the counting code | passed on an emulated processor: 17% load in urban aerosol, 76% at 10,000 particles per cm³ |
 | O-ring compression | passed |
 | Hand loads and a 10 cm drop | passed with a metal cover: 13 load cases, all below half the yield strength |
 | Camera holder into a finished instrument, 25 steps | passed. Six pieces and the core come off, the top tray with both cover switches stays on |

@@ -18,9 +18,18 @@ class Particle(ct.Structure):
 def build():
     global lib
     so = pathlib.Path(tempfile.mkdtemp())/"scatter.so"
-    subprocess.run(["cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC", "-I", D.HERE, *(D.HERE/f for f in ("scatter.c", "tables.c", "bench.c")), "-lm", "-o", so], check=True)
+    subprocess.run(["cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC", *(q for f in (".", "counter/core", "common") for q in ("-I", D.HERE/f)), *(D.HERE/f for f in ("scatter.c", "tables.c", "bench.c", "counter/core/spheres.c", "common/link.c")), "-lm", "-o", so], check=True)
     lib = ct.CDLL(str(so)); lib.bench_run.restype = ct.c_int
+    lib.bench_use.restype = None; lib.bench_use.argtypes = [ct.c_void_p, ct.c_bool]; lib.bench_spheres.restype = ct.c_bool; lib.bench_spheres.argtypes = [ct.c_void_p, ct.c_int, ct.c_float, ct.c_int, ct.c_void_p]
     lib.bench_run.argtypes = [ct.c_void_p, ct.c_long, ct.c_float, ct.c_void_p, ct.c_int, ct.c_uint32*2]
+
+
+def calibrate(samples, size):
+    """calibration with test spheres (row `size` of trio_spheres), by the counter's own code. All later runs use it. Returns gap[2] and gain[3][6]"""
+    use = np.ones(20, np.float32); lib.bench_use(use.ctypes.data, True)
+    a = np.ascontiguousarray(samples.T, np.int16); out = (Particle*400000)(); lost = (ct.c_uint32*2)(); n = lib.bench_run(a.ctypes.data, a.shape[1], 1., ct.addressof(out), len(out), lost)
+    assert lib.bench_spheres(ct.addressof(out), n, 1., size, use.ctypes.data), "the counter does not store this calibration"
+    lib.bench_use(use.ctypes.data, False); return use
 
 
 def count(samples, speed=1., most=400000):
