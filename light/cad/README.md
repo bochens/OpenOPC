@@ -363,13 +363,13 @@ Share of each size that gets in, by calculation:
 
 | Size (um) | Still air | Wind 0.5 m/s | 1 m/s | 2 m/s | 2 m/s, upright tube |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 97% | 96% | 91% | 79% | 47% |
-| 3 | 97% | 96% | 92% | 78% | 23% |
-| 5 | 97% | 95% | 93% | 75% | 4% |
-| 10 | 98% | 95% | 91% | 63% | 0% |
+| 1 | 97% | 94% | 87% | 70% | 47% |
+| 3 | 97% | 95% | 87% | 62% | 23% |
+| 5 | 97% | 95% | 86% | 47% | 4% |
+| 10 | 98% | 94% | 77% | 12% | 0% |
 
 These numbers are for smooth wind along a flat top. On the real box the wind lifts off at the front edge and swirls over the inlet,
-so choose a place out of the strongest wind.
+so choose a sheltered place. In a wind of 2 m/s every size is undercounted, the large particles most.
 
 - Rain falls straight into the funnel, so use the instrument under a roof or in a sheltered place.
 - Use 1/8 inch stainless tube with a 0.069 inch (1.75 mm) bore, as sold in hardware shops. Cut it square, deburr it, and wire it to circuit ground.
@@ -468,7 +468,7 @@ These were calculated, or done in the 3D model.
 | Springs, hose bends, barbs, posts, tabs, screw seats in the floor and the funnel's snap lip | Passed. The funnel goes in with about 28 N, a firm thumb. A 10 cm drop can still make the laser jump off its aiming screws and back, so check its aim after a drop | same |
 | Pull on the hose: 50 N up, or 30 N sideways | Passed for a normal print. The fitting could take 2.4 times as much and moves at most 0.7 mm. A badly printed cover could crack at these sideways loads, so don't carry the box by its hose | [pull_test.txt](tools/results/pull_test.txt) |
 | Light coming up the air inlet | Up to 0.6 mW with the funnel, with the hose fitting and no hose, or with neither, in the worst fault. The limit for a blink is 1 mW | `light/analysis/inlet_light.py` |
-| Air drawn in from wind | Passed on a flat top with the funnel: at 2 m/s it takes in 79%, 78%, 75% and 63% of 1, 3, 5 and 10 um particles. | 3D air calculation |
+| Air drawn in from wind | On a flat top with the funnel, it takes in 87%, 87%, 86% and 77% of 1, 3, 5 and 10 um particles at 1 m/s, and 70%, 62%, 47% and 12% at 2 m/s. | 3D air calculation |
 | Black glass in the beam trap | Passed. At most 0.03 mW of a 120 mW beam gets through. The plastic round the glass reaches about 48 C in a 25 C room, and 61 C with the pump at full load and the worst board fault. PETG starts to soften near 70 C, so with both of those at once the warmest room is about 34 C | `light/analysis/trap_heat.py` |
 | Light from the mirror that reaches the photodiode | 84% when aligned. The nozzles block the rest | `light/analysis/nozzle_shadow.py` |
 
