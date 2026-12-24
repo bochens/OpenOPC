@@ -58,7 +58,7 @@ void config_defaults(config_t *c)
     c->gain_ratio = HIGH_GAIN;
     c->threshold_sigma = 5.8f;
     c->threshold_min_na = 0.1f;
-    c->board_warmth = 0.13f;
+    c->board_warmth = 0.06f;
     c->flow_cm3_s = AIR_CM3_S;
 }
 

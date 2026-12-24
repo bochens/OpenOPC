@@ -12,7 +12,6 @@
 uint16_t dma_hi[2 * BLOCK] __attribute__((section(".dma")));
 uint16_t dma_lo[2 * BLOCK] __attribute__((section(".dma")));
 volatile uint32_t board_ticks;
-static volatile uint32_t fan_pulses;
 
 #define CPU_MHZ 170u
 #define VREF 3.3f
@@ -135,7 +134,6 @@ static void pins(void)
     pin_mode(GPIOA, PIN_COVER_OK, IN);
     pin_mode(GPIOB, PIN_COVER_MID, IN);
     pin_mode(GPIOB, PIN_COVER_MID2, IN);
-    pin_mode(GPIOC, PIN_FAN_FG, IN);
     pin_write(GPIOA, PIN_LED_A, false);
     pin_pull(GPIOA, PIN_LED_A, NONE);
     pin_mode(GPIOA, PIN_LED_A, OUT);
@@ -369,13 +367,6 @@ void board_fan(bool enable, float volts)
     pin_write(GPIOB, PIN_FAN_EN, enable);
 }
 
-void fan_pulse_interrupt(void)
-{
-    EXTI->PR1 = 1u << PIN_FAN_FG;
-    fan_pulses++;
-}
-uint32_t board_fan_pulses(void) { return fan_pulses; }
-
 void board_light(bool on) { pin_write(GPIOA, PIN_LED_A, on); }
 
 /* ---- timers and interrupts ---- */
@@ -395,14 +386,11 @@ void ms_timer_start(void)
 void pin_interrupts_start(void)
 {
     SYSCFG->EXTICR[2] &= ~SYSCFG_EXTICR3_EXTI8; /* line 8 from port A */
-    SYSCFG->EXTICR[3] = (SYSCFG->EXTICR[3] & ~SYSCFG_EXTICR4_EXTI13) | SYSCFG_EXTICR4_EXTI13_PC;
-    EXTI->FTSR1 |= 1u << PIN_COVER_OK | 1u << PIN_FAN_FG;
-    EXTI->PR1 = 1u << PIN_COVER_OK | 1u << PIN_FAN_FG;
-    EXTI->IMR1 |= 1u << PIN_COVER_OK | 1u << PIN_FAN_FG;
+    EXTI->FTSR1 |= 1u << PIN_COVER_OK;
+    EXTI->PR1 = 1u << PIN_COVER_OK;
+    EXTI->IMR1 |= 1u << PIN_COVER_OK;
     NVIC_SetPriority(EXTI9_5_IRQn, 0);
     NVIC_EnableIRQ(EXTI9_5_IRQn);
-    NVIC_SetPriority(EXTI15_10_IRQn, 10);
-    NVIC_EnableIRQ(EXTI15_10_IRQn);
 }
 
 /* ---- flash: settings, and the state of the lid switches ---- */

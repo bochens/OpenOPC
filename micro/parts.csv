@@ -6,9 +6,8 @@ Optics,Cylinder lens,"H-K9L glass, 20 x 10 x 2.6 mm, 40 mm focal length, uncoate
 Optics,Laser monitor,BPW34 photodiode,,1,1.37,0.70,Checked for 1,A second one is on the sensor board
 Optics,Black trap glass,"welding filter glass, shade 14, plain, cut to 7 x 7 mm",,1,5.00,0.30,Estimate,"Not gold-coated, not tempered. One plate gives dozens"
 Optics,Metal plates,"1 mm aluminium: one behind the trap glass, one on the cover",,1,5.00,0.50,Estimate,Both are needed for laser safety
-Air,Fan,"3010 blower, 30 x 30 x 10 mm, 5 V, 0.2 A, 9500 turns a minute",https://www.ariesrc.gr/en/3d-printer-parts/18409-3010-blower-brushless-fan-5v-12v-24v-30x30x10mm-brushless-motor-turbine-blower-cool-fan-for-3d-printer.html,1,9.40,2.00,"Checked for 1, converted from 8 EUR",Measure where the outlet sits and where the wires leave before printing the base
-Air,Fan resistor,"Vishay PR03000201809JAC00, 18 ohm, 3 W, fusible, flame retardant",https://www.digikey.be/en/products/detail/vishay-bc-components/PR03000201809JAC00/596262,1,0.72,0.30,"Checked for 1, converted from 0.61 EUR","In the plus wire of the fan. It slows the fan, so that the air does not cross the laser too fast"
-Air,Fan fuse,"Littelfuse 0251.125MXL, 0.125 A, with leads",https://www.digikey.ca/en/products/detail/littelfuse-inc/0251-125MXL/700691,1,1.64,0.96,"Checked, converted from 2.29 and 1.34 Canadian dollars","In the same wire, on the side of the plug. It stops the resistor from heating the plastic if the blower shorts"
+Air,Fan,"Delta BFB0305HA-C blower, 30 x 30 x 10 mm, 5 V, 0.13 A, 7500 turns a minute",https://www.digikey.com/en/products/detail/delta-electronics/BFB0305HA-C/9351777,1,14.69,9.38,Checked,"71 Pa at no flow by its data sheet. Runs at its full 5 V. The base, the duct and the seals are drawn for this one: other blowers of this size have their outlet and wires elsewhere"
+Air,Fan fuse,"Littelfuse 0251.375MXL, 0.375 A, with leads",https://www.digikey.ca/en/products/detail/littelfuse-inc/0251-375MXL/700703,1,1.64,0.96,"Estimate, from the 0.125 A one of the same series",In the plus wire of the fan. It opens if the wire or the fan shorts
 Air,Filter,"electret felt, one layer cut from an N95 or FFP2 mask, 12 x 12.6 mm",,1,3.00,0.05,Estimate,Use the soft middle layer of the mask. The price is for a small pack of masks
 Electronics,Two circuit boards,"main 99 x 36 mm, 4 layers; sensor 26 x 21.5 mm, 2 layers",,1,30.00,3.00,Estimate,"For 1: the smallest order is 5 of each, shipping included"
 Electronics,Parts on the boards,"see electronics/board-parts.csv, with the three safety switches",,1,50.46,25.00,Partly checked,
@@ -20,7 +19,7 @@ Electronics,Memory card,"micro-SD, 8 GB or more",,1,6.00,4.00,Estimate,Only if y
 Hardware,Laser spring,Lee Spring LC 020B 01 S,,1,8.04,1.50,Checked for 1,A 0.5 x 4.5 x 6 mm spring from an assortment also fits the numbers
 Hardware,Screws,"M2, M2.5 and M3, three black countersunk M3 x 8 (ISO 10642) for the cover, and three nylon M3 x 4 set screws",,1,6.00,0.80,Estimate,
 Hardware,Threaded inserts,"M3 x 5.7 mm, brass",,6,3.00,0.30,Estimate,Price for the set of six
-Hardware,Sponge and rubber,"closed-cell EPDM 1, 1.5 and 2 mm; silicone rubber 30 Shore A, 1.5 mm",,1,12.00,0.50,Estimate,Must be closed-cell. Air goes straight through open-cell foam
+Hardware,Sponge and rubber,"closed-cell EPDM 1, 1.5, 2 and 3 mm; silicone rubber 30 Shore A, 1.5 mm",,1,12.00,0.50,Estimate,Must be closed-cell. Air goes straight through open-cell foam
 Hardware,Glue,"black neutral-cure silicone, clear epoxy",,1,9.00,0.30,Estimate,
 Printing,Printed parts,"seven in black PETG, four in black resin",,1,10.00,6.00,Estimate,Material and an hour or two of a borrowed resin printer. Hold a torch behind each part: no light may come through
-Total,,,,,274,114,,"Without shipping and tax, except for the boards"
+Total,,,,,278,121,,"Without shipping and tax, except for the boards"

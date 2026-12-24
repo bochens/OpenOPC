@@ -2,7 +2,7 @@
 
     python leaks.py [FILE.step] [cube in mm]
 
-Cuts the drawing into small cubes, stops the fan's outlet and the glued edge of the lens, and lets the free space fill from
+Cuts the drawing into small cubes, stops the fan's outlet, its two vent holes, the glued edge of the lens and the soldered legs of the photodiode, and lets the free space fill from
 several places. The light chamber, the catch cup and the fan's space must be one space. The room around the boards must be
 another. Gaps narrower than one cube count as closed, and so do seals that a builder leaves out. Needs numba and scipy.
 """
@@ -16,8 +16,10 @@ import paths
 from solid import manifolds
 
 CUBE = float(sys.argv[2]) if len(sys.argv) > 2 else 0.25
-STOPS = [((-75.6, -25.5, -8), (-73.4, -14.8, 15.4)),   # the fan's outlet, stopped up
-         ((-34.4, -5.2, -5.2), (-32.0, 5.2, 5.2))]     # the lens, glued in all round
+STOPS = [((-75.6, -25.5, -14.2), (-73.4, -14.2, 8.4)),  # the fan's outlet, stopped up
+         ((-60.0, -14.6, 9.8), (-53.2, -13.0, 12.4)),  # the two holes through which the fan pulls room air through the box
+         ((-34.4, -5.2, -5.2), (-32.0, 5.2, 5.2)),     # the lens, glued in all round
+         ((-3.6, 6.1, -0.9), (-1.8, 7.5, 0.9)), ((1.8, 6.1, -0.9), (3.6, 7.5, 0.9))]        # the photodiode's two legs, soldered into the board
 PLACES = {"where the laser meets the air": (0, 0, 1.5), "beside the mirror's cone": (0, -10, 0), "catch cup": (-1, -1, -10), "fan's space": (-45, -12, 0),
           "around the boards": (-10, 0, 23), "laser's bore, behind the lens": (-35.6, 6.8, 0)}
 AIR_PATH = list(PLACES)[:4]

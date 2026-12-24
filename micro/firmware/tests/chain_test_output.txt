@@ -27,62 +27,73 @@
    0.35 um:  99.9%  ok
    0.50 um: 100.0%  ok
 
-4. Sizes. Far off means wrong by more than a factor of 1.6. Particles that match neither table are shown without a limit
-   calibration spheres   0.35 um: 500 of 500 found, size  0.35 ( 0.33 to  0.38),  0% far off  ok
-   calibration spheres   0.50 um: 500 of 500 found, size  0.40 ( 0.37 to  0.55),  0% far off  ok
-   calibration spheres   0.70 um: 500 of 500 found, size  0.70 ( 0.67 to  0.75),  0% far off  ok
-   calibration spheres   1.00 um: 500 of 500 found, size  1.03 ( 0.89 to  1.11),  0% far off  ok
-   calibration spheres   1.50 um: 500 of 500 found, size  1.36 ( 1.12 to  2.01),  4% far off  ok
-   calibration spheres   2.50 um: 500 of 500 found, size  2.48 ( 2.22 to  2.92),  0% far off  ok
-   calibration spheres   4.00 um: 500 of 500 found, size  3.91 ( 3.43 to  4.40),  0% far off  ok
-   calibration spheres   7.00 um: 500 of 500 found, size  6.78 ( 5.96 to  7.89),  0% far off  ok
-   calibration spheres  12.00 um: 500 of 500 found, size 11.82 (10.57 to 13.15),  0% far off  ok
-   calibration spheres  25.00 um: 152 of 150 found, size 25.20 (22.79 to 28.61),  1% far off  ok
-   calibration spheres  35.00 um: 152 of 150 found, size 36.30 (32.77 to 40.06),  1% far off  ok
-   outdoor               0.35 um: 500 of 500 found, size  0.35 ( 0.33 to  0.38),  0% far off  ok
-   outdoor               0.50 um: 500 of 500 found, size  0.43 ( 0.38 to  0.57),  0% far off  ok
-   outdoor               0.70 um: 500 of 500 found, size  0.70 ( 0.66 to  0.73),  0% far off  ok
-   outdoor               1.00 um: 500 of 500 found, size  1.00 ( 0.93 to  1.13),  0% far off  ok
-   outdoor               1.50 um: 500 of 500 found, size  1.63 ( 1.31 to  1.82),  0% far off  ok
-   outdoor               2.50 um: 500 of 500 found, size  2.36 ( 1.82 to  2.96),  2% far off  ok
-   outdoor               4.00 um: 500 of 500 found, size  3.95 ( 3.50 to  4.69),  0% far off  ok
-   outdoor               7.00 um: 500 of 500 found, size  6.88 ( 6.13 to  7.62),  0% far off  ok
-   outdoor              12.00 um: 500 of 500 found, size 12.31 (11.08 to 13.81),  0% far off  ok
-   outdoor              25.00 um: 152 of 150 found, size 25.25 (22.80 to 27.22),  1% far off  ok
-   outdoor              35.00 um: 151 of 150 found, size 36.61 (33.08 to 39.12),  1% far off  ok
-   moist                 0.35 um: 500 of 500 found, size  0.33 ( 0.31 to  0.35),  0% far off  ok
-   moist                 0.50 um: 500 of 500 found, size  0.39 ( 0.36 to  0.55),  0% far off  ok
-   moist                 0.70 um: 500 of 500 found, size  0.65 ( 0.60 to  0.69),  0% far off  ok
-   moist                 1.00 um: 500 of 500 found, size  0.94 ( 0.90 to  1.10),  0% far off  ok
-   moist                 1.50 um: 500 of 500 found, size  1.45 ( 1.27 to  1.72),  0% far off  ok
-   moist                 2.50 um: 500 of 500 found, size  2.37 ( 1.76 to  3.25),  6% far off  ok
-   moist                 4.00 um: 500 of 500 found, size  3.73 ( 3.13 to  4.10),  0% far off  ok
-   moist                 7.00 um: 500 of 500 found, size  6.34 ( 5.92 to  7.00),  0% far off  ok
-   moist                12.00 um: 500 of 500 found, size 10.92 ( 9.65 to 12.32),  0% far off  ok
-   moist                25.00 um: 152 of 150 found, size 23.63 (21.14 to 25.57),  1% far off  ok
-   moist                35.00 um: 152 of 150 found, size 33.62 (30.08 to 35.86),  1% far off  ok
-   sulfate-like          0.35 um: 500 of 500 found, size  0.37 ( 0.34 to  0.40),  1% far off  ok
-   sulfate-like          0.50 um: 500 of 500 found, size  0.55 ( 0.39 to  0.58),  0% far off  ok
-   sulfate-like          0.70 um: 500 of 500 found, size  0.72 ( 0.68 to  0.76),  0% far off  ok
-   sulfate-like          1.00 um: 500 of 500 found, size  1.10 ( 0.94 to  1.14),  0% far off  ok
-   sulfate-like          1.50 um: 500 of 500 found, size  1.62 ( 1.30 to  2.10),  2% far off  ok
-   sulfate-like          2.50 um: 500 of 500 found, size  2.45 ( 2.12 to  2.99),  1% far off  ok
-   sulfate-like          4.00 um: 500 of 500 found, size  3.95 ( 3.61 to  4.82),  0% far off  ok
-   sulfate-like          7.00 um: 500 of 500 found, size  7.30 ( 6.63 to  8.24),  0% far off  ok
-   sulfate-like         12.00 um: 500 of 500 found, size 12.36 (11.31 to 13.58),  0% far off  ok
-   sulfate-like         25.00 um: 152 of 150 found, size 26.58 (23.59 to 29.06),  1% far off  ok
-   sulfate-like         35.00 um: 151 of 150 found, size 37.85 (34.17 to 40.83),  1% far off  ok
-   mineral dust          0.35 um: 500 of 500 found, size  0.37 ( 0.34 to  0.40),  1% far off  ok
-   mineral dust          0.50 um: 500 of 500 found, size  0.55 ( 0.39 to  0.57),  0% far off  ok
-   mineral dust          0.70 um: 500 of 500 found, size  0.71 ( 0.68 to  0.75),  0% far off  ok
-   mineral dust          1.00 um: 500 of 500 found, size  1.01 ( 0.93 to  1.13),  0% far off  ok
-   mineral dust          1.50 um: 500 of 500 found, size  1.47 ( 1.28 to  1.77),  1% far off  ok
-   mineral dust          2.50 um: 500 of 500 found, size  2.32 ( 1.78 to  2.75),  3% far off  ok
-   mineral dust          4.00 um: 500 of 500 found, size  3.74 ( 3.22 to  4.28),  0% far off  ok
-   mineral dust          7.00 um: 500 of 500 found, size  6.06 ( 5.58 to  6.65),  0% far off  ok
-   mineral dust         12.00 um: 500 of 500 found, size  9.79 ( 9.00 to 10.59),  0% far off  ok
-   mineral dust         25.00 um: 151 of 150 found, size 18.84 (17.07 to 20.10),  2% far off  ok
-   mineral dust         35.00 um: 153 of 150 found, size 25.07 (23.18 to 27.21),  5% far off  ok
+4. Sizes. Far off means wrong by more than a factor of 1.6. At most 5% may be, 8% in humid air. Particles that are not like the table are shown without a limit
+   calibration spheres               0.35 um: 500 of 500 found, size  0.35 ( 0.33 to  0.38),  0% far off  ok
+   calibration spheres               0.50 um: 500 of 500 found, size  0.40 ( 0.37 to  0.55),  0% far off  ok
+   calibration spheres               0.70 um: 500 of 500 found, size  0.70 ( 0.67 to  0.75),  0% far off  ok
+   calibration spheres               1.00 um: 500 of 500 found, size  1.03 ( 0.89 to  1.11),  0% far off  ok
+   calibration spheres               1.50 um: 500 of 500 found, size  1.36 ( 1.12 to  2.01),  4% far off  ok
+   calibration spheres               2.50 um: 500 of 500 found, size  2.48 ( 2.22 to  2.92),  0% far off  ok
+   calibration spheres               4.00 um: 500 of 500 found, size  3.91 ( 3.43 to  4.40),  0% far off  ok
+   calibration spheres               7.00 um: 500 of 500 found, size  6.78 ( 5.96 to  7.89),  0% far off  ok
+   calibration spheres              12.00 um: 500 of 500 found, size 11.82 (10.57 to 13.15),  0% far off  ok
+   calibration spheres              25.00 um: 152 of 150 found, size 25.20 (22.79 to 28.61),  1% far off  ok
+   calibration spheres              35.00 um: 152 of 150 found, size 36.30 (32.77 to 40.06),  1% far off  ok
+   outdoor                           0.35 um: 500 of 500 found, size  0.35 ( 0.33 to  0.38),  0% far off  ok
+   outdoor                           0.50 um: 500 of 500 found, size  0.43 ( 0.38 to  0.57),  0% far off  ok
+   outdoor                           0.70 um: 500 of 500 found, size  0.70 ( 0.66 to  0.73),  0% far off  ok
+   outdoor                           1.00 um: 500 of 500 found, size  1.00 ( 0.93 to  1.13),  0% far off  ok
+   outdoor                           1.50 um: 500 of 500 found, size  1.63 ( 1.31 to  1.82),  0% far off  ok
+   outdoor                           2.50 um: 500 of 500 found, size  2.36 ( 1.82 to  2.96),  2% far off  ok
+   outdoor                           4.00 um: 500 of 500 found, size  3.95 ( 3.50 to  4.69),  0% far off  ok
+   outdoor                           7.00 um: 500 of 500 found, size  6.88 ( 6.13 to  7.62),  0% far off  ok
+   outdoor                          12.00 um: 500 of 500 found, size 12.31 (11.08 to 13.81),  0% far off  ok
+   outdoor                          25.00 um: 152 of 150 found, size 25.25 (22.80 to 27.22),  1% far off  ok
+   outdoor                          35.00 um: 151 of 150 found, size 36.61 (33.08 to 39.12),  1% far off  ok
+   moist                             0.35 um: 500 of 500 found, size  0.33 ( 0.31 to  0.35),  0% far off  ok
+   moist                             0.50 um: 500 of 500 found, size  0.39 ( 0.36 to  0.55),  0% far off  ok
+   moist                             0.70 um: 500 of 500 found, size  0.65 ( 0.60 to  0.69),  0% far off  ok
+   moist                             1.00 um: 500 of 500 found, size  0.94 ( 0.90 to  1.10),  0% far off  ok
+   moist                             1.50 um: 500 of 500 found, size  1.45 ( 1.27 to  1.72),  0% far off  ok
+   moist                             2.50 um: 500 of 500 found, size  2.37 ( 1.76 to  3.25),  6% far off  ok
+   moist                             4.00 um: 500 of 500 found, size  3.73 ( 3.13 to  4.10),  0% far off  ok
+   moist                             7.00 um: 500 of 500 found, size  6.34 ( 5.92 to  7.00),  0% far off  ok
+   moist                            12.00 um: 500 of 500 found, size 10.92 ( 9.65 to 12.32),  0% far off  ok
+   moist                            25.00 um: 152 of 150 found, size 23.63 (21.14 to 25.57),  1% far off  ok
+   moist                            35.00 um: 152 of 150 found, size 33.62 (30.08 to 35.86),  1% far off  ok
+   moist, humid air's table          0.35 um: 500 of 500 found, size  0.35 ( 0.33 to  0.38),  0% far off  ok
+   moist, humid air's table          0.50 um: 500 of 500 found, size  0.55 ( 0.39 to  0.59),  0% far off  ok
+   moist, humid air's table          0.70 um: 500 of 500 found, size  0.70 ( 0.64 to  0.73),  0% far off  ok
+   moist, humid air's table          1.00 um: 500 of 500 found, size  1.01 ( 0.94 to  1.13),  0% far off  ok
+   moist, humid air's table          1.50 um: 500 of 500 found, size  1.49 ( 1.33 to  1.71),  0% far off  ok
+   moist, humid air's table          2.50 um: 500 of 500 found, size  2.37 ( 1.92 to  3.54),  6% far off  ok
+   moist, humid air's table          4.00 um: 500 of 500 found, size  3.97 ( 3.39 to  4.51),  0% far off  ok
+   moist, humid air's table          7.00 um: 500 of 500 found, size  6.83 ( 6.29 to  7.60),  0% far off  ok
+   moist, humid air's table         12.00 um: 500 of 500 found, size 11.86 (10.39 to 13.31),  0% far off  ok
+   moist, humid air's table         25.00 um: 152 of 150 found, size 25.54 (22.85 to 27.59),  1% far off  ok
+   moist, humid air's table         35.00 um: 152 of 150 found, size 36.22 (32.32 to 38.58),  1% far off  ok
+   sulfate-like                      0.35 um: 500 of 500 found, size  0.37 ( 0.34 to  0.40),  1% far off  ok
+   sulfate-like                      0.50 um: 500 of 500 found, size  0.55 ( 0.39 to  0.58),  0% far off  ok
+   sulfate-like                      0.70 um: 500 of 500 found, size  0.72 ( 0.68 to  0.76),  0% far off  ok
+   sulfate-like                      1.00 um: 500 of 500 found, size  1.10 ( 0.94 to  1.14),  0% far off  ok
+   sulfate-like                      1.50 um: 500 of 500 found, size  1.62 ( 1.30 to  2.10),  2% far off  ok
+   sulfate-like                      2.50 um: 500 of 500 found, size  2.45 ( 2.12 to  2.99),  1% far off  ok
+   sulfate-like                      4.00 um: 500 of 500 found, size  3.95 ( 3.61 to  4.82),  0% far off  ok
+   sulfate-like                      7.00 um: 500 of 500 found, size  7.30 ( 6.63 to  8.24),  0% far off  ok
+   sulfate-like                     12.00 um: 500 of 500 found, size 12.36 (11.31 to 13.58),  0% far off  ok
+   sulfate-like                     25.00 um: 152 of 150 found, size 26.58 (23.59 to 29.06),  1% far off  ok
+   sulfate-like                     35.00 um: 151 of 150 found, size 37.85 (34.17 to 40.83),  1% far off  ok
+   mineral dust                      0.35 um: 500 of 500 found, size  0.37 ( 0.34 to  0.40),  1% far off  ok
+   mineral dust                      0.50 um: 500 of 500 found, size  0.55 ( 0.39 to  0.57),  0% far off  ok
+   mineral dust                      0.70 um: 500 of 500 found, size  0.71 ( 0.68 to  0.75),  0% far off  ok
+   mineral dust                      1.00 um: 500 of 500 found, size  1.01 ( 0.93 to  1.13),  0% far off  ok
+   mineral dust                      1.50 um: 500 of 500 found, size  1.47 ( 1.28 to  1.77),  1% far off  ok
+   mineral dust                      2.50 um: 500 of 500 found, size  2.32 ( 1.78 to  2.75),  3% far off  ok
+   mineral dust                      4.00 um: 500 of 500 found, size  3.74 ( 3.22 to  4.28),  0% far off  ok
+   mineral dust                      7.00 um: 500 of 500 found, size  6.06 ( 5.58 to  6.65),  0% far off  ok
+   mineral dust                     12.00 um: 500 of 500 found, size  9.79 ( 9.00 to 10.59),  0% far off  ok
+   mineral dust                     25.00 um: 151 of 150 found, size 18.84 (17.07 to 20.10),  2% far off  ok
+   mineral dust                     35.00 um: 153 of 150 found, size 25.07 (23.18 to 27.21),  5% far off  ok
 
 5. Air without particles
    0 false counts in 5 minutes, and 13 below 0.30 um, which are not reported. Noise found 0.047 nA  ok
@@ -112,4 +123,8 @@
       from   0.30    0.40    0.60    1.00    2.50    5.00   10.00 um
       real      1051     381     183     627     404     110      12
       counted   1342     409     225     645     411      81       9
+   city air, moist, its table   6978 real,   7907 counted (+13%); volume of 0.3 to 2.5 um 108% of the real one; live 0.980  ok
+      from   0.30    0.40    0.60    1.00    2.50    5.00   10.00 um
+      real      5120    1613     166      58      16       5       0
+      counted   5869    1758     209      48      17       5       0
 RESULT: pass

@@ -25,7 +25,6 @@ void board_base_set(uint16_t code) { sim.signal.base_code = code; }
 void board_light(bool on) { sim.lamp = on; }
 float board_read_5v(void) { return sim.supply_v; }
 float board_read_temp(void) { return sim.laser_c; }
-uint32_t board_fan_pulses(void) { return (uint32_t)sim.fan_count; }
 
 void board_fan(bool on, float volts)
 {
@@ -159,6 +158,7 @@ void sim_reset(uint64_t seed)
     sim.stray_na = 29;
     sim.supply_v = 5.02f;
     sim.fan_turns = true;
+    sim.fan_start_v = 4.0f;
     sim.fan_gain = 0.71f;
     sim.sheet_um = 21;
     sim.listening = PORT_BOTH;
@@ -250,10 +250,9 @@ static void step_ms(void)
     sim.signal.stray_na = sim.stray_na;
 
     /* air */
-    bool turning = sim.fan_on && sim.fan_turns;
-    float v = turning ? sim.fan_gain * fmaxf(0, sim.fan_v - 0.95f) : 0;
+    sim.fan_moving = sim.fan_on && sim.fan_turns && (sim.fan_moving || sim.fan_v >= sim.fan_start_v);
+    float v = sim.fan_moving ? sim.fan_gain * fmaxf(0, sim.fan_v - 0.95f) : 0;
     sim.speed += (v - sim.speed) / 300;
-    sim.fan_count += turning ? 0.3f : 0;
     sim.signal.flow = fmaxf(sim.speed, 0.02f) * JET_MM2;
     /* The amplifier lengthens each scatter signal. 1.025: average over the jet in signal.c */
     float sd = sim.sheet_um / 4 / fmaxf(sim.speed, 0.02f);

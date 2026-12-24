@@ -1,19 +1,21 @@
 partdown 2
 part "Blower, 5 V" {
-  mass 10.4 g
+  mass 10 g
   color "#2f3134"
   bought
-  designation "3010 blower, 30 x 30 x 10 mm, 5 V, 0.2 A, 9500 turns a minute (sold as G3010 or GDB3010)"
-  // rough: 30 x 30 x 10 from the seller's page. No seller shows a drawing with the outlet, so it is drawn at 21 x 7.6 and off centre. Measure the real one before printing the base. Rotor and intake are drawn by eye. The origin is the middle of the face with the intake, which looks along +Z.
-  sketch case_plan on xy(-10) { case = rect(30, 30) }
+  designation "Delta BFB0305HA-C, 30 x 30 x 10 mm, 5 V, 0.13 A, 7500 turns a minute"
+  // From the maker's drawing. The case may be 0.5 mm larger or smaller each way. The origin is the middle of the face with the intake, which looks along +Z.
+  sketch case_plan on xy(-10) { case = rect(30, 30, corner: 1) }
   case = extrude(case_plan, 10)
-  sketch intake_plan on xy { ring = circle(d: 18) }
-  intake = cut(intake_plan, depth: 8.6)
-  sketch hub_plan on xy(-9) { hub = circle(d: 10)
-    blades = spin(stroke([[4.6, 0], [8.2, 2]], width: 0.7), count: 15) }
-  rotor = extrude(hub_plan, 7.6)
-  color rotor "#55585d"
-  sketch outlet_plan on case.right { mouth = rect(21, 7.6, center: [4, -5]) }
-  outlet = cut(outlet_plan, depth: 6.4)
+  sketch intake_plan on xy { ring = circle(d: 25.6, center: [0.2, 1]) }
+  intake = cut(intake_plan, depth: 8.8)
+  sketch hub_plan on xy(-9) { hub = circle(d: 15, center: [0.2, 1]) }
+  hub = extrude(hub_plan, 7.6)
+  sketch blade_plan on xy(-8.8) { blades = spin(stroke([[9.4, 2], [12.2, 3.4]], width: 0.5), count: 23, about: [0.2, 1]) }
+  blades = extrude(blade_plan, 7.6)
+  color hub "#55585d"
+  color blades "#55585d"
+  sketch outlet_plan on case.right { mouth = rect(21, 7.8, center: [-1.9, -4.95]) }
+  outlet = cut(outlet_plan, depth: 2.4)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

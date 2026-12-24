@@ -14,11 +14,11 @@ and one curved mirror collects the scattered light. The numbers on this page com
 | | |
 | --- | --- |
 | Air in | the funnel on top |
-| Air out | the left end, beside the plugs, about 6 cm³/s |
-| Sample flow | 2.7 cm³/s by design, 2.1 to 3.3 cm³/s depending on the fan |
+| Air out | the left end, beside the plugs, about 40 cm³/s. Most of it is room air that cools the box |
+| Sample flow | 2.8 cm³/s, 2.1 to 3.5 cm³/s over the fan maker's tolerance and the supply range |
 | Mounting | three M3 threaded inserts in the bottom |
-| Supply | 4.75 to 5.25 V, about 0.2 A, up to 0.33 A while the memory card writes. From USB-C or the host plug |
-| Air around it | up to 44 °C, or 29 °C in the worst case, with 5.25 V, the memory card writing all the time and no moving air. The laser must stay below 60 °C and the clock battery below 85 °C |
+| Supply | 4.75 to 5.25 V, about 0.25 A, up to 0.45 A while the memory card writes. From USB-C or the host plug |
+| Air around it | up to 50 °C, or 38 °C in the worst case, with 5.25 V and the memory card writing all the time. The laser must stay below 60 °C and the clock battery below 85 °C |
 | Also measures | air pressure, and the temperature of the air at the slots in the right end |
 | Records without a computer | on a micro-SD card. The slot is inside, under the cover. A clock with its own small battery keeps the time for about half a year without power, by the data sheets |
 
@@ -28,7 +28,7 @@ and one curved mirror collects the scattered light. The numbers on this page com
    equipment out of the sample. Leave the space above the hole open, because the largest particles enter by settling.
 3. Screw Micro down with three M3 screws. **They may go at most 5 mm into the box.** The wall sits 45.8 mm above the plate and squeezes the foam to 1.2 mm.
 4. Leave 15 mm free on the left for the plugs. Give the used air a vent of at least 2 cm², away from the hole above the funnel.
-   Leave 10 mm free on the right, where three slots let air reach the temperature sensor. Inside your equipment it measures the air there, not the air outside.
+   Leave 10 mm free on the right, where three slots let in the air for the temperature sensor and for cooling. Inside your equipment the sensor measures the air there, not the air outside.
 5. The foam covers the label "LASER BELOW". Write this on your wall, beside the hole: **"Laser below. Unplug before cleaning the inlet."**
 
 ![Drawing of the hole above the funnel and of the three screw points, in millimetres](images/mounting.png)
@@ -47,7 +47,7 @@ The cable side is GHR-08V-S.
 
 | Pin | Name | What it does |
 | --- | --- | --- |
-| 1 | 5V | supply, 4.75 to 5.25 V. Allow 350 mA |
+| 1 | 5V | supply, 4.75 to 5.25 V. Allow 450 mA |
 | 2 | GND | ground |
 | 3 | TX | serial data out, 3.3 V, 115200 baud |
 | 4 | RX | serial data in, 3.3 V |
@@ -76,13 +76,14 @@ about a tenth of all the light that a particle scatters.
 ![Upright cut along the laser, showing the flow path](images/air-path.png)
 
 **Flow.** The fan pulls the sample through a slot of 1.6 x 0.7 mm. All of it crosses the laser and falls into a cup below, which leads to the fan. About
-3 cm³/s of filtered purge air comes in beside it, through one layer of a dust mask, and keeps the lens and the glass clean. The sheet's thickness is known,
+2.4 cm³/s of filtered purge air comes in beside it, through one layer of a dust mask, and keeps the lens and the glass clean. Both leave through one hole of 1.1 mm in front of the fan.
+About half of the fan's pressure drops across this hole, so fans that differ make little difference to the flow. Two more holes let the fan pull room air through the box. The sheet's thickness is known,
 so the transit time of each particle gives the flow velocity. One calibration against a flow meter turns that into the sample flow.
 
 **Signal.** The sensor board amplifies each pulse in three gain stages, because the scatter signal spans several orders of magnitude from the smallest to the largest particle.
 The processor on the main board detects the pulses, sizes and counts them, and holds the laser power constant.
 
-**Temperature and pressure.** The air's temperature is measured by a thermistor at the end of a thin finger of the main board, right behind the slots in the case. The finger is narrow and its
+**Temperature and pressure.** The air's temperature is measured by a thermistor at the end of a thin finger of the main board, right behind the slots in the case. The fan keeps room air moving past it. The finger is narrow and its
 copper is thin, so little of the board's warmth gets there. The pressure sensor on the board also measures how warm the board is, and the program uses that to take out the rest.
 
 ![Both circuit boards from above: main board 99 x 36 mm with the thin finger for the temperature sensor on the right, sensor board 26 x 21.5 mm](images/board.png)
@@ -99,27 +100,28 @@ The sizes come from the [size test](../checks/sizing/) that every OpenOPC design
 | 50% counting efficiency at | 0.26 µm for ambient aerosol (refractive index 1.50), 0.27 µm with ten times more stray light |
 | Sizing error (simulated) | up to 19% for ambient aerosol |
 | Sizing resolution | separates two diameters with a ratio of 1.51 (limit 1.6) |
-| Inlet transmission, still air | 88% at 30 µm and 68% at 40 µm aerodynamic diameter, corrected in the data |
+| Inlet transmission, still air | at least 96% from 1 to 50 µm aerodynamic diameter |
 | Coincidence loss | 4% at 1000 particles per cm³, 13% at 3000 per cm³ |
 | Size bins | 13, with edges at 0.30, 0.37, 0.60, 0.69, 0.88, 1.6, 3.1, 3.9, 4.9, 10, 14, 20, 28 and 37 µm. Larger particles are counted together |
 
-This holds from 0.75 to 1.3 times the design flow velocity.
+This holds from 0.75 to 1.4 times the design flow velocity.
 
 ### Limits to know about
 
 - **Sizes near 0.5 µm.** The response function has a plateau from 0.41 to 0.54 µm. One bin therefore covers 0.37 to 0.60 µm, and there is no edge at 0.5 µm.
 - **Number concentrations in urban aerosol, smoke and dust** come out 8 to 13% too high above 0.3 µm, because some smaller particles are sized above the edge. The volume concentration from
   0.3 to 2.5 µm, which PM2.5 follows, comes out at 108% in urban aerosol, 127% in smoke and 101% in dust.
-- **Humid and absorbing aerosol.** Hygroscopic growth lowers the refractive index, and in humid urban aerosol the count is 22% too low. Soot is undersized by about a third.
-- **The largest particles.** A third of the 40 µm particles are lost by settling in the inlet. The count is corrected for this, but such particles are rare, so counting statistics need a longer sampling time.
-- **Wind.** In a crosswind of 0.5 m/s, the inlet efficiency is 84% at 5 µm and 65% at 20 µm. At 2 m/s it is 74% and 31%.
+- **Humid and absorbing aerosol.** Hygroscopic growth lowers the refractive index. In humid urban aerosol the size table for ambient aerosol gives 9% too few particles and 20% too little volume. Above
+  about 75% relative humidity, send `set particles 2`, which picks a table for a refractive index of 1.45. Count and volume then come out as for ambient aerosol. Soot is undersized by about a third.
+- **The largest particles** are rare, so counting statistics need a longer sampling time.
+- **Wind.** In a crosswind of 0.5 m/s, the inlet efficiency is 89% at 5 µm and 74% at 20 µm. At 2 m/s it is 80% at 5 µm, 63% at 10 µm and 13% at 20 µm.
 - **Dense aerosol.** Above 1000 particles per cm³, coincidence becomes noticeable.
-- **Fan.** Fans differ. A weak one still works. A strong one needs a larger resistor in its wire.
+- **Fan.** The duct, the seals and the base fit the fan in the parts list. Another blower of the same size has its outlet and wires elsewhere.
 - **Fog and droplets** count as particles. The sample is not dried.
 
 ## What has been tested, and how
 
-Everything below was tested on drawings, circuit files and code. The versions are STEP file `189765c25d15` and main board
+Everything below was tested on drawings, circuit files and code. The versions are STEP file `91518cce43d1` and main board
 `0e5051a8` (the first digits of each file's SHA-256). The laser safety check on paper belongs to these two. Change either, and it has to be done again.
 
 ![Left, a cut through the air jet coloured by speed. Right, the speed across the jet at the laser](images/airflow.png)
@@ -144,23 +146,22 @@ Inlet efficiency of the funnel in the same model, in still air and in a crosswin
 | Rays through the drawn parts | passed | 97 to 99% of the light that the size test counts on | `analysis/traced_light.py` |
 | Stray light | passed | 0.4 nW, 3.8 nW with dusty glass. The size test allows 8 nW | `analysis/stray_light.py` |
 | Parts out of place | passed | 16 of 16 careful builds keep the size rules, 14 of 16 loose ones | `analysis/build_errors.py` |
-| Flow velocity with a weak and a strong fan | passed | 0.80 to 1.28 times the design, limit 1.3 | `analysis/air_speed.py` |
-| Particle trajectories in 3D | passed | all particles from 0.3 to 30 µm cross the laser sheet | 3D flow model |
-| Inlet transmission, still air | see [above](#design-specifications) | 100% up to 20 µm, 88% at 30 µm, 68% at 40 µm | the same |
+| Flow velocity with a weak and a strong fan | passed | 0.78 to 1.37 times the design, limits 0.75 and 1.4 | `analysis/air_speed.py` |
+| Particle trajectories in 3D | passed | all particles from 0.3 to 40 µm cross the laser sheet | 3D flow model |
+| Inlet transmission, still air | passed | at least 96% from 1 to 50 µm at the design flow | the same |
 | Scatter signals through the real counting code | passed | 92% of 0.30 µm particles found, no false counts in 5 minutes | [`firmware/tests`](firmware/README.md) |
 | Board rules, schematic against board | passed | no errors, 4 warnings about part outlines on the main board | KiCad 9 |
 | Sensor board's three signals | passed | cover 0.3 to over 40 µm | `electronics/analysis/` |
 | One fault at a time in the laser circuit | passed | 291 faults, at most 1 mA with a switch open | `electronics/analysis/laser_faults.py` |
 | Two faults at once | see below | 61 of 21,805 pairs leave the laser on | the same, with `--pairs` |
-| Laser light that leaves the closed box | passed | about 0.08 mW at most up the slot, with something white in the beam. Limit 0.2 mW. Nothing comes out of the slots for the temperature sensor | separate ray trace |
-| Heat | passed | laser 16 °C above the room, 26 °C at worst. Clock battery 28 °C above the room, 55 °C at worst | `analysis/laser_heat.py`, heat map of the board |
-| Air temperature sensor | passed | 2 to 4 °C above the room before the program corrects it, with room air at the slots | heat map of the finger |
+| Laser light that leaves the closed box | passed | about 0.10 mW at most up the slot, with something white in the beam. Limit 0.2 mW. Nothing comes out of the slots for the temperature sensor | separate ray trace |
+| Heat | passed | laser 8 °C above the room, 17 °C at worst. Clock battery 21 °C above the room, 46 °C at worst | `analysis/laser_heat.py`, heat map of the board |
+| Air temperature sensor | passed | about 1 °C above the room before the program corrects it | heat map of the finger |
 
 Two faults at once can leave the laser on with the cover open, and so can a damaged cable that joins a supply wire to a switch line. The tests for builders
 look for hidden faults one at a time.
 
-**Measure on your own parts:** the fan's pressure and the shape of its outlet, and how far the laser's lens stands out of its holder. Do this before you print the block and
-the base. Then check how black the prints are, and later the stray light and the laser's flicker.
+**Measure on your own parts:** how far the laser's lens stands out of its holder. Do this before you print the block. Then check how black the prints are, and later the stray light and the laser's flicker.
 
 ## Building it
 
@@ -169,10 +170,10 @@ Read all the steps before you start.
 **Print** the parts in `cad/print/`. They already lie the right way up. Names that end in `_resin` are for black resin, the others for black PETG. Hold a bright
 torch behind each part in a dark room. No light may come through. The thin wall inside the cover, behind the three slots, is part of the cover and black like it.
 
-**Fan cable.** A fuse (0.125 A) and a resistor (18 ohm, 3 W, fusible) go into the fan's plus wire, first the plug, then the fuse, then the resistor.
-Both lie in the pocket under the main board, beside the fan.
+**Fan cable.** A fast fuse (0.375 A, no larger) goes into the fan's plus wire, the red one. It comes first after the plug, and stands in the pocket under the main board, beside the fan. The wires leave the top of the fan.
+Run them through the notch of the main board, not over its edge.
 
-- Leave no sharp solder ends. Put two layers of heat shrink over the fuse, the resistor and both ends, at least 5 mm past each joint.
+- Leave no sharp solder ends. Put two layers of heat shrink over the fuse and both ends, at least 5 mm past each joint.
 - Give the cable its own tie right behind the fan plug. Don't share the laser cable's tie or sleeve.
 - If the fuse has blown, find out why before you fit a new one. Never bridge it.
 
@@ -191,7 +192,7 @@ gets no power.
   5 and 7 below.
 
 **Clock battery.** Solder its holder BT1 to the back of the main board, and slide in the cell with its plus side facing you. The wrong way round it can destroy the processor. Use only the rechargeable MS621T, because the board
-charges it. A cell that cannot be recharged can leak or burst, and the similar MS621FE may only be 60 °C warm. This one gets about 72 °C when Micro runs in a room of 44 °C.
+charges it. A cell that cannot be recharged can leak or burst, and the similar MS621FE may only be 60 °C warm. This one gets about 71 °C when Micro runs in a room of 50 °C.
 
 1. Press the threaded inserts into the base.
 2. Slide the **cylinder lens** into the block from the laser's end. Glue it in all the way round, because the glue also seals the air path.
@@ -200,9 +201,10 @@ charges it. A cell that cannot be recharged can leak or burst, and the similar M
 5. Glue the metal plate and the **black glass** into the beam trap. Then push the trap in until its cap lies fully against the block, so that no paper fits between, and glue it.
 6. Lay the **curved mirror** on its ring, then the foam ring and the lid with two screws.
 7. Screw on the **inlet slot**, then the **sensor board** with its gasket.
-8. Push the **cup with its duct** into the block from below and close the seam with silicone. Fit the fan with its two seals.
+8. Push the **cup with its duct** into the block from below and close the seam with silicone. Drill the 1.1 mm hole in the duct clean, because it sets the flow. Stick a 1 mm sponge ring on
+   the intake side of the fan, and the 2 mm ring round the air opening inside the cover. The base has a shallow seat for the fan.
 9. Set the block on the base, with three screws from below.
-10. Plug in the sensor and monitor cables, then lower the **main board**. Don't press on its thin finger on the right. The fan and laser cables pass through its notches. Round the notch edges with fine sandpaper first, and put a blob of
+10. Plug in the sensor and monitor cables, stick a 3 mm sponge pad on top of the fan, then lower the **main board**. Don't press on its thin finger on the right. The fan and laser cables pass through its notches. Round the notch edges with fine sandpaper first, and put a blob of
     silicone on both sides of each notch afterwards.
 11. With the power off, pull gently on every cable. Nothing may be able to touch the laser plug. If you want to record without a computer, slide the memory card into its socket from the front.
 12. Glue the metal plate and the rubber switch pads into the cover.
@@ -253,7 +255,7 @@ trust the counts.
 
 ## Cost
 
-About $274 for one and $114 each for 100, without shipping and tax. The mirror is the most expensive part, at $54.50. Many prices are estimates, marked in
+About $278 for one and $121 each for 100, without shipping and tax. The mirror is the most expensive part, at $54.50. Many prices are estimates, marked in
 [`parts.csv`](parts.csv) and [`electronics/board-parts.csv`](electronics/board-parts.csv). The price for one assumes that you solder the boards yourself. Factory
 soldering of the smallest order adds about $100 to $150.
 
