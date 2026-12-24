@@ -3415,7 +3415,7 @@
 		)
 		(uuid "8e48c06d-d9de-523b-9aed-3f89c053423d")
 	)
-	(text "Front light: one LED at about 10 mA. D1 and D2 form a bridge, so the light works whichever contact of its flat cable is the plus.\nEach contact of that cable is 1 mm wide and covers two pins of J3. LIGHT is a dimming signal."
+	(text "Front light: one LED at about 10 mA. D1 and D2 form a bridge, so the light works whichever contact of its flat cable is the plus.\nEach contact of that cable is 0.8 mm wide and touches two pins of J3. J3 has contacts on both faces, so either side of the cable may face the board. LIGHT is a dimming signal."
 		(exclude_from_sim no)
 		(at 15 99.38 0)
 		(effects
@@ -6072,7 +6072,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_FFC-FPC:Amphenol_F32Q-1A7x1-11004_1x04-1MP_P0.5mm_Horizontal"
+		(property "Footprint" "trio:Molex_503480-0440_1x04-1MP_P0.5mm_Horizontal"
 			(at 35.56 119.38 0)
 			(effects
 				(font
@@ -6099,7 +6099,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "F32Q-1A7H1-11004"
+		(property "MPN" "503480-0440"
 			(at 35.56 119.38 0)
 			(effects
 				(font
