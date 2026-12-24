@@ -3,41 +3,52 @@
 A dust sensor module that goes inside other equipment. It counts single particles with a laser, adds up their mass to PM10, and sorts
 them into four wide size classes. It is not made for fine sizing.
 
-It is 42.6 x 33 x 12 mm, takes in and blows out air through one face, has one 8-pin plug for power and data, and is held by four M2 screws.
+It is a plain box of 42.6 x 33 x 12 mm. It lies flat in your device, held by four screws from below. Air goes in and out through one side,
+and one 8-pin plug carries power and data.
 The numbers on this page come from calculation and simulation.
 
-![Computer rendering of the closed black module, 42.6 x 33 x 12 mm, with a foam seal around the inlet and outlet](images/module.png)
+[![The closed black module from above, and from below with its foam seal, inlet, outlet, plug and four screw holes](images/module.png)](https://claude.ai/artifact/VdHGTb18e8AyjdnEJPx6jS)
+
+**[Open the 3D model of Nano](https://claude.ai/artifact/VdHGTb18e8AyjdnEJPx6jS)**
 
 ## Fitting it into your equipment
 
-![Cut through the module behind a wall with two openings](images/install.png)
+![Two steps: Nano lies flat on the floor of a device with its openings at the side wall, and four screws come up through the floor](images/attach.png)
 
-1. Cut two openings in a wall that touches the air you want to measure. The drawing is in
-   [`cad/host_cutout.dxf`](cad/host_cutout.dxf). **Mount the module so that the openings face sideways.**
+Nano lies on its flat bottom, lid up. The side with the two openings faces a side wall of your device, with a foam seal between them. Four screws
+come up through the floor into Nano's corners.
+
+![Cut through the module, parallel to the floor, with the side wall and the foam seal](images/install.png)
+
+1. **Holes.** Cut the two openings into a side wall that touches the air you want to measure, and drill the four screw holes into the floor. The
+   drawing is in [`cad/host_cutout.dxf`](cad/host_cutout.dxf). **Keep the openings facing sideways when the device is in use.**
    - Sideways, about 89% of 5 µm and 60% of 10 µm particles get in, whether the air stands still or moves slowly.
    - Not down. In still air the large particles fall away from the openings, and nothing above 7 µm gets in.
    - Facing up, all of them get in, but so do settling dust and drops.
-2. Stick the 2 mm foam seal on the module. Its middle bar keeps the used air away from the inlet.
-3. Glue the printed divider to the outside of your wall, round the two openings, with OUT over the opening for the used air. It keeps the used air
-   out of the inlet.
-   - Nothing within 100 mm in front: [`divider_open.stl`](cad/print/divider_open.stl), 10 mm tall. Less than 1% of the sample is then used air,
-     also in a slight draught.
-   - Something closer, such as a cover or a grille: [`divider_cover.stl`](cad/print/divider_cover.stl), 50 mm tall. **It must touch the cover.**
-     Stick a strip of the 2 mm foam on the inside of the cover, opposite the divider, and cut the divider so that it presses about 1 mm into the foam.
-     The lines on it are 5 mm apart, counted from your wall. A gap of 1 mm already lets up to 2.5% used air through, and without a divider it is 7 to 27%.
-4. Fasten the module by the four M2 inserts in its flat side, from a bracket or a board that stands at a right angle
-   to the wall. Hold it 1.2 mm from the wall, so that the foam is squeezed to a little over half its thickness.
-5. Push in the plug from the short side. Leave about 12 mm there for the plug and the bend of its cable.
-6. Put this on your wall next to the inlet: **"Laser below. Unplug before cleaning the inlet."**
+2. **Threads.** The four holes in Nano's bottom are 1.6 mm wide. Cut an M2 thread into each with a hand tap, and blow out the dust. Do the same
+   with the four holes under the lid before you put Nano together.
+3. **Foam.** Stick the 2 mm foam seal on the module. Its middle bar keeps the used air away from the inlet.
+4. **Screws.** Push Nano against the side wall and put in four countersunk M2 x 6 screws from below. They fit a floor that is 2 to 3 mm thick.
+   **A screw must not go more than 4 mm into Nano**, because the holes are 4.6 mm deep. Tighten them gently, and keep the lid closed.
+5. **Cable.** Push in the plug from the short side. Leave about 12 mm there for the plug and the bend of its cable.
+6. **Label.** Put this on your side wall next to the inlet: **"Laser below. Unplug before cleaning the inlet."**
 
-![Drawing of the wall openings and the screw points, in millimetres](images/mounting.png)
+If there is no floor in the right place, the optional printed [`wall_bracket`](cad/print/wall_bracket.stl) uses the same four holes, with M2 x 6 screws
+and never longer ones. It then hangs on the side wall with two M3 x 8 countersunk screws and nuts, 54.2 mm apart. Print it in black PETG,
+flat side down.
+
+If a cover or grille sits closer than about 100 mm in front, add the printed [`divider`](cad/print/divider.stl) between the openings, cut so that it touches the
+cover, and glue it to the side wall.
+
+![Drawing of the two openings in the side wall and the four screw holes in the floor, in millimetres](images/mounting.png)
 
 | | |
 | --- | --- |
-| Air in and out | both on the same face, about 17 mm apart, sealed from the inside of your equipment |
+| Air in and out | both on the same side, about 17 mm apart, sealed from the inside of your equipment |
 | Air moved | about 16 cm³ a second. Only about 0.33 cm³ a second goes through the light and is measured |
-| Screws | M2, up to 3.5 mm deep in the module |
-| Heat | about 1 W. The laser runs 12 °C above the air around the module, 22 °C at worst. It must stay below 60 °C |
+| Space in your device | 42.6 mm wide, 34.2 mm deep from the side wall and 12 mm high, plus the cable |
+| Screws | four M2 x 6, countersunk, in a rectangle of 35.8 x 26.2 mm |
+| Heat | about 1 W. The laser runs 13 °C above the air around the module, 23 °C at worst. It must stay below 60 °C |
 | Air around the module | up to 35 °C with a typical laser. In warmer air the laser gives less light, and the smallest particles are missed |
 
 Don't put a filter or fine mesh over the openings, and keep strong air streams off them.
@@ -110,7 +121,9 @@ the drawing, and finds a way in as soon as one of them is left out.
    window. The circuit board squeezes it to about 0.5 mm.
 
 Let all the silicone set before the circuit board goes in. Cut away anything that stands above the edge beside the lower switch. Then push
-down the small tilting lever of both lid switches with a toothpick: each must spring back by itself. A glued switch no longer turns the laser off.
+down the small tilting lever of both lid switches with a toothpick: each must spring back by itself. Do the same once
+more after fitting the circuit board. A switch that sticks no longer turns the laser off. Print the base from the present
+[`base.stl`](cad/print/base.stl): in a base from an older file, the pocket of one switch is too small and can jam it.
 
 ### Setting the laser's brightness
 
@@ -165,16 +178,23 @@ The firmware also gives PM2.5 and PM1, and each value as an average over one hou
 
 Everything below was tested on drawings, circuit files and code. Limits and scripts are named so that you can repeat it.
 
+![Left, a cut through the air jet coloured by speed. Right, the speed across the jet at the laser](images/airflow.png)
+
+The air in the 3D flow model, along the laser. The nozzle narrows the air to a jet, and the particles (grey band) cross the laser in its fast middle.
+
 | Test | Result | Main number | Script |
 | --- | --- | --- | --- |
 | Parts cut into each other | passed | no two parts overlap | [`checks/mechanical.py`](../checks/) |
 | Fit with printing errors | passed | every part keeps 0.16 mm or more of room | `checks/mechanical.py` |
 | Taking it apart in order, screwdriver access | passed | 10 steps, 4 of 4 screws | `checks/mechanical.py` |
-| Thumb press, 50 N on lid and base | passed | 16.6 MPa, limit 17.5 (half the resin's strength), bends 0.20 mm | `checks/mechanical.py` |
+| Thumb press, 50 N on lid and base | passed | 16.5 MPa, limit 17.5 (half the resin's strength), bends 0.20 mm | `checks/mechanical.py` |
 | Walls and overhangs for printing | passed | thinner than 0.4 mm: 5 mm² at most in one place, limit 10 | `checks/mechanical.py` |
+| Module in a device: overlaps, order, screwdriver access | passed | no overlaps, 3 steps, 4 of 4 screws | `checks/mechanical.py nano_mount` |
+| Screw points: 50 N pull off the floor, 50 N sideways, 30 N on the cable | passed | 13.9 MPa at most, limit 17.5 (half the resin's strength), bends 0.19 mm | `checks/mechanical.py nano_mount` |
+| Print files against the 3D model | passed | the same within 0.01 mm | `analysis/print_files.py` |
 | Board lifted or tilted: does the laser go off first? | passed | after 0.48 mm, light could get out at 1.0 mm | `analysis/board_tilt.py` |
 | Rays through the drawn parts | passed | nothing touches an edge after the slit | `analysis/light_path.py` |
-| Stray light | passed | 0.05 µW on the photodiode, 0.12 µW if the black plate is dusty, none found leaving the closed module in clean air | `analysis/stray_light.py` |
+| Stray light | passed | 0.05 µW on the photodiode, 0.13 µW if the black plate is dusty, none found leaving the closed module in clean air | `analysis/stray_light.py` |
 | Something white in the light, module closed | passed for a blink | about 0.1 mW up the air inlet, 0.5 mW with the worst single fault on the board, limit 1 mW. The firmware must then switch off within 0.1 s | separate ray trace |
 | 200 modules with printing and gluing errors | passed | 96% of them count 95% of 0.5 µm particles | `analysis/tolerance.py` |
 | Air jet in 3D, with room air around the circuit board | passed | 1.26 m/s at the light with the fan at about 2.8 V, 0.6 mm wide, 7 µm off centre. 93% of particles up to 5 µm reach the light, 89% at 10 µm, 67% at 20 µm | 3D flow model |
@@ -185,10 +205,10 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | Amplifier and laser driver | passed | 81° margin against ringing, no overshoot | `electronics/analysis/` |
 | One fault at a time in the laser circuit | passed | 331 faults at the highest current limit, at most 0.62 mA with the lid or loop open | `electronics/analysis/laser_faults.py` |
 | Two faults at once | see below | 396 of 54,615 pairs leave the laser on | the same, with `pairs` |
-| Heat | passed | laser 22 °C above the air around it at worst | `analysis/heat.py` |
+| Heat | passed | laser 23 °C above the air around it at worst | `analysis/heat.py` |
 | Laser light in warm air | passed for a typical diode | full 5 mW up to 35 °C. A weak diode: 4.8 mW at 20 °C, 1.8 mW at 35 °C | `analysis/laser_warmth.py` |
 | Gaps in the drawing that let room air into the light chamber or the fan | passed | none wider than 0.05 mm. Without any one of the five seals there is a leak | `analysis/leaks.py` |
-| Used air that comes back to the inlet | passed with the printed divider | limit 1%. In the open 0.8% in a draught of 0.1 m/s and 0.5% at 0.3 m/s. With a cover, divider touching it: 0.01% at 15 mm, 0.02% at 30 mm. Without a divider up to 27% | the same |
+| Used air that comes back to the inlet | use the divider under a cover | 3 to 5% of the sample in the open, in a draught of 0.3 m/s. With a cover 15 to 30 mm in front 7 to 27%, and at most 0.02% if the divider touches the cover | 3D flow model |
 
 Two faults at once can leave the laser on with the lid open. In 73 of those pairs one of the two faults could have been there
 unnoticed. The tests for builders below look for these hidden faults one at a time.
@@ -241,14 +261,15 @@ with OpenOPC Light and was used in the tests above.
 
 ## Cost
 
-About $95 for one and $30 each for 100, without shipping, tax and calibration. Many of the prices are estimates, marked in
+About $93 for one and $30 each for 100, without shipping, tax and calibration. Many of the prices are estimates, marked in
 [`parts.csv`](parts.csv) and [`electronics/board-parts.csv`](electronics/board-parts.csv). The price for one assumes that you
 solder the board yourself. Factory soldering of the smallest order adds about $150.
 
 ## Files
 
-- `cad/openopc_nano.step`: the whole module. `cad/print/`: the three printed parts and the divider in two heights. `cad/tools/`: the focus gauge
-- `cad/host_cutout.dxf`: wall openings. `cad/source/`: editable source, in Partdown, the text format of Claude's 3D Builds page
+- `cad/openopc_nano.step`: the whole module. `cad/mounting.step`: the module in a corner of a device, with screws and cable.
+  `cad/print/`: the three printed parts, the divider for when a cover sits close in front, and the optional wall bracket. `cad/tools/`: the focus gauge
+- `cad/host_cutout.dxf`: openings in the side wall and screw holes in the floor. `cad/source/`: editable source, in Partdown, the text format of Claude's 3D Builds page
 - `electronics/`: schematic and routed four-layer board for KiCad 9, 39.8 x 30.2 mm, and its simulations.
   `electronics/output/`: the files a board factory needs (Gerber, parts and position lists), and drawings of the schematic and the assembly
 - `firmware/`: the program for the board, its tests, and how to set up a new module

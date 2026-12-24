@@ -21,10 +21,10 @@ import mirror_motion as model
 SKIN = 0.1              # contact this deep is ignored, because touching parts share a surface
 # The model draws no threads, so a screw and its tapped hole overlap by the thread. That much is ignored.
 # The soft lip of the inlet funnel is 0.3 mm larger than its hole and snaps through it. Its force is in parts_loads.py.
-THREAD = {"Socket head screw": 0.32, "Set screw": 0.32, "Spring plunger, M4 x 15": 0.36, "Inlet funnel": 0.32}
+THREAD = {"Socket head screw": 0.32, "Countersunk screw": 0.32, "Set screw": 0.32, "Spring plunger, M4 x 15": 0.36, "Inlet funnel": 0.32}
 STEP = 0.5
 # Radius of the tool that turns each kind of screw, over its corners, and its reach when it is held by the long arm.
-KEYS = {"Socket head screw": None, "Set screw": 0.87, "Spring plunger, M4 x 15": 2.0}
+KEYS = {"Socket head screw": None, "Countersunk screw": 1.155, "Set screw": 0.87, "Spring plunger, M4 x 15": 2.0}
 SHORT_ARM = 18.0        # an L-shaped key turned round fits where this much is free
 HOSES = ("Outlet hose", "Pump hose", "Short hose")
 CABLES = ("Monitor cable", "Laser cable", "Pump cable", "Front cover switch cable", "Rear cover switch cable",
@@ -121,11 +121,11 @@ def sweep(moving, fixed, path):
 
 def steps(m):
     """(label, parts, path outward) in the order of the README."""
-    s = "Socket head screw"
+    s = ("Socket head screw", "Countersunk screw")
     on_main = lambda c: -108 < c[0] < -28 and c[1] < -20 and -30 < c[2] < 20
     main_board = m.find("Main board") + [p for p in m.parts if p["name"] == "Part on the main board"]
     detector = m.find("Detector board") + m.find("Photodiode") + [p for p in m.parts if p["name"] == "Part on the detector board"]
-    screws = lambda test: [p for p in m.parts if p["name"] == s and test(p["box"].mean(0))]
+    screws = lambda test: [p for p in m.parts if p["name"] in s and test(p["box"].mean(0))]
     yield "Beam trap with its glass and strip", m.find("Beam trap") + m.find("Black glass") + m.find("Metal strip in the trap"), [[45, 0, 0]], "block"
     yield "Clamp screw of the trap", m.find("Set screw", lambda c: c[2] > 5 and c[0] > 0), "screws up", "block"
     yield "Laser monitor", m.find("Laser monitor photodiode"), [[0, 0, 30]], "block"
@@ -148,7 +148,7 @@ def steps(m):
     yield "Probe socket, from inside", m.find("Outside sensor socket"), [[5, 0, 0], [0, 0, 70]], "base"
     yield "Nut of the probe socket", m.find("Outside sensor socket nut"), [[-30, 0, 0]], "base"
     yield "Optics block, all of the above on it", None, [[0, 0, 100]], "both"
-    yield "Block screws, from below", screws(lambda c: c[2] < -37 and abs(c[1]) < 19 and (c[0] < -80 or c[0] > 35)), [[0, 0, -30]], "both"
+    yield "Block screws, from below", screws(lambda c: c[2] < -36 and abs(c[1]) < 19 and (c[0] < -80 or c[0] > 35)), [[0, 0, -30]], "both"
     yield "Main board", main_board, [[0, 1, 0], [0, 0, 70]], "both"
     yield "Lower main board screw, from behind", screws(lambda c: on_main(c) and c[2] < 0), [[0, 40, 0]], "both"
     yield "Upper main board screws, from above", screws(lambda c: on_main(c) and c[2] > 0), [[0, 5.2, 0], [0, 0, 40]], "both"
@@ -167,7 +167,7 @@ def steps(m):
     else:
         yield "Hose fitting with its steel tube", m.find("Hose fitting") + m.find("Hose tube, 1/4 inch steel"), [[0, 0, 60]], "both"
         yield "Hose fitting screws", screws(lambda c: abs(abs(c[0]) - 11.8) < 1 and c[2] > 42), [[0, 0, 40]], "both"
-    yield "Cover screws", screws(lambda c: abs(c[2] + 34.5) < 1 and (c[0] < -105 or c[0] > 55)), "cover", "both"
+    yield "Cover screws", screws(lambda c: abs(c[2] + 33) < 1 and (c[0] < -105 or c[0] > 55)), "cover", "both"
     yield "Memory card, through its slot", m.find("Micro-SD card"), [[-25, 0, 0]], "both"
 
 
@@ -175,14 +175,17 @@ def free_length(screw, fixed, most=60):
     """How far a straight key can stand out of the screw's head before it meets something, and what it meets."""
     low, high = screw["box"]
     points = screw["mesh"].vertices
-    if screw["name"] == "Socket head screw":
+    if screw["name"] in ("Socket head screw", "Countersunk screw"):
         axis = np.eye(3)[np.argmax(high - low)]
     else:
         axis = np.linalg.svd(points - points.mean(0), full_matrices=False)[2][0]
     along = (points - points.mean(0)) @ axis
     wide = lambda end: np.linalg.norm(np.cross(points[abs(along - end) < 0.3] - points.mean(0), axis), axis=1).max()
-    if screw["name"] == "Socket head screw":
+    if screw["name"] in ("Socket head screw", "Countersunk screw"):
         out = axis if wide(along.max()) > wide(along.min()) else -axis
+    if screw["name"] == "Countersunk screw":
+        radius = KEYS[screw["name"]]
+    elif screw["name"] == "Socket head screw":
         # A screw of thread d has a head 1.83 d wide and a hex key about 0.83 d wide across its flats.
         head = wide(along.max() if out @ axis > 0 else along.min())
         radius = 0.83 * (2 * head / 1.83) / np.sqrt(3)

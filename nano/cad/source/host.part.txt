@@ -1,0 +1,15 @@
+partdown 2
+part "Your equipment" {
+  material "ABS"
+  color "#e6d9c4"
+  bought
+  // Example of the host: a piece of its floor, 2 mm thick, with four screw holes, and of its side wall with the two openings. Not a part of Nano.
+  param thick: length = 2 in 2..3 "Floor"
+  sketch floor_plan on xz(4.4) { ground = rect(74, 52, center: [-10.1, 0.6], corner: 2) }
+  floor = extrude(floor_plan, thick)
+  sketch wall_plan on xy(24.6) { wall = rect(74, 20, center: [-10.1, 3.6]) - rect(14, 6.6, center: [-17.8, 1.2], corner: 0.6) - rect(12, 7.6, center: [-2.9, 0.3], corner: 0.6) }
+  wall = extrude(wall_plan, 2)
+  // Countersunk, so that the screw heads sit flush.
+  screw_holes = hole(floor.front, at: [[-28, 20], [-28, -6.2], [7.8, 20], [7.8, -6.2]], d: 2.4, countersink_d: 4)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

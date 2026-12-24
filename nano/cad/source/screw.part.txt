@@ -1,7 +1,7 @@
 partdown 2
 part "Countersunk screw M2" {
   material "304 stainless"
-  color "#aeb4ba"
+  color "#1b1c1e"
   bought
   param length: length = 12 in 4..16 "Length"
   designation "ISO 10642 M2 x {length}"

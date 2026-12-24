@@ -25,6 +25,7 @@
 #define COVER_RETRY_MS 1000u
 /* Pulse and burst lines leave this much room in the queue, for one result. */
 #define KEEP_FREE 2400
+#define COVER_OPEN_MS 20u
 #define FAN_WAIT_MS 3000u      /* SIG_BIG also needs 1.5 s after power-up */
 #define SETTLE_MIN_MS 2000u
 #define SETTLE_MAX_MS 20000u
@@ -54,6 +55,7 @@ static struct {
     merge_t merge;
     capture_t cap;
     volatile bool relearn;
+    volatile bool was_open; /* the cover, since the last start */
     volatile uint32_t blocks;
     pulse_t pulses[PULSE_RING];
     volatile uint32_t pulse_in, pulse_out, pulses_lost;
@@ -205,6 +207,8 @@ void instrument_ms(laser_in_t *in, laser_out_t *out)
     in->jp1_fresh = s.jp1_fresh;
     in->jp1_v = s.jp1_v;
     laser_tick(&s.laser, in, out);
+    if (s.laser.state == LASER_OFF && s.laser.open_ms >= COVER_OPEN_MS)
+        s.was_open = true;
     if (!out->want_jp1)
         s.jp1_fresh = false;
     s.want_jp1 = out->want_jp1;
@@ -500,6 +504,10 @@ static void poll_measuring(void)
     uint32_t t = board_ms() - s.state_ms;
     if (s.measuring == M_IDLE)
         return;
+    if (s.measuring == M_FAN && s.was_open) { /* closing it must not bring light */
+        abort_measuring("the cover is open, or was opened");
+        return;
+    }
     if (s.measuring >= M_LASER && laser_is_off()) {
         abort_measuring(laser_reason_text(s.laser.reason));
         return;
@@ -569,6 +577,7 @@ static const char *start_measuring(void)
     if (!(s.cfg.laser.ref_ma > 0))
         return "no light stored yet: see laser setup";
     s.fault = false;
+    s.was_open = false;
     fan_run(true);
     enter(M_FAN);
     return NULL;

@@ -1,6 +1,7 @@
 partdown 2
-part "Silicone behind the nozzle" {
+part "Silicone sealant behind the nozzle" {
   material "Silicone" (density: 0.0011 g/mm3)
+  designation "Black silicone sealant, from a tube"
   color "#17181a"
   // Black silicone on the back face and round the last millimetre of the thread, put on before the nozzle goes in.
   // Otherwise air slips past the nozzle's hole. Keep the hole free.

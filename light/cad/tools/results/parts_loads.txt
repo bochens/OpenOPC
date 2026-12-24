@@ -61,4 +61,8 @@
   Pull that takes it out, loose print                               24.55 N     limit at least 10                  ok
   Stretch of the lip, tight print                                    6.02 %     limit at most 15, TPU              ok
 
-springs: passed, seals: passed, hoses: passed, walls: passed, snap: passed
+6. Countersunk screws under the floor, dropped 10 cm upside down, taken as 100 g
+  Head on its cone                                                   3.23 MPa   limit at most 12.5, PETG           ok
+  Straight wall under the cone, cut through                          4.47 MPa   limit at most 7.2, PETG            ok
+
+springs: passed, seals: passed, hoses: passed, walls: passed, snap: passed, seats: passed

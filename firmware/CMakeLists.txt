@@ -53,7 +53,7 @@ else()
   parts(test_detector sizes wrong_table small quiet swings still crowded speeds spikes jumps relearn raw)
   parts(test_laser starting cover stuck_switch remembered current limits jumper temperature
         resistor stray trap_monitor trap_steps hold hold_misled random1 random2 random3 random4)
-  parts(test_instrument measuring noisy zero faults outside lights lines slow_usb card card_trouble busy_stop clock autostart)
+  parts(test_instrument measuring opened_early noisy zero faults outside lights lines slow_usb card card_trouble busy_stop clock autostart)
 
   add_executable(simulate tests/simulate.c)
   target_link_libraries(simulate core sim files m)

@@ -78,7 +78,8 @@ sooner if the 8 KB kept for it are nearly full. This spares the clock's battery,
 
 **The host's loop.** Pins 7 and 8 of the host plug must be joined, or the laser gets no power. A device can run this loop through a
 switch at its own door. When the loop opens, the laser goes off and the message says so. Closing it does not bring the laser back: the
-host sends `start` again. Micro's cover can stay on. The board has a line that tells the loop from the
+host sends `start` again. The program sees the loop only once the laser has been switched on. A loop that opens and closes again during the 3 s
+fan run after `start` does not cancel that start, so a device should send `stop` when its door opens. Micro's cover can stay on. The board has a line that tells the loop from the
 switches. If that line itself is broken, the laser stops and the cover must be opened once before it may start again.
 
 **Starting by itself.** With `set autostart 1` and `save`, the instrument starts to measure 5 s after the power comes on. **This switches the
@@ -125,7 +126,7 @@ stored values.
 After that the program holds the light steady by small changes of the current, but never above the stored current. The laser goes off, and stays off, when
 
 - a switch or the host's loop opens. They do this without the program, and the program makes sure that closing them does not bring
-  the light back;
+  the light back. A cover opened while the fan starts up ends that start;
 - the current is above its limit, or is not what was asked for;
 - the light in the trap falls below half of the stored value, or jumps by 25%. This takes 30 ms;
 - the stray light on the detector jumps, or is far more than was stored;

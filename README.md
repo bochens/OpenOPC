@@ -19,7 +19,7 @@ Calculated for ordinary outdoor particles. All four go through the [same size te
 | **Best for** | building into other devices | a wide size range in a small box | accurate counts, on a desk or in the field | research: detailed sizes, and clues to what particles are made of |
 | **Particles** | | | | |
 | Size range | 0.35 to 10 µm | 0.3 to 40 µm | 0.2 to 10 µm | 0.15 to 10 µm |
-| Size accuracy | within 8% | within 19% | within 10% | within 4% |
+| Size accuracy (simulated) | within 8% | within 19% | within 10% | within 4% |
 | Signal at 0.3 µm, times the noise | 5 | 10 | 71 | 298 |
 | Highest concentration, particles per cm³ | 10,000 | 2,300 | 2,900 | over 10,000 |
 | **Air** | | | | |
@@ -41,19 +41,23 @@ Calculated for ordinary outdoor particles. All four go through the [same size te
 | **Box** | | | | |
 | Size | 4.3 x 3.3 x 1.2 cm | 10.5 x 4.3 x 4.5 cm | 17.7 x 8.8 x 9 cm | 18.4 x 10.4 x 10.8 cm |
 | Power | 5 V, 1 W | 5 V, 1 W | 5 V, 2.5 W | 12 V, 11 W |
-| Parts cost | $95 | $274 | $645 plus circuit boards | $3,300 to $4,200 |
+| Parts cost | $93 | $274 | $645 plus circuit boards | $3,300 to $4,200 |
 
 Size accuracy is the largest error for ordinary outdoor particles. At the highest concentration, about one particle in ten is missed because
 two cross the light together. Prices are for the parts of one instrument, in US dollars, from December 2026.
 
 ## OpenOPC Nano
 
-**A module that goes inside other equipment**, such as an air purifier, a weather station or a sensor box. It is 4.3 x 3.3 x 1.2 cm and
-connects with one 8-pin plug for power and data.
+**A module that goes inside other equipment**, such as an air purifier, a weather station or a sensor box. It is a plain box of
+4.3 x 3.3 x 1.2 cm that lies flat in your device, held by four screws from below. One 8-pin plug carries power and data.
 
-<img src="nano/images/module.png" width="420" alt="The closed Nano module, a black block with an air inlet and an outlet on one side">
+<a href="https://claude.ai/artifact/VdHGTb18e8AyjdnEJPx6jS"><img src="nano/images/module.png" width="720" alt="The closed Nano module from above and from below, a black box with an air inlet and an outlet on one side"></a>
 
-![Cut through Nano behind a wall with two openings, showing the fan, laser, glass rod, brass nozzle and the way of the air](nano/images/install.png)
+**[Open the 3D model of Nano](https://claude.ai/artifact/VdHGTb18e8AyjdnEJPx6jS)**
+
+![Two steps: Nano lies flat on the floor of a device with its openings at the side wall, and four screws come up through the floor](nano/images/attach.png)
+
+![Cut through Nano, parallel to the floor, showing the fan, laser, glass rod, brass nozzle and the way of the air](nano/images/install.png)
 
 A small fan pulls air through a brass nozzle with a 0.6 mm hole. A glass rod spreads a 5 mW red laser into a sheet just below the
 nozzle, and a photodiode on the circuit board sees the scatter. The time that a particle needs to cross the sheet tells how fast the
@@ -69,7 +73,9 @@ It counts particles from 0.35 to 10 µm in four wide size classes and reports PM
 **A small box for a very wide range of sizes**, from 0.3 µm smoke particles to 40 µm coarse dust. It stands on its own or goes inside other
 equipment. A small fan moves the air, so it needs no pump.
 
-<img src="micro/images/closed.png" width="480" alt="The closed Micro, a flat black box with a round funnel for the air on top">
+<a href="https://claude.ai/artifact/2bt9B1JbNZkhzw89rGgCUX"><img src="micro/images/closed.png" width="480" alt="The closed Micro, a flat black box with a round funnel for the air on top"></a>
+
+**[Open the 3D model of Micro](https://claude.ai/artifact/2bt9B1JbNZkhzw89rGgCUX)**
 
 ![Upright cut through Micro along the laser, showing the inlet slot, the laser sheet, the main board and the duct to the fan](micro/images/air-path.png)
 
@@ -89,7 +95,9 @@ computer or your own device.
 steady, also with a long hose, a filter or a dryer in front. Filtered air around the sample keeps it in the middle of the light. Open air
 goes in through a funnel, or through a hose fitting when you connect tubing.
 
-<img src="light/images/closed.png" width="560" alt="The closed Light, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall, next to a soda can">
+<a href="https://claude.ai/artifact/DCKbmPZxLrd1c6Av4wA1UN"><img src="light/images/closed.png" width="560" alt="The closed Light, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall, next to a soda can"></a>
+
+**[Open the 3D model of Light](https://claude.ai/artifact/DCKbmPZxLrd1c6Av4wA1UN)**
 
 ![Cut through Light's optics block, seen from above, showing the laser, lens, curved mirror, photodiode and beam trap](light/images/light-path.png)
 
@@ -109,7 +117,9 @@ humidity, and a sensor inside measures air pressure. Results go to a memory card
 and violet. Its scatter in three colours and at several angles gives its size, within 4%, and clues about what it is made of. From
 about 0.5 µm up, its flight time between the lasers gives a second, independent size.
 
-<img src="trio/images/closed.png" width="420" alt="The closed Trio, a black box with the air inlet on top">
+<a href="https://claude.ai/artifact/YYovkTvBVShBkPWUU4fkpD"><img src="trio/images/closed.png" width="420" alt="The closed Trio, a black box with the air inlet on top"></a>
+
+**[Open the 3D model of Trio](https://claude.ai/artifact/YYovkTvBVShBkPWUU4fkpD)**
 
 ![Cut through Trio's optics, seen from above: three lasers, four mirrors, two lenses, the crossing point and six light sensors](trio/images/light-path.png)
 
@@ -123,14 +133,52 @@ It is designed to keep the signals of every particle, for machine learning.
 [Trio's page](trio/README.md) · [3D model](trio/cad/openopc_trio.step) · [building steps](trio/cad/README.md) ·
 [counting code](trio/firmware/README.md) · [parts list](trio/parts.csv)
 
+## How the designs were checked
+
+Every figure here is calculated or simulated from the drawings and circuits. Each instrument's page has more.
+
+### How much light each particle scatters
+
+![Four charts of scatter signal against particle size, for Nano, Micro, Light and Trio](images/response.png)
+
+A larger particle scatters more light, and this curve, the response function, turns the signal back into a size. The ripples are real physics: light
+waves going through and around a round particle add up or cancel. The grey lines are the edges of the size classes. They are placed so that ripples
+and flat stretches cause few mix-ups. The shaded band shows how the signal changes with where a particle crosses the light. For Trio, one
+detector is shown for each of its three lasers.
+
+All four go through the [same size test](checks/sizing/SIZING.md), with the same particles, the same air, the same rules and the noise of their own
+electronics. The [results](checks/sizing/results/README.md) stand side by side. The light scattering code agrees with a published example and with a
+separate program.
+
+### Which particles are counted
+
+![Two charts. Left, share of particles counted against size for all four. Right, share carried from still air to the laser for Nano, Micro and Light](images/counting.png)
+
+On the left, the smallest particles fade into the electronic noise. On the right, the largest ones are too heavy to follow the air into the inlet.
+Between the two ends lies the range in which an instrument counts well.
+
+### How the air flows
+
+![Cuts through Nano, Micro and Light, coloured by air speed, with the paths of the sampled air](images/airflow.png)
+
+A 3D airflow simulation (CFD) in the drawn parts shows whether the sampled air really crosses the laser. The colour is the air's speed, the
+black lines are paths of the sampled air, and grey is outside the air. In all three, the stream stays narrow and centred where it meets the
+laser. The simulation method agrees within 3% with three cases that have known answers: a pipe, a free jet and particles hitting a plate.
+
+### How strong the housing is
+
+![Light and Micro coloured by the stress from a thumb pressing on the top](images/strength.png)
+
+A thumb pushes on the top with 50 N, about the weight of 5 kg. The stress stays below 10 MPa in both, and the limit is 12.5 MPa, half the
+strength of the printed plastic. The bending is drawn 7 times larger for Light and 13 times larger for Micro. In truth the top bends by less than 1 mm.
+
+### Parts, light and circuits
+
+The other scripts in [`checks/`](checks/README.md) read the 3D models, the circuits and the firmware's own code. They look for parts that collide,
+screws that no key can reach and walls that are too weak. They follow the scattered light through the drawn parts, work out the heat, and break one
+electronic part at a time to see whether the laser still stays off with the cover open.
+
 ## What the four share
-
-**One size test.** Every size range and accuracy on this page comes from the [same test](checks/sizing/SIZING.md), with the same particles, the same
-air and the same rules. The [results](checks/sizing/results/README.md) stand side by side.
-
-**Tests of the drawings and circuits.** The scripts in [`checks/`](checks/README.md) read the 3D models, the circuits and the firmware's own code. They
-look for parts that collide, screws that no key can reach and walls that are too weak. They follow the scattered light through the drawn parts, work out
-the heat, and break one electronic part at a time to see whether the laser still stays off with the cover open.
 
 **Firmware.** Nano, Micro and Light use the same code to find and size particles, and each adds its own laser control, air flow and
 commands. You can [try Light's program on a computer](firmware/README.md#try-it-without-a-board), without a board.

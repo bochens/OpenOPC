@@ -33,7 +33,7 @@ PLATE_N, PLATE_DULL = 1.49, 0.003    # shiny black acrylic: mirrors like glass, 
 OTHER = 0.05                        # share of the laser's light with the other polarization
 REFLECT = {"nozzle": BRASS, "laser": BRASS, "photodiode": 0.1}
 ELECTRONIC = re.compile(r"=>|board$|(R|C|U|Q|D|F|J|L|FB|TP)\d+$", re.I)   # the circuit board and its parts
-SKIP = ("laser light", "rod", "seal", "insert", "screw", "connector", "switch", "fan")
+SKIP = ("laser light", "rod", "foam seal", "insert", "screw", "connector", "switch", "fan")
 rng = np.random.default_rng(1)
 
 

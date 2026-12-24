@@ -1,6 +1,7 @@
 partdown 2
-part "Silicone around the fan" {
+part "Silicone sealant around the fan" {
   material "Silicone" (density: 0.0011 g/mm3)
+  designation "Black silicone sealant, from a tube"
   color "#17181a"
   // A thin film on the ledge under the fan, put on before the fan goes in. Then a bead along the gap between the fan and the
   // roof beside it, and into the corners at both ends of the roof. Keep it out of the fan's inlet.

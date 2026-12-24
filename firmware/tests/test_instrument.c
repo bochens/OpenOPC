@@ -648,10 +648,31 @@ static void autostart(void)
     CHECK(sim.light_ms == 0 && sim_saw("needs the trap photodiode"), "%s", sim_log);
 }
 
+/* Closing the cover must never bring light: a start that waits for its air
+ * ends when the cover is opened. */
+static void opened_early(void)
+{
+    fresh(5, 20);
+    sim_clear();
+    sim_command("start");
+    sim_run(1000);
+    sim_lift_cover();
+    for (int i = 0; i < 30000; i++) {
+        sim_run(1);
+        CHECK(!sim.arm, "the laser was switched on after %d ms", i);
+        if (sim.arm)
+            break;
+    }
+    CHECK(sim_saw("opened"), "%.500s", sim_log);
+    sim_command("start"); /* a new start works */
+    sim_run(25000);
+    CHECK(sim_saw("\"counting\""), "%.500s", sim_log);
+}
+
 int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*f)(void); } part[] = {
-        {"measuring", measuring}, {"noisy", noisy}, {"zero", zero_test}, {"faults", faults}, {"outside", outside}, {"lights", lights}, {"lines", lines}, {"slow_usb", slow_usb},
+        {"measuring", measuring}, {"opened_early", opened_early}, {"noisy", noisy}, {"zero", zero_test}, {"faults", faults}, {"outside", outside}, {"lights", lights}, {"lines", lines}, {"slow_usb", slow_usb},
         {"card", card}, {"card_trouble", card_trouble}, {"busy_stop", busy_stop}, {"clock", clock_time}, {"autostart", autostart},
     };
     int ran = 0;

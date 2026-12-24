@@ -29,8 +29,8 @@ NOZZLE = ((-1.2, -1, 3), (1.2, 1, 3.6))                 # plugs, as opposite cor
 PASSAGE = ((-7.6, -3.4, 0), (-4.6, -1.9, 0.3))
 EXTRA_AIR = ((-7.8, -3.4, 22.5), (-4.8, -0.7, 23))
 SEARCHES = {"light chamber": ((0, 0, -1.5), (NOZZLE, PASSAGE)), "fan": ((-12, -2.7, 12.8), (NOZZLE, EXTRA_AIR))}
-SEALS = ["Photodiode foam", "Silicone behind the nozzle", "Silicone around the glass rod", "Silicone under the light path cover",
-         "Silicone around the fan"]
+SEALS = ["Photodiode foam", "Silicone sealant behind the nozzle", "Silicone sealant around the glass rod", "Silicone sealant under the light path cover",
+         "Silicone sealant around the fan"]
 SHAPE = np.round((HIGH - LOW) / CUBE).astype(int)
 
 

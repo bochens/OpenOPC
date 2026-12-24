@@ -1,6 +1,7 @@
 partdown 2
-part "Silicone around the glass rod" {
+part "Silicone sealant around the glass rod" {
   material "Silicone" (density: 0.0011 g/mm3)
+  designation "Black silicone sealant, from a tube"
   color "#17181a"
   // Black silicone in the corners of the rod's seat and at its ends. Keep the middle of the glass clean.
   sketch plan on xy(-2.25) { corners = rect(3.2, 3.1, center: [-5, 0.05]) - circle(d: 3, center: [-5, 0]) - rect(9, 2.2, center: [-5, 0.2]) - rect(1, 1, center: [-5, -1.3]) }

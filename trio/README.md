@@ -5,7 +5,9 @@ violet, 0.2 mm apart, in fast air. Trio measures a particle in two ways: by how 
 takes from the first laser to the last. Heavy or large particles lag behind the air, so from about 0.5 µm up the flight time gives a second,
 independent size. The scatter also holds clues about what the particle is made of. The numbers on this page come from calculation and simulation.
 
-![Computer rendering of the closed black box with the inlet on top and a laser warning on the front](images/closed.png)
+[![Computer rendering of the closed black box with the inlet on top and a laser warning on the front](images/closed.png)](https://claude.ai/artifact/YYovkTvBVShBkPWUU4fkpD)
+
+**[Open the 3D model of Trio](https://claude.ai/artifact/YYovkTvBVShBkPWUU4fkpD)**
 
 | | |
 | --- | --- |
@@ -39,7 +41,7 @@ The raw scatter signals are kept for every particle, so that a machine learning 
 | | Value | From |
 | --- | --- | --- |
 | Size range | 0.15 to 10 µm | the [sizing test](../checks/sizing/SIZING.md) shared by all four instruments, and air flow simulation |
-| Size error | within 4% for ordinary outdoor particles | the sizing test |
+| Size error (simulated) | within 4% for ordinary outdoor particles | the sizing test |
 | Two sizes told apart | if one is 1.33 times the other | the sizing test |
 | Size from flight time, error for spheres | 3.0% at 0.5 µm, 1.3% at 0.7 µm, 1.0% at 1 µm | `analysis/versions.py` |
 | Below 0.5 µm | flight time gives no useful size, because small particles keep up with the air. Brightness is used | `analysis/trio.py` |

@@ -27,8 +27,8 @@ BLOCK = ["Optics block", *MIRROR, *LASER, *TRAP, *FAN, *DUCT, "Inlet slot", "Cle
 
 # In the reverse of building it: (what, parts that move together, [(direction, mm), ...], driver direction or None, parts it may cut)
 STEPS = [
-    ("cover screw, front", [n(L, 11)], [(-Y, 30)], -Y, [n(T, 1)]),
-    ("cover screws, back", [n(L, 12), n(L, 13)], [(Y, 30)], Y, [n(T, 2), n(T, 3)]),
+    ("cover screw, front", ["Countersunk screw"], [(-Y, 30)], -Y, [n(T, 1)]),
+    ("cover screws, back", ["Countersunk screw #2", "Countersunk screw #3"], [(Y, 30)], Y, [n(T, 2), n(T, 3)]),
     ("cover, with its plate and pads", ["Cover", "Metal plate on the cover", "Switch pads in the cover"], [(Z, 60)], None, []),
     ("memory card, pulled out of its socket", ["Memory card"], [(-Y, 40)], None, []),
     ("main board screws", [n(L, k) for k in (3, 4, 5, 6, 7)], [(Z, 30)], Z, ["Optics block", "Base"]),

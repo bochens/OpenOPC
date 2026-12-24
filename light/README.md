@@ -5,7 +5,9 @@ a flow sensor holds the flow, and a sleeve of filtered air keeps the sample in t
 a filter or a dryer in front. The box is 17.7 x 8.8 x 9 cm. The numbers on this
 page are calculated from the design.
 
-<img src="images/closed.png" width="560" alt="The closed instrument, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall on its feet, next to a soda can">
+<a href="https://claude.ai/artifact/DCKbmPZxLrd1c6Av4wA1UN"><img src="images/closed.png" width="560" alt="The closed instrument, a black box 17.7 cm long, 8.8 cm deep and 9 cm tall on its feet, next to a soda can"></a>
+
+**[Open the 3D model of Light](https://claude.ai/artifact/DCKbmPZxLrd1c6Av4wA1UN)**
 
 Air goes in through the small funnel on top. A hose fitting can take its place when you want to connect tubing. Power comes in
 through the USB-C port, from a charger or a power bank. A light in the front window shows steady blue while it measures and blinks yellow if something is wrong.
@@ -16,7 +18,7 @@ through the USB-C port, from a charger or a power bank. A light in the front win
 | --- | --- |
 | Size range | 0.2 to 10 µm |
 | Smallest size, half of the particles counted | 0.18 µm for ordinary outdoor particles |
-| Size accuracy | within 10% for ordinary outdoor particles |
+| Size accuracy (simulated) | within 10% for ordinary outdoor particles |
 | Two sizes told apart | if one is 1.4 times the other |
 | Concentration | 3% of the particles missed at 1,000 per cm³, 10% at 2,900 per cm³ |
 | Sample | 1 cm³ a second, inside 2 cm³ a second of filtered air |
@@ -49,6 +51,16 @@ from outside. See [Connecting a hose](cad/README.md#connecting-a-hose).
 
 In these two pictures the insides are drawn light grey, so that the light and the air are easy to follow. The real parts are black. The
 laser beam is drawn thicker than it is.
+
+![Left, a cut through the air jet coloured by speed. Right, the speed across the jet at the laser](images/airflow.png)
+
+**Air speed.** A 3D airflow simulation of the drawn nozzle. The particles (grey band) stay in the middle 0.76 mm of the jet, and the filtered
+air flows around them. They cross the laser at 2.1 m/s on average, all between 1.8 and 2.4 m/s.
+
+![Left, a cut through the funnel in a 2 m/s wind, coloured by air speed. Right, the share of particles that get in against their size](images/inlet-in-wind.png)
+
+**Wind.** The same simulation with the funnel in a wind along a flat top. In a 2 m/s breeze, 78% of 3 µm particles get in. In 0.5 m/s it is 96%.
+Sizes are for particles as dense as water.
 
 ![Inside the instrument, seen from behind, with the main parts labelled](images/inside.png)
 

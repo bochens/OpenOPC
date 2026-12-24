@@ -3,7 +3,9 @@
 A particle counter for 0.3 to 40 µm that needs no pump. A small fan draws the air in. The box is 105 x 43 x 45 mm,
 and one curved mirror collects the light. The numbers on this page come from calculation and simulation.
 
-![Computer rendering of the closed instrument, a flat black box with a round funnel for the air on top](images/closed.png)
+[![Computer rendering of the closed instrument, a flat black box with a round funnel for the air on top](images/closed.png)](https://claude.ai/artifact/2bt9B1JbNZkhzw89rGgCUX)
+
+**[Open the 3D model of Micro](https://claude.ai/artifact/2bt9B1JbNZkhzw89rGgCUX)**
 
 ## Fitting it into your equipment
 
@@ -95,7 +97,7 @@ The sizes come from the [size test](../checks/sizing/) that every OpenOPC design
 | --- | --- |
 | Size range | 0.3 to 40 µm |
 | Smallest size, half of the particles counted | 0.26 µm for ordinary outdoor particles, 0.27 µm with ten times more stray light |
-| Size error | up to 19% for ordinary outdoor particles |
+| Size error (simulated) | up to 19% for ordinary outdoor particles |
 | Two sizes told apart | if one is 1.51 times the other (limit 1.6) |
 | Large particles that reach the light | 88% at 30 µm and 68% at 40 µm, corrected by calculation |
 | Overlap | 4% of the particles missed at 1000 per cm³, 13% at 3000 per cm³ |
@@ -117,8 +119,17 @@ This holds from 0.75 to 1.3 times the design air speed.
 
 ## What has been tested, and how
 
-Everything below was tested on drawings, circuit files and code. The versions are STEP file `4f02812a7b53` and main board
+Everything below was tested on drawings, circuit files and code. The versions are STEP file `189765c25d15` and main board
 `0e5051a8` (the first digits of each file's SHA-256). The laser safety check on paper belongs to these two. Change either, and it has to be done again.
+
+![Left, a cut through the air jet coloured by speed. Right, the speed across the jet at the laser](images/airflow.png)
+
+The air in the 3D flow model, cut across the laser. The jet from the slot stays narrow until the catch cup below takes it in. The grey band holds the middle
+90% of the particles.
+
+![Share of particles that get into the inlet against their size, in still air and in wind](images/inlet.png)
+
+The funnel inlet in the same model, in still air and with wind along the top. Sizes are for particles as dense as water.
 
 | Test | Result | Main number | Script |
 | --- | --- | --- | --- |
@@ -195,6 +206,8 @@ charges it. A cell that cannot be recharged can leak or burst, and the similar M
     silicone on both sides of each notch afterwards.
 11. With the power off, pull gently on every cable. Nothing may be able to touch the laser plug. If you want to record without a computer, slide the memory card into its socket from the front.
 12. Glue the metal plate and the rubber switch pads into the cover.
+
+The cover goes on with three black countersunk screws, ISO 10642 M3 x 8, and a 2 mm hex key. Their heads sit just below the surface. Lower the cover straight down, so that its two tabs go into the notches at the back of the base. Turn the screws only until the heads stop, because a cone-shaped head can split the plastic.
 
 The mirror and the photodiode have no adjusters, so these limits matter: mirror ring within 0.12 mm sideways and 0.15 mm in height, photodiode within 0.25 mm, laser sheet within
 0.1 mm sideways, slot within 0.12 mm.
