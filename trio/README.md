@@ -67,7 +67,8 @@ Both are calibrated with PSL spheres.
 | Test | Result |
 | --- | --- |
 | Collisions between the 374 bodies | passed, none |
-| Assembly in order, 165 steps, tool access to all 101 screws | passed |
+| Assembly in order, 164 steps, tool access to all 101 screws | passed |
+| Centring of the sample needle in the nozzle with a pin gauge | passed: within 0.038 mm of the nozzle axis with every error at its limit. The jet allows 0.05 mm |
 | Aim of each laser through its full travel of 25 mrad each way | passed, smallest gap 0.10 mm |
 | Ray tracing through the drawn lenses and mirrors | passed for the beams: 98 to 99% of each reaches the sensing volume, and all of that goes into the trap. The ring detector receives 38 to 45% of its annulus, depending on the wavelength, because the trap obstructs part of it. The other four receive 83 to 90%. The photodiode chip lies 0.8 mm behind the top of its can, and the result holds from 0.5 to 1.1 mm |
 | The two collection lenses of the violet detector | passed. 79% of the light in their collection cone reaches the detector. Both lenses are traced with their makers' surface data. The focus is 1.5 mm deep, and four washers under each screw put the chip in its middle |
