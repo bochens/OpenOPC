@@ -7,12 +7,12 @@
 
 2. Air: 0.31 cm3/s (19 cm3/min) at 1.1 m/s through a 0.6 mm hole
    needs a pull of about 5 Pa: 2.1 in the hole's walls, 1.1 to speed the air up, 1.6 in the channel
-   fan at 2.0 V: moves 12 cm3/s, pulls 3.1 Pa, jet 0.8 m/s
-   fan at 2.4 V: moves 14 cm3/s, pulls 4.4 Pa, jet 1.0 m/s
-   fan at 2.6 V: moves 15 cm3/s, pulls 5.2 Pa, jet 1.2 m/s
-   fan at 2.8 V: moves 17 cm3/s, pulls 6.0 Pa, jet 1.3 m/s
-   fan at 3.4 V: moves 20 cm3/s, pulls 8.9 Pa, jet 1.8 m/s
-   fan at 4.4 V: moves 26 cm3/s, pulls 14.9 Pa, jet 2.6 m/s
+   fan at 2.0 V: moves 10 cm3/s, pulls 2.2 Pa, jet 0.6 m/s
+   fan at 2.4 V: moves 12 cm3/s, pulls 3.1 Pa, jet 0.8 m/s
+   fan at 2.6 V: moves 13 cm3/s, pulls 3.7 Pa, jet 0.9 m/s
+   fan at 2.8 V: moves 14 cm3/s, pulls 4.2 Pa, jet 1.0 m/s
+   fan at 3.4 V: moves 18 cm3/s, pulls 6.3 Pa, jet 1.4 m/s
+   fan at 4.4 V: moves 23 cm3/s, pulls 10.5 Pa, jet 2.0 m/s
    pulse 19 us long (1/e2). Lost where the nozzle narrows: 1 um 0 to 0%, 2.5 um 1 to 3%, 5 um 7 to 15%, 10 um 29 to 50%
 
 3. Pulse height (nA) and noise
@@ -50,3 +50,12 @@
     1000 /cm3:    311 particles a second, 0.9% lost to overlap (can be corrected in firmware)
     3000 /cm3:    933 particles a second, 2.6% lost to overlap (can be corrected in firmware)
    1 particle of 5 um per litre: one count every 3215 s
+
+8. Other focal lengths of the laser's lens, same distance to the jet
+   2.5 mm: 3.5 mW in the sheet, 14 um thick, 6.1 nA at 1 um PSL, 50% counted at 0.27 um PSL, 0.31 um n=1.45
+   3.0 mm: 3.0 mW in the sheet, 13 um thick, 5.1 nA at 1 um PSL, 50% counted at 0.29 um PSL, 0.32 um n=1.45
+   3.5 mm: 2.5 mW in the sheet, 13 um thick, 4.1 nA at 1 um PSL, 50% counted at 0.29 um PSL, 0.33 um n=1.45
+   4.0 mm: 2.1 mW in the sheet, 12 um thick, 3.3 nA at 1 um PSL, 50% counted at 0.31 um PSL, 0.34 um n=1.45
+   4.6 mm: 1.6 mW in the sheet, 12 um thick, 2.5 nA at 1 um PSL, 50% counted at 0.32 um PSL, 0.36 um n=1.45
+   5.0 mm: 1.4 mW in the sheet, 12 um thick, 2.1 nA at 1 um PSL, 50% counted at 0.33 um PSL, 0.37 um n=1.45
+   6.0 mm: 0.9 mW in the sheet, 12 um thick, 1.3 nA at 1 um PSL, 50% counted at 0.36 um PSL, 0.41 um n=1.45

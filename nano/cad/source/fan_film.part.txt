@@ -5,7 +5,7 @@ part "Silicone sealant around the fan" {
   color "#17181a"
   // A thin film on the ledge under the fan, put on before the fan goes in. Then a bead along the gap between the fan and the
   // roof beside it, and into the corners at both ends of the roof. Keep it out of the fan's inlet.
-  sketch plan on xz(2.05) { film = rect(18, 18.45, center: [-16.7, 12.975]) - circle(d: 13.4, center: [-16.7, 12.8]) - rect(10, 13.4, center: [-11.7, 12.8]) }
+  sketch plan on xz(2.2) { film = rect(18, 18.45, center: [-16.7, 12.975]) - circle(d: 13.4, center: [-16.7, 12.8]) - rect(10, 12.8, center: [-11.7, 12.8]) }
   film = extrude(plan, 0.1)
   sketch side_plan on xz(0.1) { side = rect(0.3, 18.45, center: [-7.55, 12.975]) }
   side = extrude(side_plan, 0.8)
@@ -13,6 +13,6 @@ part "Silicone sealant around the fan" {
   bead = extrude(bead_plan, 18.45)
   sketch corners_plan on xz(0.1) { top = rect(1, 1.1, center: [-7.9, 21.65]) - rect(18, 18, center: [-16.7, 12.8], corner: 0.6) - rect(1, 0.4, center: [-8.4, 22])
     bottom = rect(1, 0.75, center: [-7.9, 4.125]) - rect(18, 18, center: [-16.7, 12.8], corner: 0.6) }
-  corners = extrude(corners_plan, 2.05)
+  corners = extrude(corners_plan, 2.2)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

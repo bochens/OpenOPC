@@ -23,7 +23,7 @@ LAM = 0.655e-3                     # mm. The scattering functions use 0.658 um, 
 # ---- laser: ADL-65075TL, 7 mW diode run at 5 mW --------------------------------------------
 POWER = 5.0                        # mW out of the diode
 SLOW, FAST = 9.0, 28.0             # degrees, full width at half maximum
-FOCAL, LENS_R = 4.0, 1.1           # mm, plastic lens of the holder (assumed, not on the listing), and half length of the slit
+FOCAL, LENS_R = 4.0, 1.1           # mm, plastic lens of the holder (not on the listing; section 8 compares others), and half length of the slit
 THROW = 18.0                       # mm, lens to jet
 SLIT = 0.45                        # mm, half width of the slit in front of the lens, along y
 ROD_X, ROD_R, ROD_N = -5.0, 1.5, 1.513   # glass rod: centre, radius, index (soda-lime glass)
@@ -176,12 +176,13 @@ def cone_loss(d, m, channel=2.0, half_angle=59.0):
     return tuple(1 / (1 + (k * x)**-1.24) for k in (1, 2))
 
 
-# ---- fan: BA1804L05X, 18 x 18 x 4 mm blower, with the openings drawn in nano/cad -----------------
-FAN_PA, FAN_FLOW, FAN_V = 58.8, 100.0, 5.0   # data sheet: pressure with no flow (Pa), flow with no resistance (cm3/s), volts
+# ---- fan: BA1804L05X, 18 x 18 x 4 mm blower, with its openings as in the maker's drawing ---------
+FAN_PA, FAN_FLOW, FAN_V = 58.8, 94.4, 5.0    # maker's curve: pressure with no flow (Pa), flow with no resistance (cm3/s), volts
+ONE_FACE = 0.5                       # the fan draws through both faces, and one is taped over: share of the flow that is left (assumed)
 SLOT = 5.7                           # mm2, slot that lets extra air in beside the inlet
-# From a 3D flow run through the drawn passages, fan moving 16.5 cm3/s: 5.9 Pa of pull on the light chamber, 12.7 Pa in all,
-# and a jet of 1.26 m/s. Most of the rest is lost in the 1 mm gap under the fan. The run is good to about 20%.
-RUN_FLOW, RUN_PULL, RUN_REST = 16.5, 5.9, 6.8
+# From a 3D flow run through the drawn passages, fan moving 16.5 cm3/s: 5.5 Pa of pull on the light chamber, 10.8 Pa in all,
+# and a jet of 1.18 m/s. Most of the rest is lost in the 1 mm gap under the fan. The run is good to about 20%.
+RUN_FLOW, RUN_PULL, RUN_REST = 16.5, 5.5, 5.3
 
 
 def pull(speed, jet=JET_R):
@@ -195,11 +196,12 @@ def pull(speed, jet=JET_R):
 def fan_point(volts, slot=SLOT):
     """Fan flow (cm3/s), pull on the sample (Pa) and jet speed (m/s). Straight-line fan curve (assumed)."""
     r = volts / FAN_V
-    lo, hi = 0.0, FAN_FLOW * r
+    most = FAN_FLOW * ONE_FACE * r
+    lo, hi = 0.0, most
     for _ in range(60):
         q = (lo + hi) / 2
         k = (q / RUN_FLOW)**2
-        lo, hi = (q, hi) if FAN_PA * r * r * (1 - q / (FAN_FLOW * r)) > k * (RUN_PULL * (SLOT / slot)**2 + RUN_REST) else (lo, q)
+        lo, hi = (q, hi) if FAN_PA * r * r * (1 - q / most) > k * (RUN_PULL * (SLOT / slot)**2 + RUN_REST) else (lo, q)
     suck = k * RUN_PULL * (SLOT / slot)**2
     a, b = 0.0, 20.0
     for _ in range(60):
@@ -261,6 +263,17 @@ def main():
         print("   %5d /cm3: %6.0f particles a second, %.1f%% lost to overlap (can be corrected in firmware)"
               % (c, rate, 100 * (1 - math.exp(-rate * 1.5 * m.width * 1e-6))))
     print("   1 particle of 5 um per litre: one count every %.0f s" % (1000 / m.flow))
+    print("\n8. Other focal lengths of the laser's lens, same distance to the jet")
+    global FOCAL
+    kept = FOCAL
+    for FOCAL in (2.5, 3.0, 3.5, 4.0, 4.6, 5.0, 6.0):
+        k = Nano()
+        lost = 1 - k.rays[3].sum() * np.trapezoid(slow_axis(0, k.y), k.y)
+        stray = 0.07 * (1 - lost) / 0.53                 # more light through the slit, more stray light
+        n = k.noise(stray)
+        print("   %.1f mm: %.1f mW in the sheet, %.0f um thick, %.1f nA at 1 um PSL, 50%% counted at %.2f um PSL, %.2f um n=1.45"
+              % (FOCAL, POWER * LOSS * (1 - lost), k.fwhm.mean(), k.signal(1.0).mean(), size_at(k, .5, PSL, n), size_at(k, .5, 1.45 + 0j, n)))
+    FOCAL = kept
 
 
 if __name__ == "__main__":
