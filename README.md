@@ -39,25 +39,25 @@ Calculated for ordinary outdoor particles. All four go through the [same size te
 | Connection | USB or serial | USB-C or serial | USB-C | USB-C |
 | Data goes to | computer or host device | memory card, computer or host device | memory card or computer | computer |
 | **Box** | | | | |
-| Size | 6 x 3.3 x 1.2 cm with its screw ears | 10.5 x 4.3 x 4.5 cm | 17.7 x 8.8 x 9 cm | 18.4 x 10.4 x 10.8 cm |
+| Size | 4.3 x 3.3 x 1.2 cm | 10.5 x 4.3 x 4.5 cm | 17.7 x 8.8 x 9 cm | 18.4 x 10.4 x 10.8 cm |
 | Power | 5 V, 1 W | 5 V, 1 W | 5 V, 2.5 W | 12 V, 11 W |
-| Parts cost | $94 | $274 | $645 plus circuit boards | $3,300 to $4,200 |
+| Parts cost | $93 | $274 | $645 plus circuit boards | $3,300 to $4,200 |
 
 Size accuracy is the largest error for ordinary outdoor particles. At the highest concentration, about one particle in ten is missed because
 two cross the light together. Prices are for the parts of one instrument, in US dollars, from December 2026.
 
 ## OpenOPC Nano
 
-**A module that goes inside other equipment**, such as an air purifier, a weather station or a sensor box. It is 6 x 3.3 x 1.2 cm with its
-two screw ears and connects with one 8-pin plug for power and data. Two screws hold it on your wall.
+**A module that goes inside other equipment**, such as an air purifier, a weather station or a sensor box. It is a plain box of
+4.3 x 3.3 x 1.2 cm that lies flat in your device, held by four screws from below. One 8-pin plug carries power and data.
 
-<a href="https://claude.ai/artifact/VdHGTb18e8AyjdnEJPx6jS"><img src="nano/images/module.png" width="420" alt="The closed Nano module, a black block with an air inlet and an outlet on one side"></a>
+<a href="https://claude.ai/artifact/VdHGTb18e8AyjdnEJPx6jS"><img src="nano/images/module.png" width="720" alt="The closed Nano module from above and from below, a black box with an air inlet and an outlet on one side"></a>
 
 **[Open the 3D model of Nano](https://claude.ai/artifact/VdHGTb18e8AyjdnEJPx6jS)**
 
-![Two steps: two screws go through your wall into nuts in Nano's two ears, then the cable is plugged in](nano/images/attach.png)
+![Two steps: Nano lies flat on the floor of a device with its openings at the side wall, and four screws come up through the floor](nano/images/attach.png)
 
-![Cut through Nano, held on a wall by two screws, showing the fan, laser, glass rod, brass nozzle and the way of the air](nano/images/install.png)
+![Cut through Nano, parallel to the floor, showing the fan, laser, glass rod, brass nozzle and the way of the air](nano/images/install.png)
 
 A small fan pulls air through a brass nozzle with a 0.6 mm hole. A glass rod spreads a 5 mW red laser into a sheet just below the
 nozzle, and a photodiode on the circuit board sees the scatter. The time that a particle needs to cross the sheet tells how fast the
