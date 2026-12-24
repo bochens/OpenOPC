@@ -80,7 +80,7 @@ With everything closed, one broken part can raise a laser's current above its se
 - **Low battery.** Ten faults stop the board from switching off at about 11.2 V. The firmware's own limit at 12.8 V and the
   protection inside the pack still apply.
 - **Restarting.** With a weak battery, four faults let the output come back up to three times within a second before it stays
-  off. One fault makes it start twice when the outside supply is plugged in or pulled. The lasers stay off after every restart.
+  off. One fault makes it start twice when the outside supply is plugged in or pulled. The firmware keeps the lasers off after such short cuts.
 - **Wrong voltage.** Faults around the 5 V converter can put up to 15 V on the radio and card board and destroy it. Faults
   around the 12 V converter can give the fan up to 15 V. Neither line feeds the main board.
 - **Charger data lines.** Eight faults put 4 to 17 V on these lines to the main board. Resistors of 1 kΩ limit the
@@ -159,7 +159,11 @@ all three `VMON` must stay under 0.3 V, `COVER_OK` low and `CLAMP_MON` high. The
 **While a laser runs.** Its current must stay within 10% of what was asked, its supply within 1 V, all `FLT` lines
 high, and `COVER_OK` and `COVER_MID` high. Anything else switches all lasers off and locks them.
 
-**After a power dip** the lasers stay off until someone starts them again.
+**After power comes back** the lasers stay off until someone starts them. The setting `autostart`, off by default, is the
+one exception: for instruments that run unattended it starts them again after a power cut of more than a minute.
+
+**When the fan stops,** switch off the lasers and the pump, and stop charging (bit `EN_CHG` of the charger, register 0x0F).
+With the charger still running, its chip would reach about 129 °C, over its limit of 125 °C.
 
 These checks have two limits. Two faults that both appear during one run are found only when the cover is next opened.
 A solder bridge to a digital line that happens to be low during the checks can be missed.
