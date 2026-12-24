@@ -1,0 +1,83 @@
+411 single faults, 159 of them bridges between copper; 6 situations each.
+
+Nothing broken
+  battery, key in: feed 14.6 V, 5 V line 5.1 V, fan 12.0 V, feed switched on 1 time(s)
+  weak battery, key in: feed 0.0 V, 5 V line 1.2 V, fan 0.0 V, feed switched on 1 time(s)
+  battery, supply plugged in and pulled: feed 14.6 V, 5 V line 5.1 V, fan 12.0 V, feed switched on 1 time(s)
+  supply only, key in: feed 11.8 V, 5 V line 5.1 V, fan 11.5 V, feed switched on 1 time(s)
+  supply and battery, key out: feed 0.0 V, 5 V line 0.0 V, fan 0.0 V, feed switched on 0 time(s)
+  battery, key pulled: feed -0.0 V, 5 V line 1.8 V, fan 0.0 V, feed switched on 1 time(s)
+
+no low-battery cut-off (feed): 10 faults
+  C20 short1-2: weak battery, key in: no low-battery cut-off (feed 10.0 V)
+  R24 open: weak battery, key in: no low-battery cut-off (feed 10.3 V)
+  U2 short6-5: weak battery, key in: no low-battery cut-off (feed 10.4 V)
+  bridge BAT + VBUS: weak battery, key in: no low-battery cut-off (feed 11.8 V)
+  bridge EN + KEYED: weak battery, key in: no low-battery cut-off (feed 10.3 V)
+  bridge EN + SYS: weak battery, key in: no low-battery cut-off (feed 10.3 V)
+  bridge FEED + KEYED: weak battery, key in: no low-battery cut-off (feed 10.4 V)
+  bridge FEED + SYS: weak battery, key in: no low-battery cut-off (feed 10.4 V)
+  bridge KEYED + PLS1: weak battery, key in: no low-battery cut-off (feed 10.0 V)
+  bridge EN + +3V3: weak battery, key in: no low-battery cut-off (feed 10.3 V)
+
+3.3 V or 5 V line up to: 27 faults
+  C20 short1-2: battery, supply plugged in and pulled: 3.3 V up to 3.9 V; battery, key pulled: 3.3 V up to 3.9 V
+  C31 open: battery, key in: 3.3 V up to 4.0 V; battery, supply plugged in and pulled: 3.3 V up to 3.9 V; battery, key pulled: 3.3 V up to 3.9 V
+  C46 open: battery, key in: 3.3 V up to 4.0 V; battery, supply plugged in and pulled: 3.3 V up to 3.9 V; battery, key pulled: 3.3 V up to 3.9 V
+  R25 open: battery, key in: 3.3 V up to 4.0 V
+  R30 open: battery, key in: 5 V up to 14.1 V; weak battery, key in: 5 V up to 9.7 V; battery, supply plugged in and pulled: 5 V up to 14.5 V; supply only, key in: 5 V up to 11.5 V; battery, key pulled: 5 V up to 14.1 V
+  R31 short1-2: battery, key in: 5 V up to 14.1 V; weak battery, key in: 5 V up to 9.7 V; battery, supply plugged in and pulled: 5 V up to 14.5 V; supply only, key in: 5 V up to 11.5 V; battery, key pulled: 5 V up to 14.1 V
+  R36 open: battery, supply plugged in and pulled: 3.3 V up to 3.9 V; battery, key pulled: 3.3 V up to 3.9 V
+  U1 short4-5: battery, supply plugged in and pulled: 3.3 V up to 3.9 V; battery, key pulled: 3.3 V up to 3.9 V
+  U2 short6-5: battery, key in: 3.3 V up to 4.3 V
+  U2 short9-10: battery, supply plugged in and pulled: 3.3 V up to 3.9 V; battery, key pulled: 3.3 V up to 3.9 V
+  U3 open4: battery, key in: 5 V up to 14.1 V; weak battery, key in: 5 V up to 9.7 V; battery, supply plugged in and pulled: 5 V up to 14.5 V; supply only, key in: 5 V up to 11.5 V; battery, key pulled: 5 V up to 14.1 V
+  U3 short2-3: battery, key in: 5 V up to 14.5 V; weak battery, key in: 5 V up to 10.3 V; battery, supply plugged in and pulled: 5 V up to 14.8 V; supply only, key in: 5 V up to 11.8 V; battery, key pulled: 5 V up to 14.5 V
+  U4 short5-1: battery, key in: 3.3 V up to 5.1 V; weak battery, key in: 3.3 V up to 5.4 V; battery, supply plugged in and pulled: 3.3 V up to 5.1 V; supply only, key in: 3.3 V up to 5.1 V; battery, key pulled: 3.3 V up to 5.1 V
+  bridge +3V3 + +5V: battery, key in: 3.3 V up to 5.1 V; weak battery, key in: 3.3 V up to 5.4 V; battery, supply plugged in and pulled: 3.3 V up to 5.1 V; supply only, key in: 3.3 V up to 5.1 V; battery, key pulled: 3.3 V up to 5.1 V
+  bridge +3V3 + FAN_12V: battery, key in: 3.3 V up to 12.0 V; weak battery, key in: 3.3 V up to 10.0 V; battery, supply plugged in and pulled: 3.3 V up to 12.0 V; supply only, key in: 3.3 V up to 11.5 V; battery, key pulled: 3.3 V up to 12.0 V
+  bridge +5V + FEED: battery, key in: 5 V up to 14.5 V; weak battery, key in: 5 V up to 10.3 V; battery, supply plugged in and pulled: 5 V up to 14.8 V; supply only, key in: 5 V up to 11.8 V; battery, key pulled: 5 V up to 14.5 V
+  bridge B5_FB + GND: battery, key in: 5 V up to 14.1 V; weak battery, key in: 5 V up to 9.7 V; battery, supply plugged in and pulled: 5 V up to 14.5 V; supply only, key in: 5 V up to 11.5 V; battery, key pulled: 5 V up to 14.1 V
+  bridge B5_SW + FEED: battery, key in: 5 V up to 14.5 V; weak battery, key in: 5 V up to 10.3 V; battery, supply plugged in and pulled: 5 V up to 14.8 V; supply only, key in: 5 V up to 11.8 V; battery, key pulled: 5 V up to 14.5 V
+  bridge BST1 + REGN: battery, supply plugged in and pulled: 3.3 V up to 3.9 V; battery, key pulled: 3.3 V up to 3.9 V
+  bridge FAN_12V + FAN_TACH_J: battery, key in: 3.3 V up to 12.0 V; weak battery, key in: 3.3 V up to 10.0 V; battery, supply plugged in and pulled: 3.3 V up to 12.0 V; supply only, key in: 3.3 V up to 11.5 V; battery, key pulled: 3.3 V up to 12.0 V
+  bridge FAN_PWM_J + FAN_TACH: battery, key in: 3.3 V up to 5.0 V; weak battery, key in: 3.3 V up to 5.0 V; battery, supply plugged in and pulled: 3.3 V up to 5.0 V; supply only, key in: 3.3 V up to 5.0 V; supply and battery, key out: 3.3 V up to 5.0 V; battery, key pulled: 3.3 V up to 5.0 V
+  bridge FAN_PWM_J + FAN_TACH_J: battery, key in: 3.3 V up to 5.0 V; weak battery, key in: 3.3 V up to 5.0 V; battery, supply plugged in and pulled: 3.3 V up to 5.0 V; supply only, key in: 3.3 V up to 5.0 V; supply and battery, key out: 3.3 V up to 5.0 V; battery, key pulled: 3.3 V up to 5.0 V
+  bridge FEED + KEYED: battery, key in: 3.3 V up to 4.3 V
+  bridge ILM + ITIMER: battery, supply plugged in and pulled: 3.3 V up to 3.9 V; battery, key pulled: 3.3 V up to 3.9 V
+  bridge KEYED + PLS1: battery, supply plugged in and pulled: 3.3 V up to 3.9 V; battery, key pulled: 3.3 V up to 3.9 V
+  bridge LED_CHG + VBUS: battery, supply plugged in and pulled: 3.3 V up to 3.9 V; battery, key pulled: 3.3 V up to 3.9 V
+  bridge EN + +3V3: battery, key in: 3.3 V up to 7.6 V; weak battery, key in: 3.3 V up to 6.1 V; battery, supply plugged in and pulled: 3.3 V up to 5.4 V; supply only, key in: 3.3 V up to 6.6 V; supply and battery, key out: 3.3 V up to 5.7 V; battery, key pulled: 3.3 V up to 5.0 V
+
+feed goes on more than once: 5 faults
+  D8 short1-2: weak battery, key in: feed goes on 3 times
+  R23 open: battery, supply plugged in and pulled: feed goes on 2 times
+  U2 short1-10: weak battery, key in: feed goes on 4 times
+  bridge EN + ITIMER: weak battery, key in: feed goes on 4 times
+  bridge EN + DVDT: weak battery, key in: feed goes on 2 times
+
+fan up to: 6 faults
+  R29 open: battery, key in: fan up to 14.2 V; battery, supply plugged in and pulled: fan up to 14.5 V; battery, key pulled: fan up to 14.2 V
+  R36 short1-2: battery, key in: fan up to 14.2 V; battery, supply plugged in and pulled: fan up to 14.5 V; battery, key pulled: fan up to 14.2 V
+  U8 open4: battery, key in: fan up to 14.2 V; battery, supply plugged in and pulled: fan up to 14.5 V; battery, key pulled: fan up to 14.2 V
+  U8 short3-2: battery, key in: fan up to 14.5 V; battery, supply plugged in and pulled: fan up to 14.8 V; battery, key pulled: fan up to 14.5 V
+  bridge FEED + FN_SW: battery, key in: fan up to 14.5 V; battery, supply plugged in and pulled: fan up to 14.8 V; battery, key pulled: fan up to 14.5 V
+  bridge FN_FB + GND: battery, key in: fan up to 14.2 V; battery, supply plugged in and pulled: fan up to 14.5 V; battery, key pulled: fan up to 14.2 V
+
+signal to the main board up to: 8 faults
+  U1 short22-21: battery, key in: signal to the main board up to 14.8 V; weak battery, key in: signal to the main board up to 11.9 V; battery, supply plugged in and pulled: signal to the main board up to 14.8 V; supply and battery, key out: signal to the main board up to 14.8 V; battery, key pulled: signal to the main board up to 14.8 V
+  bridge BAT + CHG_INT_P: battery, key in: signal to the main board up to 14.8 V; weak battery, key in: signal to the main board up to 11.9 V; battery, supply plugged in and pulled: signal to the main board up to 14.8 V; supply and battery, key out: signal to the main board up to 14.8 V; battery, key pulled: signal to the main board up to 14.8 V
+  bridge CHG_INT_P + STAT: battery, key in: signal to the main board up to 4.2 V; weak battery, key in: signal to the main board up to 4.2 V; battery, supply plugged in and pulled: signal to the main board up to 3.9 V; supply only, key in: signal to the main board up to 4.1 V; supply and battery, key out: signal to the main board up to 4.2 V; battery, key pulled: signal to the main board up to 3.9 V
+  bridge CHG_INT_P + SYS: battery, key in: signal to the main board up to 14.9 V; weak battery, key in: signal to the main board up to 12.1 V; battery, supply plugged in and pulled: signal to the main board up to 14.9 V; supply only, key in: signal to the main board up to 12.6 V; supply and battery, key out: signal to the main board up to 15.0 V; battery, key pulled: signal to the main board up to 14.8 V
+  bridge CHG_INT_P + VBUS: battery, supply plugged in and pulled: signal to the main board up to 11.9 V; supply only, key in: signal to the main board up to 12.0 V; supply and battery, key out: signal to the main board up to 17.0 V
+  bridge SCL_P + STAT: battery, key in: signal to the main board up to 4.2 V; weak battery, key in: signal to the main board up to 4.2 V; battery, supply plugged in and pulled: signal to the main board up to 3.9 V; supply only, key in: signal to the main board up to 4.1 V; supply and battery, key out: signal to the main board up to 4.2 V; battery, key pulled: signal to the main board up to 3.9 V
+  bridge SCL_P + VBUS: battery, supply plugged in and pulled: signal to the main board up to 11.9 V; supply only, key in: signal to the main board up to 12.0 V; supply and battery, key out: signal to the main board up to 17.0 V
+  bridge SDA_P + VBUS: battery, supply plugged in and pulled: signal to the main board up to 11.9 V; supply only, key in: signal to the main board up to 12.0 V; supply and battery, key out: signal to the main board up to 17.0 V
+
+feed on with the key out: 1 faults
+  bridge FEED + SYS: supply and battery, key out: feed at 14.9 V with the key out
+
+feed stays on after the key is pulled: 1 faults
+  bridge FEED + SYS: battery, key pulled: feed stays at 14.6 V after the key is pulled
+
+360 of 411 faults do none of this: the board goes on working or stays off.

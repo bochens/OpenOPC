@@ -1,0 +1,7 @@
+Seconds after the plug is pulled. The supplies stop when the input has fallen to 4 V.
+12 V, all on (9 W): supplies stop 0.001, laser supply under 0.5 V 0.042, 184 V under 60 V 0.43, power lamp dark (under 0.2 mA) 0.41; at that moment laser supply 0.00 V, +9V 1.44 V, 184 V supply 64 V. ok
+17 V, all on (9 W): supplies stop 0.002, laser supply under 0.5 V 0.046, 184 V under 60 V 0.43, power lamp dark (under 0.2 mA) 0.46; at that moment laser supply 0.00 V, +9V 1.42 V, 184 V supply 56 V. ok
+17 V, only the processors on (2 W): supplies stop 0.009, laser supply under 0.5 V 0.066, 184 V under 60 V 0.44, power lamp dark (under 0.2 mA) 0.37; at that moment laser supply 0.00 V, +9V 1.45 V, 184 V supply 72 V. ok
+17 V, 2 W, green electronic fuse stuck on: supplies stop 0.009, laser supply under 0.5 V 0.193, 184 V under 60 V 0.44, power lamp dark (under 0.2 mA) 0.37; at that moment laser supply 0.11 V, +9V 0.11 V, 184 V supply 72 V. ok
+17 V, 2 W, 184 V bleed resistor broken: supplies stop 0.009, laser supply under 0.5 V 0.066, 184 V under 60 V 4.75, power lamp dark (under 0.2 mA) 0.37; at that moment laser supply 0.00 V, +9V 1.45 V, 184 V supply 169 V. over the limit
+Limits: laser supply under 0.5 V within 1 s, 184 V under 60 V within 2 s. All kept without a broken part.

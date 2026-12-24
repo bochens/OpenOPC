@@ -1,0 +1,15 @@
+G nothing broken | test 1: supply 0.00 V | test 2: across 10 ohm 0.010 V
+G Q72 open1 | test 1: supply 0.00 V | test 2: across 10 ohm 1.333 V
+G Q72 open3 | test 1: supply 0.00 V | test 2: across 10 ohm 1.333 V
+G R708 open | test 1: supply 0.00 V | test 2: across 10 ohm 1.333 V
+G U71 open5 | test 1: supply 9.11 V | test 2: across 10 ohm 0.011 V
+R nothing broken | test 1: supply 0.00 V | test 2: across 10 ohm 0.011 V
+R Q82 open1 | test 1: supply 0.00 V | test 2: across 10 ohm 1.336 V
+R Q82 open3 | test 1: supply 0.00 V | test 2: across 10 ohm 1.336 V
+R R808 open | test 1: supply 0.00 V | test 2: across 10 ohm 1.336 V
+R U81 open5 | test 1: supply 6.16 V | test 2: across 10 ohm 0.012 V
+V nothing broken | test 1: supply 0.00 V | test 2: across 10 ohm 0.021 V
+V Q92 open1 | test 1: supply 0.00 V | test 2: across 10 ohm 1.329 V
+V Q92 open3 | test 1: supply 0.00 V | test 2: across 10 ohm 1.329 V
+V R908 open | test 1: supply 0.00 V | test 2: across 10 ohm 1.329 V
+V U91 open5 | test 1: supply 9.11 V | test 2: across 10 ohm 0.022 V

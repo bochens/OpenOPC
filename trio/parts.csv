@@ -29,7 +29,7 @@ Hardware,"Foam cord, foil tape, PTFE sheet, feet, cable ties",,1,20.00,20.00,est
 Hardware,Vent,"Amphenol LTW VENT-MS1NMS-O8001, M12",1,11.00,11.00,"shop page, Dec 2026",Converted from Canadian dollars
 Hardware,Power socket,"Switchcraft L722AS, 5.5 x 2.0 mm, waterproof",1,20.00,20.00,"shop page, Dec 2026",Converted from British pounds
 Hardware,Data socket,"Amphenol MUSBRM5C130, USB-C, waterproof",1,21.50,21.50,"shop page, Dec 2026",Converted from Canadian dollars
-Hardware,Cover switch,Omron D2F-L,2,2.60,5.20,"shop page, Dec 2026",
+Hardware,Cover switch,Omron D2F-01L-D3,2,2.60,5.20,"shop page, Dec 2026",
 Hardware,Cables and plugs,"Thin wire, JST PH and GH plugs, PTFE sleeves for the cover switch wires",1,25.00,25.00,estimate,
 Boards,"Main board and six sensor boards, assembled","One main board, six sensor boards",1,870.00,870.00,"estimate, no quote","Guess: $790 to 940. Some shops make at least two of each, which adds about $350"
 "Machined, aluminium 6061 or steel",Core block,drawing in cad/,1,130.00,130.00,"estimate, no quote",Guess for one piece: $80 to 180

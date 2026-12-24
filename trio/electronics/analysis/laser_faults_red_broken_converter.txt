@@ -1,0 +1,72 @@
+445 single faults (226 of them bridges between copper on the board) and 18 cable faults.
+Laser current in mA, final value (highest value). The processor asks for full current. The electronic fuse is at the top of its range.
+
+Nothing broken
+  closed, full power: 150.3 (150.3)
+  closed, jumper out: 90.3 (90.3)
+  switch 1 open: -0.0 (-0.0)
+  switch 2 open: -0.0 (-0.0)
+  switch 3 open: -0.0 (-0.0)
+  switch 4 open: -0.0 (-0.0)
+  closed, LASER_EN low: -0.0 (-0.0)
+
+More than 5 mA with a switch open:
+  none
+
+1 to 5 mA with a switch open (below the laser's threshold, no beam):
+  U81 open5: 1.4
+  U81 stuck10=hi: 1.4
+
+Cable faults, more than 5 mA with a switch open:
+  bridge CHAIN_2 + +9V, switch 1 open: 150.3 (150.3)
+  bridge CHAIN_2 + +5VD, switch 1 open: 150.3 (150.3)
+  bridge CHAIN_2 + +3V3, switch 1 open: 150.3 (150.3)
+  bridge CHAIN_3 + +9V, switch 1 open: 150.3 (150.3)
+  bridge CHAIN_3 + +9V, switch 2 open: 150.3 (150.3)
+  bridge CHAIN_3 + +5VD, switch 1 open: 150.3 (150.3)
+  bridge CHAIN_3 + +5VD, switch 2 open: 150.3 (150.3)
+  bridge CHAIN_3 + +3V3, switch 1 open: 150.3 (150.3)
+  bridge CHAIN_3 + +3V3, switch 2 open: 150.3 (150.3)
+  bridge CHAIN_4 + +9V, switch 1 open: 150.3 (150.3)
+  bridge CHAIN_4 + +9V, switch 2 open: 150.3 (150.3)
+  bridge CHAIN_4 + +9V, switch 3 open: 150.3 (150.3)
+  bridge CHAIN_4 + +5VD, switch 1 open: 150.3 (150.3)
+  bridge CHAIN_4 + +5VD, switch 2 open: 150.3 (150.3)
+  bridge CHAIN_4 + +5VD, switch 3 open: 150.3 (150.3)
+  bridge CHAIN_4 + +3V3, switch 1 open: 150.3 (150.3)
+  bridge CHAIN_4 + +3V3, switch 2 open: 150.3 (150.3)
+  bridge CHAIN_4 + +3V3, switch 3 open: 150.3 (150.3)
+  bridge LASER_ARM + +9V, switch 1 open: 150.3 (150.3)
+  bridge LASER_ARM + +9V, switch 2 open: 150.3 (150.3)
+  bridge LASER_ARM + +9V, switch 3 open: 150.3 (150.3)
+  bridge LASER_ARM + +9V, switch 4 open: 150.3 (150.3)
+  bridge LASER_ARM + +5VD, switch 1 open: 150.3 (150.3)
+  bridge LASER_ARM + +5VD, switch 2 open: 150.3 (150.3)
+  bridge LASER_ARM + +5VD, switch 3 open: 150.3 (150.3)
+  bridge LASER_ARM + +5VD, switch 4 open: 150.3 (150.3)
+  bridge LASER_ARM + +3V3, switch 1 open: 150.3 (150.3)
+  bridge LASER_ARM + +3V3, switch 2 open: 150.3 (150.3)
+  bridge LASER_ARM + +3V3, switch 3 open: 150.3 (150.3)
+  bridge LASER_ARM + +3V3, switch 4 open: 150.3 (150.3)
+  bridge R_A + +9V, switch 1 open: 8874.3 (8874.3)
+  bridge R_A + +9V, switch 2 open: 8874.3 (8874.3)
+  bridge R_A + +9V, switch 3 open: 8874.3 (8874.3)
+  bridge R_A + +9V, switch 4 open: 8874.3 (8874.3)
+  bridge R_A + +5VD, switch 1 open: 1488.5 (1488.5)
+  bridge R_A + +5VD, switch 2 open: 1488.5 (1488.5)
+  bridge R_A + +5VD, switch 3 open: 1488.5 (1488.5)
+  bridge R_A + +5VD, switch 4 open: 1488.5 (1488.5)
+  bridge R_A + +3V3, switch 1 open: 475.7 (475.7)
+  bridge R_A + +3V3, switch 2 open: 475.7 (475.7)
+  bridge R_A + +3V3, switch 3 open: 475.7 (475.7)
+  bridge R_A + +3V3, switch 4 open: 475.7 (475.7)
+
+Over the hardware limit with everything closed, five worst:
+  closed, full power: Q83 short2-3 217.8 (219.0); R809 open 217.0 (247.4); U82 open8 217.0 (217.0); R812 short1-2 216.1 (455.0); U83 short3-4 216.1 (455.0)
+  closed, jumper out: Q83 short2-3 218.3 (219.1); R809 open 217.0 (313.1); U82 open8 217.0 (217.0); R812 short1-2 216.7 (396.9); U83 short3-4 216.7 (396.9)
+  number over: closed, full power 37, closed, jumper out 41
+
+197 faults change nothing that the processor or the resistor test can see:
+  C50 open; C801 open; C802 open; C803 open; C803 short2-1; C804 open; C805 open; C806 open; C807 open; C808 open; C809 open; C810 open; C810 short2-1; C811 open; C812 open; C812 short2-1; D54 open1; D54 open2; D54 short1-2; D55 open1; D55 open2; D55 short1-2; D56 open1; D56 open2; D56 short1-2; D57 open1; D57 open2; D57 short1-2; D81 open1; D81 open2; D81 short1-2; D82 open2; D82 open1; D82 short2-1; Q5 open2; Q5 open1; Q5 open3; Q5 short2-1; Q5 short2-3; Q5 short1-3; Q6 open2; Q6 open3; Q6 open1; Q6 short2-3; Q6 short2-1; Q6 short3-1; Q82 open1; Q82 open2; Q82 open3; R50 short2-1; R51 open; R51 short1-2; R52 open; R52 short2-1; R55 short1-2; R56 short2-1; R63 short1-2; R64 open; R64 short1-2; R65 open; R65 short2-1; R66 open; R66 short1-2; R67 open; R67 short1-2; R68 open; R68 short2-1; R69 open; R69 short2-1; R801 short1-2; R802 short2-1; R804 short1-2; R805 open; R808 open; R808 short2-1; R812 open; R813 short2-1; R814 short2-1; R815 open; R816 short2-1; R818 short1-2; R819 open; R819 short1-2; U81 open11; U81 open3; U81 open7; U81 open4; U81 open6; U81 short5-4; U81 short5-6; U81 short7-8; U81 short7-6; U81 short8-9; U81 short1-2; U83 open2; bridge +12V + LAMP_P; bridge +3.3VA + R_FLT; bridge +3.3VA + R_SET; bridge +3.3VA + R_TEMP; bridge +3V3 + LAMP; bridge +3V3 + LAMP_P; bridge +3V3 + LED_A; bridge +3V3 + R_FLT; bridge +3V3 + R_SET; bridge +3V3 + R_TEMP; bridge +3V3 + WARN; bridge +3V3 + WARN_N; bridge AIR_SCL_C + CLAMP; bridge AIR_SDA_C + CLAMP; bridge AIR_VDD + CLAMP; bridge CC2 + LAMP; bridge CLAMP + CLAMP_MON; bridge CLAMP + PUMP_EN; bridge CLAMP + PUMP_SET; bridge CLAMP + SD_DET; bridge CLAMP + SWDIO_M; bridge CLAMP + UART_MP_R; bridge CLAMP + USB_DN; bridge CLAMP + USB_DP; bridge CLAMP + V18; bridge CLAMP + V3D; bridge CLAMP + V9_MON; bridge CLAMP + VBUS_MON; bridge CLAMP + V_CLD; bridge CLAMP + V_FLT; bridge FAN_TACH + LED_A; bridge GND + G_LAS; bridge GND + LAMP; bridge GND + LAMP_G; bridge GND + LAMP_P; bridge GND + LAMP_R; bridge GND + LAMP_V; bridge GND + LAMP_W; bridge GND + LED_A; bridge GND + MID_PU; bridge GND + Net_D81; bridge GND + R_A; bridge GND + R_DVDT; bridge GND + R_ILIM; bridge GND + R_TEMP; bridge GND + V_LAS; bridge GND + WARN; bridge GND + WARN_N; bridge GND + unconnected-(U81-IDLY-Pad6); bridge G_BO + G_LAS; bridge G_FLT + LASER_ARM; bridge G_FLT + R_FLT; bridge G_IOCP + G_LAS; bridge G_SET + R_SET; bridge G_SP + R_SET; bridge G_TEMP + R_TEMP; bridge G_VF + R_TEMP; bridge HV_SET + LED_A; bridge I2C_SCL + LED_A; bridge LAMP + USB_DN_C; bridge LAMP_P + USB_DP_C; bridge LAMP_P + VBUS; bridge LAMP_P + unconnected-(J35-SBU1-PadA8); bridge LASER_ARM + R_FLT; bridge LASER_ARM + V_FLT; bridge LASER_EN + V_FLT; bridge LED_A + MP_RST; bridge LED_A + SWCLK; bridge LED_A + SWO; bridge LED_A + VBAT; bridge LED_A + VBUS_MON; bridge LED_A + WARN_N; bridge MP_RST + R_FLT; bridge PUMP_MON + R_SET; bridge PUMP_MON + R_TEMP; bridge PUMP_SET + R_FLT; bridge PUMP_SET + R_TEMP; bridge PUMP_SET + R_VF; bridge PWR_MON + R_FLT; bridge PWR_MON_HI + R_TEMP; bridge R_CLD + R_REFS; bridge R_DVDT + R_ILIM; bridge R_DVDT + unconnected-(U81-IDLY-Pad6); bridge R_FLT + R_TEMP; bridge R_FLT + UART_MP; bridge R_FLT + V_FLT; bridge R_FLT + V_VMON; bridge R_ILIM + R_IOCP; bridge R_LOW + V_FLT; bridge R_SET + R_TEMP; bridge R_SET + V_SET; bridge R_SET + V_VMON; bridge R_TEMP + TRIG; bridge R_TEMP + UART_MP; bridge R_TEMP + V_TEMP; bridge R_TEMP + V_VMON; bridge V_BG + V_LAS; bridge V_IOCP + V_LAS; bridge WARN + WARN_N; pin R_SET 3.3; pin LED_A 0; pin LED_A 3.3
+
+Simulations with no answer: 0 []

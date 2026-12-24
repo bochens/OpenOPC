@@ -1,0 +1,4 @@
+(version 1)
+(rule "150 V parts keep 0.5 mm from everything else"
+  (condition "(A.NetName == '/VK' || A.NetName == '/BIAS') && A.NetName != B.NetName && !(B.NetName == '/VK' || B.NetName == '/BIAS')")
+  (constraint clearance (min 0.5mm)))
