@@ -6,7 +6,7 @@
  * enough. */
 #include "board.h"
 #include "counter_board.h"
-#include "card_io.h"
+#include "sdcard.h"
 #include "pins.h"
 #include <string.h>
 
