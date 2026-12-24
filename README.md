@@ -22,7 +22,7 @@ Calculated for ambient aerosol with a refractive index of 1.50. All four go thro
 | Signal-to-noise ratio at 0.3 µm | 5 | 10 | 71 | 145 |
 | Maximum concentration, particles per cm³ | 10,000 | 2,300 | 2,900 | 10,000 |
 | **Flow** | | | | |
-| Sample flow per minute | 20 cm³ | 160 cm³ | 60 cm³ | 126 cm³ |
+| Sample flow per minute | 20 cm³ | 170 cm³ | 60 cm³ | 126 cm³ |
 | Sensing volume | 0.006 mm³ | 0.03 mm³ | 0.02 mm³ | 0.001 mm³ for each laser |
 | Air moved by | fan | fan | two rotary vane pumps | rotary vane pump |
 | Flow measured by | transit time of the particles | transit time of the particles | flow sensor | flow sensor |
