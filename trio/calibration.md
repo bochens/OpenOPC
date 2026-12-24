@@ -108,8 +108,9 @@ one nudge, it needs 5.4 pictures per laser on average and ends within 28 µm of 
 If a picture saturates, lower the exposure or the current (`--ma`). If a picture suddenly brightens or shows a crack, pull the key and
 replace both filters.
 
-Afterwards: take the plug wire out, put the wire bridge back into J4, fit the `FULL` jumpers, and exchange the camera holder for the optics block
-([building steps, section 5](cad/README.md#5-optics-block-in-place-of-the-camera-holder)).
+Afterwards: take the plug wire out and exchange the camera holder for the optics block
+([building steps, section 5](cad/README.md#5-optics-block-in-place-of-the-camera-holder)). The wire bridge goes back into J4, and the `FULL` jumpers on, only
+with the complete optics block and its beam trap on the arm.
 
 ## Stage 2: height and centring with gauge pins
 

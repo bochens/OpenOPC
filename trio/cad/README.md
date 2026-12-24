@@ -119,7 +119,7 @@ box the same way.
 
 ![The camera holder in place of the optics block, with the cover left out](../images/camera-holder.png)
 
-**Make the holder.** Print `tools/camera_holder/camera_holder.stl` in black, front face down, and `press_frame.stl`. Saw the back plate, 40 x 40 mm, from 2 mm
+**Make the holder.** Print `tools/camera_holder/camera_holder.stl` in black, front face down, and `press_frame.stl`. Saw the back plate, 40 x 33.5 mm, from 2 mm
 aluminium. Melt in the brass inserts.
 
 1. Unscrew the lens of the camera (Waveshare OV9281 USB camera, monochrome, 3 µm pixels). The bare sensor looks at the beams.
@@ -161,7 +161,7 @@ the flow sensor are not on the tray yet: they would cover the focus slots.
 3. Violet channel: wide lens glued into its tube, then ring, BG25 filter, two more rings and the second lens, pressed home by the O-ring. Epoxy the tube into the block.
    Cap with four M2.5 x 8, then the avalanche photodiode board on three M2 washers (0.3 mm) under each of its two screws. The washers set the focus.
 
-**Exchange.** Key out. Take the plug wire of the holder out of J4. Unplug the lasers and switches at the main board, take the core out (three
+**Exchange.** Key out, green lamp dark, supply plug out, battery unplugged. The battery goes back in last. Take the plug wire of the holder out of J4. Unplug the lasers and switches at the main board, take the core out (three
 screws from below), and the camera holder off the arm. The top tray stays on: the ball-end driver reaches all four screws past it. Put the
 15 x 1.5 mm O-ring between arm and block and join them with the four M3 x 10. Close the three focus slots with black foil tape. Core back onto its
 posts, cables back in. Measure each cover switch plug with a meter before it goes in: open with the lever free, closed with the lever pressed by hand.
