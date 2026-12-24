@@ -215,7 +215,7 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | Board lifted or tilted: does the laser go off first? | passed | after 0.48 mm, light could get out at 1.0 mm | `analysis/board_tilt.py` |
 | Rays through the drawn parts | passed | nothing touches an edge after the slit | `analysis/light_path.py` |
 | Stray light | passed | 0.05 µW on the photodiode, 0.13 µW if the black plate is dusty, none found leaving the closed module in clean air | `analysis/stray_light.py` |
-| Something white in the light, module closed | passed for a blink | about 0.1 mW up the air inlet, 0.5 mW with the worst single fault on the board, limit 1 mW. With a 2.5 mm lens 0.2 and 0.85 mW. The firmware must then switch off within 0.1 s | separate ray trace |
+| Something white in the light, module closed | passed for a blink | about 0.1 mW up the air inlet, 0.5 mW with the worst single fault on the board, limit 1 mW, for any lens in the range. The firmware must then switch off within 0.1 s | separate ray trace |
 | 200 modules with printing and gluing errors | passed | 96% of them count 95% of 0.5 µm particles | `analysis/tolerance.py` |
 | Air jet in 3D, with room air around the circuit board | passed | 1.18 m/s at the laser with the fan at about 3.1 V, 0.6 mm wide, 6 µm off centre. 92% of particles up to 5 µm reach the laser, 90% at 10 µm, 68% at 20 µm | 3D flow model |
 | Scatter signals through the real counting code | passed | 0 false counts in 60 s, 99.8% at 1000 per cm³ | `analysis/counting_test.py` |
