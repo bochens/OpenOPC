@@ -1,48 +1,48 @@
 Value,Part number,Qty,Size,References,USD each for 1 board,USD each for 100 boards,Price source
-10u,,6,0603,C1 C5 C8 C11 C24 C35,0.050,0.010,"Assumed, a common part"
-100n,,18,0402,C2 C3 C10 C12 C13 C14 C15 C17 C19 C21 C25 C27 C31 C36 C39 C41 C42 C43,0.050,0.010,"Assumed, a common part"
-0.5p C0G,GJM1555C1HR50WB01D,1,0402,C22,0.150,0.050,"Assumed, a common part"
-470p C0G,,2,0402,C26 C29,0.050,0.010,"Assumed, a common part"
-10p C0G,,1,0402,C28,0.050,0.010,"Assumed, a common part"
-22u,CL21A226MAQNNNE,1,0805,C32,0.200,0.050,"Assumed, a common part"
-1n,,3,0402,C34 C40 C44,0.050,0.010,"Assumed, a common part"
-100p,,1,0402,C38,0.050,0.010,"Assumed, a common part"
-1u,,8,0402,C4 C6 C7 C18 C20 C23 C30 C33,0.050,0.010,"Assumed, a common part"
-4.7u,,3,0603,C9 C16 C37,0.050,0.010,"Assumed, a common part"
-SMF5.0A,SMF5.0A,1,SOD-123F,D1,0.350,0.060,"Assumed, a common part"
-BPW34S,BPW 34 S,1,surface mount,D2,1.200,0.625,DigiKey
-yellow,,1,0603,D3,0.150,0.020,"Assumed, a common part"
-B5819W,B5819W,1,SOD-123,D4,0.200,0.030,"Assumed, a common part"
-0.5A hold,1206L050YR,1,1206,F1,0.350,0.150,"Assumed, a common part"
-600R@100MHz,BLM18KG601SN1D,3,0603,FB1 FB2 FB3,0.100,0.020,"Assumed, a common part"
-HOST,SM08B-GHS-TB,1,JST_GH_SM08B-GHS-TB,J1,1.000,0.450,"Assumed, a common part"
-BSS138,BSS138,3,SOT-23,Q1 Q2 Q3,0.150,0.030,"Assumed, a common part"
-AO3401A,AO3401A,1,SOT-23,Q4,0.250,0.050,"Assumed, a common part"
-100,,10,0402,R1 R2 R18 R20 R21 R28 R31 R33 R34 R38,0.050,0.004,"Assumed, a common part"
-1k,,3,0402,R11 R17 R37,0.050,0.004,"Assumed, a common part"
-4.02M,,1,0603,R12,0.050,0.004,"Assumed, a common part"
-43.2k,,1,0402,R14,0.050,0.004,"Assumed, a common part"
-750,,1,0402,R15,0.050,0.004,"Assumed, a common part"
-15k,,1,0402,R16,0.050,0.004,"Assumed, a common part"
-165k,,8,0402,R22 R23 R24 R44 R46 R47 R48 R49,0.050,0.004,"Assumed, a common part"
-8.2k,,2,0402,R25 R26,0.050,0.004,"Assumed, a common part"
-1.0,,1,0805,R27,0.050,0.004,"Assumed, a common part"
-20k,,1,0402,R29,0.050,0.004,"Assumed, a common part"
-10k,,11,0402,R3 R4 R9 R45 R10 R19 R30 R39 R41 R42 R54,0.050,0.004,"Assumed, a common part"
-1.5k,,1,0402,R35,0.050,0.004,"Assumed, a common part"
-3.3,,1,0805,R40,0.050,0.004,"Assumed, a common part"
-68,,1,0805,R43,0.050,0.004,"Assumed, a common part"
-100k,,5,0402,R5 R13 R32 R50 R51,0.050,0.004,"Assumed, a common part"
-28k,,1,0402,R6,0.050,0.004,"Assumed, a common part"
-4.42k,,1,0402,R7,0.050,0.004,"Assumed, a common part"
-25.5k,,1,0402,R8,0.050,0.004,"Assumed, a common part"
-HDT0001NP,HDT0001NP,2,surface mount,SW1 SW2,1.000,0.705,"Mouser, for HDT0001: cut off its two plastic pegs"
-USBLC6-4SC6,USBLC6-4SC6,1,SOT-23-6,U1,0.550,0.200,"Assumed, a common part"
-INA180A1,INA180A1IDBVR,1,SOT-23-5,U10,0.600,0.300,100: LCSC. 1: assumed
-AP2112K-3.3,AP2112K-3.3TRG1,1,SOT-23-5,U2,0.450,0.150,"Assumed, a common part"
-LP5907MFX-3.3,LP5907MFX-3.3/NOPB,1,SOT-23-5,U3,0.660,0.350,1: DigiKey. 100: assumed
-TLV75801PDBV,TLV75801PDBVR,1,SOT-23-5,U4,0.400,0.064,100: LCSC. 1: assumed
-STM32G431CBU6,STM32G431CBU6,1,QFN-48-1EP,U5,7.090,4.320,"Mouser, seen on oemstrade.com"
-OPA365AIDBV,OPA365AIDBVR,1,SOT-23-5,U6,1.900,1.320,100: LCSC. 1: assumed
-TLV9062IDGK,TLV9062IDGKR,2,VSSOP-8,U7 U9,0.800,0.350,"Assumed, a common part"
-TPS22917DBV,TPS22917DBVR,1,SOT-23-6,U8,0.580,0.185,1: DigiKey. 100: LCSC
+10u,,6,0603,C1 C5 C8 C11 C24 C35,0.050,0.010,Assumed
+100n,,18,0402,C2 C3 C10 C12 C13 C14 C15 C17 C19 C21 C25 C27 C31 C36 C39 C41 C42 C43,0.050,0.010,Assumed
+0.5p C0G,GJM1555C1HR50WB01D,1,0402,C22,0.150,0.050,Assumed
+470p C0G,,2,0402,C26 C29,0.050,0.010,Assumed
+10p C0G,,1,0402,C28,0.050,0.010,Assumed
+22u,CL21A226MAQNNNE,1,0805,C32,0.200,0.050,Assumed
+1n,,3,0402,C34 C40 C44,0.050,0.010,Assumed
+100p,,1,0402,C38,0.050,0.010,Assumed
+1u,,8,0402,C4 C6 C7 C18 C20 C23 C30 C33,0.050,0.010,Assumed
+4.7u,,3,0603,C9 C16 C37,0.050,0.010,Assumed
+SMF5.0A,SMF5.0A,1,SOD-123F,D1,0.350,0.060,Assumed
+BPW34S,BPW 34 S,1,surface mount,D2,0.990,0.539,Mouser
+yellow,,1,0603,D3,0.150,0.020,Assumed
+B5819W,B5819W,1,SOD-123,D4,0.200,0.020,100: LCSC lists 0.012 in quantity. 1: assumed
+0.5A hold,1206L050YR,1,1206,F1,0.350,0.150,Assumed
+600R@100MHz,BLM18KG601SN1D,3,0603,FB1 FB2 FB3,0.100,0.020,Assumed
+HOST,SM08B-GHS-TB,1,JST_GH_SM08B-GHS-TB,J1,1.000,0.300,100: LCSC lists 0.234 in quantity. 1: assumed
+BSS138,BSS138,3,SOT-23,Q1 Q2 Q3,0.150,0.030,100: LCSC lists 0.024 in quantity. 1: assumed
+AO3401A,AO3401A,1,SOT-23,Q4,0.250,0.047,100: LCSC. 1: assumed
+100,,10,0402,R1 R2 R18 R20 R21 R28 R31 R33 R34 R38,0.050,0.004,Assumed
+1k,,3,0402,R11 R17 R37,0.050,0.004,Assumed
+4.02M,,1,0603,R12,0.050,0.004,Assumed
+43.2k,,1,0402,R14,0.050,0.004,Assumed
+750,,1,0402,R15,0.050,0.004,Assumed
+15k,,1,0402,R16,0.050,0.004,Assumed
+165k,,8,0402,R22 R23 R24 R44 R46 R47 R48 R49,0.050,0.004,Assumed
+8.2k,,2,0402,R25 R26,0.050,0.004,Assumed
+1.0,,1,0805,R27,0.050,0.004,Assumed
+20k,,1,0402,R29,0.050,0.004,Assumed
+10k,,11,0402,R3 R4 R9 R45 R10 R19 R30 R39 R41 R42 R54,0.050,0.004,Assumed
+1.5k,,1,0402,R35,0.050,0.004,Assumed
+3.3,,1,0805,R40,0.050,0.004,Assumed
+68,,1,0805,R43,0.050,0.004,Assumed
+100k,,5,0402,R5 R13 R32 R50 R51,0.050,0.004,Assumed
+28k,,1,0402,R6,0.050,0.004,Assumed
+4.42k,,1,0402,R7,0.050,0.004,Assumed
+25.5k,,1,0402,R8,0.050,0.004,Assumed
+HDT0001NP,HDT0001NP,2,surface mount,SW1 SW2,1.040,0.715,"DigiKey, for HDT0001: cut off its two plastic pegs"
+USBLC6-4SC6,USBLC6-4SC6,1,SOT-23-6,U1,0.550,0.150,100: LCSC lists 0.117 in quantity. 1: assumed
+INA180A1,INA180A1IDBVR,1,SOT-23-5,U10,0.600,0.330,100: LCSC lists 0.303 in quantity. 1: assumed
+AP2112K-3.3,AP2112K-3.3TRG1,1,SOT-23-5,U2,0.450,0.120,100: LCSC lists 0.082 in quantity. 1: assumed
+LP5907MFX-3.3,LP5907MFX-3.3/NOPB,1,SOT-23-5,U3,0.660,0.120,1: DigiKey. 100: LCSC lists 0.084 in quantity
+TLV75801PDBV,TLV75801PDBVR,1,SOT-23-5,U4,0.400,0.090,100: LCSC lists 0.064 in quantity. 1: assumed
+STM32G431CBU6,STM32G431CBU6,1,QFN-48-1EP,U5,7.090,4.100,1: Mouser. 100: LCSC lists 3.80 in quantity
+OPA365AIDBV,OPA365AIDBVR,1,SOT-23-5,U6,1.900,1.400,100: LCSC lists 1.32 in quantity. 1: assumed
+TLV9062IDGK,TLV9062IDGKR,2,VSSOP-8,U7 U9,0.800,0.150,100: LCSC lists 0.087 in quantity. 1: assumed
+TPS22917DBV,TPS22917DBVR,1,SOT-23-6,U8,0.580,0.200,1: DigiKey. 100: LCSC lists 0.185 in quantity

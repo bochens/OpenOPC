@@ -1,18 +1,19 @@
 Group,Part,Choice,Link,Qty,USD for 1 instrument,USD each for 100,Price status,Notes
-Optics,Laser diode,"ADL-65075TL, 655 nm, 7 mW, 5.6 mm can",https://www.tme.com/in/en/details/adl-65075tl/laser-diodes/laser-components/,1,4.90,3.09,Checked,Run at 5 mW. Its threshold must be 22 mA or less. This shop sells to companies only. Check the pin order on its data sheet
-Optics,Laser holder with plastic lens,"6 x 10 mm brass, M5.5 x 0.35 thread, for 5.6 mm diodes",https://www.laserlands.net/,1,2.36,2.00,Checked for 1,The lens's focal length is not listed. Measure it first
-Optics,Glass rod,"3 mm stirring rod, cut to 4.3 mm",,1,5.00,0.30,Estimate,Measure the diameter: listings are not consistent
+Optics,Laser diode,"ADL-65075TL, 655 nm, 7 mW, 5.6 mm can",https://www.tme.com/in/en/details/adl-65075tl/laser-diodes/laser-components/,1,4.89,3.08,Checked,Run at 5 mW. Its threshold must be 22 mA or less. This shop sells to companies only. Check the pin order on its data sheet
+Optics,Laser holder with plastic lens,"6 x 10 mm brass, M5.5 x 0.35 thread, for 5.6 mm diodes",https://www.laserlands.net/,1,2.36,2.00,Checked for 1,The lens must have a focal length of 2.5 to 4.6 mm: see the README for the check. The listing does not give it
+Optics,Glass rod,"3 mm stirring rod, cut to 4.3 mm",https://www.zoro.com/,1,10.65,0.30,Checked for 1,The smallest order is 36 rods. Measure the diameter: listings are not consistent
 Optics,Black flocked paper,"one small sheet, for the light trap",,1,3.00,0.10,Estimate,
 Optics,Black trap plate,"1 mm black acrylic, both faces shiny, cut to 3.2 x 5.9 mm",,1,3.00,0.10,Estimate,A small offcut is enough for many
-Air,Fan,"BA1804L05X, 18 x 18 x 4 mm blower, 2 to 6 V",https://www.tkfan.com/products/airblower/low-operating-voltage-blower/ba1804l05x.html,1,10.00,3.00,Estimate,"The maker shows no price. Measure it when it comes: at most 4.2 mm thick. Similar 18 mm blowers sell for 10 to 22 USD one at a time, and 20 mm ones for 1.40 to 4 USD in quantity"
-Air,Nozzle,"MK8 3D printer nozzle, brass, 0.6 mm",,1,2.00,0.40,Estimate,A 0.6 mm nozzle needle cleans it
+Air,Fan,"BA1804L05X, 18 x 18 x 4 mm blower, 2 to 6 V",https://www.tkfan.com/products/airblower/low-operating-voltage-blower/ba1804l05x.html,1,22.00,3.00,Estimate,"The maker shows no price. A similar 18 mm blower sells for 22 USD one at a time, and 20 mm ones for 1.40 to 4 USD in quantity. Measure it when it comes: at most 4.3 mm thick and 18.2 mm wide"
+Air,Black tape,"black polyester or polyimide tape, 0.06 mm, 18 x 18 mm",,1,2.00,0.05,Estimate,Closes the openings and screw holes in the back of the fan
+Air,Nozzle,"MK8 3D printer nozzle, brass, 0.6 mm",https://ca.robotshop.com/,1,2.15,0.40,Checked for 1,A 0.6 mm nozzle needle cleans it
 Air,Foam,"2 mm closed-cell foam for the air face, 0.8 mm for the fan and the photodiode",,1,3.00,0.30,Estimate,
-Electronics,Circuit board,"4 layers, 39.8 x 30.2 x 1.0 mm",,1,15.00,0.90,Estimate,"For 1: the smallest order is 5 boards, shipping included"
-Electronics,Parts on the board,see electronics/board-parts.csv,,1,25.03,11.25,Partly checked,
+Electronics,Circuit board,"4 layers, 39.8 x 30.2 x 1.0 mm",https://jlcpcb.com/,1,8.00,1.49,Checked,"For 1: the smallest order is 5 boards. Prices of a 100 x 100 mm board, so an upper limit"
+Electronics,Parts on the board,see electronics/board-parts.csv,,1,24.95,10.25,Partly checked,
 Electronics,Factory soldering,both sides,https://jlcpcb.com/help/article/pcb-assembly-price,1,0.00,2.11,Estimate,"For 1: you solder it yourself. Factory soldering of the smallest order adds about 150 USD, parts not included"
 Electronics,Host cable,"8 wires, GHR-08V-S plug",,1,3.00,0.80,Estimate,
-Hardware,Screws,"M2 x 6, countersunk, black",,8,2.00,0.20,Estimate,"Price for all eight: four for the lid and four that hold the module in a floor of 2 to 3 mm"
+Hardware,Screws,"M2 x 6, countersunk, black",,8,2.00,0.20,Estimate,Price for all eight: four for the lid and four that hold the module in a floor of 2 to 3 mm
 Hardware,Black silicone sealant,"holds the laser holder, seals the nozzle's back, the glass rod, the fan and the light path cover",,1,2.00,0.10,Estimate,
 Printing,Printed parts,"base, lid and light path cover in black resin (SLA)",,1,12.00,5.00,Estimate,"From a printing service, without shipping. Hold a torch behind each part: no light may come through"
-Printing,Divider (optional),"cad/print/divider.stl, any black plastic",,1,1.00,0.40,Estimate,"Only when a cover or grille sits close in front of the openings"
-Total,,,,,93,30,,Without shipping and tax
+Printing,Divider (optional),"cad/print/divider.stl, any black plastic",,1,1.00,0.40,Estimate,Only when a cover or grille sits close in front of the openings
+Total,,,,,106,30,,Without shipping and tax
