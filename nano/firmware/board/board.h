@@ -22,8 +22,7 @@ bool board_flash_error(void);
 
 void sampling_start(void);   /* 1 MS/s into dma_hi and dma_lo, forever */
 void ms_timer_start(void);   /* TIM7 interrupt every ms */
-void pin_interrupts_start(void); /* COVER_OK falling, and the fan's pulses */
-void fan_pulse_interrupt(void);
+void pin_interrupts_start(void); /* COVER_OK falling */
 
 /* Pins and slow readings for laser_tick, about 5 us. want_lid: also look at
  * the two lid switches one by one, about 150 us. LASER_EN must be let go. */

@@ -26,7 +26,8 @@ typedef struct {
     int ok_line, mid_line, mid2_line; /* -1 works, 0 or 1 stuck there */
     float stray_na;              /* at 5 mW */
     float supply_v;
-    bool fan_turns;
+    bool fan_turns;              /* false: stuck */
+    float fan_start_v;           /* a standing fan needs this much */
     float fan_gain;              /* m/s per V above 1 V */
     float sheet_um;              /* real thickness of the light, 1/e2 */
     bool samples_stop;
@@ -43,7 +44,7 @@ typedef struct {
     bool floating;               /* last level between the switches */
     bool fan_on;
     float fan_v, speed;
-    float fan_count;
+    bool fan_moving;
     bool lamp;
     uint32_t ms;
     uint8_t flash[512];

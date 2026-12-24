@@ -23,7 +23,6 @@
 /* Pulse and burst lines leave this much room in the queue, for one result. */
 #define KEEP_FREE 1300
 #define FAN_WAIT_MS 3000u
-#define FAN_LOOK_MS 2000u      /* the fan must give a pulse within this */
 #define SETTLE_MIN_MS 2000u
 #define SETTLE_MAX_MS 20000u
 /* The finding filter lowers a 19 us pulse to about 83% of its height. */
@@ -72,7 +71,7 @@ static struct {
     laser_state_t shown_laser;
     uint32_t shown_stops;
     bool fan_on, fault;
-    uint32_t fan_pulses, fan_ms;
+    uint32_t fan_ms;           /* when it was switched on */
     float v5;
     counts_t counts;
     mass_t mass;                 /* this result */
@@ -242,14 +241,20 @@ static void enter(measure_t m)
     s.state_ms = board_ms();
 }
 
+/* What the fan gets now. A small fan may need more to start than to run. */
+static float fan_volts(void)
+{
+    if (!s.fan_on)
+        return 0;
+    return board_ms() - s.fan_ms < FAN_KICK_MS ? FAN_MAX_V : s.fan.volts;
+}
+
 static void fan_run(bool on)
 {
-    if (on && !s.fan_on) {
-        s.fan_pulses = board_fan_pulses();
+    if (on && !s.fan_on)
         s.fan_ms = board_ms();
-    }
     s.fan_on = on;
-    board_fan(on, s.fan.volts);
+    board_fan(on, fan_volts());
 }
 
 static void stop_all(void)
@@ -407,7 +412,11 @@ static void send_result(void)
     if (!s.cfg.flow_calibrated)
         report_word(&rep, "flow not calibrated");
     if (guessed)
-        report_word(&rep, "air speed not known yet: too few particles");
+        report_word(&rep, "air speed not known yet: too few particles, or the fan stands still");
+    else if (fan_unsure(&s.fan))
+        report_word(&rep, "air speed is an old value: too few particles, or the fan stands still");
+    else if (speed < 0.2f * s.cfg.air_speed)
+        report_word(&rep, "the air stands still: is the fan stuck, or the inlet blocked?");
     else if (fan_weak(&s.fan))
         report_word(&rep, "air too slow at full fan speed: is the inlet blocked?");
     else if (!(fabsf(speed - s.cfg.air_speed) < 0.1f * s.cfg.air_speed))
@@ -491,28 +500,13 @@ static void poll_measuring(void)
 
 /* ---- main loop ---- */
 
-static void poll_fan(uint32_t now, float dt)
+static void poll_fan(float dt)
 {
     if (!s.fan_on)
         return;
     if (s.measuring == M_COUNT)
         fan_tick(&s.fan, dt);
-    board_fan(true, s.fan.volts);
-    if (now - s.fan_ms < FAN_LOOK_MS)
-        return;
-    uint32_t pulses = board_fan_pulses();
-    bool turns = pulses != s.fan_pulses;
-    s.fan_pulses = pulses;
-    s.fan_ms = now;
-    if (turns)
-        return;
-    if (s.measuring != M_IDLE) {
-        abort_measuring("fan does not turn");
-    } else {
-        fan_run(false);
-        s.fault = true;
-        event("fan off", "fan does not turn");
-    }
+    board_fan(true, fan_volts());
 }
 
 static void poll_slow(uint32_t now)
@@ -521,7 +515,7 @@ static void poll_slow(uint32_t now)
         return;
     float dt = (float)(now - s.fast_ms) / 1000.0f;
     s.fast_ms = now;
-    poll_fan(now, dt > 0.5f ? 0.5f : dt);
+    poll_fan(dt > 0.5f ? 0.5f : dt);
     if (detector_ready(&s.det) && !s.relearn &&
         offset_tick(&s.offset, detector_hi_level(&s.det), detector_lo_level(&s.det), dt))
         s.relearn = true;
@@ -656,7 +650,7 @@ static void send_status(void)
     }
     report_num(&rep, "module_c", s.temp_c, 0);
     report_num(&rep, "air_speed", s.fan.speed, 3);
-    report_num(&rep, "fan_v", s.fan_on ? s.fan.volts : 0, 2);
+    report_num(&rep, "fan_v", fan_volts(), 2);
     report_num(&rep, "supply_v", s.measuring == M_COUNT ? s.v5 : board_read_5v(), 2);
     report_num(&rep, "hi_level", detector_hi_level(&s.det), 0);
     report_num(&rep, "lo_level", detector_lo_level(&s.det), 0);

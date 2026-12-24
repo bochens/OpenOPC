@@ -58,3 +58,5 @@ bool fan_weak(const fan_t *f)
 {
     return f->volts >= FAN_MAX_V && f->speed < 0.9f * f->target;
 }
+
+bool fan_unsure(const fan_t *f) { return isnan(f->speed) || f->age_s > FAN_OLD_S; }
