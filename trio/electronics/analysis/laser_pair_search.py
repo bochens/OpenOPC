@@ -51,5 +51,5 @@ def main():
     for (a,b),v in G.items():
         v=[(s,r[1]) for s,r in v if r and r[1]>5]
         if any('open' in s for s,_ in v): n+=1; L.append('  '+name(a)+' + '+name(b)+': '+', '.join(f'{s} {c:.0f}' for s,c in v))
-    out.append(f'Pairs over 5 mA with a switch open: {n}'); open(OUT,'w').write('\n'.join(out+L)+'\n'); print('\n'.join(out))
+    out=[f'Hidden fault plus one more: {out[0]}. Pairs over 5 mA with a switch open: {n}']; open(OUT,'w').write('\n'.join(out+L)+'\n'); print('\n'.join(out))
 if __name__=='__main__': main()

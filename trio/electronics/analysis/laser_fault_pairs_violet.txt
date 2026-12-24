@@ -1,0 +1,80 @@
+Hidden fault plus one more: 204 hidden faults, 74154 pairs, 213207 runs, 0 with no answer, 1207 s. Pairs over 5 mA with a switch open: 71
+Pairs by what finds them: {'hidden and hidden': 1, 'hidden and running': 2, 'before start and hidden': 48, 'before start and before start': 6, 'before start and running': 6, 'before start and bench': 8}
+
+Neither fault is found before a start or on the bench: 3
+  R51 short1-2 [hidden] + R52 short2-1 [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, closed, LASER_EN low 287
+  R55 short1-2 [hidden] + bridge COVER_MID + LASER_EN [running]: switch 1 open 287, switch 2 open 287, switch 3 open 287
+  R56 short2-1 [hidden] + bridge COVER_OK + LASER_EN [running]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287
+
+One of them fails a bench test: 0
+
+
+One of them stops the next start: 68
+  R55 short1-2 [hidden] + bridge +3V3 + COVER_MID [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, closed, LASER_EN low 287
+  R55 short1-2 [hidden] + bridge AIR_SDA + COVER_MID [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, closed, LASER_EN low 287
+  R55 short1-2 [hidden] + bridge B8_SW + COVER_MID [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, closed, LASER_EN low 287
+  R55 short1-2 [hidden] + bridge BOOT0 + COVER_MID [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, closed, LASER_EN low 287
+  R55 short1-2 [hidden] + bridge COVER_MID + HV_SET [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, closed, LASER_EN low 287
+  R55 short1-2 [hidden] + bridge COVER_MID + I2C_SCL [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, closed, LASER_EN low 287
+  R55 short1-2 [hidden] + bridge COVER_MID + I2C_SDA [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, closed, LASER_EN low 287
+  R55 short1-2 [hidden] + bridge COVER_MID + PB_SDA [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, closed, LASER_EN low 287
+  R55 short1-2 [hidden] + bridge COVER_MID + SWDIO [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, closed, LASER_EN low 287
+  R55 short1-2 [hidden] + bridge COVER_MID + V3D [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, closed, LASER_EN low 287
+  R55 short1-2 [hidden] + pin COVER_MID 3.3 [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, closed, LASER_EN low 287
+  R56 short2-1 [hidden] + bridge +3V3 + COVER_OK [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  R56 short2-1 [hidden] + bridge AIR_SDA + COVER_OK [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  R56 short2-1 [hidden] + bridge COVER_OK + HV_SET [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  R56 short2-1 [hidden] + bridge COVER_OK + PB_SDA [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  R56 short2-1 [hidden] + bridge COVER_OK + PUMP_EN [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  R56 short2-1 [hidden] + bridge COVER_OK + V3D [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  R56 short2-1 [hidden] + bridge COVER_OK + VBUS_MON [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  R56 short2-1 [hidden] + pin COVER_OK 3.3 [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  R904 short1-2 [hidden] + U91 short5-4 [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  R904 short1-2 [hidden] + bridge LASER_ARM + V_FLT [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  U91 short5-4 [before start] + Q1 short3-1 [before start]: switch 1 open 164, switch 2 open 164, switch 3 open 164, switch 4 open 76
+  U91 short5-4 [before start] + bridge +3.3VA + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  U91 short5-4 [before start] + bridge +3V3 + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  U91 short5-4 [before start] + bridge +5VA + V_FLT [running]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  U91 short5-4 [before start] + bridge +6V + V_FLT [running]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  U91 short5-4 [before start] + bridge AIR_SCL + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  U91 short5-4 [before start] + bridge CLAMP + V_FLT [running]: switch 1 open 164, switch 2 open 164, switch 3 open 164, switch 4 open 76
+  U91 short5-4 [before start] + bridge HV_EN + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  U91 short5-4 [before start] + bridge HV_MON + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  U91 short5-4 [before start] + bridge LASER_EN + V_FLT [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287
+  U91 short5-4 [before start] + bridge PUMP_EN + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  U91 short5-4 [before start] + bridge PWR_MON + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  U91 short5-4 [before start] + bridge R_LOW + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  U91 short5-4 [before start] + bridge R_VMON + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  U91 short5-4 [before start] + bridge TRIG + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  U91 short5-4 [before start] + bridge USB_DN + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  U91 short5-4 [before start] + bridge V3D + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  bridge +3.3VA + V_FLT [hidden] + bridge LASER_ARM + V_FLT [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  bridge +3V3 + V_FLT [hidden] + bridge LASER_ARM + V_FLT [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  bridge AIR_SCL + V_FLT [hidden] + bridge LASER_ARM + V_FLT [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  bridge CLAMP + R_FLT [hidden] + Q1 short3-1 [before start]: switch 1 open 164, switch 2 open 164, switch 3 open 164, switch 4 open 76
+  bridge CLAMP + R_FLT [hidden] + bridge LASER_ARM + R_FLT [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287
+  bridge G_FLT + LASER_ARM [before start] + Q1 short3-1 [before start]: switch 1 open 164, switch 2 open 164, switch 3 open 164, switch 4 open 76
+  bridge G_FLT + LASER_ARM [before start] + bridge G_FLT + V_SET [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 285
+  bridge HV_EN + V_FLT [hidden] + bridge LASER_ARM + V_FLT [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  bridge HV_MON + V_FLT [hidden] + bridge LASER_ARM + V_FLT [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  bridge LASER_ARM + R_FLT [before start] + Q1 short3-1 [before start]: switch 1 open 164, switch 2 open 164, switch 3 open 164, switch 4 open 76
+  bridge LASER_ARM + V_FLT [before start] + Q1 short3-1 [before start]: switch 1 open 164, switch 2 open 164, switch 3 open 164, switch 4 open 76
+  bridge LASER_ARM + V_FLT [before start] + bridge +5VA + V_FLT [running]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  bridge LASER_ARM + V_FLT [before start] + bridge +6V + V_FLT [running]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  bridge LASER_ARM + V_FLT [before start] + bridge CLAMP + V_FLT [running]: switch 1 open 164, switch 2 open 164, switch 3 open 164, switch 4 open 76
+  bridge LASER_ARM + V_FLT [before start] + bridge LASER_EN + V_FLT [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287
+  bridge LASER_ARM + V_FLT [before start] + bridge PUMP_EN + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  bridge LASER_ARM + V_FLT [before start] + bridge PWR_MON + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  bridge LASER_ARM + V_FLT [before start] + bridge R_LOW + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  bridge LASER_ARM + V_FLT [before start] + bridge R_VMON + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  bridge LASER_ARM + V_FLT [before start] + bridge TRIG + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  bridge LASER_ARM + V_FLT [before start] + bridge USB_DN + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  bridge LASER_ARM + V_FLT [before start] + bridge V3D + V_FLT [hidden]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  Q92 open1 [bench] + U91 open5 [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  Q92 open1 [bench] + U91 stuck10=hi [before start]: switch 1 open 171, switch 2 open 171, switch 3 open 171, switch 4 open 171, closed, LASER_EN low 171
+  Q92 open2 [bench] + U91 open5 [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  Q92 open2 [bench] + U91 stuck10=hi [before start]: switch 1 open 171, switch 2 open 171, switch 3 open 171, switch 4 open 171, closed, LASER_EN low 171
+  Q92 open3 [bench] + U91 open5 [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  Q92 open3 [bench] + U91 stuck10=hi [before start]: switch 1 open 171, switch 2 open 171, switch 3 open 171, switch 4 open 171, closed, LASER_EN low 171
+  R908 open [bench] + U91 open5 [before start]: switch 1 open 287, switch 2 open 287, switch 3 open 287, switch 4 open 287, closed, LASER_EN low 287
+  R908 open [bench] + U91 stuck10=hi [before start]: switch 1 open 171, switch 2 open 171, switch 3 open 171, switch 4 open 171, closed, LASER_EN low 171

@@ -56,6 +56,7 @@ plate with fins in the cooling air.
 | 9 V, 6 V, 5 V and pump supplies | inside their limits. 8.5 W in normal use, 1.9 A at most from an 11 V supply |
 | One broken part or one solder bridge, about 440 cases for each laser, at 11 V and at 17 V, with the laser lamps lit, dark and unplugged | at most 2.8 mA with a cover switch open. The lasers need tens of mA to start |
 | The same while a broken 9 V converter passes the full 17 V to the lasers | at most 3.4 mA with a cover switch open |
+| Two faults at once, about 70,000 pairs for each laser | 57 to 71 pairs can leave a laser on with a cover switch open. In all but 3 of them, a check before the start finds the first fault |
 | Power board, 411 broken parts and solder bridges in six situations | 360 change nothing outside or switch the board off. The others are listed below |
 | Power off | the laser supplies are below 0.5 V within 0.2 s, and the 184 V below 60 V within 0.5 s |
 | Heat in 58 °C air, with the heat pad | every part inside its limit. The data processor reaches 98 °C (limit 125 °C) and the clock battery 73 °C (limit 85 °C) |
@@ -165,7 +166,9 @@ one exception: for instruments that run unattended it starts them again after a 
 **When the fan stops,** switch off the lasers and the pump, and stop charging (bit `EN_CHG` of the charger, register 0x0F).
 With the charger still running, its chip would reach about 129 °C, over its limit of 125 °C.
 
-These checks have two limits. Two faults that both appear during one run are found only when the cover is next opened.
+These checks have limits. Two faults that both appear during one run are found only when the cover is next opened.
+In three pairs of faults per laser, neither fault alone fails a check before the start. They come first in each
+`analysis/laser_fault_pairs_*.txt`.
 A solder bridge to a digital line that happens to be low during the checks can be missed.
 
 The processor cannot see a broken Q72, Q82 or Q92, the transistors that hold each laser's setting at zero. Only the second
