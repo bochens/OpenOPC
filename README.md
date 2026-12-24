@@ -116,7 +116,7 @@ humidity, and a sensor inside measures air pressure. Results go to a memory card
 and 405 nm. Its scattering at three wavelengths and several angles gives the optical diameter, within 8%, and constrains the refractive index. From
 0.5 to 10 µm, the time of flight between the sheets gives the aerodynamic diameter as an independent measurement.
 
-<a href="https://claude.ai/artifact/YYovkTvBVShBkPWUU4fkpD"><img src="trio/images/closed.png" width="420" alt="The closed Trio, a black box with the air inlet on top"></a>
+<a href="https://claude.ai/artifact/YYovkTvBVShBkPWUU4fkpD"><img src="trio/images/closed.png" width="560" alt="Trio's closed housing: a black box with a screen and three buttons on the front, the aerosol inlet and the temperature and humidity probe on top, and the red laser key on the left"></a>
 
 **[Open the 3D model of Trio](https://claude.ai/artifact/YYovkTvBVShBkPWUU4fkpD)**
 
