@@ -1,9 +1,9 @@
 # OpenOPC Trio
 
-A research instrument that sizes and characterizes single particles from 0.15 to 10 µm. Each particle crosses three lasers in a row, green, red and
-violet, 0.2 mm apart, in fast air. Trio measures a particle in two ways: by how much light it scatters at five angles and in three colours, and by how long it
-takes from the first laser to the last. Heavy or large particles lag behind the air, so from about 0.5 µm up the flight time gives a second,
-independent size. The scatter also holds clues about what the particle is made of. The numbers on this page come from calculation and simulation.
+A research instrument that sizes and characterizes single particles from 0.15 to 20 µm. Each particle crosses three laser sheets in a row, at 520, 658 and
+405 nm, 0.2 mm apart, in an accelerated jet. Trio measures it in two ways. Elastic light scattering at five angles and three wavelengths gives the optical diameter and
+constrains the refractive index. From 0.5 to 10 µm, the time of flight between the sheets gives the aerodynamic diameter as an independent
+measurement. The numbers on this page come from calculation and simulation.
 
 [![Computer rendering of the closed black box with the inlet on top and a laser warning on the front](images/closed.png)](https://claude.ai/artifact/YYovkTvBVShBkPWUU4fkpD)
 
@@ -11,28 +11,37 @@ independent size. The scatter also holds clues about what the particle is made o
 
 | | |
 | --- | --- |
-| Size | 184 x 104 mm, 101 mm tall without the inlet and the feet, 108 mm with the feet |
-| Weight | about 1.9 kg, calculated |
-| Air | 0.41 cm³ a second through the lasers, inside 1.7 cm³ a second of filtered air |
-| Power | 12 V, waterproof socket. USB-C for data |
-| Where | meant for a bench or outdoors in the shade, up to 40 °C |
+| Size | 255 x 130 mm, 101 mm tall without the inlet and the feet, 108 mm with the feet |
+| Weight | about 3.4 kg with the battery, calculated |
+| Flow | sample 2.1 cm³/s, sheath 8.2 cm³/s, filtered and recirculated |
+| Power | 12 V, or the built-in 75 Wh lithium-ion battery for about 6 h |
+| Data | USB-C, micro-SD card, wireless |
+| Display | 2.7 inch reflective screen with three buttons |
+| Also measures | temperature and humidity with a probe outside the box, and air pressure |
+| Operating temperature | up to 40 °C, in the shade |
 
 ## How it works
 
-![Cut through the optics seen from above: three lasers, four mirrors, two lenses, the crossing point and six light sensors](images/light-path.png)
+![Cut through the optics seen from above: three lasers, four mirrors, two lenses, the sensing volume and six detectors](images/light-path.png)
 
-1. **Three lasers side by side.** Four flat mirrors bring the green and violet beams next to the red one. All three pass the same two
-   lenses, which press them into thin sheets: green on top, red in the middle, violet below. No coloured mirrors are needed.
-2. **Fast air.** A pump pulls air through a 0.2 mm hole at 80 m/s. The sampled air runs in the middle, with filtered air around it, so
-   that every particle crosses the middle of the lasers.
-3. **Five plain sensors** look from different angles. Together with three colours they show how the brightness changes with
-   angle and wavelength, which depends on the size and on what the particle is made of.
-4. **One very sensitive sensor** with a wide lens sees only violet. It sizes the particles below about 0.2 µm, whose scatter is weak.
-5. **Three time stamps.** Two would mix up "slow because heavy" with "slow because this air was slow". The third tells them apart.
-6. **Beam trap.** The light that hits no particle falls into a black tube, closed by a small chip of silicon. A photodiode beside it is
-   meant to check each laser about once a minute, so that the firmware can keep the brightness steady.
+1. **Three parallel laser beams.** Four flat mirrors bring the green and violet beams next to the red one. All three pass the same two
+   lenses, which focus them into thin sheets: green on top, red in the middle, violet below. No dichroic mirrors are needed.
+2. **Accelerating nozzle.** A pump draws the flow through a round 0.45 mm nozzle at 80 m/s. The sheath flow keeps the sample on the axis, so
+   that every particle crosses the centre of the laser sheets.
+3. **Five silicon photodiodes** at different scattering angles. With three wavelengths they sample the angular and spectral dependence of the
+   scattered intensity, which depends on diameter and refractive index.
+4. **One avalanche photodiode** behind a lens with a large collection angle detects only 405 nm. It sizes the particles below about 0.2 µm, near the Rayleigh regime, where scattering is weak.
+5. **Three time stamps.** Two alone cannot separate particle inertia from a fluctuation of the jet velocity. The third resolves this ambiguity.
+6. **Beam trap.** The transmitted beams end in a black tube, closed by a small chip of silicon. A photodiode beside it checks
+   the power of each laser about once a minute, so that the firmware can hold it constant.
 
-The raw scatter signals are kept for every particle, so that a machine learning program can be trained on them.
+The raw scatter signals of every particle are recorded, so that they can be used to train particle classification models.
+
+![Three charts of Trio's scatter signal against optical diameter at 405, 520 and 658 nm, with one curve for each detector](images/response.png)
+
+**Response functions.** Calculated with Mie theory for spheres with a refractive index of 1.50, integrated over the collection angles of each detector. The signal is
+the peak photocurrent before any gain. The ring collects near-forward scattering from 12 to 22°. Three detectors sit at 45, 90 and 135° in the horizontal plane, and a
+fourth at 90°, 55° out of that plane, senses the polarization dependence. The avalanche photodiode collects 90 ± 50° at 405 nm only.
 
 ![Inside the instrument with the main parts labelled](images/inside.png)
 
@@ -40,55 +49,54 @@ The raw scatter signals are kept for every particle, so that a machine learning 
 
 | | Value | From |
 | --- | --- | --- |
-| Size range | 0.15 to 10 µm | the [sizing test](../checks/sizing/SIZING.md) shared by all four instruments, and air flow simulation |
-| Size error (simulated) | within 4% for ordinary outdoor particles | the sizing test |
-| Two sizes told apart | if one is 1.33 times the other | the sizing test |
-| Size from flight time, error for spheres | 3.0% at 0.5 µm, 1.3% at 0.7 µm, 1.0% at 1 µm | `analysis/versions.py` |
-| Below 0.5 µm | flight time gives no useful size, because small particles keep up with the air. Brightness is used | `analysis/trio.py` |
-| Particles that lose their flight time in ordinary air (3,000 per cm³) | about 1% | `analysis/pairing.py` |
-| PM2.5 mass on five made-up outdoor days | typically within 2 to 5%. A one-laser counter: 22 to 35%, or 3 to 10% after one correction | [`firmware/test_outdoor.py`](firmware/README.md#outdoor-air) |
-| Air speed that swings by 2.4% with the pump | error at 0.5 µm stays near 1% from this cause with three lasers. With two it would be over 60% | `analysis/trio.py` |
+| Size range (optical diameter) | 0.15 to 20 µm | the [sizing test](../checks/sizing/SIZING.md) shared by all four instruments, and air flow simulation |
+| Sizing error (simulated) | within 8% for ambient aerosol (refractive index 1.50) | the sizing test |
+| 50% counting efficiency at | 0.13 µm for ambient aerosol | the sizing test |
+| Coincidence loss | 0.2% at 1,000 particles per cm³, 2% at 10,000 per cm³ | the sizing test |
+| Sizing resolution | separates two diameters with a ratio of 1.44 | the sizing test |
+| Aerodynamic diameter from time of flight | 0.5 to 10 µm | flow simulation |
+| Below 0.5 µm | particles follow the gas and time of flight carries no size information. Light scattering is used | `analysis/trio.py` |
+| PM2.5 for five model ambient aerosols | typically within 2 to 5%. A single-wavelength OPC: 22 to 35%, or 3 to 10% after one correction | [`firmware/test_outdoor.py`](firmware/README.md#outdoor-air) |
 
-The flight-time error needs the heights of the three sheets to be known to 0.2 µm and the sheets to be parallel within 0.25 degrees.
-Both have to be measured with test particles of known size.
+The time-of-flight error requires the heights of the three sheets to be known to 0.2 µm and the sheets to be parallel within 0.25 degrees.
+Both are calibrated with PSL spheres.
 
 ## What has been tested on the drawing
 
 | Test | Result |
 | --- | --- |
-| 231 parts, no two in the same place, also with the worst making errors | passed |
-| Putting it together, 104 steps, a straight or ball-end key reaches all 63 screws | passed |
-| Aiming and focusing each laser through its full travel | passed, smallest gap 0.05 mm |
-| Light followed through the drawn lenses and mirrors | passed for the beams: 98 to 99% of each reaches the crossing, and all of that goes into the trap. The ring sensor gets only about 40% of its ring of light, because the trap stands in the way. The other four get 89% |
-| The violet sensor's own two lenses | passed. 79% of the light in their cone reaches the sensor. The rear lens had to move 2 mm to get there, and three washers under each screw set the distance |
-| O-rings squeezed enough and not too much | passed |
-| Pressed by hand, dropped 10 cm | passed with a metal cover, the rear plate at 84% of what is allowed. A printed cover is too weak |
-| Air: pump, filters, hoses and needle together | passed. The pump runs at 36% of its speed |
-| Laser temperature at 40 °C in the shade | passed. The green laser reaches 55 °C, or 59.4 °C in a bad case. Its limit is 60 °C |
-| Laser light that reaches the sensors without a particle | passed, at most 0.8 nW on the violet sensor |
-| Laser light that gets out of the closed housing | passed on paper: under 2 µW, where 20 µW of violet is our limit |
-| Camera holder for aiming and focusing, and its cover switches | passed on paper |
-| Simulated particles through the real counting code | passed. In mixed air, counts above 0.3 µm are right within about 5%. See [`firmware/`](firmware/README.md) |
-| Processor time for the counting code | passed on an emulated processor: 20% busy in city air, 67% with 14,500 particles per cm³ |
+| Collisions between the 373 bodies | passed, none |
+| Assembly in order, 165 steps, tool access to all 101 screws | passed |
+| Aim of each laser through its full travel of 25 mrad each way | passed, smallest gap 0.09 mm |
+| Ray tracing through the drawn lenses and mirrors | passed for the beams: 98 to 99% of each reaches the sensing volume, and all of that goes into the trap. The ring detector receives about 40% of its annulus, because the trap obstructs part of it. The other four receive 89% |
+| The two collection lenses of the violet detector | passed. 79% of the light in their collection cone reaches the detector. The rear lens had to move 2 mm to get there, and three washers under each screw set the distance |
+| Simulated particles through the real counting code | passed. In mixed aerosols, counts above 0.3 µm are accurate within about 5%. See [`firmware/`](firmware/README.md) |
+| Processor time for the counting code | passed on an emulated processor: 20% load in urban aerosol, 67% with 14,500 particles per cm³ |
+| O-ring compression | passed |
+| Hand loads and a 10 cm drop | passed with a metal cover |
+| Flow with a filter, a 48 inch dryer and 2 m of hose at the inlet | passed. The jet velocity stays constant, because two capillaries set the sheath to sample ratio |
+| Pump | passed. It runs at 60% of its speed, or 69% with clogged filters |
+| Laser temperature at 40 °C ambient | passed. The green laser reaches 47 °C, or 49 °C in the bad case. Its limit is 60 °C |
+| Height of each laser sheet with the gauge pins | passed. Likely error 15 µm, worst case 29 µm, limit 50 µm |
 
 **Measure before you have parts machined:** where the pump's ports are, how deep the diode sits in its holder, and the space behind the USB
 socket. The drawing assumes these three.
 
 ## Limits to know about
 
-- **Cost.** One instrument comes to about $3,300 to $4,200 before shipping and tax. The bought parts are about $1,800, and the pump alone is
-  $416. The boards and the machined aluminium parts make up the rest, and their prices are estimates. See [parts.csv](parts.csv).
-- **Heat.** Only 0.6 °C is left for the green laser in the bad case. Never put the instrument in the sun.
+- **Cost.** One instrument comes to about $5,300 before shipping and tax ($4,800 to $5,900), of which about $3,100 is estimated. See [parts.csv](parts.csv).
+- **Heat.** A 40 mm fan cools the lasers. Outdoors, the instrument needs a sun shield. The battery charges up to about 34 °C ambient.
 - **Knocks.** A laser sheet that shifts by 10 µm already matters, so check the aim after every hard knock.
-- **Odd shapes.** All sizes are for spheres. Real dust is not round, and both methods then give a wrong size, each in its own way. The code
-  marks particles that fit no sphere. It notices about nine of ten calculated dust grains, but it can't say what they look like.
-- **Small leaks.** The light chamber is about 4 kPa below the room. A hole of 0.02 mm already lets in 5% false air, so the leak check in the
+- **Nonspherical particles.** The retrieval assumes homogeneous spheres. For irregular particles such as mineral dust, optical and aerodynamic diameter are biased in different ways. The code
+  flags particles that fit no sphere. It flags about nine of ten calculated dust particles, but doesn't retrieve their shape.
+- **Small leaks.** The light chamber is about 4 kPa below the room. Even a small leak biases the sample flow, so the leak check in the
   [building steps](cad/README.md) comes before every calibration.
 
 ## What is here
 
 - `cad/`: the whole instrument as [STEP](cad/openopc_trio.step) and editable source, with [building, aiming and focusing steps](cad/README.md)
-- `firmware/`: the [counting code](firmware/README.md) with its tests. It turns the sensor signals into particles with sizes
+- `electronics/`: the [circuit boards](electronics/README.md) for KiCad 9
+- `firmware/`: the [firmware](firmware/README.md) with its tests: laser control, pulse detection and sizing, screen and wireless
 - `analysis/`: calculations with their results in `analysis/results/`
 - `parts.csv`: what to buy and make, with prices from December 2026
 

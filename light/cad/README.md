@@ -221,9 +221,9 @@ The filters are United Filtration DIF-MN50, with straight 1/4 inch (6.35 mm) stu
 2. The lower filter pushes straight onto the manifold. Inside it the air passes the first steel tube and a small bottle of about 9 cm3, which together keep the pumps' pulses away from the laser.
 3. Two equal pumps in a row move the air, the lower one first. Each does half of the work.
 4. The second pump blows through the manifold and the 120 mm hose into the upper filter, which also pushes straight onto the manifold.
-5. This clean air has two ways out. One steel tube leads to the nozzle's side barb, where the air wraps the sample. The other two lead out of the manifold, and the pressure across the last one tells the flow.
+5. This filtered air has two ways out. One steel tube leads to the nozzle's side barb and supplies the sheath flow. The other two lead out of the manifold, and the pressure across the last one tells the flow.
 
-The firmware sets both pumps alike and holds the sample at 1 cm3/s, read from the one flow sensor. The clean air follows by itself, at about 2 cm3/s, because the narrow steel tubes need about 20 mbar.
+The firmware sets both pumps alike and holds the sample flow at 1 cm3/s, read from the one flow sensor. The sheath flow follows by itself, at about 2 cm3/s, because the narrow steel tubes need about 20 mbar.
 Whatever hangs on the inlet adds little to that:
 
 | In front of the inlet | Sample (cm3/s) | Air speed in the laser | Load on each pump, of its all-day limit |
@@ -239,7 +239,7 @@ Whatever hangs on the inlet adds little to that:
 The sizes come from the height of the scatter signal, which hardly depends on the speed. `light/analysis/flow_hold.py` has the sums.
 
 If a needle tube's bore is 3% off, the total flow changes by up to 13%, and the flow sensor can't see that. The length of the scatter signals shows it. Compare it with this table, after the laser is focused and the thickness of the light sheet is known.
-If the signals are too short, there is too much clean air: fit a longer piece of 23 gauge tube in place of the short one. If they are too long, shorten it.
+If the signals are too short, there is too much sheath flow: fit a longer piece of 23 gauge tube in place of the short one. If they are too long, shorten it.
 
 | Clean air (cm3/s), with 1 cm3/s of sample | Speed at the light (m/s) | Length of the scatter signal for a sheet 37 um thick (us) |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 """Draws the figures of the size test and the airflow and strength calculations that the README pages show.
 
-    python figures.py size            images/response.png and images/counting.png, from checks/sizing
+    python figures.py size            images/response.png, images/counting.png and trio/images/response.png, from checks/sizing
     python figures.py air             the airflow figures, from data/air.npz and data/inlet.json
     python figures.py strength LIGHT MICRO
                                      images/strength.png, from the folders that `mechanical.py light strong --save LIGHT`
@@ -73,9 +73,9 @@ def response():
             edges = [float(x) for x in re.findall(r"[\d.]+(?=f)", text)]
             for e in edges:
                 ax.axvline(e, color="#c9c9c9", lw=0.9, zorder=0)
-            ax.set_title(f"{name}, {len(edges) - 1} size classes")
+            ax.set_title(f"{name}, {len(edges) - 1} size bins")
         else:
-            ax.set_title(f"{name}, a size for every particle")
+            ax.set_title(f"{name}, single-particle sizing")
         for label, channel, colour in shown:
             z = y[on, names.index(channel)]
             ax.fill_between(d[on], *np.percentile(z, (5, 95), axis=1), color=colour, alpha=0.22, lw=0)
@@ -89,11 +89,44 @@ def response():
         ax.set_axisbelow(True)
         sizes(ax, (0.2, 0.5, 1, 2, 5, 10, 20, 40), low * 0.75, high * 1.15)
     for ax in axes[1]:
-        ax.set_xlabel("particle size, µm")
+        ax.set_xlabel("optical diameter, µm")
     for ax in axes[:, 0]:
         ax.set_ylabel("calculated scatter signal, nA")
     f.tight_layout(w_pad=2, h_pad=2)
     save(f, "images/response.png")
+
+
+ANGLES = (("ring", "12 to 22° (ring)", "#eda100", "-"), ("45 degrees", "45 ± 18°", "#e34948", "-"), ("90 degrees", "90 ± 18°", "#2a78d6", "-"),
+          ("tilted", "90 ± 18°, 55° out of plane", "#4a3aa7", (0, (3, 1.6))), ("135 degrees", "135 ± 18°", "#1baf7a", "-"),
+          ("violet lens", "90 ± 50° (405 nm only)", "#191919", "-"))
+
+
+def angles():
+    """Trio's scatter signal on each of its six detectors, one panel for each wavelength."""
+    f, axes = plt.subplots(2, 2, figsize=(9.2, 8.6), sharex=True, sharey=True)
+    d, names, y = signals("Trio")
+    low, high = json.loads((ROOT / "checks/sizing/results/trio.json").read_text())["claimed"]
+    on = (d >= low * 0.75) & (d <= high * 1.15)
+    for ax, (laser, nm) in zip(axes.flat, (("violet", 405), ("green", 520), ("red", 658))):
+        for detector, label, colour, dash in ANGLES:
+            if f"{detector}, {laser}" in names:
+                ax.plot(d[on], y[on, names.index(f"{detector}, {laser}")].mean(1), color=colour, ls=dash, lw=1.9, label=label)
+        ax.set_title(f"{nm} nm")
+        ax.set_yscale("log")
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}" if v < 1e4 else f"{v:,.0f}"))
+        ax.yaxis.set_minor_locator(NullLocator())
+        ax.grid(axis="y", color=GRID, lw=0.8)
+        ax.set_axisbelow(True)
+        sizes(ax, (0.2, 0.5, 1, 2, 5, 10, 20), low * 0.75, high * 1.15)
+        ax.tick_params(labelbottom=True, labelleft=True)
+        ax.set_xlabel("optical diameter, µm")
+    for ax in axes[:, 0]:
+        ax.set_ylabel("calculated scatter signal, nA")
+    axes[1, 1].axis("off")
+    axes[1, 1].legend(*axes[0, 0].get_legend_handles_labels(), title="Scattering angle", title_fontproperties=dict(weight="bold", size=14),
+                      alignment="left", frameon=False, loc="center left", fontsize=13, handlelength=2, labelspacing=0.7)
+    f.tight_layout(w_pad=2, h_pad=2)
+    save(f, "trio/images/response.png")
 
 
 def counting():
@@ -103,8 +136,8 @@ def counting():
         a.plot(x, y, color=colour, label=name)
     a.legend(frameon=False, loc="center right", handlelength=1.4)
     sizes(a, (0.1, 0.2, 0.3, 0.5, 1), 0.07, 0.9)
-    a.set_title("Counted in the laser light")
-    a.set_ylabel("calculated share of particles, %")
+    a.set_title("Counting efficiency")
+    a.set_ylabel("calculated efficiency, %")
     ends = json.loads((HERE / "data/inlet.json").read_text())["still air to the laser"]
     for name, points in ends.items():
         x, y = np.array([(float(k), v) for k, v in points.items()]).T
@@ -113,13 +146,14 @@ def counting():
     b.annotate("Micro", (34, 80), xytext=(6, 6), textcoords="offset points", ha="left", weight="bold")
     b.annotate("Light", (2.2, 97), xytext=(0, 9), textcoords="offset points", ha="center", weight="bold")
     sizes(b, (1, 2, 5, 10, 20, 40), 0.9, 60)
-    b.set_title("Carried from still air to the laser")
+    b.set_title("Transmission, still air to laser")
     for ax in (a, b):
         ax.set_ylim(0, 112)
         ax.set_yticks(range(0, 101, 20))
         ax.grid(axis="y", color=GRID, lw=0.8)
         ax.set_axisbelow(True)
-        ax.set_xlabel("particle size, µm")
+    a.set_xlabel("optical diameter, µm")
+    b.set_xlabel("aerodynamic diameter, µm")
     f.tight_layout(w_pad=2)
     save(f, "images/counting.png")
 
@@ -196,7 +230,7 @@ def near(cut, wide, path, top):
     bar.set_label("calculated, m/s")
     bar.outline.set_visible(False)
     b.axvspan(-wide / 2, wide / 2, color="#ececec", lw=0)
-    b.text(0, 0.04 * top, "particles", ha="center", color=INK, fontsize=12)
+    b.text(0, 0.04 * top, "sample", ha="center", color=INK, fontsize=12)
     i = np.argmin(abs(c.z))
     ok = ~c.solid[i]
     b.plot(c.h[ok], -c.w[i][ok], color="#257de0")
@@ -205,8 +239,8 @@ def near(cut, wide, path, top):
     b.grid(color=GRID, lw=0.8)
     b.set_axisbelow(True)
     b.set_xlabel("distance from the middle, mm")
-    b.set_ylabel("calculated downward speed, m/s")
-    b.set_title("Speed where it crosses the laser")
+    b.set_ylabel("calculated velocity, m/s")
+    b.set_title("Velocity profile at the laser")
     f.tight_layout(w_pad=2)
     save(f, path)
 
@@ -243,9 +277,9 @@ def curves(ax, name, lines, ticks, still=False):
     ax.grid(axis="y", color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     ax.legend(frameon=False, loc="lower left", fontsize=12, handlelength=1.6)
-    ax.set_xlabel("particle size, µm")
-    ax.set_ylabel("calculated share, %")
-    ax.set_title("Particles that get in")
+    ax.set_xlabel("aerodynamic diameter, µm")
+    ax.set_ylabel("calculated efficiency, %")
+    ax.set_title("Inlet efficiency")
 
 
 def micro_inlet():
@@ -287,6 +321,7 @@ if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else ""
     if what == "size":
         response()
+        angles()
         counting()
     elif what == "air":
         air()

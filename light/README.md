@@ -1,7 +1,7 @@
 # OpenOPC Light
 
-A particle counter for 0.2 to 10 µm with a steady, measured air flow. Two rotary vane pumps in a row draw the air in,
-a flow sensor holds the flow, and a sleeve of filtered air keeps the sample in the middle of the laser. The flow stays right with a long hose,
+An optical particle counter for 0.2 to 10 µm with sheath flow and a controlled sample flow. Two rotary vane pumps in a row draw the air in,
+a flow sensor holds the flow, and the sheath keeps the sample in the middle of the laser sheet. The flow stays constant with a long hose,
 a filter or a dryer in front. The box is 17.7 x 8.8 x 9 cm. The numbers on this
 page are calculated from the design.
 
@@ -16,37 +16,37 @@ through the USB-C port, from a charger or a power bank. A light in the front win
 
 | | |
 | --- | --- |
-| Size range | 0.2 to 10 µm |
-| Smallest size, half of the particles counted | 0.18 µm for ordinary outdoor particles |
-| Size accuracy (simulated) | within 10% for ordinary outdoor particles |
-| Two sizes told apart | if one is 1.4 times the other |
-| Concentration | 3% of the particles missed at 1,000 per cm³, 10% at 2,900 per cm³ |
-| Sample | 1 cm³ a second, inside 2 cm³ a second of filtered air |
-| Laser | red, 658 nm. 54 mW reach the air |
+| Size range (optical diameter) | 0.2 to 10 µm |
+| 50% counting efficiency at | 0.18 µm for ambient aerosol |
+| Sizing accuracy (simulated) | within 10% for ambient aerosol |
+| Sizing resolution | separates two diameters with a ratio of 1.4 |
+| Coincidence loss | 3% at 1,000 particles per cm³, 10% at 2,900 per cm³ |
+| Flow | sample 1 cm³/s, sheath 2 cm³/s |
+| Laser | red, 658 nm. 54 mW at the sample |
 | In front of the inlet | up to 5 m of thin hose with a filter and a dryer |
 | Also measures | temperature and humidity with a probe outside the box, and air pressure |
-| Data | counts by size, and on request the signal of every particle, over USB-C or on a micro-SD card |
+| Data | number size distribution in 20 bins, and on request single-particle data, over USB-C or on a micro-SD card |
 | Power | 5 V from a 3 A supply, about 2.5 W while measuring |
 | Parts cost | about $645 with the outside probe, plus the circuit boards |
 
-The sizes come from the [size test](../checks/sizing/SIZING.md) that every OpenOPC design uses. The full answer for Light is in
+Ambient aerosol here means spheres with a refractive index of 1.50. The sizes come from the [size test](../checks/sizing/SIZING.md) that every OpenOPC design uses. The full answer for Light is in
 [`checks/sizing/results/light.txt`](../checks/sizing/results/light.txt).
 
 ## How it works
 
 ![Cut through the optics block, seen from above, showing the light path](images/light-path.png)
 
-**Light.** This cut is level and seen from above. A lens flattens the laser beam into a thin sheet of light. When a particle crosses
-it, the curved mirror gathers part of the scattered light onto the photodiode. What is left of the beam ends in a trap of black glass.
+**Optics.** This cut is level and seen from above. A lens shapes the laser beam into a thin sheet. When a particle crosses
+it, the curved mirror collects part of the scattered light onto the photodiode. The transmitted beam ends in a beam trap of black glass.
 
 ![Cut through the optics block, seen from the side. On the left with the funnel, on the right with the hose fitting and a hose](images/air-path.png)
 
-**Air.** This cut is upright, through the air jet. Filtered air squeezes the sample to a jet 0.8 mm wide, so that every particle crosses
-the brightest part of the light. After the light, the air goes through a filter, the two pumps and a second filter. Part of it returns as the
-filtered air around the sample. The rest is measured and leaves through slots in the floor. Narrow steel tubes inside the air manifold set how
-the air divides, so a hose or filter on the inlet hardly changes it.
+**Flow.** This cut is upright, through the jet. The sheath flow focuses the sample to a jet 0.8 mm wide, so that every particle crosses
+the laser sheet near its peak intensity. After the sensing volume, the air goes through a filter, the two pumps and a second filter. Part of it is recirculated as
+sheath air. The rest is measured and leaves through slots in the floor. Narrow steel tubes inside the air manifold act as flow restrictors and set the
+ratio of sheath to sample flow, so a hose or filter on the inlet hardly changes it.
 
-The funnel takes in open air and snaps in. For tubing, a fitting with a 1/4 inch steel tube takes its place, held by two screws. Both swap
+The funnel samples ambient air and snaps in. For tubing, a fitting with a 1/4 inch steel tube takes its place, held by two screws. Both swap
 from outside. See [Connecting a hose](cad/README.md#connecting-a-hose).
 
 In these two pictures the insides are drawn light grey, so that the light and the air are easy to follow. The real parts are black. The
@@ -54,26 +54,26 @@ laser beam is drawn thicker than it is.
 
 ![Left, a cut through the air jet coloured by speed. Right, the speed across the jet at the laser](images/airflow.png)
 
-**Air speed.** A 3D airflow simulation of the drawn nozzle. The particles (grey band) stay in the middle 0.76 mm of the jet, and the filtered
-air flows around them. They cross the laser at 2.1 m/s on average, all between 1.8 and 2.4 m/s.
+**Jet velocity.** 3D CFD of the drawn nozzle. The sample (grey band) stays in the middle 0.76 mm of the jet, inside the
+sheath. The particles cross the laser at 2.1 m/s on average, all between 1.8 and 2.4 m/s.
 
-![Left, a cut through the funnel in a 2 m/s wind, coloured by air speed. Right, the share of particles that get in against their size](images/inlet-in-wind.png)
+![Left, a cut through the funnel in a 2 m/s wind, coloured by air speed. Right, the inlet efficiency against aerodynamic diameter](images/inlet-in-wind.png)
 
-**Wind.** The same simulation with the funnel in a wind along a flat top. In a 2 m/s breeze, 78% of 3 µm particles get in. In 0.5 m/s it is 96%.
-Sizes are for particles as dense as water.
+**Inlet efficiency in wind.** The same simulation with a crosswind over the funnel in its flat top. At 3 µm aerodynamic diameter, the inlet efficiency is
+78% in a 2 m/s wind and 96% at 0.5 m/s.
 
 ![Inside the instrument, seen from behind, with the main parts labelled](images/inside.png)
 
 **Inside.** The cover is off, and you look from behind. Every hose and cable is drawn at its real length. Four screws aim the curved mirror, and
-two more aim the laser. The laser is focused by turning a small wheel inside the optics block. A second photodiode watches the
-laser, and the firmware keeps its brightness steady. The two pumps hang in soft foam, so that they don't shake the light.
+two more aim the laser. The laser is focused by turning a small wheel inside the optics block. A second photodiode monitors the
+laser, and the firmware holds its power constant. The two pumps hang in soft foam, so that their vibration doesn't reach the optics.
 
 ## Building it
 
 1. Work through the [laser safety checklist](../SAFETY.md). The laser is class 3B, and the checklist says when it may be connected.
 2. Get the parts from the [parts list](bom/README.md), and the two boards from [`electronics/`](../electronics/README.md).
 3. Print and assemble with the steps in [`cad/`](cad/README.md). They also cover aiming, focusing and the leak test.
-4. Load the [firmware](../firmware/README.md), test it with a resistor in place of the laser, and calibrate the flow and the sizes.
+4. Load the [firmware](../firmware/README.md), test it with a resistor in place of the laser, and calibrate the flow with a flow meter and the sizing with PSL spheres.
 
 ## Files
 
