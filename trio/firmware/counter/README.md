@@ -60,7 +60,7 @@ Each command is a line of text over USB, and each answer a line of JSON. The lin
 
 ## Results
 
-While it measures, it sends a line of the type `result` every second, or after the time set with `interval_s`. The most important values are
+While it measures, it sends a line of the type `result` every 10 seconds, or after the time set with `interval`. The most important values are
 
 | Name | Meaning |
 | --- | --- |
