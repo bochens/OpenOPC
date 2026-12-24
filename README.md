@@ -141,7 +141,7 @@ All results in this section are calculated or simulated from the CAD models and 
 ![Four charts of scatter signal against optical diameter, for Nano, Micro, Light and Trio](images/response.png)
 
 The response function converts pulse height into optical diameter. It is calculated with Mie theory for spheres, integrated over each
-instrument's collection angles. The oscillations are Mie resonances. The grey lines are the bin edges, placed so that the oscillations and
+instrument's collection angles. The curves show the Mie oscillations: broad ones from interference and sharp ones from resonances. The grey lines are the bin edges, placed so that the oscillations and
 the plateaus cause little misclassification between bins. The shaded band shows how the signal varies with the particle's position in the laser sheet. For
 Trio, one detector is shown for each of its three lasers.
 
