@@ -17,8 +17,8 @@ from rays import Scene, reflect, sphere_points, turn
 
 LAM = 0.658                       # um
 PSL = 1.59 + 0j
-MIRROR, DIODE = "Concave mirror, 25 mm", "Detector board"
-PARTS = [MIRROR, DIODE, "Optics block", "Mirror cell", "Inlet nozzle", "Sample tube, 1/8 inch steel", "Outlet elbow",
+MIRROR, DIODE = "Concave mirror, 25 mm", "Photodiode"
+PARTS = [MIRROR, DIODE, "Detector board", "Optics block", "Mirror cell", "Inlet nozzle", "Sample tube, 1/8 inch steel", "Outlet elbow",
          "Lens tube", "Beam trap", "Black glass"]
 R = 20.0                          # mirror radius, Edmund 43-464
 CLEAR = 11.25                     # its good area ends here
@@ -44,8 +44,8 @@ class Optics:
         self.scene = Scene(path, parts)
         v = self.scene.home[MIRROR][0]
         self.vertex = np.array([0.0, v[np.hypot(v[:, 0], v[:, 2]) < 0.6][:, 1].min(), 0.0])
-        b = self.scene.home[DIODE][0]
-        self.surface_y = b[:, 1].max()
+        front = self.scene.home[DIODE][0][:, 1].max()                    # the chip lies a little behind the front of its case
+        self.surface_y = front + 1 - self.scene.hit(np.array([[0, front + 1, 0]]), np.array([[0, -1.0, 0]]))[1][0]
         self.set()
 
     def set(self, moves=None):
