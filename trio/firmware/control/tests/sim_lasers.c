@@ -31,6 +31,7 @@ void plant_start(uint64_t seed)
     for (int k = 0; k < LASERS; k++) {
         plant.jumper[k] = true;
         plant.fade[k] = 1;
+        plant.pass[k] = 1;
     }
 }
 
@@ -66,8 +67,8 @@ void plant_ms(const lasers_out_t *out)
         float r = expf(3435 * (1 / (hot + 273.15f) - 1 / 298.15f));
         plant.in.temp_ratio[k] = plant.unplugged || has(F_TEMP_OPEN, k) ? 1 : r / (1 + r);
         float light = plant.unplugged ? 0 : fmaxf(0, ma - plant.threshold[k] * expf(plant.warm[k] / 90)) * plant.fade[k];
-        trap += light * volts_per_ma[k] * (plant.fault == F_TRAP_GONE ? 0 : plant.fault == F_TRAP_BRIGHT ? 2.5f : 1);
-        stray += 0.0003f * light;
+        trap += light * plant.pass[k] * volts_per_ma[k] * (plant.fault == F_TRAP_GONE ? 0 : plant.fault == F_TRAP_BRIGHT ? 2.5f : 1);
+        stray += (plant.pass[k] < 1 ? 0.02f : 0.0003f) * light; /* a pin in the beam shines */
     }
     plant.in.cover_ok = plant.fault == F_LINE_OK || (arm && plant.fault != F_LINE_OK_LOW);
     plant.in.cover_mid = plant.fault == F_LINE_MID || ((sw1 ? en : !sw2) && plant.fault != F_LINE_MID_LOW);

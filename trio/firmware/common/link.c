@@ -76,3 +76,13 @@ bool link_struct(const link_t *l, void *to, uint32_t size)
     memcpy(to, l->data, size);
     return true;
 }
+
+bool link_calibration_ok(const link_calibration_t *c)
+{
+    bool ok = true;
+    for (int i = 0; i < 2; i++)
+        ok &= c->gap[i] > 0.8f && c->gap[i] < 1.25f;
+    for (int i = 0; i < 3 * 6; i++)
+        ok &= c->gain[i / 6][i % 6] > 0.3f && c->gain[i / 6][i % 6] < 3;
+    return ok;
+}

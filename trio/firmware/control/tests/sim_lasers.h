@@ -30,6 +30,7 @@ typedef struct {
     bool open1, open2;               /* cover switches */
     bool jumper[LASERS], unplugged;  /* resistors instead of lasers */
     float set[LASERS], supply[LASERS], ma[LASERS], warm[LASERS], fade[LASERS];
+    float pass[LASERS];           /* share of the beam that gets past a gauge pin */
     float threshold[LASERS];
     float input_v;
     fault_t fault;

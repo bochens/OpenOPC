@@ -47,6 +47,8 @@ static struct {
     char log[1 << 16];
     int log_n;
     link_air_t air;
+    link_guide_t guide;
+    link_calibration_t cal;
     uint32_t airs, closes, close_ms;
     uint32_t lasers_dark_ms, pump_dark_ms;
     float lit;
@@ -138,7 +140,7 @@ bool board_read_flow(uint8_t raw[9])
 {
     if (b.no_flow)
         return false;
-    int v[3] = {(int)(b.hose_off ? 0 : 27 * b.air_speed / 80 * 240), (int)(b.inside_c * 200), 240};
+    int v[3] = {(int)(b.hose_off ? 0 : 27 * b.air_speed / 75 * 240), (int)(b.inside_c * 200), 240};
     for (int i = 0; i < 3; i++) {
         raw[3 * i] = (uint8_t)(v[i] >> 8);
         raw[3 * i + 1] = (uint8_t)v[i];
@@ -240,6 +242,12 @@ bool board_send(const uint8_t *p, int n)
         case LINK_AIR:
             CHECK(link_struct(&b.link, &b.air, sizeof b.air), "wrong size");
             b.airs++;
+            break;
+        case LINK_GUIDE:
+            CHECK(link_struct(&b.link, &b.guide, sizeof b.guide), "wrong size");
+            break;
+        case LINK_CALIBRATION:
+            CHECK(link_struct(&b.link, &b.cal, sizeof b.cal), "wrong size");
             break;
         case LINK_CLOSE:
             b.closes++;
@@ -343,7 +351,8 @@ static void say_only(const char *line) { clear(); to_control(LINK_COMMAND, line,
 /* With a fresh press before anything that starts the lasers */
 static void say(const char *line)
 {
-    bool starts = !strcmp(line, "start") || !strncmp(line, "laser on", 8) || !strncmp(line, "laser focus", 11) || !strncmp(line, "laser test", 10);
+    bool starts = !strcmp(line, "start") || !strncmp(line, "laser on", 8) || !strncmp(line, "laser focus", 11) || !strncmp(line, "laser test", 10) ||
+                  (!strncmp(line, "aim ", 4) && strcmp(line, "aim end"));
     if (starts && !(b.air.state & STATE_BUSY)) {
         if (b.air.state & STATE_PERMIT)
             press(); /* takes it back */
@@ -417,6 +426,187 @@ static void set_up(void)
 }
 
 /* ---- the tests ---- */
+
+/* One press, one reading. Returns the time from the press to the dark laser. */
+static uint32_t aim(const char *line, float share, bool good)
+{
+    uint32_t t = b.ms;
+    say(line);
+    float top[LASERS] = {0};
+    while (b.ms - t < 12000 && !told("\"type\":\"aim\"") && !told("\"type\":\"error\"")) {
+        step();
+        for (int k = 0; k < LASERS; k++)
+            top[k] = fmaxf(top[k], plant.ma[k]);
+        CHECK(!b.pump_on && !b.bias_on && !b.trig, "the pump or the bias is on while aiming");
+    }
+    t = b.ms - t;
+    CHECK(told("\"type\":\"aim\""), "%s: %s", line, b.log);
+    run(200);
+    int lit = 0;
+    for (int k = 0; k < LASERS; k++) {
+        CHECK(top[k] < laser_drivers[k].shine_ma * 1.1f, "%.0f mA", (double)top[k]);
+        lit += top[k] > 3;
+    }
+    CHECK(lit == 1 && b.lit < 3, "%d lasers were on, %.0f mA now", lit, (double)b.lit);
+    CHECK(!(b.air.state & (STATE_PERMIT | STATE_BUSY)), "a reading must end the permission");
+    CHECK(b.guide.state == GUIDE_DONE && b.guide.passed == good, "%s: passed %u", line, b.guide.passed);
+    CHECK_NEAR(b.guide.share, share, 0.03);
+    return t;
+}
+
+static void guide(void)
+{
+    static const char *const name[LASERS] = {"green", "red", "violet"};
+    char line[40];
+    fresh(41);
+    b.no_flow = true; /* it is fitted later */
+    run(500);
+    cover(true);
+    run(3000);
+    cover(false);
+    run(1000);
+    say_only("aim green none");
+    CHECK(until("press button 1", 1000) && b.lit < 3, "%s", b.log);
+    refused("aim green height", "without a pin first");
+    refused("aim blue height", "such as");
+    for (int k = 0; k < LASERS; k++) {
+        snprintf(line, sizeof line, "aim %s none", name[k]);
+        plant.pass[k] = 0.02f; /* a pin was left in */
+        say(line);
+        CHECK(until("is a pin still in", 12000) && b.guide.state != GUIDE_DONE, "%s", b.log);
+        run(300);
+        CHECK(b.lit < 3 && b.guide.state == GUIDE_FAILED, "still on");
+        plant.pass[k] = 1;
+        uint32_t t = aim(line, 1, true);
+        CHECK(t < 7000, "%u ms", t);
+        CHECK(b.guide.have_ref >> k & 1, "no reference");
+        for (int pin = PIN_HEIGHT; pin < PINS; pin++) {
+            snprintf(line, sizeof line, "aim %s %s", name[k], pin == PIN_HEIGHT ? "height" : "centre");
+            static const float share[] = {0.02f, 0.97f, 0.3f, 0.7f, 0.4f, 0.52f};
+            for (int i = 0; i < 6; i++) {
+                cover(true);
+                run(1000);
+                plant.pass[k] = share[i];
+                cover(false);
+                run(500);
+                aim(line, share[i], i > 3);
+                CHECK(!!(b.guide.done & AIM_BIT(k, pin)) == (i > 3), "done %x", b.guide.done);
+            }
+        }
+        plant.pass[k] = 1;
+    }
+    CHECK(b.guide.done == DONE_AIM, "%x", b.guide.done);
+    CHECK(b.guide.aim_step == 1 + PINS * VIOLET + PIN_CENTRE, "%u", b.guide.aim_step);
+    /* the power goes off in between */
+    power_up();
+    run(1000);
+    CHECK(b.guide.done == DONE_AIM && b.guide.have_ref == 7 && b.guide.aim_step == 9, "forgotten: %x", b.guide.done);
+    /* the cover ends a reading, and closing it starts nothing */
+    cover(true);
+    run(1000);
+    cover(false);
+    run(500);
+    say("aim red height");
+    run(2500);
+    CHECK(b.lit > 3, "not lit: %s", b.log);
+    cover(true);
+    run(300);
+    CHECK(b.lit < 3, "on with the cover open");
+    cover(false);
+    run(11000);
+    CHECK(b.lit < 3 && b.guide.state == GUIDE_FAILED && !(b.air.state & STATE_PERMIT), "%s", b.log);
+    cover(true);
+    run(3000);
+    cover(false);
+    run(500);
+    /* a second press, and `stop` */
+    for (int i = 0; i < 2; i++) {
+        say("aim red height");
+        run(2500);
+        CHECK(b.lit > 3, "not lit: %s", b.log);
+        i ? say_only("stop") : press();
+        run(300);
+        CHECK(b.lit < 3 && b.guide.state == GUIDE_FAILED, "on after a stop");
+        run(500);
+    }
+    ok("aim end");
+    run(300);
+    CHECK(b.guide.aim_step == 0, "%u", b.guide.aim_step);
+
+    /* the air flow */
+    say_only("flow test");
+    CHECK(until("the flow sensor does not answer", 40000) && !(b.guide.done & DONE_FLOW), "%s", b.log);
+    b.no_flow = false;
+    run(1000);
+    allow(); /* a press in front of it must not start a laser later */
+    say_only("flow test");
+    CHECK(until("\"type\":\"flow\"", 40000), "%s", b.log);
+    run(200);
+    CHECK_NEAR(b.guide.flow, 126, 3);
+    run(300);
+    CHECK(b.guide.passed && !b.pump_on && b.guide.done & DONE_FLOW && !(b.air.state & STATE_PERMIT) && b.lit < 3, "%s", b.log);
+    b.hose_off = true;
+    say_only("flow test");
+    CHECK(until("\"type\":\"flow\"", 40000), "%s", b.log);
+    run(500);
+    CHECK(!b.guide.passed && b.guide.flow < 10 && !(b.guide.done & DONE_FLOW), "still done");
+    b.hose_off = false;
+    say_only("flow test");
+    CHECK(until("\"type\":\"flow\"", 40000), "%s", b.log);
+    run(500);
+    CHECK(b.guide.passed, "%s", b.log);
+
+    /* numbers from the counter */
+    link_calibration_t c = b.cal;
+    CHECK(c.version == LINK_VERSION && c.gap[0] == 1 && c.gain[2][5] == 1, "defaults");
+    c.gap[0] = 1.08f;
+    c.gain[RED][3] = 0.7f;
+    c.sphere_um = 0.8f;
+    c.done = DONE_CHECKED;
+    to_control(LINK_CALIBRATION, &c, sizeof c);
+    run(1500);
+    CHECK(b.cal.gap[0] == 1 && !(b.guide.done & DONE_CHECKED), "checked before anything was stored");
+    c.done = DONE_SPHERES;
+    c.gap[1] = NAN;
+    to_control(LINK_CALIBRATION, &c, sizeof c);
+    run(1500);
+    CHECK(b.cal.gap[0] == 1 && !(b.guide.done & DONE_SPHERES), "bad numbers taken");
+    c.gap[1] = 0.95f;
+    to_control(LINK_CALIBRATION, &c, sizeof c);
+    run(1500);
+    CHECK(b.cal.gap[0] == 1.08f && b.cal.gain[RED][3] == 0.7f && b.guide.done & DONE_SPHERES, "not taken");
+    CHECK(b.air.flags & AIR_NOT_CALIBRATED, "calibrated without a check");
+    c.done = DONE_CHECKED;
+    to_control(LINK_CALIBRATION, &c, sizeof c);
+    run(500);
+    power_up();
+    run(1500);
+    CHECK(b.cal.gap[1] == 0.95f && b.guide.done == (DONE_AIM | DONE_FLOW | DONE_SPHERES | DONE_CHECKED), "%x", b.guide.done);
+    CHECK(!(b.air.flags & AIR_NOT_CALIBRATED), "not calibrated");
+    CHECK(!b.flash_while_on, "flash written with a laser on");
+    /* aiming again: the spheres count no more */
+    plant.pass[RED] = 0.1f;
+    aim("aim red height", 0.1f, false);
+    run(500);
+    CHECK(b.guide.done == ((DONE_AIM & ~AIM_BIT(RED, PIN_HEIGHT)) | DONE_FLOW) && b.air.flags & AIR_NOT_CALIBRATED, "%x", b.guide.done);
+
+    /* every fault that ends an aiming */
+    static const fault_t bad[] = {F_CURRENT_UP, F_CURRENT_FULL, F_CLAMP_OPEN, F_FUSE_LINE, F_TEMP_OPEN, F_TEMP_HOT, F_DIODE, F_NONE};
+    for (unsigned i = 0; i < sizeof bad / sizeof *bad; i++) {
+        fresh(50 + i);
+        cover(true);
+        run(3000);
+        cover(false);
+        run(1000);
+        plant.fault = bad[i];
+        plant.at = GREEN;
+        say("aim green none");
+        run(1);
+        b.counter_dead = bad[i] == F_NONE; /* it fell silent */
+        run(8000);
+        CHECK(b.lit < 3 && b.guide.state != GUIDE_DONE && !told("\"type\":\"aim\""), "%s: %s", fault_names[bad[i]], b.log);
+    }
+}
 
 static void parts(void)
 {
@@ -843,8 +1033,8 @@ static void button(void)
     CHECK(b.air.state & STATE_PERMIT, "a stop by command took the permission");
     press();
     CHECK(!(b.air.state & STATE_PERMIT), "a second press");
-    static const char *const starts[] = {"start", "laser on 60 65 90", "laser focus green 60", "laser test 60 60 60 resistors"};
-    for (int i = 0; i < 4; i++) {
+    static const char *const starts[] = {"start", "aim green none", "laser on 60 65 90", "laser focus green 60", "laser test 60 60 60 resistors"};
+    for (int i = 0; i < 5; i++) {
         say_only(starts[i]);
         CHECK(until("press button 1", 200), "%s: %s", starts[i], b.log);
         run(15000);
@@ -1024,7 +1214,8 @@ static void random_part(void)
         "start", "start", "start", "stop", "status", "get", "laser on 60 65 90", "laser on 0 0 90", "laser off", "laser store",
         "laser stray store", "laser stray clear", "laser forget red", "laser limit green 110", "laser limit violet 999", "laser unlock",
         "laser unlock", "laser focus green 60", "laser test 60 60 60 resistors", "pump on", "pump off", "set speed 82", "set green_ma 80",
-        "set speed x", "save", "time 1800000000", "defaults", "", "laser", "set", "laser on a b c", "help", "laser focus"};
+        "set speed x", "save", "time 1800000000", "defaults", "", "laser", "set", "laser on a b c", "help", "laser focus",
+        "aim green none", "aim red none", "aim violet none", "aim green height", "aim red centre", "aim end", "flow test", "forbid"};
     begin(40);
     b.any_order = true;
     uint32_t counted = 0, lit = 0, hours = 0;
@@ -1077,7 +1268,7 @@ int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*run)(void); } list[] = {
         {"parts", parts}, {"first_start", first_start}, {"whole_day", whole_day}, {"cover_open", cover_open}, {"faults", faults},
-        {"supply", supply}, {"fan", fan}, {"battery", battery}, {"button", button}, {"remembered", remembered}, {"autostart", autostart}, {"random", random_part}};
+        {"supply", supply}, {"fan", fan}, {"battery", battery}, {"button", button}, {"remembered", remembered}, {"autostart", autostart}, {"guide", guide}, {"random", random_part}};
     int ran = 0;
     for (unsigned i = 0; i < sizeof list / sizeof *list; i++)
         if (argc < 2 || !strcmp(argv[1], list[i].name)) {

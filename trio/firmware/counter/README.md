@@ -75,8 +75,26 @@ While it measures, it sends a line of the type `result` every 10 seconds, or aft
 **Memory card.** The same lines go to `OPC00001.TXT`, `OPC00002.TXT` and so on, a new file for each power-up. The raw signals of particles go to
 `OPC00001.R01` next to it, described in [`core/raw.h`](core/raw.h).
 
-**Screen and buttons.** Button 1 starts and stops. Button 2 turns the page: counts, sizes, air, instrument, wireless. Button 3 switches the screen's light, and the
+**Screen and buttons.** Button 1 starts and stops. Button 2 turns the page: counts, sizes, air, instrument, wireless, calibrate. Button 3 switches the screen's light, and the
 radio on its own page.
+
+## Calibrate on the screen
+
+The last page is a list of five steps. No computer is needed and there are no numbers to type. Button 2 goes down the list and button 3 opens a step. A finished step gets a tick. After a power cut the
+screen goes on where it was.
+
+![Pages of the guided calibration](../../images/calibrate-pages.png)
+
+1. **Aim the green, red and violet laser.** First a reading without a pin, then one with the pin for the height, then one with the centre pin. Close the cover and press button 1:
+   the bar shows how much light passes the pin, and the words say which screw to turn and which way. 35 to 65% is good, 50% is the middle. The laser goes off by itself after
+   each reading.
+2. **Test the air flow.** Button 1 runs the pump for a few seconds. The screen shows the flow and what to look for if it is wrong.
+3. **Check with test spheres.** Choose the size on the bottle with button 2, from 0.5 to 2 µm, and press button 1. It counts up to 800 spheres, for 3 minutes at most, and shows the size that
+   each colour finds. `Store` corrects the spacing of the light sheets and the brightness of each sensor. A second run checks it, best with another size. Passed means that
+   every colour finds the size within 10% and both flight times are right within 1.5%.
+
+If the size on the screen is not the one in the bottle, if there are too few spheres, or if there is too much other dust, it says so and stores nothing. Every run writes a dated line of the type `calibration` to
+the memory card. None of this can be started over wireless.
 
 ## Wireless
 
@@ -104,5 +122,5 @@ Do these with the lasers unplugged.
 3. **Noise.** With the cover closed, compare `noise` of the six sensors with one another. One that is far higher points to its cable or its supply.
 4. **Card.** Put a card in, wait a minute, and read the file on a computer.
 5. **Store.** After `store program`, switch the power off and on. The instrument must start by itself.
-6. **Buttons and screen.** Turn through all five pages.
+6. **Buttons and screen.** Turn through all six pages.
 7. **Radio.** Load its program, switch it on, and download a file. Compare it with the one on the card.

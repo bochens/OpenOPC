@@ -15,7 +15,7 @@
 
 #define LINK_MAX 1900             /* longest payload */
 #define LINK_EXTRA 6              /* bytes around it */
-#define LINK_VERSION 2u           /* change it when a payload changes */
+#define LINK_VERSION 3u           /* change it when a payload changes */
 
 typedef enum {
     /* counter to control */
@@ -25,6 +25,9 @@ typedef enum {
     LINK_AIR = 'A',               /* link_air_t, every 100 ms */
     LINK_LINE = 'L',              /* text: a line for the host and the card */
     LINK_CLOSE = 'X',             /* nothing inside: the supply is failing, close the card's file */
+    LINK_GUIDE = 'G',             /* link_guide_t, every 100 ms */
+    /* both ways */
+    LINK_CALIBRATION = 'K',       /* link_calibration_t. The control processor stores it, and sends it every second */
 } link_type_t;
 
 typedef struct {
@@ -79,6 +82,47 @@ typedef struct {
     float inside_c, fan_rpm;
     float battery, minutes;       /* percent, and time left. NAN if unknown or not on battery */
 } link_air_t;
+
+/* The guided steps of calibration. The control processor does the work and
+ * keeps what is done, the counter shows it. */
+enum { PIN_NONE, PIN_HEIGHT, PIN_CENTRE, PINS };
+enum { GUIDE_IDLE, GUIDE_WORKING, GUIDE_DONE, GUIDE_FAILED };
+enum { GUIDE_AIM = 1, GUIDE_FLOW };
+
+#define AIM_BIT(laser, pin) (1u << (2 * (laser) + (pin) - 1)) /* pin: height or centre */
+enum {
+    DONE_AIM = 63,
+    DONE_FLOW = 64,
+    DONE_SPHERES = 128,           /* numbers from test spheres are stored */
+    DONE_CHECKED = 256,           /* and a second run with spheres agrees */
+};
+
+#define AIM_LOW 0.35f             /* share of the light that passes the pin */
+#define AIM_HIGH 0.65f
+#define FLOW_CM3_MIN 126.0f
+#define FLOW_SHARE 0.1f
+
+typedef struct {
+    uint32_t version;
+    uint32_t job;                 /* GUIDE_AIM or GUIDE_FLOW: what the rest is about. 0: nothing since the start */
+    uint32_t state;               /* GUIDE_IDLE and on */
+    uint32_t laser, pin;
+    float share;                  /* light at the beam trap / light without a pin */
+    float flow, speed;            /* cm3/min, and air speed / design speed */
+    uint32_t passed;
+    uint32_t have_ref;            /* one bit for each laser: its light without a pin is stored */
+    uint32_t done;                /* DONE_AIM and on */
+    uint32_t aim_step;            /* the aiming step to go on with after a power cut: 1 + PINS x laser + pin, 0: none */
+} link_guide_t;
+
+typedef struct {
+    uint32_t version;
+    uint32_t done;                /* to the control processor: DONE_SPHERES to store all this, DONE_CHECKED if it only agreed */
+    float gap[2];                 /* real / calculated flight time, green to red and red to violet: the spacing of the sheets */
+    float gain[3][6];             /* real / calculated brightness: colour, sensor */
+    float sphere_um;              /* the spheres it came from */
+} link_calibration_t;
+bool link_calibration_ok(const link_calibration_t *c);
 
 typedef struct {
     uint32_t n;                   /* bytes of the packet so far */

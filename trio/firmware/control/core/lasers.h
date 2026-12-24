@@ -22,6 +22,7 @@
 enum { GREEN, RED, VIOLET, LASERS };
 
 #define LASERS_FOCUS_MS 30000u
+#define LASERS_AIM_MS 15000u
 #define LASERS_TEST_MS 600000u
 #define LASERS_POINTS 12          /* stored trap signals of each laser */
 
@@ -30,7 +31,7 @@ typedef struct {
     float full_ma, low_ma;        /* highest current with its FULL jumper on, off */
     float ma_per_v;               /* current for 1 V of setting, jumper on */
     float supply_v;               /* its supply, behind the electronic fuse */
-    float shine_ma;               /* from here on every sound laser gives light */
+    float shine_ma;               /* from here on every sound laser gives light. Also the current for aiming */
     float first_ma;               /* highest current before a trap signal is stored */
     float step_ma;                /* while the current rises */
     float reach_ma;               /* how far past the highest stored trap signal */
@@ -41,6 +42,9 @@ extern const laser_driver_t laser_drivers[LASERS];
 typedef enum {
     LASERS_NORMAL,                /* all checks */
     LASERS_FOCUS,                 /* one laser, its FULL jumper off, 30 s. A camera replaces the sensors */
+    LASERS_AIM,                   /* one laser at low power for one reading at the beam trap, then off by itself.
+                                   * A gauge pin in the beam scatters light and may hide the trap, so the stray
+                                   * light and the trap are not judged */
     LASERS_TEST,                  /* resistors in place of the lasers. Refuses if a temperature sensor is plugged in */
 } lasers_mode_t;
 
@@ -57,6 +61,7 @@ typedef enum {
 typedef enum {
     WHY_NOT_STARTED,
     WHY_STOPPED,                  /* by command */
+    WHY_READ,                     /* the one reading for aiming is done */
     WHY_TIME_UP,
     WHY_COVER_OPEN,               /* seen before starting */
     WHY_INTERLOCK,                /* a switch opened while on */

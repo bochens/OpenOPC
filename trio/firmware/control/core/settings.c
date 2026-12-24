@@ -92,6 +92,10 @@ void settings_defaults(settings_t *c)
     c->interval_s = 10;
     c->raw = 100;
     c->density = 1.5f;
+    c->calibration.version = LINK_VERSION;
+    c->calibration.gap[0] = c->calibration.gap[1] = 1;
+    for (int i = 0; i < 3 * 6; i++)
+        c->calibration.gain[i / 6][i % 6] = 1;
 }
 
 static uint32_t crc32(const void *data, size_t n)
@@ -135,7 +139,9 @@ bool settings_load(settings_t *c, const void *stored)
         float v = setting_get(c, &setting_list[i]);
         ok = v >= setting_list[i].min && v <= setting_list[i].max;
     }
-    ok = ok && lasers_fit(c);
+    for (int k = 0; ok && k < LASERS; k++)
+        ok = c->aim_ref_v[k] >= 0 && c->aim_ref_v[k] < 100;
+    ok = ok && lasers_fit(c) && link_calibration_ok(&c->calibration) && c->aim_step <= LASERS * PINS;
     if (!ok)
         settings_defaults(c);
     return ok;

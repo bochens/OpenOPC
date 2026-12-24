@@ -6,8 +6,9 @@
 #include "draw.h"
 #include "link.h"
 #include "results.h"
+#include "steps.h"
 
-typedef enum { PAGE_COUNT, PAGE_SIZES, PAGE_AIR, PAGE_SELF, PAGE_WIRELESS, PAGES } page_t;
+typedef enum { PAGE_COUNT, PAGE_SIZES, PAGE_AIR, PAGE_SELF, PAGE_WIRELESS, PAGE_CALIBRATE, PAGES } page_t;
 typedef enum { RADIO_OFF, RADIO_STARTING, RADIO_WAITING, RADIO_CONNECTED } radio_t;
 
 typedef struct {
@@ -24,10 +25,11 @@ typedef struct {
     bool refused;              /* show it, though it is no fault */
     radio_t radio;
     const char *radio_name;
+    steps_t *steps;            /* the guided calibration */
 } view_t;
 
 /* What button 1 does now */
-typedef enum { B1_START, B1_STOP, B1_ALLOW, B1_FORBID, B1_NOTHING } button1_t;
+typedef enum { B1_START, B1_STOP, B1_ALLOW, B1_FORBID, B1_STEP, B1_NOTHING } button1_t;
 button1_t button1(page_t page, const view_t *v);
 
 /* pause is called every now and then, for work that can't wait */

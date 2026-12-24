@@ -39,6 +39,8 @@ button1_t button1(page_t page, const view_t *v)
         return B1_NOTHING;
     if (v->air.state & STATE_BUSY)
         return B1_STOP;
+    if (page == PAGE_CALIBRATE)
+        return B1_STEP;
     if (v->air.state & STATE_PERMIT)
         return B1_FORBID;
     return page == PAGE_WIRELESS ? B1_ALLOW : B1_START;
@@ -73,20 +75,32 @@ static const char *state_text(const view_t *v)
     return v->air.state & STATE_FAULT ? "Fault" : "Stopped";
 }
 
+static const char *const laser[3] = {"green", "red", "violet"};
+
+static const char *step_title(const steps_t *t)
+{
+    static char title[24];
+    if (t->task == TASK_AIM)
+        snprintf(title, sizeof title, "Aim %s", laser[t->laser]);
+    return t->task == TASK_AIM ? title : t->task == TASK_FLOW ? "Air flow" : t->task == TASK_SPHERES ? "Test spheres" : "Calibrate";
+}
+
 static void frame(page_t page, const view_t *v)
 {
-    static const char *const title[PAGES] = {"Particles", "Sizes", "Air", "Instrument", "Wireless"};
-    static const char *const label[] = {"Start", "Stop", "Allow start", "Forbid start", ""};
+    static const char *const title[PAGES] = {"Particles", "Sizes", "Air", "Instrument", "Wireless", "Calibrate"};
+    static const char *const label[] = {"Start", "Stop", "Allow start", "Forbid start", "", ""};
+    const steps_t *t = page == PAGE_CALIBRATE ? v->steps : NULL;
+    button1_t b1 = button1(page, v);
     draw_box(p, 0, 0, WIDE, TOP, BLACK);
-    draw_text(p, &font_bold, 8, 5, LEFT, WHITE, title[page]);
+    draw_text(p, &font_bold, 8, 5, LEFT, WHITE, t ? step_title(t) : title[page]);
     draw_text(p, &font_small, WIDE / 2, 5, CENTRE, WHITE, state_text(v));
     battery(360, 6, v);
     draw_box(p, 0, FOOT, WIDE, 2, BLACK);
     draw_box(p, WIDE / 3, FOOT, 1, TALL - FOOT, BLACK);
     draw_box(p, WIDE * 2 / 3, FOOT, 1, TALL - FOOT, BLACK);
-    text(&font_bold, WIDE / 6, FOOT + 6, CENTRE, label[button1(page, v)]);
-    text(&font_small, WIDE / 2, FOOT + 6, CENTRE, "Next page");
-    text(&font_small, WIDE * 5 / 6, FOOT + 6, CENTRE, page != PAGE_WIRELESS ? "Light" : v->radio == RADIO_OFF ? "Switch on" : "Switch off");
+    text(&font_bold, WIDE / 6, FOOT + 6, CENTRE, b1 == B1_STEP ? steps_label(t, 1) : label[b1]);
+    text(&font_small, WIDE / 2, FOOT + 6, CENTRE, t ? steps_label(t, 2) : "Next page");
+    text(&font_small, WIDE * 5 / 6, FOOT + 6, CENTRE, t ? steps_label(t, 3) : page != PAGE_WIRELESS ? "Light" : v->radio == RADIO_OFF ? "Switch on" : "Switch off");
 }
 
 /* A triangle with a mark in it */
@@ -320,6 +334,182 @@ static void wireless_page(const view_t *v)
                                     : "Button 1 allows a start from afar. The lamps blink for 10 s before the lasers come on.");
 }
 
+/* ---- guided calibration ---- */
+
+static void tick(int x, int y)
+{
+    for (int i = 0; i < 5; i++)
+        draw_box(p, x + i, y + 6 + i, 3, 3, BLACK);
+    for (int i = 0; i < 10; i++)
+        draw_box(p, x + 4 + i, y + 10 - i, 3, 3, BLACK);
+}
+
+static void list_page(const steps_t *t)
+{
+    static const char *const name[STEP_ROWS] = {"Aim the green laser", "Aim the red laser", "Aim the violet laser", "Test the air flow",
+                                                "Check with test spheres"};
+    char n[4];
+    for (int i = 0; i < STEP_ROWS; i++) {
+        int y = 36 + 30 * i;
+        bool here = i == t->cursor;
+        if (here)
+            draw_box(p, 6, y - 5, WIDE - 12, 28, BLACK);
+        snprintf(n, sizeof n, "%d", i + 1);
+        draw_text(p, &font_bold, 16, y, LEFT, here ? WHITE : BLACK, n);
+        draw_text(p, here ? &font_bold : &font_small, 40, y, LEFT, here ? WHITE : BLACK, name[i]);
+        if (steps_done(t, i)) {
+            draw_box(p, 366, y - 1, 20, 20, WHITE);
+            tick(368, y + 1);
+        }
+    }
+}
+
+/* A bar from 0 to 100 %, the good part marked below it */
+static void bar(int y, float share, float low, float high)
+{
+    int x = 20, wide = WIDE - 40;
+    float s = share < 0 ? 0 : share > 1 ? 1 : share;
+    draw_box(p, x, y, wide, 22, BLACK);
+    draw_box(p, x + 2, y + 2, wide - 4, 18, WHITE);
+    draw_box(p, x + 2, y + 2, (int)((float)(wide - 4) * s), 18, BLACK);
+    if (!(high > 0))
+        return;
+    int a = x + (int)((float)wide * low), b = x + (int)((float)wide * high);
+    draw_box(p, a, y - 5, 2, 32, INVERT);
+    draw_box(p, b, y - 5, 2, 32, INVERT);
+    draw_box(p, a, y + 28, b - a + 2, 5, BLACK);
+    text(&font_small, (a + b) / 2, y + 34, CENTRE, "good");
+}
+
+/* What to turn after a reading with a pin */
+static void aim_words(const link_guide_t *g, const char **head, const char **words)
+{
+    float s = g->share;
+    if (g->passed) {
+        *head = "Done";
+        *words = "Take the pin out, then Next step.";
+    } else if (g->pin == PIN_HEIGHT) {
+        bool high = s < 0.5f;
+        *head = high ? "Sheet too high" : "Sheet too low";
+        *words = s < 0.05f   ? "Both screws 1 hour anticlockwise"
+                 : s > 0.95f ? "Both screws 1 hour clockwise"
+                 : high      ? "Both screws one nudge anticlockwise"
+                             : "Both screws one nudge clockwise";
+    } else {
+        bool front = s > 0.5f;
+        *head = front ? "Sheet too far to the front" : "Sheet too far to the back";
+        *words = front ? "Front screw one nudge anticlockwise, back screw one nudge clockwise"
+                       : "Front screw one nudge clockwise, back screw one nudge anticlockwise";
+    }
+}
+
+static void aim_page(const steps_t *t)
+{
+    static const char *const todo[PINS] = {"Take every pin out", "Fit the pin with %d groove%s", "Fit the centre pin"};
+    char line[80], n[40];
+    snprintf(n, sizeof n, todo[t->pin], t->laser + 1, t->laser ? "s" : "");
+    snprintf(line, sizeof line, "Step %d of 3: %s", t->pin + 1, n);
+    text(&font_bold, 12, 34, LEFT, line);
+    text(&font_small, 12, 56, LEFT, "Close the cover, then press button 1.");
+    if (t->guide.state == GUIDE_WORKING) {
+        text(&font_middle, WIDE / 2, 112, CENTRE, "Measuring");
+        return;
+    }
+    if (!steps_reading(t))
+        return;
+    if (t->pin == PIN_NONE) {
+        text(&font_middle, WIDE / 2, 100, CENTRE, "Full light stored");
+        text(&font_small, WIDE / 2, 136, CENTRE, "Press Next step.");
+        return;
+    }
+    const char *head, *words;
+    aim_words(&t->guide, &head, &words);
+    bar(86, t->guide.share, AIM_LOW, AIM_HIGH);
+    text(&font_bold, 12, 142, LEFT, head);
+    snprintf(line, sizeof line, "%.0f %%", (double)(100 * t->guide.share));
+    text(&font_bold, 388, 142, RIGHT, line);
+    paragraph(&font_bold, 12, 164, WIDE - 24, 2, BLACK, words);
+}
+
+static void flow_page(const steps_t *t)
+{
+    char line[60];
+    const link_guide_t *g = &t->guide;
+    text(&font_small, 12, 34, LEFT, "Cover closed, inlet free. Press button 1.");
+    if (g->state == GUIDE_WORKING) {
+        text(&font_middle, WIDE / 2, 100, CENTRE, "Measuring");
+        return;
+    }
+    if (!steps_reading(t))
+        return;
+    snprintf(line, sizeof line, "%.0f cm" CUBED "/min", (double)g->flow);
+    text(&font_middle, 12, 62, LEFT, line);
+    snprintf(line, sizeof line, "wanted %.0f", (double)FLOW_CM3_MIN);
+    text(&font_small, 388, 72, RIGHT, line);
+    bool low = g->flow < (1 - FLOW_SHARE) * FLOW_CM3_MIN, high = g->flow > (1 + FLOW_SHARE) * FLOW_CM3_MIN;
+    text(&font_bold, 12, 104, LEFT, g->passed ? "Passed" : low ? "Too little air" : high ? "Too much air" : "Air speed not steady");
+    paragraph(&font_small, 12, 128, WIDE - 24, 3, BLACK,
+              g->passed ? "Go on with the test spheres."
+              : low     ? "Look for a blocked inlet, a bent hose, or a hose that is off at the flow sensor."
+              : high    ? "Look for a blocked clean-air filter, or a bent or loose hose behind it."
+                        : "Look at the nozzle's pressure hoses.");
+}
+
+static void spheres_page(const steps_t *t)
+{
+    char line[60];
+    const spheres_result_t *r = &t->result;
+    float um = trio_spheres.um[t->size];
+    if (t->run == RUN_PICK || t->run == RUN_WAIT) {
+        text(&font_small, 12, 36, LEFT, "Size on the bottle");
+        snprintf(line, sizeof line, "%.1f " MICRO "m", (double)um);
+        text(&font_middle, 390, 30, RIGHT, line);
+        paragraph(&font_small, 12, 72, WIDE - 24, 5, BLACK,
+                  "Pick the size with button 2. Lead the spheres to the inlet with the nebulizer, wait one minute, then press button 1.");
+        return;
+    }
+    if (t->run == RUN_ON) {
+        text(&font_middle, WIDE / 2, 60, CENTRE, "Measuring spheres");
+        bar(110, t->progress, 0, 0);
+        text(&font_small, WIDE / 2, 144, CENTRE, "Stops by itself after 3 minutes at most");
+        return;
+    }
+    if (t->stored) {
+        text(&font_middle, 12, 50, LEFT, "Stored");
+        paragraph(&font_bold, 12, 88, WIDE - 24, 3, BLACK, "Now run once more to check it, best with spheres of another size.");
+        return;
+    }
+    if (r->wrong || r->like_um > 0) {
+        text(&font_middle, 12, 40, LEFT, "No result");
+        snprintf(line, sizeof line, "These look like %.1f " MICRO "m spheres.", (double)r->like_um);
+        paragraph(&font_bold, 12, 78, WIDE - 24, 4, BLACK, r->wrong ? r->wrong : line);
+        return;
+    }
+    static const char *const name[3] = {"Green finds", "Red finds", "Violet finds"};
+    for (int c = 0; c < 3; c++) {
+        snprintf(line, sizeof line, "%.2f " MICRO "m", (double)r->um[c]);
+        row(name[c], line);
+    }
+    float a = 100 * (r->late[0] - 1), b = 100 * (r->late[1] - 1);
+    snprintf(line, sizeof line, "%+.1f %% and %+.1f %%", (double)a, (double)b);
+    row("Flight times off by", line);
+    snprintf(line, sizeof line, "%s for %.1f " MICRO "m", r->passed ? "Passed" : "Not right yet", (double)um);
+    text(&font_bold, 12, row_y + 4, LEFT, line);
+    text(&font_small, 12, row_y + 26, LEFT,
+         r->passed ? t->guide.done & DONE_SPHERES ? "The calibration is right." : "Press Store to keep it."
+         : r->storable ? "Press Store to correct it." : "Too far off to correct: check the size and the aim.");
+}
+
+static void calibrate_page(const steps_t *t)
+{
+    switch (t->task) {
+    case TASK_AIM: aim_page(t); break;
+    case TASK_FLOW: flow_page(t); break;
+    case TASK_SPHERES: spheres_page(t); break;
+    default: list_page(t); break;
+    }
+}
+
 void page_draw(picture_t *to, page_t page, const view_t *v, void (*pause)(void))
 {
     p = to;
@@ -333,9 +523,12 @@ void page_draw(picture_t *to, page_t page, const view_t *v, void (*pause)(void))
     case PAGE_SIZES: sizes_page(v, pause); break;
     case PAGE_AIR: air_page(v); break;
     case PAGE_SELF: self_page(v); break;
-    default: wireless_page(v); break;
+    case PAGE_WIRELESS: wireless_page(v); break;
+    default: calibrate_page(v->steps); break;
     }
     pause();
     alarm(v);
-    note(v);
+    /* While aiming, some parts are not fitted yet: their warnings would only be in the way */
+    if (page != PAGE_CALIBRATE || !v->heard)
+        note(v);
 }

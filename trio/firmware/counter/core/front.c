@@ -9,6 +9,7 @@
 
 static struct {
     page_t page;
+    const char *want;          /* to send with the permission */
     bool light, turn, asked, dirty, refused;
     unsigned raw, down;
     uint32_t same_since, asked_ms, drawn_ms, turned_ms;
@@ -24,6 +25,18 @@ void front_init(void)
 }
 
 page_t front_page(void) { return s.page; }
+void front_show(page_t page)
+{
+    s.page = page;
+    s.dirty = true;
+}
+
+static front_t step_ask(step_ask_t a)
+{
+    if (a == STEP_LEAVE)
+        s.page = PAGE_COUNT;
+    return (front_t){.command = a == STEP_AIM_END ? "aim end" : NULL, .store = a == STEP_STORE};
+}
 
 /* One bit for each button that went down just now */
 static unsigned presses(uint32_t now)
@@ -44,12 +57,19 @@ front_t front_poll(const view_t *v, void (*pause)(void))
 {
     uint32_t now = board_ms();
     unsigned p = presses(now);
-    front_t ask = {false, false};
+    front_t ask = {0};
     s.dirty |= p != 0 || v->refused != s.refused;
     s.refused = v->refused;
     if (p & 1) {
-        s.asked = button1(s.page, v) == B1_START;
+        button1_t b = button1(s.page, v);
+        s.asked = b == B1_START || b == B1_STEP;
+        s.want = b == B1_STEP ? steps_command(v->steps) : "start";
         s.asked_ms = now;
+    }
+    if (s.page == PAGE_CALIBRATE && p & 6) {
+        s.asked = false;
+        ask = step_ask(p & 2 ? steps_button2(v->steps) : steps_button3(v->steps));
+        p = 0;
     }
     if (p & 2)
         s.page = (page_t)((s.page + 1) % PAGES);
@@ -57,11 +77,13 @@ front_t front_poll(const view_t *v, void (*pause)(void))
         ask.wireless = true;
     else if (p & 4)
         s.light = !s.light;
-    if (s.asked && now - s.asked_ms > ASK_MS)
+    if (s.asked && now - s.asked_ms > ASK_MS) {
         s.asked = false;
+        ask.no_press = s.page == PAGE_CALIBRATE && v->steps->task != TASK_LIST;
+    }
     if (s.asked && v->heard && (v->air.state & STATE_PERMIT)) {
         s.asked = false;
-        ask.start = !(v->air.state & STATE_BUSY);
+        ask.command = v->air.state & STATE_BUSY ? NULL : s.want;
     }
     /* Before a start the light blinks, also if it was off */
     bool soon = v->heard && v->air.starts_in_s > 0;

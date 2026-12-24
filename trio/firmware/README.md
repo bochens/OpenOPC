@@ -4,7 +4,7 @@ The part of Trio's program that turns samples into particles. It finds the scatt
 signal belong to the same particle, and gives each particle a size from its brightness and a second one from its flight time.
 
 It is tested on simulated particles. The simulation and the tables in the code come from the same calculation, so a real
-instrument must first be calibrated with test particles of known size. It is plain C without hardware calls. Reading the
+instrument must first be [calibrated with test spheres](counter/README.md#calibrate-on-the-screen). It is plain C without hardware calls. Reading the
 converters and running the lasers and the pump are the job of the programs around it:
 
 | Folder | Program |
@@ -16,7 +16,7 @@ converters and running the lasers and the pump are the job of the programs aroun
 | File | What it is |
 | --- | --- |
 | `scatter.c`, `scatter.h` | The code itself. Plain C, no hardware calls, no memory allocation |
-| `tables.c` | Numbers of the drawn instrument, made by `make_tables.py`. Calibration will replace them |
+| `tables.c` | Numbers of the drawn instrument, made by `make_tables.py`. `finder_calibrate` corrects them with the numbers from test spheres |
 | `design.py`, `trio_flight.py` | Light, noise and flight times of the drawn instrument. Light and noise come from [`checks/sizing`](../../checks/sizing/SIZING.md) |
 | `flight.csv` | Flight times against size, from an airflow simulation of the drawn nozzle |
 | `simulate.py`, `bench.c` | Makes the samples that the converters would deliver, and runs them through `scatter.c` on a computer |

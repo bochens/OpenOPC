@@ -202,7 +202,7 @@ class Trio(Chip):
         self.counted += 3000
         if self.alive and int(self.ms) % 10 == 0:
             light = 0.01 + 0.0003 * sum(max(0, m - s) for m, s in zip(self.ma, SHINE)) * (self.load == "laser")
-            self.packet(b"S", struct.pack("<IIff", 2, self.counted & 0xFFFFFFFF, light, 0.6 * light))
+            self.packet(b"S", struct.pack("<IIff", 3, self.counted & 0xFFFFFFFF, light, 0.6 * light))
         if not self.r(RX) & 1:
             self.waiting.clear()
             return
@@ -350,6 +350,15 @@ def main():
     n.say("save")
     n.run(200)
     check(b'"ok"' in n.out, "saves its settings")
+    n.say("forbid")
+    n.run(300)
+    n.press()
+    n.out.clear()
+    n.say("aim red none")
+    check(n.until('"type":"aim"', 9000) and b'"passed":true' in n.out, "one reading for aiming")
+    n.run(300)
+    check(n.dark() and max(n.ma) < 0.5, "and the laser is off again")
+    n.press()
     n.out.clear()
     n.say("start")
     check(n.until('"counting"', 60000), "counts: %.1f m/s, pump %.2f V, violet sensor %.1f V" % (n.air, n.pump, n.bias))

@@ -10,6 +10,7 @@
 #include "raw.h"
 #include "report.h"
 #include "results.h"
+#include "steps.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -34,6 +35,9 @@ static struct {
     hour_t hour;
     link_t link;
     link_air_t air;
+    link_calibration_t cal;    /* what the control processor has stored */
+    steps_t steps;
+    uint32_t run_ms;
     char host[200];
     uint32_t host_n;
     bool store, heard, silent, measuring, close, closed, looking;
@@ -70,8 +74,18 @@ static void found(const particle *p, void *user)
     uint64_t sample = p->time >> 8;
     if (!s.measuring || !gate_at(&s.gate, sample))
         return;
+    if (s.steps.run == RUN_ON)
+        spheres_add(p, s.find.speed);
     results_add(&s.now, p, !(s.air.flags & AIR_SPEED_FAR));
     raw_add(p, &s.find, (uint32_t)s.air.raw, s.air.unix_s);
+}
+
+/* The stored numbers from test spheres. During a run with them the spacing of
+ * the sheets is not trusted. */
+static void use_calibration(void)
+{
+    if (s.cal.version)
+        finder_calibrate(&s.find, s.cal.gap, s.cal.gain, s.steps.run == RUN_ON);
 }
 
 static void begin_finder(void)
@@ -79,6 +93,7 @@ static void begin_finder(void)
     finder_start(&s.find, &trio_design, counter_past, found, NULL);
     if (s.heard && s.air.speed > 0.5f && s.air.speed < 1.5f)
         s.find.speed = s.air.speed;
+    use_calibration();
     gate_clear(&s.gate);
 }
 
@@ -90,6 +105,8 @@ void counter_init(void)
     front_init();
     radio_init();
     download_init();
+    steps_init(&s.steps);
+    s.view.steps = &s.steps;
     s.view.message = s.message;
     s.view.radio_name = "OpenOPC-Trio";
     s.view.card_free_gb = NAN;
@@ -135,6 +152,18 @@ static void stamp(const char *type)
     uint32_t t = clock_now();
     report_begin(&rep, type);
     report_num(&rep, "unix_s", t ? (double)t : NAN, 0);
+}
+
+static void report_utc(void)
+{
+    if (clock_now()) {
+        date_t d = date_from_unix(clock_now());
+        char utc[40];
+        snprintf(utc, sizeof utc, "%04d-%02d-%02dT%02d:%02d:%02dZ", d.year, d.month, d.day, d.hour, d.minute, d.second);
+        report_text(&rep, "utc", utc);
+    } else {
+        report_text(&rep, "utc", "");
+    }
 }
 
 static void event(const char *what, const char *message)
@@ -239,14 +268,7 @@ static void send_result(void)
     mass_t mass = results_mass(r, density, cm3), hour;
 
     stamp("result");
-    if (clock_now()) {
-        date_t d = date_from_unix(clock_now());
-        char utc[40];
-        snprintf(utc, sizeof utc, "%04d-%02d-%02dT%02d:%02d:%02dZ", d.year, d.month, d.day, d.hour, d.minute, d.second);
-        report_text(&rep, "utc", utc);
-    } else {
-        report_text(&rep, "utc", "");
-    }
+    report_utc();
     report_num(&rep, "seconds", (double)seconds, 2);
     report_num(&rep, "counted_s", (double)live_s, 3);
     report_num(&rep, "looked_at", (double)share, 4);
@@ -302,6 +324,8 @@ static void send_result(void)
     memcpy(s.view.bins, per_cm3, sizeof per_cm3);
 }
 
+static void command(const char *text);
+
 static void send_status(void)
 {
     stamp("counter");
@@ -317,6 +341,73 @@ static void send_status(void)
     report_num(&rep, "raw_kept", raw_kept(), 0);
     report_num(&rep, "raw_lost", raw_lost(), 0);
     report_send(&rep);
+}
+
+/* ---- guided calibration ---- */
+
+static void end_run(void)
+{
+    spheres_result_t *r = &s.steps.result;
+    s.steps.run = RUN_RESULT;
+    s.steps.stored = false;
+    use_calibration();
+    spheres_end(r);
+    stamp("calibration");
+    report_utc();
+    report_num(&rep, "spheres_um", (double)trio_spheres.um[s.steps.size], 2);
+    report_num(&rep, "seen", r->seen, 0);
+    report_num(&rep, "spheres", r->kept, 0);
+    report_text(&rep, "message", r->wrong ? r->wrong : r->like_um > 0 ? "spheres of another size" : "");
+    if (!r->wrong) {
+        report_list(&rep, "found_um", r->um, COLOURS, 3);
+        report_list(&rep, "flight_ratio", r->late, 2, 4);
+        report_list(&rep, "gap", r->next.gap, 2, 4);
+        report_list(&rep, "gain_green", r->next.gain[GREEN], SENSORS, 3);
+        report_list(&rep, "gain_red", r->next.gain[RED], SENSORS, 3);
+        report_list(&rep, "gain_violet", r->next.gain[BLUE], SENSORS, 3);
+    }
+    report_bool(&rep, "passed", !r->wrong && r->passed);
+    send_report();
+}
+
+static void send_calibration(uint32_t done)
+{
+    static uint8_t packet[sizeof(link_calibration_t) + LINK_EXTRA];
+    link_calibration_t c = done == DONE_SPHERES ? s.steps.result.next : s.cal;
+    c.version = LINK_VERSION;
+    c.done = done;
+    board_send(packet, link_pack(packet, LINK_CALIBRATION, &c, sizeof c));
+}
+
+static void poll_spheres(void)
+{
+    uint32_t now = board_ms(), ms = now - s.run_ms;
+    if (s.steps.run == RUN_WAIT) {
+        if (s.measuring) {
+            s.steps.run = RUN_ON;
+            s.steps.progress = 0;
+            s.run_ms = now;
+            spheres_begin(s.steps.size, &s.cal);
+            use_calibration();
+        } else if (ms > REFUSED_MS && !(s.air.state & STATE_BUSY)) {
+            s.steps.run = RUN_PICK; /* no start */
+        }
+        return;
+    }
+    if (s.steps.run != RUN_ON)
+        return;
+    if (!s.measuring) { /* stopped by hand or by a fault */
+        s.steps.run = RUN_PICK;
+        use_calibration();
+        return;
+    }
+    s.steps.progress = fmaxf((float)ms / SPHERES_MS, (float)spheres_seen() / SPHERES_ENOUGH);
+    if (s.steps.progress < 1)
+        return;
+    end_run();
+    command("stop");
+    if (!s.steps.result.wrong && s.steps.result.passed && s.steps.guide.done & DONE_SPHERES)
+        send_calibration(DONE_CHECKED);
 }
 
 /* ---- link and computer ---- */
@@ -364,10 +455,22 @@ static void take_line(const char *t)
 void counter_link_byte(uint8_t b)
 {
     link_air_t a;
+    link_guide_t g;
+    link_calibration_t c;
     switch (link_feed(&s.link, b)) {
     case LINK_AIR:
         if (link_struct(&s.link, &a, sizeof a))
             take_air(&a);
+        break;
+    case LINK_GUIDE:
+        if (link_struct(&s.link, &g, sizeof g) && steps_heard(&s.steps, &g))
+            front_show(PAGE_CALIBRATE);
+        break;
+    case LINK_CALIBRATION:
+        if (link_struct(&s.link, &c, sizeof c) && link_calibration_ok(&c) && memcmp(&c, &s.cal, sizeof c)) {
+            s.cal = c;
+            use_calibration();
+        }
         break;
     case LINK_LINE:
         board_write((const char *)s.link.data, s.link.length);
@@ -532,8 +635,16 @@ static void poll_front(void)
     if (now - s.refused_ms > REFUSED_MS)
         v->refused = false;
     front_t f = front_poll(v, urgent);
-    if (f.start)
-        command("start");
+    if (f.command)
+        command(f.command);
+    if (f.command && !strcmp(f.command, "start") && front_page() == PAGE_CALIBRATE) {
+        s.steps.run = RUN_WAIT;
+        s.run_ms = now;
+    }
+    if (f.store)
+        send_calibration(DONE_SPHERES);
+    if (f.no_press)
+        refuse("The press was not taken. Close the cover and try again.");
     const char *wrong = f.wireless ? radio_switch() : NULL;
     if (wrong)
         refuse(wrong);
@@ -548,6 +659,7 @@ void counter_poll(void)
         event("program", wrong ? wrong : "stored, starts by itself from now on");
     }
     poll_front();
+    poll_spheres();
     if (s.measuring && (float)(board_ms() - s.begun_ms) >= s.air.interval_s * 1000) {
         send_result();
         begin_result();

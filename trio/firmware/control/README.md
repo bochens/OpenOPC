@@ -40,7 +40,11 @@ opened cover, a fault or a power cut. A press while the lasers or the pump run s
 | `start`, `stop` | Pump and violet sensor supply first, then the lasers, then counting |
 | `status` | All readings, and why the lasers are off |
 | `laser on GREEN RED VIOLET` | Lasers alone, in mA. 0 leaves one off |
-| `laser focus green 60` | One laser for 30 s with its `FULL` jumper off, for aiming and focusing |
+| `laser focus green 60` | One laser for 30 s with its `FULL` jumper off, for focusing |
+| `aim green none`, `aim green height`, `aim green centre` | One reading for [aiming](#guided-calibration): without a pin, with the height pin, with the centre pin |
+| `aim end` | Aiming is finished: don't go on with it after the next power-up |
+| `flow test` | Runs the pump without the lasers and compares the sample flow with 126 cm³/min |
+| `forbid` | Takes back the permission that a press of button 1 gave |
 | `laser test GREEN RED VIOLET resistors` | For 10 ohm resistors in place of the lasers. Refuses if it sees the temperature sensor of a laser |
 | `laser off` | |
 | `laser store` | Remember the light of each laser at its present current, seen by the photodiode at the beam trap |
@@ -104,6 +108,23 @@ stops. After that it does not start by itself until button 1 has been pressed.
 **Yellow light and laser lamps.** The two lamps outside the box are lit by the laser supplies themselves, whatever the program does. The program can also
 light them, together with the yellow light on the board. Blinking means that the lasers are about to come on. Steady means that they are on. The screen shows faults.
 
+### Guided calibration
+
+The screen leads through it, see the [counting program](../counter/README.md#calibrate-on-the-screen). This program does the part with the lasers and the pump, and keeps the results in its
+memory, also when the power is off in between.
+
+**Aiming.** Each reading needs its own press of button 1 with the cover closed. One laser comes on at low power: 60 mA green, 95 mA red or 85 mA violet. The program sets this current, so
+the `FULL` jumpers stay on. The laser settles for half a second, the photodiode at the beam trap is read for another half, and the laser goes off by itself. It is dark again within
+7 s of the press, before anyone lifts the cover. The pump and the violet sensor's supply stay off, and the flow sensor need not be fitted. A gauge pin scatters
+light and may hide the trap, so changes of stray light and trap light don't stop this one mode. All other checks apply: cover switches, currents,
+supplies, fuses, clamp, temperature and fan. Whatever happens, the laser goes off 15 s after the start.
+
+**Air flow.** Passed means that the flow is within 10% of 126 cm³/min and the air speed within 3%.
+
+**Test spheres.** The larger processor works out the spacing of the light sheets and the brightness of each sensor. This program stores them only if they are
+plausible: spacing within a quarter of the drawing, brightness within a factor of three. A later aiming reading that is out of range makes them invalid. When the flow test and a
+second run with spheres have both passed, results no longer say `not calibrated`.
+
 **Violet sensor.** Its supply rises slowly to the set voltage, and follows the temperature. If the measured voltage is wrong, it goes off.
 
 **The link.** Every 0.1 s the larger processor gets the air speed, flow, currents, light and the time. One wire, `TRIG`, tells it
@@ -123,11 +144,11 @@ These numbers show that the code does what it should with calculated signals. Th
 
 - **Lasers** (`tests/test_lasers.c`): wrong currents, stuck switches and lines, dead clamps and fuses, trap and stray light faults, heat and supply
   dips. The lasers went off or never came on. In long runs with random commands and faults they never came on without a new command.
-- **Whole program** (`tests/test_control.c`): a first start, a day of measuring, an opened cover, faults, a blocked fan, an empty battery, the start button, a failing supply, power cuts while
+- **Whole program** (`tests/test_control.c`): a first start, a day of measuring, an opened cover, faults, a blocked fan, an empty battery, the start button, the guided calibration with faults, a failing supply, power cuts while
   it stores its settings, and random commands.
 - **The compiled program on an emulated processor** (`tests/emulate.py`). The parts of the chip around the processor are simple stand-ins there, so this finds
   crashes and forgotten settings, not wrong assumptions about the chip. The answers are in [`tests/emulate_output.txt`](tests/emulate_output.txt).
-- The program takes 76 KB of the 124 KB set aside for it and 26 KB of 128 KB of main memory.
+- The program takes 79 KB of the 124 KB set aside for it and 26 KB of 128 KB of main memory.
 
 ## Checks on a new board
 
@@ -155,4 +176,4 @@ These numbers show that the code does what it should with calculated signals. Th
 9. **With the lasers**, only after the steps in [SAFETY.md](../../../SAFETY.md): cover closed, laser glasses for all three colours on. Raise one laser at a time in the steps that the program allows,
    and send `laser store` at each. With a power meter, look for light around the closed housing. Repeat this for red at 100 mA, because a red laser may only
    start to shine there.
-10. **Air.** Compare the flow with a flow meter at the inlet and set `flow_scale`. Test particles of known size give `speed_factor`.
+10. **Calibrate.** Go through the five steps on the screen. With a flow meter at the inlet, `flow_scale` can be corrected first.
