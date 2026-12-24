@@ -16,6 +16,7 @@ typedef struct {
 } line_t;
 static line_t control = {.u = USART3}, radio = {.u = UART7};
 static bool radio_on;
+static bool joined;            /* USB belongs to the radio's loader */
 
 static void start(line_t *l, uint32_t baud, IRQn_Type irq)
 {
@@ -78,7 +79,7 @@ void lines_poll(void)
         control.in_get++;
         counter_link_byte(b);
     }
-    while (radio.in_get != radio.in_put) {
+    while (!joined && radio.in_get != radio.in_put) {
         char b = (char)radio.in[radio.in_get % IN];
         radio.in_get++;
         counter_radio_byte(b);
@@ -86,40 +87,6 @@ void lines_poll(void)
 }
 
 bool board_send(const uint8_t *packet, int n) { return send(&control, USART3_IRQn, packet, (uint32_t)n); }
-
-/* The radio's own loader finds out the speed by itself. 115200 bit/s is what
- * esptool begins with. */
-void board_radio_load(void)
-{
-    uint8_t b[64];
-    board_radio_power(false);
-    HAL_Delay(200);            /* its supply runs empty */
-    pin_set(RF_BOOT, false);
-    pin_mode(RF_BOOT, PIN_OUT, 0, PULL_NONE);
-    radio_on = true;
-    pin_mode(RF_TX, PIN_PART, GPIO_AF8_UART7, PULL_NONE);
-    pin_mode(RF_RX, PIN_PART, GPIO_AF8_UART7, PULL_UP);
-    pin_set(RF_ON, true);
-    start(&radio, 115200, UART7_IRQn);
-    for (uint32_t last = HAL_GetTick(); HAL_GetTick() - last < 20000;) {
-        watchdog_feed();
-        usb_poll();
-        int n = usb_read(b, board_radio_room() < (int)sizeof b ? 0 : (int)sizeof b);
-        if (n) {
-            last = HAL_GetTick();
-            send(&radio, UART7_IRQn, b, (uint32_t)n);
-        }
-        for (n = 0; n < (int)sizeof b && radio.in_get != radio.in_put; n++)
-            b[n] = radio.in[radio.in_get++ % IN];
-        for (int sent = 0; sent < n && HAL_GetTick() - last < 20000;) {
-            sent += usb_write(b + sent, n - sent);
-            usb_poll();
-            watchdog_feed();
-        }
-    }
-    board_radio_power(false);
-    NVIC_SystemReset();
-}
 
 /* While the radio has no power, no pin may feed it: its lines are inputs. */
 void board_radio_power(bool on)
@@ -150,4 +117,42 @@ void board_radio_write(const char *text, int n)
 {
     if (radio_on)
         send(&radio, UART7_IRQn, (const uint8_t *)text, (uint32_t)n);
+}
+
+/* ---- a new program for the radio ---- */
+
+static uint32_t joined_ms;     /* last byte from the computer */
+
+bool lines_joined(void) { return joined; }
+
+/* The radio's own loader finds out the speed by itself. 115200 bit/s is what
+ * esptool begins with. */
+void board_radio_load(void)
+{
+    board_radio_power(false);
+    for (uint32_t t = HAL_GetTick(); HAL_GetTick() - t < 200;) /* its supply runs empty */
+        watchdog_feed();
+    board_radio_power(true);   /* it starts 10 ms later, when its EN pin is up */
+    pin_set(RF_BOOT, false);
+    pin_mode(RF_BOOT, PIN_OUT, 0, PULL_NONE);
+    start(&radio, 115200, UART7_IRQn);
+    joined_ms = HAL_GetTick();
+    joined = true;
+}
+
+/* Bytes as they are, between USB and the radio */
+void lines_join(void)
+{
+    uint8_t b[64];
+    int n = board_radio_room() < (int)sizeof b ? 0 : usb_read(b, sizeof b);
+    if (n) {
+        joined_ms = HAL_GetTick();
+        send(&radio, UART7_IRQn, b, (uint32_t)n);
+    }
+    while (radio.in_get != radio.in_put && usb_write(&radio.in[radio.in_get % IN], 1))
+        radio.in_get++;
+    if (HAL_GetTick() - joined_ms > 20000) {
+        joined = false;
+        board_radio_power(false);
+    }
 }

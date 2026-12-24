@@ -410,7 +410,7 @@ static void wireless(void)
     }
     static const char *const no[] = {"laser on 66 80 90", "laser unlock", "set green_ma 100", "set autostart 1", "save", "defaults",
         "pump on", "start ", " start", "Start", "start\r", "start;laser on 1 1 1", "time 18000000000", "time 1800000000 x",
-        "time -800000000", "wireless off", "wireless on another-password", "laser test 60 60 60 resistors", "wireless load", "",
+        "time -800000000", "wireless off", "wireless on another-password", "laser test 60 60 60 resistors", "wireless load", "store program", "",
         "startstartstartstartstartstartstartstartstartstartstartstartstartstartstart"};
     for (unsigned i = 0; i < sizeof no / sizeof *no; i++) {
         *sim.command = 0;
@@ -428,7 +428,10 @@ static void wireless(void)
     sim_run(3);
     sim_file("OPC00001.TXT", file, sizeof file - 1);
     CHECK(!strstr(file, "correct-horse"), "the password is on the card");
-    CHECK(!sim.radio_loads, "a new program over wireless");
+    CHECK(!sim.radio_loads && !sim.stores, "a new program over wireless");
+    sim_host("store program");
+    sim_run(0.1);
+    CHECK(sim.stores == 1 && !strcmp(sim.command, "stop") && sim_saw("stored, starts"), "not stored");
     sim_host("wireless load");
     CHECK(sim.radio_loads == 1 && !sim.radio && !strcmp(sim.command, "stop"), "no way to load the radio");
     sim_host("wireless on correct-horse-9");

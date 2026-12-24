@@ -41,13 +41,15 @@ void usb_poll(void) { tud_task(); }
 void board_receive(void)
 {
     usb_poll();
-    while (tud_cdc_available())
+    if (lines_joined())
+        lines_join();
+    while (!lines_joined() && tud_cdc_available())
         counter_host_byte((char)tud_cdc_read_char());
     lines_poll();
 }
 
 /* For loading the radio: bytes as they are */
-int usb_read(uint8_t *to, int most) { return most ? (int)tud_cdc_read(to, (uint32_t)most) : 0; }
+int usb_read(uint8_t *to, int most) { return (int)tud_cdc_read(to, (uint32_t)most); }
 
 int usb_write(const uint8_t *d, int n)
 {
@@ -58,7 +60,7 @@ int usb_write(const uint8_t *d, int n)
 
 bool board_write(const char *text, int len)
 {
-    if (!tud_cdc_connected() || tud_cdc_write_available() < (uint32_t)len)
+    if (lines_joined() || !tud_cdc_connected() || tud_cdc_write_available() < (uint32_t)len)
         return false;
     tud_cdc_write(text, (uint32_t)len);
     tud_cdc_write_flush();

@@ -36,7 +36,7 @@ static struct {
     link_air_t air;
     char host[200];
     uint32_t host_n;
-    bool heard, silent, measuring, close, closed, looking;
+    bool store, heard, silent, measuring, close, closed, looking;
     uint32_t air_ms, sensors_ms, begun_ms;
     uint32_t live_from, open_from; /* blocks at the begin of the result */
     uint32_t missed;           /* stretches lost so far */
@@ -434,6 +434,10 @@ void counter_host_byte(char b)
         wrong = "line too long";
     else if (n >= 8 && !memcmp(s.host, "wireless", 8))
         wrong = wireless(n);
+    else if (n == 13 && !memcmp(s.host, "store program", 13)) {
+        command("stop");
+        s.store = true;
+    }
     else if (s.silent || !s.heard)
         wrong = "the control processor does not answer";
     else if (!board_send(packet, link_pack(packet, LINK_COMMAND, s.host, (int)n)))
@@ -538,6 +542,11 @@ static void poll_front(void)
 void counter_poll(void)
 {
     urgent();
+    if (s.store) {
+        const char *wrong = board_store_program();
+        s.store = false;
+        event("program", wrong ? wrong : "stored, starts by itself from now on");
+    }
     poll_front();
     if (s.measuring && (float)(board_ms() - s.begun_ms) >= s.air.interval_s * 1000) {
         send_result();

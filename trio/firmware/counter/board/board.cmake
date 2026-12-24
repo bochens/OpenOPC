@@ -42,7 +42,7 @@ target_include_directories(chip SYSTEM PUBLIC ${hal_n6_SOURCE_DIR}/Inc
   ${cmsis_n6_SOURCE_DIR}/Include ${cmsis_core_SOURCE_DIR}/CMSIS/Core/Include)
 
 set(OURS board/main.c board/board.c board/clocks.c board/converters.c board/faults.c board/lines.c
-  board/sdcard.c board/usb.c)
+  board/sdcard.c board/program.c board/usb.c)
 set_source_files_properties(${OURS} PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra")
 add_executable(counter ${OURS}
   ${tinyusb_SOURCE_DIR}/src/tusb.c

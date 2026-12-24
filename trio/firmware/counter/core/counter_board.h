@@ -26,6 +26,9 @@ void board_radio_power(bool on);
 void board_radio_write(const char *text, int n);
 int board_radio_room(void);    /* bytes that fit now */
 /* Starts the radio so that it takes a new program, and joins its line with USB.
- * Ends with a restart, 20 s after the last byte from the computer. */
+ * The radio goes off 20 s after the last byte from the computer. */
 void board_radio_load(void);
+/* Copies the running program to the flash chip, from which it starts next time.
+ * Calls card_wait meanwhile. Returns what went wrong, or NULL. */
+const char *board_store_program(void);
 #endif

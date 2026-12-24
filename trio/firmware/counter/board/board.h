@@ -37,6 +37,8 @@ void clocks_start(void);
 
 void lines_start(void);        /* the serial lines to the control processor and the radio */
 void lines_poll(void);         /* hands over what came in */
+bool lines_joined(void);       /* USB belongs to the radio's loader now */
+void lines_join(void);
 
 /* The converters. False: they don't give the right answer to the test. */
 bool converters_start(void);

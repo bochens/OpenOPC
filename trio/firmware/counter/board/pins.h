@@ -41,6 +41,14 @@
 #define RF_ON GPIOE, 5         /* high: the radio has power */
 #define RF_BOOT GPIOE, 15      /* low when it starts: it waits for a new program */
 
+/* The flash chip with the program, port 2 of XSPI2 */
+#define PROGRAM_CS GPION, 1
+#define PROGRAM_IO0 GPION, 2   /* to the chip */
+#define PROGRAM_IO1 GPION, 3   /* from the chip */
+#define PROGRAM_IO2 GPION, 4   /* high: may be written */
+#define PROGRAM_IO3 GPION, 5   /* high: not on hold */
+#define PROGRAM_CLK GPION, 6
+
 #define LED_C GPIOE, 0
 #define LED_D GPIOG, 10
 #endif

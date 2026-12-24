@@ -1,5 +1,5 @@
 /* The STM32N657 has no program memory of its own. Its boot ROM copies the
- * program from the flash chip U33 to 0x34180000: 1 KB of header, then this. It
+ * program from the flash chip U34 to 0x34180000: 1 KB of header, then this. It
  * takes 511 KB at most. */
 ENTRY(Reset_Handler)
 MEMORY

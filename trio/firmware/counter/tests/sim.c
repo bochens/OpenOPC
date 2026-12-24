@@ -214,6 +214,7 @@ void board_radio_write(const char *text, int n)
     if (at + (size_t)n < sizeof sim.radio_log)
         memcpy(sim.radio_log + at, text, (size_t)n), sim.radio_log[at + (size_t)n] = 0;
 }
+const char *board_store_program(void) { return sim.stores++ ? "no" : NULL; }
 void board_radio_load(void) { sim.radio_loads++; }
 unsigned board_buttons(void) { return sim.buttons; }
 void board_screen_light(bool on) { sim.screen_light = on; }
