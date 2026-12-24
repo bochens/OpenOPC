@@ -1,0 +1,18 @@
+what,value,unit,limit,result
+pin 0.060 in (1.524 mm) rests at height,1.4,mm,0.35 to 2.842,passed
+pin 0.061 in (1.549 mm) rests at height,1.424,mm,0.35 to 2.842,passed
+pin 0.062 in (1.575 mm) rests at height,1.449,mm,0.35 to 2.842,passed
+pin 0.063 in (1.600 mm) rests at height,1.474,mm,0.35 to 2.842,passed
+pin 0.064 in (1.626 mm) rests at height,1.499,mm,0.35 to 2.842,passed
+pin 0.065 in (1.651 mm) rests at height,1.524,mm,0.35 to 2.842,passed
+"top of the seated 0.062 in pin below the top of the needle, read with a depth gauge",7.75,mm,,
+length of pin inside the needle,47.2,mm,,
+needle bores 1.55 to 1.65 mm take a pin of the set,yes,,yes,passed
+"largest clearance between bore and chosen pin, on the diameter",0.0304,mm,,
+"offset of the needle bore, every error at its limit and in one direction",0.0376,mm,under 0.05,passed
+"offset in 200,000 random assemblies, median",0.0097,mm,,
+"offset in 200,000 random assemblies, 99.9th percentile",0.0274,mm,under 0.05,passed
+"offset in 200,000 random assemblies, largest",0.0334,mm,under 0.05,passed
+"for comparison, largest offset from the fits alone, no pin",0.173,mm,,
+drawing: pin 0.03 mm above its seat cuts nozzle / needle / holder,0.0000 / 0.0000 / 0.0000,mm3,0 for the nozzle,passed
+drawing: pin 0.1 mm below its seat cuts nozzle / needle / holder,0.0131 / 0.0000 / 0.0000,mm3,over 0 for the nozzle,passed

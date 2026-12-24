@@ -9,14 +9,16 @@ part "Air manifold" {
   // Clean: upper filter, then one steel tube to the nozzle's jacket and one to the flow sensor's chamber.
   // The origin is the instrument's origin.
   sketch outline_plan on xz(-25.5) {
-    outline = polygon([[-21, -38], [-9.5, -38], [-9.5, 10.5], [9, 10.5], [9, 21], [18, 21], [18, 39], [-21, 39]])
+    outline = polygon([[-21, -38], [-9.5, -38], [-9.5, 10.5], [9, 10.5], [9, 21], [18, 21], [18, 39], [-21, 39], [-21, 21.5], [-27.5, 21.5], [-27.5, 6.5], [-21, 6.5], [-21, -5.5], [-27.5, -5.5], [-27.5, -20.5], [-21, -20.5]])
   }
   body = extrude(outline_plan, 19.5, down: true)
-  // Air bottle of about 9 cm3. It smooths the pumps' pulses.
+  // Air bottle of about 12 cm3. It smooths the pumps' pulses.
   sketch bottle_plan on xz(-27.5) {
     low = rect(7.5, 30, center: [-15.25, -21])
+    low_side = rect(8, 11, center: [-21.5, -13])
     middle = rect(3, 15, center: [-13, 0.5])
     upper = rect(7.5, 14.4, center: [-15.25, 14.2])
+    upper_side = rect(8, 11, center: [-21.5, 14])
     right = rect(19, 8.9, center: [-2.5, 16.95])
     neck = rect(1.9, 4, center: [6.05, 22])
     top = rect(6.3, 14, center: [8.25, 30])
@@ -35,7 +37,7 @@ part "Air manifold" {
   sketch meter_plan on xz(-27.5) { meter = rect(3, 14, center: [14.5, 30]) }
   meter = cut(meter_plan, depth: 30)
   // Solid corner that carries the pressure channel past the bottle
-  sketch duct_plan on xz(-38.5) { duct = rect(11.5, 37, center: [-15.25, -10.5]) }
+  sketch duct_plan on xz(-38.5) { duct = rect(9, 37, center: [-14, -10.5]) }
   duct = extrude(duct_plan, 6.5, down: true)
   // Foot for the screw from below
   sketch foot_plan on xy(-38) { foot = circle(d: 7.6, center: [-15.25, 35]) }

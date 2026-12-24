@@ -2,7 +2,7 @@
 """How OpenOPC Light keeps its air flows steady when a hose, a filter or a dryer is put in front of it.
 
 Two equal pumps in a row move the air. Short steel tubes, glued into the air manifold, set the split:
-  all the air, between the lower filter and the air bottle: 21 gauge, 25.4 mm long. It keeps the pumps' pulses away from the laser
+  all the air, between the lower filter and the air bottle: 21 gauge, 30 mm long. It keeps the pumps' pulses away from the laser
   clean air, on its way back round the jet: 23 gauge, 12.7 mm
   sample air, on its way out: 23 gauge, 32.4 mm, and then 18 gauge, 25.4 mm, across which the flow sensor reads
 The firmware holds the sample flow, read from the one flow sensor. The clean air follows, because the pressure
@@ -14,7 +14,7 @@ import numpy as np
 from housing_checks import FILTER, INLET_TUBE, PUMP_FREE, PUMP_LEAK, RHO, SAMPLE, store, tube
 
 BORE = {18: 0.838, 21: 0.514, 23: 0.337}                                  # mm
-ALL, CLEAN, OUT, METER = (21, 25.4), (23, 12.7), (23, 32.4), (18, 25.4)      # gauge and length in mm
+ALL, CLEAN, OUT, METER = (21, 30.0), (23, 12.7), (23, 32.4), (18, 25.4)      # gauge and length in mm
 JACKET = tube(35, 2.6)[0] + 5e6         # channels and the ring of holes in the nozzle, Pa s/m3
 PUMP_LIMIT = 2500.0                     # Pa across one pump, the maker's limit for running all day
 TOP_SPEED = 4.7 / 6                     # the board gives each pump at most 4.7 V of its 6 V
@@ -47,7 +47,7 @@ def run(outside, dirty=1.0, size=(1.0, 1.0), pumps=2):
     return total, rise, each, (total + each / PUMP_LEAK) / PUMP_FREE
 
 
-def ripple(freq, swing, bottle=9.0, shell=4.0, between=1.0):
+def ripple(freq, swing, bottle=12.0, shell=4.0, between=1.0):
     """Swing of the jet and of the sample as shares of their means. swing: m3/s for each of the two pumps, beating together."""
     s = 2j * np.pi * freq
     total = run(lambda q: 0)[0]

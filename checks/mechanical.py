@@ -15,6 +15,7 @@ each result, with pictures and moving parts, to the test evidence folder.
 import argparse
 import importlib
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -170,7 +171,10 @@ def apart(plan, parts, bad, out):
     soft = [n for n in getattr(plan, "SOFT", ()) if n in parts]
     here = {n: p for n, p in parts.items() if n not in soft}
     rows, files, media, poses, tools, leant = [], [], [], [], [], []
+    aside, on_base, swapped = {}, getattr(plan, "ON_BASE", ()), False
     for what, names, path, way, may_cut in plan.STEPS:
+        if (what in on_base) != swapped:               # these steps happen in the empty base, not on the part kept after KEEP_AFTER
+            here, aside, swapped = aside, here, not swapped
         lost = [n for n in names if n not in here]
         if lost:                                       # a part that the plan names must be there
             rows.append((what, None, "not in the drawing: " + ", ".join(lost)))
@@ -237,6 +241,7 @@ def apart(plan, parts, bad, out):
             if what != plan.KEEP_AFTER:
                 here.pop(n)
         if what == plan.KEEP_AFTER:
+            aside = {n: p for n, p in here.items() if n not in names}
             here = {n: p for n, p in here.items() if n in names}
     fails = [r for r in rows if r[1] is None or r[1]]
     for what, worst, first in rows:
@@ -359,9 +364,15 @@ def strong(plan, parts, bad, out):
         print(f"  FAIL {n}: not in the drawing")
     jobs = []
     for x in loads:
-        mesh = parts[x["part"]].to_mesh()
+        solid = parts[x["part"]]
+        for n in x.get("glued", []):                        # screwed on, taken as one piece
+            solid = solid + parts[n]
+        if x.get("crop"):                                  # a fine cut of one corner, held where the plan says
+            lo, hi = np.array(x["crop"], float)
+            solid = solid ^ type(solid).cube((hi - lo).tolist()).translate(lo.tolist())
+        mesh = solid.to_mesh()
         jobs.append(((np.array(mesh.vert_properties)[:, :3], np.array(mesh.tri_verts)), x, plan.PRINTED[x["part"]][0]))
-    with Pool(3) as pool:
+    with Pool(int(os.environ.get("WORKERS", 3))) as pool:          # a large part needs about 5 GB
         done = pool.map(bend, jobs, chunksize=1)
     for load, (nodes, cubes, move, mises, u, top, at, mat) in zip(loads, done):
         name, n = load["name"], load["part"]

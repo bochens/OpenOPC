@@ -1,6 +1,6 @@
 # Building OpenOPC Trio
 
-- `openopc_trio.step`: the whole assembly, 373 bodies, with the boards as exported from KiCad
+- `openopc_trio.step`: the whole assembly, 374 bodies, with the boards as exported from KiCad
 - `source/`: the editable source, in Partdown, the text format of Claude's 3D Builds page. `main.asm.txt` holds the assembly
 - `tools/`: the camera holder, the gauge pins and the switch gauge, the camera program, and the scripts that test the drawing.
   See [Testing the drawing](#testing-the-drawing)
@@ -8,7 +8,7 @@
 Coordinates: the origin is where the jet crosses the red sheet. The lasers sit at -X, the screen at -Y (front), the main board at +Y, the
 battery and the connector panel at the -X end. Air flows down, -Z.
 
-The steps below follow the order that was tested on the drawing: 165 steps, none blocked, and a driver reaches every one of the 101 screws.
+The steps below follow the order that was tested on the drawing: 164 steps, none blocked, and a driver reaches every one of the 101 screws.
 Calibration is part of the build. Its four stages are described in [calibration.md](../calibration.md), and the steps here say when each one is due.
 
 ## Rules for the lasers
@@ -23,14 +23,14 @@ The three lasers are class 3B. The housing is meant to enclose them completely. 
 - The focus slots are closed with black foil tape, except during stage 1 of the calibration with the camera holder in place.
 - The cover must be aluminium. A printed cover is not a laser enclosure and does not carry the heat.
 - Pull the key before you take off the rain hat or a hose at the inlet. Put nothing into the inlet and do not look into it.
-- Eyewear: OD 4 or more at 400 to 410, 515 to 525 and 650 to 665 nm. Wear it whenever a laser can run and the search for light leaks in section 8 is not done.
+- Eyewear: OD 5 or more at 400 to 410 and 515 to 525 nm, and OD 3 or more at 650 to 665 nm, marked on the frame or lens. Wear it whenever a laser can run and the search for light leaks in section 8 is not done.
 
 ## Making the parts
 
 | Part | How |
 | --- | --- |
 | Base, cover, battery door, core block, laser arm, rear plate, monitor frame, needle holder, violet lens tube and cap, pump cradle and stop | milled from 6061-T6, black anodised. The base is 4 mm thick |
-| Nozzle | turned and ground from 304 stainless. Bore 0.45 mm, round |
+| Nozzle | turned and ground from 304 stainless. Bore 0.45 mm, round. Funnel and bore are ground in one setting, concentric within 0.01 mm: the funnel centres the sample needle (section 6) |
 | Three pivot rings | turned from PEEK, with a spherical outside |
 | Service frame (battery box and cooling channel), fan lid, card holder, card door, hood lid, probe rain cap | printed in black ASA |
 | Top tray, connector panel, screen panel, screen clamp, inlet collar, rain hat, filter rest | printed in black PETG |
@@ -41,6 +41,9 @@ The three lasers are class 3B. The housing is meant to enclose them completely. 
 | Trap tube | cut from 304 tube |
 | Tools: camera holder, press frame, switch gauge | printed, see `tools/` |
 | Tools: five gauge pins | turned and ground from 304 stainless, see `tools/gauge_pins/` |
+
+Holes in the printed parts are drawn at their finished size: the makers' mounting holes for sockets, lamps, buttons and fan, and clearance holes for
+screws. A printed hole comes out up to 0.2 mm small on each side, so ream or drill each one to the drawn size, and trim the screen window to its recess.
 
 Measure before the parts are machined: the battery pack (its data sheet allows ±4 mm, the box inside is 75 x 39 x 71.5 mm), the ports of the pump, and how deep
 the diodes sit in their holders. The drawing assumes the nominal values.
@@ -64,7 +67,7 @@ All outside screws are black countersunk M3 (ISO 10642) and sit flush. Put threa
 | Laser arm to block, nozzle | 4 x M3 x 10, 4 x M3 x 8 |
 | Heat sink, fan lid, main board | 4 + 2 + 4 x M3 x 6 |
 | Top tray, cap of the violet lens tube, flow sensor | 4 x M2.5 x 5, 4 x M2.5 x 8, 2 x M2.5 x 14 |
-| Detector boards, power board, hood lid | 10 x M2 x 6 and 2 x M2 x 4 (violet), 4 x M2 x 6, 2 x M2 x 6 |
+| Detector boards, power board, hood lid | 10 x M2 x 6 and 2 x M2 x 5 (violet), 4 x M2 x 6, 2 x M2 x 6 |
 | Monitor, screen clamp, card board, cover switches | 2 x M2 x 10, 2 x M2 x 8, 3 x M2 x 4, 4 x M2 x 12 with nuts |
 | Aim screws, screws behind the springs | 6 x M3 x 5 set screws with nylon tips, 3 x M3 x 3 set screws |
 
@@ -104,7 +107,10 @@ All outside screws are black countersunk M3 (ISO 10642) and sit flush. Put threa
 6. Pump cradle and stop with their soft pads, three screws from below. Lay the pump in, with the vacuum port away from the laser arm. Clip, rubber washer and nut,
    one screw from below, and a cable tie around pump and cradle.
 7. Filter rest, two screws from below. Snap the jet filter into it.
-8. **Screen panel.** Glue the window into the panel all round. Stick the screen board to the back of the screen, clamp it with the bar and two M2 x 8, fit the three
+8. **Screen panel.** Measure the bar and the flat cable of the front light on the screen in hand first: the maker's drawing of this type is preliminary. Glue the
+   window into the panel all round. Stick the screen board to the back of the screen, beside the bar of the front light. Push the screen's flat cable into J2. Fold the
+   flat cable of the front light twice in the slot under the glass: down by 2 mm, along the lower edge to J3, and up into J3, which opens downwards. Clamp the board with
+   the bar and two M2 x 8, fit the three
    buttons, and stick the antenna to the back of the panel. Lower the panel onto the base, two screws from below.
 9. **Card holder.** Card and radio board, three M2 x 4. Hood lid, two M2 x 6. Holder onto the base, two screws from below.
 10. **Rear plate.** Trim the pins on the back of the main board to under 1.5 mm. Stick the 2.5 mm gap filler on the plate behind the laser drivers and the processor,
@@ -159,7 +165,7 @@ the flow sensor are not on the tray yet: they would cover the focus slots.
 2. For each of the five photodiode channels (forward ring, 45°, 90°, 135°, out of plane): UV adhesive on the seat, front lens, spacer, rear lens, tube, silicone
    washer, detector board, two M2 x 6.
 3. Violet channel: wide lens glued into its tube, then ring, BG25 filter, two more rings and the second lens, pressed home by the O-ring. Epoxy the tube into the block.
-   Cap with four M2.5 x 8, then the avalanche photodiode board on three M2 washers (0.3 mm) under each of its two screws. The washers set the focus.
+   Cap with four M2.5 x 8, then the avalanche photodiode board on four M2 washers (0.3 mm) under each of its two M2 x 5 screws. The washers set the focus: two to six fit, and each moves the chip by 0.3 mm. With two or three washers, use M2 x 4 screws, because longer ones reach the lens tube.
 
 **Exchange.** Key out, green lamp dark, supply plug out, battery unplugged. The battery goes back in last. Take the plug wire of the holder out of J4. Unplug the lasers and switches at the main board, take the core out (three
 screws from below), and the camera holder off the arm. The top tray stays on: the ball-end driver reaches all four screws past it. Put the
@@ -179,8 +185,25 @@ sheets and leaves through the outlet to the jet filter and the pump. The pump's 
 capillaries fix the split: 0.51 mm bore, 12.5 mm long, in the clean-air barb, and 0.34 mm bore, 19 mm long, in the outgoing air. The sample flow is the difference, and it is
 measured as the pressure drop along the PTFE flow tube (2.4 mm bore, 509 mm) by the differential pressure sensor.
 
-1. Nozzle with its O-ring in place of the gauge pin, four M3 x 8.
-2. Needle holder with the needle and the outer inlet tube. The needle must be within 0.05 mm of the nozzle axis.
+The needle must be within 0.05 mm of the nozzle axis. With the needle 0.05 mm off, the sample stream crosses the sheets up to 38 µm from their middle and
+the time of flight of equal particles spreads by 0.29%; at 0.10 mm it is 74 µm and 0.41% (flow simulation). The fits do not hold this: the holder has 0.05 mm of radial
+play in the nozzle and the needle 0.036 mm in the holder, which allows 0.17 mm at the tip. So the needle is centred with a pin gauge while the
+epoxy cures. A hardened pin through the needle rests with the edge of its end in the funnel of the nozzle. A cylinder in a cone centres itself, and
+the needle follows the pin within the clearance of its bore. This leaves the bore of the needle within 0.038 mm of the axis with every error at its
+limit, and within 0.01 mm typically (`tools/needle_centring.py`).
+
+1. Nozzle assembly, on the bench, with six pin gauges (class ZZ minus, 0.060 to 0.065 in, 2 in long):
+   1. Deburr both ends of the needle. Try the pins in it and keep the largest one that slides through under its own weight.
+   2. Fold a flag of tape round the needle, its lower edge 20.0 mm below the upper end. The flag lies across the upper face of the holder and sets
+      the height of the needle: the tip ends 4.7 mm above the exit of the nozzle.
+   3. Hold the nozzle by its flange, exit down, with the tip free. It never rests on its tip.
+   4. Slide the needle into the holder up to the flag and seat the holder dry in the nozzle, flange on the end face. With a toothpick, put a small
+      ring of slow epoxy round the needle on the floor of the holder's pocket, on both sides of the flag.
+   5. Lower the chosen pin through the needle into the funnel. Press it down lightly with the next smaller pin and turn the holder a few degrees
+      back and forth until the pin has settled. Its end then lies about 7.7 mm below the upper end of the needle. Take the second pin away.
+   6. Run a bead of epoxy round the seam between the flange and the nozzle. Let it cure in this position, with the pin in place.
+   7. Turn the nozzle over and let the pin slide out. Take off the flag and glue the outer inlet tube into the pocket.
+2. Nozzle assembly with its O-ring in place of the gauge pin, four M3 x 8.
 3. Clean-air filter into its clips on the tray, with the flow tube coiled beside it. Flow sensor on its wall of the tray, two M2.5 x 14, turned with the long leg of a 2 mm ball-end key leaning by 20°. A longer driver meets the optics block.
 4. Hoses (silicone, 4 x 8 mm): chamber outlet to jet filter, jet filter to pump, pump to clean-air filter, clean-air filter to tee. From the tee, 3 x 6 mm
    hose to the clean-air barb of the nozzle. Pressure tubes (2 x 4 mm): nozzle to flow sensor, nozzle to board, chamber to board.
@@ -209,7 +232,7 @@ Tape a 10 kΩ thermistor to the battery pack and plug it into J2 of the power bo
 3. Battery in through its door opening. Door onto its two hooks: hold it 2.3 mm high, push it in, let it down, three screws.
 4. Card door: hook in at the top, push up, one screw. Rain hat onto the inlet tube. Probe into its socket on top. Key in.
 5. **Light leaks.** In a dark room, at low laser current, go along every joint, both doors, the screen window, the grilles, the vent and the inlet with a bare
-   BPW34 photodiode on a microammeter. Limit for violet: 0.15 µA. Repeat with red at 100 mA. If a reading is higher, pull the key and find the gap.
+   BPW34 photodiode on a microammeter. Switch the front light of the screen off first, or the photodiode reads it at the window. Limit for violet: 0.15 µA. Repeat with red at 100 mA. If a reading is higher, pull the key and find the gap.
 6. **Flow leaks.** Close the inlet with a finger cot and run the pump with the lasers off. The sample flow must read under 0.02 cm³/s. The chamber runs below ambient
    pressure, so a small leak dilutes the sample. Never put a finger on the needle.
 7. **First run at full current,** once per instrument, with a computer: step 9 of the [checks on a new board](../firmware/control/README.md#checks-on-a-new-board).
@@ -253,12 +276,13 @@ Each test below was run once on this version of the drawing. The scripts are in 
 
 | Script | What it does | Result |
 | --- | --- | --- |
-| `assembly_steps.py` | builds the instrument in 165 steps along straight paths, with everything fitted before still in place, and tries a straight driver, a ball-end driver and an L key on all 101 screws | no step blocked. 92 screws straight, 5 at 10°, 4 at 20° |
+| `assembly_steps.py` | builds the instrument in 164 steps along straight paths, with everything fitted before still in place, and tries a straight driver, a ball-end driver and an L key on all 101 screws | no step blocked. 92 screws straight, 5 at 10°, 4 at 20° |
 | `camera_swap.py` | takes a finished instrument apart for the camera holder, as in section 9: 25 steps | no piece blocked, a driver reaches every screw. The top tray stays on |
 | `moving_parts.py` | aim screws to their stops, focus rings over 1.2 turns each way, cover lifted with the key out and in, key plug, both doors, battery | smallest gap 0.05 mm (focus ring at its end stop). With the key in, the cover stops after 1.5 mm |
+| `needle_centring.py` | the pin gauge that centres the sample needle: where each pin of the set rests in the funnel, the sum of the errors at their limits, 200,000 random assemblies, and the pin placed in the drawing | needle bore within 0.038 mm of the nozzle axis at worst (limit 0.05), 0.010 mm median. Without the pin the fits allow 0.17 mm |
 | `seals.py` | squeeze, stretch and groove fill of the four O-rings and seven foam seals, at the drawn and the worst sizes | 11 of 11 within their limits |
 | `loads.py` | a fall taken as 100 times the weight (about 10 cm onto a hard desk) in six directions, and a 50 N thumb, as static loads on the service frame, battery door, cover, base and rear plate. The limit is half the yield strength | 13 of 13 cases within the limit. Printed frame at most 12.2 MPa of 12.5, aluminium base at most 104 MPa of 120, rear plate 77 MPa |
-| `check_camera_holder.py` | camera holder against the 237 parts that stay in the box, 20,000 rays from the lasers into the holder, switch gauge beside both switches | no clash. All rays end in the first filter, with the second filter, the camera and the back plate behind. Gauge 0.00 and 0.96 mm above the lever |
+| `check_camera_holder.py` | camera holder against the 238 parts that stay in the box, 20,000 rays from the lasers into the holder, switch gauge beside both switches | no clash. All rays end in the first filter, with the second filter, the camera and the back plate behind. Gauge 0.00 and 0.96 mm above the lever |
 | `aim/test_aim_camera.py` | the camera program with a simulated rough hand | within 28 µm, 5.4 pictures per laser |
 | `aim/pin_loop.py` | the bisection of the gauge pin stage with a simulated rough hand | within 17 µm. 5 rounds typical for green and red, 6 for violet |
 

@@ -61,6 +61,7 @@ movement of laser, lenses, mirror and sensor against each other. It needs `pypar
 | Script | Question |
 | --- | --- |
 | `light_signal.py` | How much of a particle's scattered light reaches the photodiode, also with parts out of place? |
+| `light_image.py` | Where does the light land on the photodiode's chip, and how far out of place may the photodiode sit? |
 | `light_stray.py` | How much laser light reaches the photodiode without a particle? |
 | `amplifier.py DET.net MAIN.net` | Does the amplifier keep a pulse's height, stay stable and stay quiet? |
 | `end_to_end.py DET.net MAIN.net` | Known particles in: what does the real firmware report? |

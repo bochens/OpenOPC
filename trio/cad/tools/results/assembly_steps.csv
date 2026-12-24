@@ -61,12 +61,11 @@ optics block,screws of the cap: cap_screw4,straight driver,,passed
 optics block,avalanche photodiode board,,,passed
 optics block,screws of the avalanche photodiode board: sensor_screw_wide1,straight driver,,passed
 optics block,screws of the avalanche photodiode board: sensor_screw_wide2,straight driver,,passed
-optics block,nozzle with its O-ring,,,passed
+optics block,"nozzle with its O-ring, the needle holder, needle and inlet tube glued on",,,passed
 optics block,screws of the nozzle: nozzle_screw1,straight driver,,passed
 optics block,screws of the nozzle: nozzle_screw2,straight driver,,passed
 optics block,screws of the nozzle: nozzle_screw3,straight driver,,passed
 optics block,screws of the nozzle: nozzle_screw4,straight driver,,passed
-optics block,needle holder with needle and inlet tube,,,passed
 optics block,"laser arm onto the optics block, on the bench",,,passed
 optics block,screws between arm and block: arm_screw1,"ball-end key, leaning 20 degrees",,passed
 optics block,screws between arm and block: arm_screw2,"ball-end key, leaning 10 degrees",,passed

@@ -8,12 +8,12 @@ part "Screen clamp" {
   bar = extrude(bar_plan, 10)
   sketch finger_a_plan on xy(12) { outline = rect(6, 5.469999999999999, center: [-53.0, -47.135]) }
   finger_a = extrude(finger_a_plan, 27.6)
-  sketch finger_b_plan on xy(12) { outline = rect(6, 5.469999999999999, center: [1.0, -47.135]) }
+  sketch finger_b_plan on xy(12) { outline = rect(5.8, 5.469999999999999, center: [-8.1, -47.135]) }
   finger_b = extrude(finger_b_plan, 27.6)
   frame peg_a_at = place(origin: [-53, -51.09, 15.2], z: [0, 1, 0], x: [1, 0, 0])
   sketch peg_a_plan on peg_a_at { outline = circle(d: 1.9) }
   peg_a = extrude(peg_a_plan, 1.3)
-  frame peg_b_at = place(origin: [1, -51.09, 15.2], z: [0, 1, 0], x: [1, 0, 0])
+  frame peg_b_at = place(origin: [-8, -51.09, 15.2], z: [0, 1, 0], x: [1, 0, 0])
   sketch peg_b_plan on peg_b_at { outline = circle(d: 1.9) }
   peg_b = extrude(peg_b_plan, 1.3)
   frame ways_at = place(origin: [0, -44.4, 0], z: [0, 1, 0], x: [1, 0, 0])

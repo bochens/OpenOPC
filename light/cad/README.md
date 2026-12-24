@@ -56,7 +56,7 @@ plastic lets red laser light through.
 | Laser monitor cap | FDM, PETG, solid | flat top | none |
 | Inlet funnel, for open air | FDM, black TPU, 0.1 mm layers, solid | top | none |
 | Hose fitting, for tubing | SLA, black resin | tilted, supports off the inner barb and the cone | from the slicer |
-| Pump deck, the lid over both pumps | FDM, PETG, solid | flat top | none |
+| Pump deck, the lid over both pumps | FDM, PETG, solid | underside, with the pockets | none |
 | Pump spacer, between the two pumps | FDM, PETG | rear face, standing | a small one under the front hook |
 | Focus wheel | SLA, black resin | flat | none |
 | Pump link, from the lower pump to the upper one | SLA, black resin | tilted, supports off the two barbs | from the slicer |
@@ -108,7 +108,7 @@ Steel tubes. They set how the air divides, so the bore and length matter. Cut of
 
 | Tube | Bore (mm) | Length (mm) | Place in the manifold, seen from its open back |
 | --- | --- | --- | --- |
-| 21 gauge | 0.514 | 25.4 | low, from the lower filter's room into the air bottle |
+| 21 gauge | 0.514 | 30.0 | low, from the lower filter's room into the air bottle |
 | 23 gauge, short | 0.337 | 12.7 | high, from the upper filter's room to the barb that points to the front |
 | 23 gauge, long | 0.337 | 32.4 | top, from the upper filter's room to the flow sensor's room |
 | 18 gauge | 0.838 | 25.4 | from the flow sensor's room out through the front wall. Its end is open inside the box |
@@ -218,7 +218,7 @@ edge cut into one of them, it could join the two wires and act like a closed swi
 The filters are United Filtration DIF-MN50, with straight 1/4 inch (6.35 mm) stubs. The hoses and their lengths are in the table under Assembly.
 
 1. The sample leaves the outlet elbow through the 151 mm hose and goes into the lower filter.
-2. The lower filter pushes straight onto the manifold. Inside it the air passes the first steel tube and a small bottle of about 9 cm3, which together keep the pumps' pulses away from the laser.
+2. The lower filter pushes straight onto the manifold. Inside it the air passes the first steel tube and a small bottle of about 12 cm3, which together keep the pumps' pulses away from the laser.
 3. Two equal pumps in a row move the air, the lower one first. Each does half of the work.
 4. The second pump blows through the manifold and the 120 mm hose into the upper filter, which also pushes straight onto the manifold.
 5. This filtered air has two ways out. One steel tube leads to the nozzle's side barb and supplies the sheath flow. The other two lead out of the manifold, and the pressure across the last one tells the flow.
@@ -454,13 +454,13 @@ These were calculated, or done in the 3D model.
 | Laser tilted 1 degree in 8 directions | Passed. Nearest part 0.16 mm away | `tools/laser_aim_motion.py` |
 | Can the screws make up for printing errors? | 94.5% of 2000 calculated builds stay within the tested travel. The others need the mirror centred again | `light/analysis/alignment_budget.py` |
 | Put together in the order above, 37 steps, or 38 with the hose fitting | Passed. Every part has a clear path. Only the funnel's soft lip has to bend, by 0.3 mm. A straight key reaches every screw at its step | `tools/assembly_test.py`, and `checks/mechanical.py light` and `light_hose` |
-| Sizes off by up to 0.2 mm for printed and 0.1 mm for bought parts | 26 of 2705 close pairs could touch, and the same number with the hose fitting. Most rest on each other anyway. The sleeve, lens tube, laser, trap glass and the steel tubes in the manifold could get tight, so try them early and sand if needed | `tools/tolerance_test.py` |
+| Sizes off by up to 0.2 mm for printed and 0.1 mm for bought parts | 26 of 2706 close pairs could touch, and the same number with the hose fitting. Most rest on each other anyway. The sleeve, lens tube, laser, trap glass and the steel tubes in the manifold could get tight, so try them early and sand if needed | `tools/tolerance_test.py` |
 | Openings in the air path wider than 0.2 mm | Passed. None in the light chamber, manifold, filters, pump or hoses | 3D air calculation |
 | Flow with a hose, filter and dryer in front | Passed. The sample stays at 1 cm3/s and the air speed changes by 3% | `light/analysis/flow_hold.py` |
-| Pressure the pumps must make | Passed. 18 mbar each at 39% of full speed, and the limit for all day is 25 mbar | same |
-| Pump pulses | If both pumps' flow swings by 10% in step, the air at the light swings by at most 5.8% from 30 pulses a second upward, and by 11% at 5 to 30 a second | same |
+| Pressure the pumps must make | Passed. 19 mbar each at 40% of full speed, and the limit for all day is 25 mbar | same |
+| Pump pulses | Passed. If both pumps' flow swings by 10% in step, the air at the light swings by at most 9.8% at 5 to 30 pulses a second, and 4.2% above that. The limit used is 10% | same |
 | Printing without supports | Passed for the parts printed from filament | |
-| Dropped flat from 10 cm, on any side | Passed. The parts that hold the pumps are loaded most: 11.3 MPa in the base. A second calculation gives 12.2 MPa in the pump deck when the box lands upside down. The limit used is 12.5, half of what the plastic should hold, so print the deck solid | `tools/pump_mount_drop.py`, `checks/mechanical.py light` |
+| Dropped flat from 10 cm, on any side | Passed. The parts that hold the pumps are loaded most: 10.9 MPa in the base when the box lands on its front, and 10.9 MPa in the pump deck when it lands upside down. The limit used is 12.5, half of what the plastic should hold, so print the deck solid | `tools/pump_mount_drop.py`, `checks/mechanical.py light` |
 | Cover pressed with a thumb | Passed. The front wall bends 1.3 mm | |
 | Cover lifted 110 mm in steps, with a memory card left in | Passed. It touches nothing. Its switches open after about 0.5 mm, while it still overlaps the base by 6.5 mm | |
 | Plugs pulled with the cover off | Passed, with at least 3.7 mm of room. Cut the laser cable's tie before pulling its plug | |
@@ -489,9 +489,9 @@ The box is 176.5 x 88 x 86 mm without its feet and inlet.
 
 `light/analysis/housing_checks.py` has the sums. They are rough, to show which problems are large.
 
-- **Pumps:** each works against about 18 mbar, and the limit for long running is 25. If the instrument's own filters get twice as tight, it is 21 mbar with the worst sampling line. They run at about 40% of full speed.
-- **If one pump stops:** the other can still hold the flow, but at 41 mbar, above its limit. Use that to finish a measurement, then replace the pump.
-- **Pump pulses:** the first steel tube and the 9 cm3 bottle between the lower filter and the pumps smooth them. A bottle on the outlet side would make things worse.
+- **Pumps:** each works against about 19 mbar, and the limit for long running is 25. If the instrument's own filters get twice as tight, it is 22 mbar with the worst sampling line. They run at about 40% of full speed.
+- **If one pump stops:** the other can still hold 98% of the flow, but at 42 mbar, above its limit. Use that to finish a measurement, then replace the pump.
+- **Pump pulses:** the first steel tube and the 12 cm3 bottle between the lower filter and the pumps smooth them. A bottle on the outlet side would make things worse.
 - **Leaks:** a 0.1 mm gap round the lens could let in as much air as the whole sample. The silicone ring and O-ring are there to stop that.
 - **Heat:** the box air should run about 7 K above the room, and the laser about 6 K above that with its cooling plate (16 K without). In the worst case, with 4 W in the
   box and a power-hungry diode, it could reach 23 K above the room. The diode's limit is 75 C, and the firmware should turn it off at 60 C. So in that worst case the laser would

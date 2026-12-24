@@ -11,7 +11,7 @@ X, Y, Z = np.eye(3)
 few = trio.few
 
 SCREEN = ["screen_panel", "antenna", "button1", "button2", "button3", "screen_seal", "screen_window", "screen_board", "screen_board_parts", "screen_board_plugs",
-          "screen_tail", "screen", "screen_clamp", *few("clamp_screw", 2)]
+          "screen_tail", "light_tail", "screen", "screen_clamp", *few("clamp_screw", 2)]
 CARD = ["card_bracket", "card_board", "card_board_parts", "card_board_plugs", *few("card_screw", 3), "card_hood_lid", *few("hood_screw", 2), "card_light_seal"]
 REAR = ["board_frame", "heat_pad", "main_board", "main_capacitors", "main_chips", "main_dark_plugs", "main_metal", "main_plugs", "main_resistors", *few("board_screw", 4)]
 FRAME = ["service_frame", "dust_screen", "power_plate", "power_fins", "port_panel", "power_socket", "data_socket", "lamp_laser", "lamp_power", "main_switch",
