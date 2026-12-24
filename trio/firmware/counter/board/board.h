@@ -45,4 +45,6 @@ bool converters_fault(void);   /* samples were lost since the start */
 
 void usb_start(void);
 void usb_poll(void);
+int usb_read(uint8_t *to, int most);
+int usb_write(const uint8_t *d, int n);
 #endif

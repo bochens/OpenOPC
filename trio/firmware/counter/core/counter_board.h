@@ -25,4 +25,7 @@ void board_screen_light(bool on);
 void board_radio_power(bool on);
 void board_radio_write(const char *text, int n);
 int board_radio_room(void);    /* bytes that fit now */
+/* Starts the radio so that it takes a new program, and joins its line with USB.
+ * Ends with a restart, 20 s after the last byte from the computer. */
+void board_radio_load(void);
 #endif

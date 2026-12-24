@@ -1,6 +1,7 @@
 /* Two serial lines: the control processor, and the radio */
 #include "counter.h"
 #include "counter_board.h"
+#include "board.h"
 #include "pins.h"
 
 #define LINK_BAUD 1000000u
@@ -85,6 +86,40 @@ void lines_poll(void)
 }
 
 bool board_send(const uint8_t *packet, int n) { return send(&control, USART3_IRQn, packet, (uint32_t)n); }
+
+/* The radio's own loader finds out the speed by itself. 115200 bit/s is what
+ * esptool begins with. */
+void board_radio_load(void)
+{
+    uint8_t b[64];
+    board_radio_power(false);
+    HAL_Delay(200);            /* its supply runs empty */
+    pin_set(RF_BOOT, false);
+    pin_mode(RF_BOOT, PIN_OUT, 0, PULL_NONE);
+    radio_on = true;
+    pin_mode(RF_TX, PIN_PART, GPIO_AF8_UART7, PULL_NONE);
+    pin_mode(RF_RX, PIN_PART, GPIO_AF8_UART7, PULL_UP);
+    pin_set(RF_ON, true);
+    start(&radio, 115200, UART7_IRQn);
+    for (uint32_t last = HAL_GetTick(); HAL_GetTick() - last < 20000;) {
+        watchdog_feed();
+        usb_poll();
+        int n = usb_read(b, board_radio_room() < (int)sizeof b ? 0 : (int)sizeof b);
+        if (n) {
+            last = HAL_GetTick();
+            send(&radio, UART7_IRQn, b, (uint32_t)n);
+        }
+        for (n = 0; n < (int)sizeof b && radio.in_get != radio.in_put; n++)
+            b[n] = radio.in[radio.in_get++ % IN];
+        for (int sent = 0; sent < n && HAL_GetTick() - last < 20000;) {
+            sent += usb_write(b + sent, n - sent);
+            usb_poll();
+            watchdog_feed();
+        }
+    }
+    board_radio_power(false);
+    NVIC_SystemReset();
+}
 
 /* While the radio has no power, no pin may feed it: its lines are inputs. */
 void board_radio_power(bool on)

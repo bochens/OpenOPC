@@ -46,6 +46,16 @@ void board_receive(void)
     lines_poll();
 }
 
+/* For loading the radio: bytes as they are */
+int usb_read(uint8_t *to, int most) { return most ? (int)tud_cdc_read(to, (uint32_t)most) : 0; }
+
+int usb_write(const uint8_t *d, int n)
+{
+    n = (int)tud_cdc_write(d, (uint32_t)n);
+    tud_cdc_write_flush();
+    return n;
+}
+
 bool board_write(const char *text, int len)
 {
     if (!tud_cdc_connected() || tud_cdc_write_available() < (uint32_t)len)

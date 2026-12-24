@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenOPC Trio</title>
+<style>
+:root{color-scheme:dark;--line:#33383d;--dim:#9aa3ab;--bar:#4aa8d8}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:760px;padding:16px;background:#0f1113;color:#e9ecee;font:16px/1.45 system-ui,sans-serif}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 8px;color:var(--dim);font-weight:600}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+section{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+button{font:inherit;color:inherit;background:#1d2125;border:1px solid #4a525a;border-radius:8px;padding:9px 16px;min-height:44px}
+button:disabled{opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.big b{display:block;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
+.big span,.dim{color:var(--dim);font-size:14px}
+#notes{margin:8px 0 0;padding-left:20px}#notes:empty{display:none}
+#said{min-height:1.45em;margin:8px 0 0}
+table{width:100%;border-collapse:collapse}td{border-top:1px solid var(--line);padding:6px 4px}td:nth-child(n+2){text-align:right}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--dim);font-size:13px}
+</style>
+<header><h1>OpenOPC Trio</h1><span id="link" class="dim" role="status">Connecting</span></header>
+<section>
+  <div class="row"><button id="start">Start</button><button id="stop">Stop</button><span id="state"></span></div>
+  <p id="said" role="status"></p>
+  <p class="dim" style="margin:4px 0 0">A start works only after button 1 on the instrument was pressed. The lamps outside the box then blink for 10 seconds before the lasers come on.</p>
+  <ul id="notes"></ul>
+</section>
+<section>
+  <div class="big">
+    <div><span>PM1, µg/m³</span><b id="pm1">–</b></div>
+    <div><span>PM2.5, µg/m³</span><b id="pm2_5">–</b></div>
+    <div><span>PM10, µg/m³</span><b id="pm10">–</b></div>
+    <div><span>Particles per cm³</span><b id="per_cm3">–</b></div>
+  </div>
+  <p class="dim" id="when" style="margin:8px 0 0"></p>
+</section>
+<section><h2>Particles per cm³ in each size class</h2><svg id="chart" viewBox="0 0 720 250" role="img" aria-label="Particles per cubic centimeter in each size class"></svg></section>
+<section>
+  <h2>Air and instrument</h2>
+  <table id="air"></table>
+  <div class="row" style="margin-top:10px"><button id="clock">Set its clock from this device</button></div>
+</section>
+<section>
+  <h2>Files on the memory card</h2>
+  <div class="row"><button id="list">Show files</button><button id="cancel" hidden>Cancel</button><span id="progress" class="dim" role="status"></span></div>
+  <table id="files" style="margin-top:10px"></table>
+</section>
+<script>
+const $ = id => document.getElementById(id);
+const show = (v, digits) => typeof v === 'number' ? v.toFixed(digits) : '–';
+let socket, get = null, waits = null, names = [];
+
+function say(text) { if (socket && socket.readyState === 1) socket.send(text); }
+
+function connect() {
+  socket = new WebSocket('ws://' + location.host + '/live');
+  socket.onopen = () => { $('link').textContent = 'Connected'; setTimeout(() => say('status'), 500); };
+  socket.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } take(m); };
+  socket.onclose = () => { $('link').textContent = 'Not connected'; stopFile('Connection lost'); setTimeout(connect, 2000); };
+}
+
+function take(m) {
+  if (m.type === 'result') result(m);
+  else if (m.type === 'status' && m.state !== undefined) status(m);
+  else if (m.type === 'event') { $('said').textContent = m.message || m.what; say('status'); }
+  else if (m.type === 'error') { $('said').textContent = m.message; if (get && m.message.startsWith("can't read")) stopFile(m.message); }
+  else if (m.type === 'file') names.push(m);
+  else if (m.type === 'files_end') files();
+  else if (m.type === 'piece') piece(m);
+  else if (m.type === 'file_end') end(m);
+}
+
+function status(m) {
+  let t = m.state[0].toUpperCase() + m.state.slice(1);
+  if (m.starts_in_s > 0) t += ', lasers come on in ' + m.starts_in_s + ' s';
+  if (m.lasers_reason) t += '. ' + m.lasers_reason;
+  $('state').textContent = t;
+}
+
+function result(m) {
+  $('pm1').textContent = show(m.pm1, 1); $('pm2_5').textContent = show(m.pm2_5, 1);
+  $('pm10').textContent = show(m.pm10, 1); $('per_cm3').textContent = show(m.per_cm3, 1);
+  $('when').textContent = (m.utc ? m.utc.replace('T', ' ').replace('Z', '') + ' UTC, ' : '') + 'over ' + show(m.seconds, 0) + ' s';
+  $('notes').replaceChildren(...(m.warnings || []).map(w => Object.assign(document.createElement('li'), {textContent: w})));
+  table('air', [['Temperature', m.air_c, 1, '°C'], ['Humidity', m.humidity, 0, '%'], ['Air pressure', m.pressure_hpa, 1, 'hPa'],
+    ['Sample flow', m.flow_cm3_s, 2, 'cm³/s'], ['Inside the box', m.inside_c, 1, '°C'], ['Battery', m.battery_percent, 0, '%']]
+    .map(([name, v, digits, unit]) => [name, typeof v === 'number' ? show(v, digits) + ' ' + unit : '–']));
+  chart(m.edges_um, m.bins_per_cm3);
+}
+
+function table(id, rows) {
+  $(id).replaceChildren(...rows.map(cells => {
+    const tr = document.createElement('tr');
+    for (const c of cells) { const td = document.createElement('td'); td.append(c); tr.append(td); }
+    return tr;
+  }));
+}
+
+/* Both axes in powers of ten */
+function chart(edges, bins) {
+  if (!edges || !bins) return;
+  const W = Math.max(300, $('chart').clientWidth), X0 = 48, X1 = W - 10, Y0 = 208, Y1 = 12, log = Math.log10;
+  const some = bins.filter(v => v > 0), top = Math.ceil(log(Math.max(1, ...some)) + 1e-9), low = Math.max(top - 6, Math.min(top - 2, Math.floor(log(Math.min(1, ...some)))));
+  const a = log(edges[0]), b = log(edges[edges.length - 1]);
+  const x = v => X0 + (log(v) - a) / (b - a) * (X1 - X0), y = p => Y0 - (p - low) / (top - low) * (Y0 - Y1);
+  $('chart').setAttribute('viewBox', `0 0 ${W} 250`);
+  let s = '';
+  for (let p = low; p <= top; p++)
+    s += `<path d="M${X0} ${y(p)}H${X1}" stroke="#33383d"/><text x="${X0 - 8}" y="${y(p) + 4}" text-anchor="end">${p < 0 ? (10 ** p).toFixed(-p) : 10 ** p}</text>`;
+  bins.forEach((v, i) => {
+    if (v > 0 && log(v) > low) s += `<rect x="${x(edges[i]) + 1}" y="${y(log(v))}" width="${x(edges[i + 1]) - x(edges[i]) - 2}" height="${Y0 - y(log(v))}" rx="2" fill="#4aa8d8"/>`;
+  });
+  for (const v of [0.1, 0.2, 0.5, 1, 2, 5, 10, 20]) if (v >= edges[0] * 0.99 && v <= edges[edges.length - 1])
+    s += `<text x="${x(v)}" y="${Y0 + 18}" text-anchor="middle">${v}</text>`;
+  $('chart').innerHTML = s + `<text x="${(X0 + X1) / 2}" y="${Y0 + 38}" text-anchor="middle">Diameter, µm</text>`;
+}
+
+/* ---- files ---- */
+
+function files() {
+  names.sort((p, q) => q.name.localeCompare(p.name));
+  table('files', names.map(f => {
+    const b = Object.assign(document.createElement('button'), {textContent: 'Download'});
+    b.onclick = () => fetchFile(f);
+    return [f.name, f.bytes < 1e5 ? (f.bytes / 1e3).toFixed(1) + ' kB' : (f.bytes / 1e6).toFixed(1) + ' MB', b];
+  }));
+  $('progress').textContent = names.length ? '' : 'No files';
+}
+
+function ask() { /* from where it is now, and again if nothing comes */
+  say('file ' + get.name + ' ' + get.at);
+  clearTimeout(waits);
+  waits = setTimeout(() => ++get.tries > 5 ? stopFile('The file does not come') : ask(), 5000);
+}
+
+function fetchFile(f) {
+  get = {name: f.name, bytes: f.bytes, at: 0, parts: [], tries: 0, asked: 0};
+  $('cancel').hidden = false;
+  ask();
+}
+
+function piece(m) {
+  if (!get || m.name !== get.name) return;
+  if (m.at !== get.at) { /* one got lost */
+    if (m.at > get.at && Date.now() - get.asked > 1000) { get.asked = Date.now(); ask(); }
+    return;
+  }
+  const raw = Uint8Array.from(atob(m.data), c => c.charCodeAt(0));
+  get.parts.push(raw); get.at += raw.length; get.tries = 0;
+  clearTimeout(waits); waits = setTimeout(ask, 5000);
+  $('progress').textContent = get.name + ': ' + Math.min(100, Math.floor(100 * get.at / Math.max(get.bytes, 1))) + '%';
+}
+
+function end(m) {
+  if (!get || m.name !== get.name) return;
+  if (m.bytes !== get.at) return ask();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(get.parts, {type: 'text/plain'}));
+  a.download = get.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  stopFile(get.name + ' is downloaded');
+}
+
+function stopFile(text) {
+  if (!get) return;
+  get = null; clearTimeout(waits);
+  $('cancel').hidden = true; $('progress').textContent = text;
+}
+
+$('start').onclick = () => { $('said').textContent = ''; say('start'); };
+$('stop').onclick = () => { $('said').textContent = ''; say('stop'); };
+$('clock').onclick = () => { say('time ' + Math.round(Date.now() / 1000)); };
+$('list').onclick = () => { names = []; say('files'); };
+$('cancel').onclick = () => { say('file stop'); stopFile('Canceled'); };
+setInterval(() => say('status'), 5000);
+connect();
+</script>
+</html>

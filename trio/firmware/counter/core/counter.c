@@ -372,7 +372,8 @@ void counter_link_byte(uint8_t b)
     case LINK_LINE:
         board_write((const char *)s.link.data, s.link.length);
         radio_write((const char *)s.link.data, s.link.length);
-        card_queue((const char *)s.link.data, s.link.length);
+        if (strncmp((const char *)s.link.data, "{\"type\":\"status\"", 16)) /* a page on the radio asks for it every 5 s */
+            card_queue((const char *)s.link.data, s.link.length);
         take_line((const char *)s.link.data);
         break;
     case LINK_CLOSE:
@@ -395,9 +396,16 @@ static const char *wireless(uint32_t n)
     char t[sizeof s.host + 1];
     memcpy(t, s.host, n);
     t[n] = 0;
-    const char *wrong = radio_command(t);
+    bool load = !strcmp(t, "wireless load");
+    if (load) {
+        command("stop");
+        card_flush();
+    }
+    const char *wrong = radio_command(load ? "wireless off" : t);
     if (!wrong)
         board_write("{\"type\":\"ok\",\"message\":\"\"}\n", 27);
+    if (load)
+        board_radio_load();
     return wrong;
 }
 
