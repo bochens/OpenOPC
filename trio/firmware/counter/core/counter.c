@@ -24,7 +24,7 @@
 #define FREE_MS 10000u
 #define LIVE_LOW 0.9f          /* of the time that could count */
 
-int16_t counter_past[SENSORS][HISTORY];
+_Alignas(32) int16_t counter_past[SENSORS][HISTORY]; /* whole lines of the processor's cache */
 
 static struct {
     finder find;
