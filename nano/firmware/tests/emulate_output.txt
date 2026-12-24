@@ -3,17 +3,16 @@ $ python tests/emulate.py build/board/nano
   ok   laser on in setup: 23.5 mA, 5.0 mW
   ok   laser off by command
   ok   air and laser start
-       {"type":"result","time_s":25.2,"seconds":1.00,"per_cm3":373.271,"per_cm3_error":35.271,"pm1":5.3,"pm2_5":1200.5,"pm10":1512.3,"pm10_error":153.2,"pm1_hour":5.1,"pm2_5_hour":1071.5,"pm10_hour":1328.4,"pm10_hour_error":80.6,"hour_minutes":0.1,"density":1.65,"size_table":"outdoor air, index 1.50","edge
+       {"type":"result","time_s":25.2,"seconds":1.00,"per_cm3":283.846,"per_cm3_error":30.258,"pm1":3.4,"pm2_5":911.6,"pm10":1165.9,"pm10_error":136.5,"pm1_hour":3.6,"pm2_5_hour":924.0,"pm10_hour":1128.4,"pm10_hour_error":71.4,"hour_minutes":0.1,"density":1.65,"size_table":"outdoor air, index 1.50","edges_
   ok   gives results, laser at 5.00 mW
   ok   lid switch opened: both laser pins off within 3 ms
   ok   stays off when the switch closes again
-  ok   stack: 4328 of 6520 bytes never used
-       COVER       2 times, longest    2 us, mean    1 us
-       DMA     55058 times, longest  721 us, mean  266 us
-       FAN      3895 times, longest    2 us, mean    1 us
-       TIM7    28196 times, longest  163 us, mean   17 us
-       USART    2555 times, longest    4 us, mean    2 us
-  ok   longest time between watchdog signals 25 ms of 250
+  ok   stack: 4304 of 6520 bytes never used
+       COVER       2 times, longest    2 us, mean    2 us
+       DMA     55020 times, longest  807 us, mean  288 us
+       TIM7    28178 times, longest  166 us, mean   17 us
+       USART    2459 times, longest  282 us, mean    2 us
+  ok   longest time between watchdog signals 27 ms of 250
   ok   flash written only where it was erased
   ok   the three sense pins were never outputs
   ok   settings are still there after a power cut

@@ -6,7 +6,7 @@
  * PA2  LASV_MON     ADC1_IN3     PB9  COVER_MID    input, never an output
  * PA3  PWR_MON      ADC1_IN4     PB13 LASER_EN
  * PA4  BASE_SET     DAC1_OUT1    PB15 COVER_MID2   input, never an output
- * PA5  LASER_SET    DAC1_OUT2    PC13 FAN_FG
+ * PA5  LASER_SET    DAC1_OUT2    PC13 FAN_FG    not used: the fan has two wires
  * PA6  FAN_SET      TIM3_CH1, a fast on and off signal, smoothed by R9 and C10
  * PA7  V5_MON       ADC2_IN4
  * PA8  COVER_OK     input, never an output
@@ -25,7 +25,6 @@
 #define PIN_COVER_MID 9   /* port B */
 #define PIN_LASER_EN 13   /* port B */
 #define PIN_COVER_MID2 15 /* port B */
-#define PIN_FAN_FG 13     /* port C */
 
 #define CH_SIG_HI 1       /* ADC1 */
 #define CH_LASV_MON 3     /* ADC1 */

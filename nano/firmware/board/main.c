@@ -15,8 +15,6 @@ void EXTI9_5_IRQHandler(void)
     instrument_cover_interrupt();
 }
 
-void EXTI15_10_IRQHandler(void) { fan_pulse_interrupt(); }
-
 void TIM7_IRQHandler(void)
 {
     static laser_out_t out;

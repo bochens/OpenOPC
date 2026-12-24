@@ -164,10 +164,54 @@ static void air(void)
     one_result();
     CHECK_NEAR(sim_value("air_speed"), sim.speed, 0.03);
     CHECK_NEAR(sim.speed, 1.1, 0.05);
-    /* a fan that stops ends the measurement */
-    sim.fan_turns = false;
-    sim_run(4500);
-    CHECK(sim_saw("fan does not turn") && sim.line != LINE_HIGH, "%.500s", sim_log);
+    /* A fan that stops, or never starts, gives no speed signal. The results must say so. */
+    for (int k = 0; k < 2; k++) {
+        sim.fan_turns = false;
+        if (k) {
+            sim_command("stop");
+            sim_run(5000);
+            start(60);
+        }
+        sim_run(90000);
+        one_result();
+        printf("stuck fan: %.2f V, speed %g, %s\n", (double)sim.fan_v, sim_value("air_speed"),
+               strstr(sim_log, "\"warnings\""));
+        CHECK(sim_saw("is the fan stuck"), "%s", sim_log);
+    }
+    sim.fan_turns = true;
+    sim_command("stop");
+    sim_run(5000);
+    /* the air gets clean while it measures: the last speed is kept, and called old */
+    start(60);
+    sim.signal.per_cm3 = 0;
+    sim_run(75000);
+    one_result();
+    CHECK(sim_saw("air speed is an old value"), "%s", sim_log);
+    CHECK_NEAR(sim_value("air_speed"), 1.1, 0.06);
+    sim_command("stop");
+    sim_run(5000);
+    /* It starts at full voltage for 1 s, enough for a fan that needs 4 V, and only then slows down. */
+    sim_command("start");
+    CHECK(sim.fan_v == FAN_MAX_V, "starts with %g V", (double)sim.fan_v);
+    sim_run(900);
+    CHECK(sim.fan_v == FAN_MAX_V && sim.fan_moving, "%g V after 0.9 s", (double)sim.fan_v);
+    sim_run(250);
+    CHECK(sim.fan_v == FAN_START_V && sim.fan_moving, "%g V after 1.15 s", (double)sim.fan_v);
+    sim_command("stop");
+    CHECK(sim.fan_v == 0, "still on");
+    sim_run(5000);
+    sim_command("fan on");
+    CHECK(sim.fan_v == FAN_MAX_V, "fan on: %g V", (double)sim.fan_v);
+    sim_run(1200);
+    sim_command("status");
+    CHECK_NEAR(sim_value("fan_v"), FAN_START_V, 0.01);
+    sim_command("fan off");
+    CHECK(sim.fan_v == 0, "still on");
+    /* a fault blinks */
+    start(1);
+    sim.samples_stop = true;
+    sim_run(1000);
+    CHECK(sim.line != LINE_HIGH, "%.500s", sim_log);
     int blinks = 0;
     for (int k = 0; k < 4000; k++) {
         bool was = sim.lamp;
@@ -175,10 +219,6 @@ static void air(void)
         blinks += was != sim.lamp;
     }
     CHECK(blinks > 5, "a fault must blink");
-    sim_clear();
-    sim_command("start");
-    sim_run(6000);
-    CHECK(sim_saw("fan does not turn"), "%.500s", sim_log);
 }
 
 /* Less light in a hot module must not shift the sizes. */

@@ -1,4 +1,5 @@
-/* Holds the air speed by adjusting the fan. There is no flow sensor: a particle
+/* Holds the air speed by adjusting the fan. The fan has two wires and gives no
+ * speed signal, and there is no flow sensor: a particle
  * crosses a sheet of light of known thickness, so the length of its scatter signal
  * gives its speed. */
 #ifndef OPC_FAN_H
@@ -8,7 +9,9 @@
 
 #define FAN_MIN_V 2.0f
 #define FAN_MAX_V 4.4f            /* the board's range is 1.9 to 4.5 V */
-#define FAN_START_V 3.4f
+#define FAN_START_V 3.4f          /* until the air speed is known */
+#define FAN_KICK_MS 1000u         /* FAN_MAX_V for this long gets a standing fan to turn */
+#define FAN_OLD_S 60.0f           /* an air speed older than this may be wrong */
 #define JET_MM2 0.2827f           /* hole of 0.6 mm: 1 m/s is 0.28 cm3/s */
 
 /* Larger particles overshoot in the jet and cross the light up to 50% faster
@@ -41,4 +44,5 @@ void fan_tick(fan_t *f, float dt);
 /* Air speed from the average area / height of the scatter signals, in us */
 float fan_speed(float sheet_um, float width_us);
 bool fan_weak(const fan_t *f);    /* full voltage, and still too slow */
+bool fan_unsure(const fan_t *f);  /* no air speed yet, or an old one */
 #endif
