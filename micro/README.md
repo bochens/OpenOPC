@@ -33,8 +33,8 @@ and one curved mirror collects the scattered light. The numbers on this page com
 
 ![Drawing of the hole above the funnel and of the three screw points, in millimetres](images/mounting.png)
 
-Outdoors, or where air moves along your wall, bring the funnel as close to the outside as you can and open the hole up to 22 mm on the outside. In a wind of 2 m/s the inlet
-efficiency is still about half at 10 µm, and lower for larger particles.
+Outdoors, or where air moves along your wall, bring the funnel as close to the outside as you can. Behind this wall, 83% of 10 µm particles get in at a wind of 0.5 m/s. At 2 m/s
+it is 36 to 55% at 10 µm and almost none at 20 µm (calculated).
 
 Standing free, Micro needs none of this. Leave the space above the funnel open, and keep the label **"LASER BELOW"** readable. Less than 1% of the used air comes back to the funnel.
 
