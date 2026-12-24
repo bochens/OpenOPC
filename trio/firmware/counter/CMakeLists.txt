@@ -19,7 +19,7 @@ add_library(files OBJECT ${fatfs_SOURCE_DIR}/source/ff.c)
 target_include_directories(files PUBLIC ${LIGHT}/core SYSTEM PUBLIC ${fatfs_SOURCE_DIR}/source)
 target_compile_definitions(files PUBLIC FILE_DATES=1) # the board has a clock
 
-add_library(core OBJECT core/counter.c core/download.c core/draw.c core/font.c core/front.c core/gate.c core/pages.c core/radio.c core/raw.c core/results.c
+add_library(core OBJECT core/counter.c core/download.c core/draw.c core/font.c core/front.c core/gate.c core/pages.c core/radio.c core/raw.c core/results.c core/spheres.c core/steps.c
   ../common/link.c ../scatter.c ../tables.c
   ${LIGHT}/core/card.c ${LIGHT}/core/clock.c ${LIGHT}/core/mass.c ${LIGHT}/core/report.c)
 target_include_directories(core PUBLIC core .. ../common ${LIGHT}/core)
@@ -36,7 +36,7 @@ else()
   target_compile_options(test_counter PRIVATE -Wall -Wextra)
   target_include_directories(test_counter PRIVATE ${LIGHT}/tests)
   target_link_libraries(test_counter core files m)
-  foreach(p gate density air dense trig files link no_card screen buttons wireless download)
+  foreach(p gate density air dense trig files link no_card screen buttons wireless download aiming balls)
     add_test(NAME test_counter.${p} COMMAND test_counter ${p})
   endforeach()
 endif()

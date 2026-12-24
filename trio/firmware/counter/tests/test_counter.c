@@ -288,9 +288,10 @@ static void screen(void)
     snprintf(pm, sizeof pm, sim_value("pm10") < 9.995 ? "%.2f" : sim_value("pm10") < 99.95 ? "%.1f" : "%.0f", sim_value("pm10"));
     CHECK(shown(&font_middle, pm, false), "PM10 of %s is not on the screen", pm);
     CHECK(shown(&font_small, "Stopped", true) && shown(&font_bold, "Start", false), "state");
-    static const char *const title[] = {"Sizes", "Air", "Instrument", "Wireless", "Particles"};
-    for (int i = 0; i < 5; i++) {
-        push(2);
+    static const char *const title[] = {"Sizes", "Air", "Instrument", "Wireless", "Calibrate", "Particles"};
+    for (int i = 0; i < 6; i++) {
+        for (int k = 0; k < (i == 5 ? STEP_ROWS : 1); k++)
+            push(2);
         CHECK(shown(&font_bold, title[i], true), "page %s", title[i]);
         if (i == 1)
             CHECK(shown(&font_bold, "40 %", false), "humidity");
@@ -356,7 +357,8 @@ static void buttons(void)
     CHECK(!*sim.command, "%s from the wireless page", sim.command);
     push(4);
     CHECK(shown(&font_middle, "Not possible", true) && !sim.radio && sim.screen_light, "radio without a password");
-    push(2);
+    for (int i = 0; i < 1 + STEP_ROWS; i++)
+        push(2);
     push(4);
     CHECK(!sim.screen_light, "light");
     sim.air.starts_in_s = 8;
@@ -370,6 +372,269 @@ static void buttons(void)
     sim.air.starts_in_s = 0;
     sim_run(0.3);
     CHECK(!sim.screen_light, "light stays on");
+}
+
+/* ---- guided calibration, with this file as the control processor ---- */
+
+static link_guide_t guide;
+static link_calibration_t kept;
+
+static void tell(void)
+{
+    guide.version = kept.version = LINK_VERSION;
+    sim_from_control(LINK_GUIDE, &guide, sizeof guide);
+    sim_from_control(LINK_CALIBRATION, &kept, sizeof kept);
+    sim_run(0.1);
+}
+
+/* For pictures of the pages: SCREENS=folder */
+static void picture(const char *name)
+{
+    sim_run(1.1);
+    char file[200];
+    if (!getenv("SCREENS"))
+        return;
+    snprintf(file, sizeof file, "%s/%s.pbm", getenv("SCREENS"), name);
+    FILE *f = fopen(file, "wb");
+    if (!f)
+        return;
+    fprintf(f, "P4\n%d %d\n", WIDE, TALL);
+    for (int y = 0; y < TALL; y++)
+        for (int x = 0; x < WIDE; x += 8) {
+            uint8_t b = sim.screen[2 + y * (WIDE / 8 + 2) + x / 8], out = 0;
+            for (int i = 0; i < 8; i++)
+                out |= (uint8_t)(!(b >> i & 1) << (7 - i));
+            fputc(out, f);
+        }
+    fclose(f);
+}
+
+/* Button 1, and the control processor permits it */
+static void press1(const char *want)
+{
+    *sim.command = 0;
+    sim.air.state = 0;
+    push(1);
+    CHECK(!*sim.command, "%s before the permission", sim.command);
+    sim.air.state = STATE_PERMIT;
+    sim_run(0.2);
+    CHECK(!strcmp(sim.command, want), "\"%s\", not \"%s\"", sim.command, want);
+    sim.air.state = 0;
+    sim_run(0.2);
+}
+
+static void begin_steps(uint64_t seed)
+{
+    sim_start(seed);
+    sim.air.measuring = 0;
+    sim.air.flags = AIR_NO_FLOW;
+    memset(&guide, 0, sizeof guide);
+    memset(&kept, 0, sizeof kept);
+    kept.gap[0] = kept.gap[1] = 1;
+    for (int k = 0; k < COLOURS * SENSORS; k++)
+        kept.gain[k / SENSORS][k % SENSORS] = 1;
+    sim_run(0.3);
+    tell();
+}
+
+static void read_share(int laser, int pin, float share)
+{
+    guide.job = GUIDE_AIM;
+    guide.laser = (uint32_t)laser;
+    guide.pin = (uint32_t)pin;
+    guide.state = GUIDE_WORKING;
+    tell();
+    sim_run(1.1);
+    CHECK(shown(&font_middle, "Measuring", false), "not measuring");
+    guide.state = GUIDE_DONE;
+    guide.share = share;
+    guide.passed = pin == PIN_BLANK || (share >= AIM_EDGE(pin) && share <= 1 - AIM_EDGE(pin));
+    guide.have_ref |= 1u << laser;
+    if (pin && guide.passed)
+        guide.done |= AIM_BIT((unsigned)laser, (unsigned)pin);
+    tell();
+    sim_run(1.1);
+}
+
+static void aiming(void)
+{
+    begin_steps(20);
+    for (int i = 0; i < 5; i++)
+        push(2);
+    CHECK(shown(&font_bold, "Calibrate", true) && shown(&font_bold, "Aim the green laser", true), "no list");
+    picture("list");
+    press1("forbid"); /* no meaning here, so it is taken back */
+    push(4);
+    CHECK(shown(&font_bold, "Aim green", true) && shown(&font_bold, "Step 1 of 3: Blank pin (no groove)", false), "step 1");
+    picture("aim-1");
+    push(2);
+    CHECK(shown(&font_bold, "Step 1 of 3: Blank pin (no groove)", false), "on without the first reading");
+    static const char *const name[3] = {"green", "red", "violet"};
+    char t[60];
+    for (int k = 0; k < 3; k++) {
+        snprintf(t, sizeof t, "aim %s blank", name[k]);
+        press1(t);
+        read_share(k, PIN_BLANK, 1);
+        CHECK(shown(&font_middle, "Full light stored", false), "full light");
+        push(2);
+        snprintf(t, sizeof t, "Step 2 of 3: Fit the pin with %d groove%s", k + 1, k ? "s" : "");
+        CHECK(shown(&font_bold, t, false), "%s", t);
+        snprintf(t, sizeof t, "aim %s height", name[k]);
+        press1(t);
+        static const struct { float share; uint32_t turn; const char *words; } high[] = {
+            {0.02f, TURN_HOUR, "Both screws 1 hour anticlockwise"}, {0.95f, TURN_HALF, "Both screws half an hour clockwise"},
+            {0.05f, TURN_NUDGE, "Both screws one nudge anticlockwise"}, {0.98f, TURN_FRONT, "Front screw alone, one nudge"},
+            {0.8f, TURN_HOUR, "Next step."}};
+        for (int i = 0; i < 5; i++) {
+            guide.turn = high[i].turn;
+            read_share(k, PIN_HEIGHT, high[i].share);
+            CHECK(shown(&font_bold, high[i].words, false), "%s", high[i].words);
+            if (!k && i == 2)
+                picture("aim-2-nudge");
+            if (!k && i == 4)
+                picture("aim-2-done");
+        }
+        push(2);
+        CHECK(shown(&font_bold, "Step 3 of 3: Fit the centre pin", false) && !shown(&font_bold, "Done", false), "an old reading on a new step");
+        snprintf(t, sizeof t, "aim %s centre", name[k]);
+        press1(t);
+        read_share(k, PIN_CENTRE, 0.9f);
+        CHECK(shown(&font_bold, "Sheet too far to the front", false), "front");
+        if (!k)
+            picture("aim-3");
+        read_share(k, PIN_CENTRE, 0.1f);
+        CHECK(shown(&font_bold, "Sheet too far to the back", false), "back");
+        guide.was_far = !k;
+        read_share(k, PIN_CENTRE, 0.45f);
+        *sim.command = 0;
+        if (!k) { /* back to the height once more */
+            picture("aim-3-done");
+            CHECK(shown(&font_bold, "Then check the height pin", false), "far off");
+            push(2);
+            CHECK(shown(&font_bold, "Step 2 of 3: Fit the pin with 1 groove", false), "not back at the height");
+            read_share(k, PIN_HEIGHT, 0.4f);
+            guide.was_far = 0;
+            push(2);
+        }
+        push(2);
+    }
+    CHECK(!strcmp(sim.command, "aim end"), "%s", sim.command);
+    CHECK(shown(&font_bold, "Test the air flow", true), "not at the next step");
+    push(4);
+    press1("flow test");
+    guide.job = GUIDE_FLOW;
+    static const struct { float flow; const char *words; } flow[] = {{80, "Too little air"}, {150, "Too much air"}, {125, "Passed"}};
+    for (int i = 0; i < 3; i++) {
+        guide.flow = flow[i].flow;
+        guide.speed = 1;
+        guide.passed = i == 2;
+        tell();
+        sim_run(1.1);
+        CHECK(shown(&font_bold, flow[i].words, false), "%s", flow[i].words);
+        if (i == 0)
+            picture("flow");
+    }
+    /* the press is not taken */
+    push(1);
+    sim_run(2);
+    CHECK(shown(&font_middle, "Not possible", true) && !strcmp(sim.command, "flow test"), "no word about the cover");
+    /* after a power cut in the middle */
+    begin_steps(21);
+    guide.aim_step = 1 + PINS * RED + PIN_HEIGHT;
+    sim_start(22);
+    sim.air.measuring = 0;
+    sim_run(0.3);
+    tell();
+    sim_run(1.1);
+    CHECK(shown(&font_bold, "Aim red", true) && shown(&font_bold, "Step 2 of 3: Fit the pin with 2 grooves", false), "forgotten");
+}
+
+/* One run on the page, to its end */
+static void run_balls(int ball, double per_s, double dust)
+{
+    sim.ball = ball;
+    sim.dust = dust;
+    sim.per_s = per_s;
+    press1("start");
+    sim.air.state = STATE_BUSY;
+    sim.air.measuring = 1;
+    *sim.command = 0;
+    for (int i = 0; i < 1900 && strcmp(sim.command, "stop"); i++)
+        sim_run(0.1);
+    CHECK(!strcmp(sim.command, "stop"), "no end");
+    sim.air.measuring = 0;
+    sim.air.state = 0;
+    sim.per_s = 0;
+    sim_run(1.3);
+}
+
+static void balls(void)
+{
+    static const int big = 5, small = 1; /* 1 um and 0.6 um */
+    begin_steps(23);
+    guide.done = DONE_AIM | DONE_FLOW;
+    for (int i = 0; i < 9; i++)
+        push(2);
+    CHECK(shown(&font_bold, "Check with test spheres", true), "row");
+    push(4);
+    tell();
+    CHECK(shown(&font_middle, "1.0 " MICRO "m", false), "size");
+    picture("spheres-1");
+    sim.gap[0] = 1.09;
+    sim.gap[1] = 0.92;
+    for (int k = 0; k < COLOURS * SENSORS; k++)
+        sim.gain[k / SENSORS][k % SENSORS] = 0.7 + 0.6 * sim_random();
+    run_balls(big + 1, 300, 0.1);
+    CHECK(sim_saw("\"type\":\"calibration\"") && sim_saw("\"passed\":false") && sim_saw("\"spheres_um\":1.00"), "%s", strstr(sim_log, "\"calibration\""));
+    picture("spheres-2");
+    CHECK(sim.stored_n == 0, "stored by itself");
+    push(2);
+    CHECK(sim.stored_n == 1 && sim.stored.done == DONE_SPHERES, "%d", sim.stored_n);
+    picture("spheres-3");
+    for (int k = 0; k < 2; k++)
+        CHECK_SHARE((double)sim.stored.gap[k], sim.gap[k], 0.01);
+    for (int c = 0; c < COLOURS; c++)
+        for (int k = 0; k < SENSORS; k++)
+            if (c == BLUE || k != VIOLET)
+                CHECK_SHARE((double)sim.stored.gain[c][k], sim.gain[c][k], (double)trio_spheres.log_height[big][c][k] > 4 ? 0.06 : 0.5);
+    kept = sim.stored;
+    kept.done = guide.done |= DONE_SPHERES;
+    tell();
+    /* and spheres of another size agree */
+    while (!shown(&font_middle, "0.6 " MICRO "m", false))
+        push(2);
+    sim_clear();
+    run_balls(small + 1, 300, 0.1);
+    CHECK(sim_saw("\"passed\":true"), "%s", strstr(sim_log, "\"calibration\""));
+    CHECK(sim.stored_n == 2 && sim.stored.done == DONE_CHECKED, "not told");
+    CHECK(shown(&font_bold, "Passed for 0.6 " MICRO "m", false), "passed");
+    picture("spheres-4");
+    guide.done |= DONE_CHECKED;
+    tell();
+    /* another size on the bottle than on the screen */
+    sim_clear();
+    run_balls(big + 1, 300, 0.1);
+    CHECK(sim_saw("spheres of another size") && shown(&font_bold, "These look like 1.0 " MICRO "m spheres.", false), "%s", strstr(sim_log, "\"calibration\""));
+    /* hardly any spheres, and mostly dust */
+    sim_clear();
+    run_balls(small + 1, 0.5, 0);
+    CHECK(sim_saw("Too few spheres"), "%s", strstr(sim_log, "\"calibration\""));
+    picture("spheres-5");
+    sim_clear();
+    run_balls(small + 1, 2000, 0.97);
+    CHECK(sim_saw("Too many other") || sim_saw("Too few"), "%s", strstr(sim_log, "\"calibration\""));
+    CHECK(sim.stored_n == 2, "stored something bad");
+    /* a stop by hand */
+    press1("start");
+    sim.air.state = STATE_BUSY;
+    sim.air.measuring = 1;
+    sim.per_s = 100;
+    sim_run(2);
+    CHECK(shown(&font_middle, "Measuring spheres", false), "not running");
+    sim.air.state = 0;
+    sim.air.measuring = 0;
+    sim_run(1.3);
+    CHECK(shown(&font_small, "Size on the bottle", false), "not back");
 }
 
 static void from_radio(const char *text)
@@ -410,7 +675,7 @@ static void wireless(void)
     }
     static const char *const no[] = {"laser on 66 80 90", "laser unlock", "set green_ma 100", "set autostart 1", "save", "defaults",
         "pump on", "start ", " start", "Start", "start\r", "start;laser on 1 1 1", "time 18000000000", "time 1800000000 x",
-        "time -800000000", "wireless off", "wireless on another-password", "laser test 60 60 60 resistors", "wireless load", "store program", "",
+        "time -800000000", "wireless off", "wireless on another-password", "laser test 60 60 60 resistors", "wireless load", "store program", "aim green blank", "aim end", "flow test", "forbid", "",
         "startstartstartstartstartstartstartstartstartstartstartstartstartstartstart"};
     for (unsigned i = 0; i < sizeof no / sizeof *no; i++) {
         *sim.command = 0;
@@ -533,7 +798,7 @@ int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*run)(void); } parts[] = {
         {"gate", gate}, {"density", density}, {"air", air}, {"dense", dense}, {"trig", trig},
-        {"files", files}, {"link", link}, {"no_card", no_card}, {"screen", screen}, {"buttons", buttons}, {"wireless", wireless}, {"download", download}};
+        {"files", files}, {"link", link}, {"no_card", no_card}, {"screen", screen}, {"buttons", buttons}, {"wireless", wireless}, {"download", download}, {"aiming", aiming}, {"balls", balls}};
     int ran = 0;
     for (unsigned i = 0; i < sizeof parts / sizeof *parts; i++)
         if (argc < 2 || !strcmp(argv[1], parts[i].name)) {

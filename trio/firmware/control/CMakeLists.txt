@@ -32,7 +32,7 @@ else()
     endforeach()
   endfunction()
   target_sources(core PRIVATE core/keep.c)
-  parts(test_control parts first_start whole_day cover_open faults supply fan battery button remembered autostart random)
+  parts(test_control parts first_start whole_day cover_open faults supply fan battery button remembered autostart guide random)
   parts(test_lasers starting cover faults hold no_trap_signal red_threshold stray_light focus_and_test supply
         random1 random2 random3)
 endif()

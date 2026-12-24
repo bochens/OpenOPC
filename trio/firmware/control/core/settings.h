@@ -2,8 +2,9 @@
 #ifndef TRIO_SETTINGS_H
 #define TRIO_SETTINGS_H
 #include "lasers.h"
+#include "link.h"
 
-#define SETTINGS_MAGIC 0x54524932u /* change it when the struct changes */
+#define SETTINGS_MAGIC 0x54524933u /* change it when the struct changes */
 
 typedef struct {
     uint32_t magic;
@@ -17,6 +18,11 @@ typedef struct {
     float autostart;              /* 1: measure after every power-up */
     float interval_s, raw, density; /* passed on to the counter, see link.h */
     lasers_cfg_t lasers;
+    float aim_ref_v[LASERS];      /* trap signal at the aiming current with the blank pin, which touches no sheet. 0: not measured */
+    uint32_t aim_step;            /* see link_guide_t. The next three belong to this step */
+    uint32_t aim_turn, aim_far;
+    int32_t aim_side;             /* last height: -1 too high, 1 too low, 0 unknown */
+    link_calibration_t calibration; /* from test spheres. Its done holds everything that is done */
     uint32_t crc;
 } settings_t;
 

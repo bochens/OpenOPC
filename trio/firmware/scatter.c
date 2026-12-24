@@ -32,6 +32,7 @@
 #define SETTLE 16
 #define SPEED_SPREAD 0.003f       /* air speed differs this much between particles */
 #define GAP_ERROR 0.002f          /* spacing of the sheets, after calibration */
+#define LEARN_ERROR 0.1f          /* and before it */
 #define BAD_FIT 12.0f
 #define EXPECT_ALL 0.45f          /* um: above this, a particle must show a green and a red signal */
 #define DENSITY_ROOT 1.2247f      /* square root of 1.5, the usual density of outdoor particles */
@@ -121,6 +122,17 @@ static inline bool any_above(const int16_t *x, const int32_t *c, int32_t top)
 
 #endif
 
+void finder_calibrate(finder *f, const float gap[2], const float gain[COLOURS][SENSORS], bool learn)
+{
+    const float longer = 1.02f * (gap[0] > gap[1] ? gap[0] : gap[1]), wide = learn ? 1 + 2 * LEARN_ERROR : longer > 1.03f ? longer : 1;
+    for (int k = 0; k < 2; k++) f->gap[k] = gap[k];
+    f->gap_error = learn ? LEARN_ERROR : GAP_ERROR;
+    memcpy(f->gain, gain, sizeof f->gain);
+    for (int c = 0; c < COLOURS; c++) f->log_gain[c] = quick_log(gain[c][c == BLUE ? VIOLET : SIDE45]);
+    f->dim = f->dim_design * gain[BLUE][VIOLET];
+    for (int k = 0; k < 3; k++) f->room[k] = EDGE + (int)((f->room_design[k] - EDGE) * wide * (learn && longer > 1 ? longer : 1) + 0.5f);
+}
+
 void finder_start(finder *f, const instrument *ins, const int16_t (*past)[HISTORY], particle_found tell, void *user)
 {
     memset(f, 0, sizeof *f);
@@ -141,6 +153,9 @@ void finder_start(finder *f, const instrument *ins, const int16_t (*past)[HISTOR
         f->taps[i] = (int32_t)((uint32_t)(k[2 * i + 1] & 0xffff) | (uint32_t)k[2 * i + 2] << 16);
         f->taps[i + 4] = (int32_t)((uint32_t)(k[2 * i] & 0xffff) | (uint32_t)k[2 * i + 1] << 16);
     }
+    f->dim_design = f->dim; memcpy(f->room_design, f->room, sizeof f->room);
+    float one[COLOURS][SENSORS]; for (i = 0; i < COLOURS * SENSORS; i++) one[i / SENSORS][i % SENSORS] = 1;
+    finder_calibrate(f, (float[2]){1, 1}, one, false);
 }
 
 static void hand_over(finder *f, uint64_t until, uint64_t count_to)
@@ -491,11 +506,12 @@ static int peaks(const instrument *ins, int kind, int lo, int hi, float noise, f
 }
 
 /* Size that fits both flight times best, with the air speed free within its spread. Returns the misfit. */
-static float flight_size(const instrument *ins, float speed, const peak *g, const peak *r, const peak *v, int *best, float *um)
+static float flight_size(const finder *f, const peak *g, const peak *r, const peak *v, int *best, float *um)
 {
-    float a = (r->t - g->t) * speed, b = (v->t - r->t) * speed, low = 1e9f, miss[3] = {0}; int i = 0; const int n = ins->sizes;
-    const float w1 = 1 / (g->error * g->error + r->error * r->error + GAP_ERROR * GAP_ERROR * a * a);
-    const float w2 = 1 / (r->error * r->error + v->error * v->error + GAP_ERROR * GAP_ERROR * b * b), w0 = 1 / (SPEED_SPREAD * SPEED_SPREAD);
+    const instrument *ins = f->ins; const float even = f->gap_error;
+    float a = (r->t - g->t) * f->speed / f->gap[0], b = (v->t - r->t) * f->speed / f->gap[1], low = 1e9f, miss[3] = {0}; int i = 0; const int n = ins->sizes;
+    const float w1 = 1 / (g->error * g->error + r->error * r->error + even * even * a * a);
+    const float w2 = 1 / (r->error * r->error + v->error * v->error + even * even * b * b), w0 = 1 / (SPEED_SPREAD * SPEED_SPREAD);
 #define MISS(k, e) { float p = ins->first[k], q = ins->second[k], s = (w1 * a * p + w2 * b * q + w0) / (w1 * p * p + w2 * q * q + w0), \
                      x1 = a - s * p, x2 = b - s * q, x0 = s - 1; e = w1 * x1 * x1 + w2 * x2 * x2 + w0 * x0 * x0; }
     for (int step = 8, from = 0, to = n - 1; step; step = step == 8 ? 1 : 0) {            /* every eighth size, then all around the best */
@@ -598,11 +614,12 @@ static float weighted(int many, uint32_t low, float sure, float middle, float ea
    A particle that fits no sphere well, because it is long or rough, gives a large misfit everywhere. Its brightness then says less, so
    all misfits are divided by `ease`, the best one per signal to spare. Otherwise brightness would drown out the flight time.
    Whole sizes are skipped with the smallest and largest brightness of all materials. Nothing that counts is lost. */
-static void size_from_all(const stretch *st, const instrument *ins, particle *p)
+static void size_from_all(const finder *f, const stretch *st, particle *p)
 {
+    const instrument *ins = f->ins;
     sight g; int many = 0, spare = -2; uint32_t each[MAX_MATERIALS]; memset(&g, 0, sizeof g);
     for (int s = 0; s < ins->signals; s++) {
-        int c = ins->fit_signal[s][1]; float h = p->height[ins->fit_signal[s][0]][c], e = 1.2f * st->noise[c], a = fabsf(h) > e ? fabsf(h) : e;
+        int c = ins->fit_signal[s][1]; float h = p->height[ins->fit_signal[s][0]][c], e = 1.2f * st->noise[c] / f->gain[ins->fit_signal[s][0]][c], a = fabsf(h) > e ? fabsf(h) : e;
         if (h == 0) continue;
         spare++;
         int32_t o = (int32_t)(1000 * quick_log(a) + 3000.5f); o = o < 0 ? 0 : o > 0x7fff ? 0x7fff : o;
@@ -701,19 +718,20 @@ static void look(finder *f, const stretch *st, bool hurry)
         violet[i].height = limit; violet[i].log_height = quick_log(limit);
     }
 
-    const float size1 = 0.98f * ins->first[0], size2 = 0.98f * ins->second[0];
-    const float far1 = 1.02f * ins->first[ins->sizes - 1], far2 = 1.02f * ins->second[ins->sizes - 1];
+    const float off = 0.018f + f->gap_error, scale1 = f->speed / f->gap[0], scale2 = f->speed / f->gap[1];
+    const float size1 = (1 - off) * ins->first[0], size2 = (1 - off) * ins->second[0];
+    const float far1 = (1 + off) * ins->first[ins->sizes - 1], far2 = (1 + off) * ins->second[ins->sizes - 1];
     for (int i = 0; i < total; i++) {
         candidate *c = &cand[i]; *c = (candidate){ .violet = violet[i], .clipped = i < nv, .fit = 1e9f, .second_best = 1e9f, .g = -1, .r = -1 };
-        const peak *v = &c->violet; c->optical_um = optical_from_violet(ins, v->log_height);
+        const peak *v = &c->violet; c->optical_um = optical_from_violet(ins, v->log_height - f->log_gain[BLUE]);
         for (int r = 0; r < na; r++) {
-            float b = (v->t - angle[r].t) * f->speed; if (b < size2 || b > far2) continue;
+            float b = (v->t - angle[r].t) * scale2; if (b < size2 || b > far2) continue;
             for (int g = 0; g < r; g++) {
-                float a = (angle[r].t - angle[g].t) * f->speed, um; int k; if (a < size1 || a > far1) continue;
-                float e = flight_size(ins, f->speed, &angle[g], &angle[r], v, &k, &um);
+                float a = (angle[r].t - angle[g].t) * scale1, um; int k; if (a < size1 || a > far1) continue;
+                float e = flight_size(f, &angle[g], &angle[r], v, &k, &um);
                 if (e > BAD_FIT) continue;
                 if (which == 0) {
-                    float dg = angle[g].log_height - ins->bright[k][0], dr = angle[r].log_height - ins->bright[k][1];
+                    float dg = angle[g].log_height - f->log_gain[GREEN] - ins->bright[k][0], dr = angle[r].log_height - f->log_gain[RED] - ins->bright[k][1];
                     if (fabsf(dg) > ROUGHLY || fabsf(dr) > ROUGHLY || fabsf(dg - dr) > ROUGHLY) continue;
                 }
                 if (e < c->fit) c->second_best = c->fit, c->fit = e, c->flight_um = um, c->g = g, c->r = r;
@@ -727,7 +745,7 @@ static void look(finder *f, const stretch *st, bool hurry)
         candidate *c = &cand[i]; const peak *v = &c->violet; particle p; memset(&p, 0, sizeof p);
         if (v->t < begin || v->t >= end) continue;                                        /* belongs to the stretch before or after */
         p.time = (st->from << 8) + (uint64_t)(int)(v->t * 256); p.clipped = c->clipped;
-        p.height[BLUE][VIOLET] = c->clipped ? -v->height : v->height;
+        p.height[BLUE][VIOLET] = (c->clipped ? -v->height : v->height) / f->gain[BLUE][VIOLET];
         p.um = p.optical_um = c->optical_um; p.misfit = -1;
         if (c->g < 0) p.kind = p.optical_um > EXPECT_ALL ? DAMAGED : SMALL;
         else {
@@ -754,10 +772,10 @@ static void look(finder *f, const stretch *st, bool hurry)
                     for (int k = 0; k < TAPS; k++) a += ins->pulse[s > SIDE45 ? 2 : 0].project[w][k][ph] * near[k];
                     if (a < 0.5f * st->noise[s]) a = 0.5f * st->noise[s];
                 }
-                p.height[q][s] = a;
+                p.height[q][s] = a / f->gain[q][s];
             }
         }
-        if (p.optical_um > FIT_FROM) { if (hurry) p.rough = true; else size_from_all(st, ins, &p); }
+        if (p.optical_um > FIT_FROM) { if (hurry) p.rough = true; else size_from_all(f, st, &p); }
         if (p.um < EXPECT_ALL) p.flight_um = 0;                                           /* small particles keep up with the air */
         if (__atomic_load_n(&f->newest, __ATOMIC_ACQUIRE) - (uint32_t)st->from > HISTORY - LATEST) { f->late++; return; }     /* overwritten meanwhile */
         f->tell(&p, f->user);

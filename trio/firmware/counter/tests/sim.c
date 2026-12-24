@@ -124,15 +124,30 @@ static double at(const float *xs, const float *ys, int n, double x)
     return (double)ys[i - 1] + (x - (double)xs[i - 1]) / (double)(xs[i] - xs[i - 1]) * (double)(ys[i] - ys[i - 1]);
 }
 
-static void add_signal(int sensor, double t, double height)
+static void add_signal(int colour, int sensor, double t, double height)
 {
     const instrument *ins = &trio_design;
     int kind = sensor <= SIDE45 ? 0 : sensor == VIOLET ? 1 : 2;
+    int width = ins->usual[colour == BLUE ? 1 : 0]; /* the violet sheet is thinner */
     double top = floor(t);
     int phase = (int)((t - top) * PHASES);
     for (int k = 0; k < SPAN; k++)
         light[sensor][((uint64_t)top + (unsigned)k - SPAN / 2) % AHEAD] +=
-            (float)height * ins->pulse[kind].shape[ins->usual[kind]][phase][k];
+            (float)height * ins->pulse[kind].shape[width][phase][k];
+}
+
+/* One test sphere. Sizes vary by 1 %. */
+static void add_ball(double t)
+{
+    const spheres *b = &trio_spheres;
+    int i = sim.ball - 1;
+    double off = 0.01 * normal(), second = (double)b->second[i] * sim.gap[1], first = (double)b->first[i] * sim.gap[0];
+    double cross[COLOURS] = {t - second - first, t - second, t};
+    for (int c = 0; c < COLOURS; c++)
+        for (int k = 0; k < SENSORS; k++)
+            if (c == BLUE || k != VIOLET)
+                add_signal(c, k, cross[c], sim.gain[c][k] * exp((double)b->log_height[i][c][k] + off * (double)b->slope[i][c]));
+    sim.made++;
 }
 
 /* t: violet crossing, in samples */
@@ -140,7 +155,7 @@ static void add_particle(double t, double um)
 {
     const instrument *ins = &trio_design;
     double flight = um * sqrt(sim.density);
-    double second = at(ins->um, ins->second, ins->sizes, flight), first = at(ins->um, ins->first, ins->sizes, flight);
+    double second = sim.gap[1] * at(ins->um, ins->second, ins->sizes, flight), first = sim.gap[0] * at(ins->um, ins->first, ins->sizes, flight);
     double cross[COLOURS] = {t - second - first, t - second, t};
     int i = 1;
     while (i < ins->fit_sizes - 1 && (double)ins->fit_log_um[i] < log(um))
@@ -153,9 +168,9 @@ static void add_particle(double t, double um)
         double height = exp((low + part * (high - low) - 3000) / 1000);
         int c = ins->fit_signal[s][0], sensor = ins->fit_signal[s][1];
         if (sensor != VIOLET)
-            add_signal(sensor, cross[c], height);
+            add_signal(c, sensor, cross[c], sim.gain[c][sensor] * height);
     }
-    add_signal(VIOLET, t, exp(at(ins->small_um, ins->small_log, ins->steps, um)));
+    add_signal(BLUE, VIOLET, t, sim.gain[BLUE][VIOLET] * exp(at(ins->small_um, ins->small_log, ins->steps, um)));
     sim.made++;
     sim.made_ug += PI / 6 * sim.density * um * um * um * 1e-6;
 }
@@ -165,7 +180,9 @@ static void make_block(void)
     double end = (double)taken + BLOCK + 300;
     while (sim.per_s > 0 && next_particle < end) {
         double um = sim.um > 0 ? sim.um : 0.15 * exp(fabs(normal()) * 0.7);
-        if (next_particle > (double)taken + 200)
+        if (next_particle > (double)taken + 200 && sim.ball && sim_random() > sim.dust)
+            add_ball(next_particle);
+        else if (next_particle > (double)taken + 200)
             add_particle(next_particle, um > 3 ? 3 : um);
         next_particle += -log(sim_random()) * 3e6 / sim.per_s;
     }
@@ -238,6 +255,9 @@ bool board_send(const uint8_t *packet, int n)
         case LINK_SENSORS:
             sim.sensors_n += link_struct(&to_control, &sim.sensors, sizeof sim.sensors);
             break;
+        case LINK_CALIBRATION:
+            sim.stored_n += link_struct(&to_control, &sim.stored, sizeof sim.stored);
+            break;
         case LINK_COMMAND:
             snprintf(sim.command, sizeof sim.command, "%.250s", (const char *)to_control.data);
             break;
@@ -302,6 +322,9 @@ void sim_start(uint64_t seed)
     from_in = from_out = last_air_ms = 0;
     memset(&to_control, 0, sizeof to_control);
     sim.density = 1.5;
+    sim.gap[0] = sim.gap[1] = 1;
+    for (int k = 0; k < COLOURS * SENSORS; k++)
+        sim.gain[k / SENSORS][k % SENSORS] = 1;
     sim.trig = sim.air_on = sim.usb = true;
     sim.card_blocks = 8u << 21;
     sim.looks_per_block = 1;

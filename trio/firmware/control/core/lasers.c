@@ -53,6 +53,8 @@ const char *const laser_names[LASERS] = {"green", "red", "violet"};
 #define PROBE_EVERY_MS 20000u     /* one laser each time, so each once a minute */
 #define PROBE_FADE_MS 250u        /* 8 time constants: 0.03% is left */
 #define PROBE_READ_MS 50u
+#define AIM_SETTLE_MS 500u
+#define AIM_READ_MS 500u
 #define TRAP_LEAST_V 0.01f
 #define TRAP_MS 20u
 #define TRAP_SETTLE_MS 500u
@@ -71,6 +73,7 @@ const char *const laser_names[LASERS] = {"green", "red", "violet"};
 static const char *const whys[WHY_COUNT] = {
     [WHY_NOT_STARTED] = "not started",
     [WHY_STOPPED] = "stopped by command",
+    [WHY_READ] = "reading done",
     [WHY_TIME_UP] = "time limit reached",
     [WHY_COVER_OPEN] = "cover is open",
     [WHY_INTERLOCK] = "cover opened",
@@ -159,7 +162,8 @@ static float checked_limit(const lasers_cfg_t *c, int k)
 static float mode_limit(const lasers_t *l, lasers_mode_t mode, int k)
 {
     const laser_driver_t *d = &laser_drivers[k];
-    return mode == LASERS_FOCUS ? d->low_ma : mode == LASERS_TEST ? d->full_ma : l->cfg.limit_ma[k];
+    return mode == LASERS_FOCUS ? d->low_ma : mode == LASERS_TEST ? d->full_ma :
+           mode == LASERS_AIM ? fminf(d->shine_ma, l->cfg.limit_ma[k]) : l->cfg.limit_ma[k];
 }
 
 const char *lasers_start(lasers_t *l, lasers_mode_t mode, const float ma[LASERS])
@@ -178,8 +182,8 @@ const char *lasers_start(lasers_t *l, lasers_mode_t mode, const float ma[LASERS]
     }
     if (!n)
         return "no laser chosen";
-    if (mode == LASERS_FOCUS && n > 1)
-        return "focus one laser at a time";
+    if ((mode == LASERS_FOCUS || mode == LASERS_AIM) && n > 1)
+        return "one laser at a time";
     if (l->locked)
         return "locked by a fault: repair the board, then send: laser unlock";
     if (l->start_request || l->stop_request || l->store_request || l->probing >= 0)
@@ -358,7 +362,7 @@ static bool warmth_checks(lasers_t *l, const lasers_in_t *in)
             }
             continue;
         }
-        if (l->mode == LASERS_FOCUS && !l->target_ma[k])
+        if ((l->mode == LASERS_FOCUS || l->mode == LASERS_AIM) && !l->target_ma[k])
             continue; /* the others may be unplugged */
         bool odd = isnan(l->temp_c[k]);
         bool far = !odd && !(l->temp_c[k] >= TEMP_MIN_C && l->temp_c[k] <= TEMP_MAX_C);
@@ -554,6 +558,23 @@ static bool probe(lasers_t *l, const lasers_in_t *in)
     return true;
 }
 
+/* For aiming: one reading of the only laser that is on, then off. */
+static void aim(lasers_t *l, const lasers_in_t *in)
+{
+    int k = l->target_ma[GREEN] > 0 ? GREEN : l->target_ma[RED] > 0 ? RED : VIOLET;
+    if (l->t < AIM_SETTLE_MS)
+        return;
+    if (l->t < AIM_SETTLE_MS + AIM_READ_MS) {
+        l->probe_sum += in->trap_v;
+        l->probe_full |= in->trap_full;
+        return;
+    }
+    l->probe_ma[k] = l->current_ma[k];
+    l->probe_v[k] = l->probe_full ? NAN : l->probe_sum / AIM_READ_MS - l->dark_v;
+    l->store_done = true;
+    off(l, WHY_READ, k);
+}
+
 /* ---- states ---- */
 
 static void take_request(lasers_t *l)
@@ -608,6 +629,8 @@ static void state_off(lasers_t *l, const lasers_in_t *in)
     l->probe_wait = PROBE_EVERY_MS - 5000; /* the first one soon */
     l->next_probe = 0;
     l->left_to_store = 0;
+    l->store_done = l->probe_full = false;
+    l->probe_sum = 0;
     memset(l->bad_ms, 0, sizeof l->bad_ms);
     for (int k = 0; k < LASERS; k++) {
         l->jumper_known[k] = l->jumper_on[k] = false;
@@ -761,7 +784,10 @@ static void state_on(lasers_t *l, const lasers_in_t *in)
     }
     for (int k = 0; k < LASERS; k++)
         l->set_ma[k] = goal(l, k);
-    probe(l, in);
+    if (l->mode == LASERS_AIM)
+        aim(l, in);
+    else
+        probe(l, in);
 }
 
 void lasers_tick(lasers_t *l, const lasers_in_t *in, lasers_out_t *out)
@@ -790,7 +816,7 @@ void lasers_tick(lasers_t *l, const lasers_in_t *in, lasers_out_t *out)
             l->must_see_open = true;
             l->seen_open = l->tested = false;
             off(l, WHY_INTERLOCK, -1);
-        } else if (l->mode == LASERS_NORMAL && l->lost_ms >= SAMPLES_MS) {
+        } else if ((l->mode == LASERS_NORMAL || l->mode == LASERS_AIM) && l->lost_ms >= SAMPLES_MS) {
             off(l, WHY_NO_SAMPLES, -1);
         } else if (!warmth_checks(l, in) || (l->state >= LASERS_ARM && !gone && !board_checks(l, in))) {
             /* they switched off */
@@ -799,6 +825,7 @@ void lasers_tick(lasers_t *l, const lasers_in_t *in, lasers_out_t *out)
         } else if (trap_fault(l, in)) {
             off(l, WHY_TRAP, -1);
         } else if ((l->mode == LASERS_FOCUS && l->total_ms >= LASERS_FOCUS_MS) ||
+                   (l->mode == LASERS_AIM && l->total_ms >= LASERS_AIM_MS) ||
                    (l->mode == LASERS_TEST && l->total_ms >= LASERS_TEST_MS)) {
             off(l, WHY_TIME_UP, -1);
         }

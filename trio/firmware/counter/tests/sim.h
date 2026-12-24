@@ -16,6 +16,11 @@ typedef struct {
     double per_s;              /* particles */
     double um;                 /* size of all, or 0 for a mixture */
     double density;            /* g/cm3 */
+    int ball;                  /* 1 and on: test spheres, row ball - 1 of trio_spheres. 0: air */
+    double dust;               /* share of other particles among them */
+    double gap[2], gain[COLOURS][SENSORS]; /* the real instrument / the drawn one */
+    link_calibration_t stored; /* the last packet with a calibration */
+    int stored_n;
     bool trig;                 /* the control processor's TRIG line */
     link_air_t air;
     bool air_on;               /* the control processor sends link_air_t */

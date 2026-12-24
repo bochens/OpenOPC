@@ -29,6 +29,10 @@
 #define INPUT_LOW_V 10.5f         /* as in lasers.c */
 #define INPUT_BACK_V 11.0f
 
+#define AIM_REF_LEAST_V 0.05f     /* with the blank pin at least this much light, or the shares are too rough */
+#define AIM_MOST 1.25f            /* a pin can't give more light than none */
+#define FLOW_SETTLE_MS 3000u
+#define FLOW_READ_MS 5000u
 #define PUMP_BODY_C 55.0f         /* the pump's own thermistor */
 
 typedef enum { M_IDLE, M_AIR, M_LASERS, M_SETTLE, M_COUNT } measure_t;
@@ -87,6 +91,11 @@ static struct {
     bool weather_found;
     bme_cal_t weather_cal;
     supplies_t v;
+    link_guide_t guide;            /* the last step of the guided calibration */
+    uint32_t guide_ms, told_ms;
+    float guide_flow, guide_speed;
+    int guide_n;
+    bool save_due;
 } s;
 
 static report_t rep;
@@ -196,6 +205,8 @@ static void enter(measure_t m) { s.measuring = m; s.state_ms = board_ms(); s.tri
 static void stop_all(void)
 {
     s.ask.what = ASK_NOTHING;
+    if (s.guide.state == GUIDE_WORKING)
+        s.guide.state = GUIDE_FAILED;
     enter(M_IDLE);
     board_trig(false);
     lasers_stop(&s.lasers);
@@ -259,6 +270,10 @@ static const char *supply_doubtful(void)
 /* Once after a power-up, and never again after a stop */
 static void poll_autostart(uint32_t now)
 {
+    if (s.autostart && s.cfg.aim_step) {
+        s.autostart = false;
+        event("autostart", "no autostart: an aiming step is open, and a pin may be in. Finish it, or send: aim end");
+    }
     if (!s.autostart || now - s.born_ms < AUTOSTART_MS)
         return;
     s.autostart = false;
@@ -538,6 +553,25 @@ static void send_air(void)
     board_send(packet, link_pack(packet, LINK_AIR, &a, sizeof a));
 }
 
+static void send_guide(uint32_t now)
+{
+    static uint8_t packet[sizeof(link_calibration_t) + sizeof(link_guide_t) + LINK_EXTRA];
+    link_guide_t *g = &s.guide;
+    g->version = LINK_VERSION;
+    g->have_ref = 0;
+    for (int k = 0; k < LASERS; k++)
+        g->have_ref |= (uint32_t)(s.cfg.aim_ref_v[k] > 0) << k;
+    g->done = s.cfg.calibration.done;
+    g->aim_step = s.cfg.aim_step;
+    g->turn = s.cfg.aim_turn;
+    g->was_far = s.cfg.aim_far;
+    board_send(packet, link_pack(packet, LINK_GUIDE, g, sizeof *g));
+    if (now - s.told_ms >= 1000) {
+        s.told_ms = now;
+        board_send(packet, link_pack(packet, LINK_CALIBRATION, &s.cfg.calibration, sizeof s.cfg.calibration));
+    }
+}
+
 static void poll_fast(uint32_t now)
 {
     if (now - s.fast_ms < FAST_MS)
@@ -557,6 +591,7 @@ static void poll_fast(uint32_t now)
     bias_tick(&s.bias, bias_volts(s.cfg.violet_v, s.cfg.violet_v_per_c, inside_temp()), s.v.bias_v, dt, &bo);
     board_bias(bo.enable, bo.set_v);
     send_air();
+    send_guide(now);
 }
 
 /* ---- the other processor ---- */
@@ -585,9 +620,12 @@ static void poll_counter(uint32_t now)
     }
 }
 
+static void take_calibration(const link_calibration_t *c);
+
 void control_byte(uint8_t b)
 {
     link_sensors_t in;
+    link_calibration_t cal;
     switch (link_feed(&s.link, b)) {
     case LINK_SENSORS:
         if (link_struct(&s.link, &in, sizeof in) && in.samples != s.samples) {
@@ -600,6 +638,10 @@ void control_byte(uint8_t b)
             s.sensors_seen = true;
             board_unlock(key);
         }
+        break;
+    case LINK_CALIBRATION:
+        if (link_struct(&s.link, &cal, sizeof cal))
+            take_calibration(&cal);
         break;
     case LINK_COMMAND:
         if (s.link.length < COMMAND_MAX)
@@ -704,6 +746,240 @@ static void poll_store(void)
     answer(e);
 }
 
+/* ---- guided calibration ---- */
+
+static const char *const pins[PINS] = {"blank", "height", "centre"};
+
+static void undo(uint32_t bits)
+{
+    s.cfg.calibration.done &= ~bits;
+    if (bits & (DONE_FLOW | DONE_CHECKED))
+        s.cfg.calibrated = 0;
+}
+
+static void did(uint32_t bits)
+{
+    s.cfg.calibration.done |= bits;
+    uint32_t both = DONE_FLOW | DONE_CHECKED;
+    if ((s.cfg.calibration.done & both) == both)
+        s.cfg.calibrated = 1;
+    s.save_due = true;
+}
+
+static void guide_end(const char *error)
+{
+    s.guide.state = error ? GUIDE_FAILED : GUIDE_DONE;
+    permit_end(&s.permit); /* each reading needs its own press */
+    if (error) {
+        answer(error);
+        return;
+    }
+    report_begin(&rep, s.guide.job == GUIDE_AIM ? "aim" : "flow");
+    if (s.guide.job == GUIDE_AIM) {
+        report_text(&rep, "laser", laser_names[s.guide.laser]);
+        report_text(&rep, "pin", pins[s.guide.pin]);
+        report_num(&rep, "light_percent", s.guide.share * 100, 1);
+        report_num(&rep, "full_light_v", s.cfg.aim_ref_v[s.guide.laser], 4);
+    } else {
+        report_num(&rep, "cm3_min", s.guide.flow, 1);
+        report_num(&rep, "wanted_cm3_min", FLOW_CM3_MIN, 0);
+        report_num(&rep, "speed", s.guide.speed, 4);
+    }
+    report_bool(&rep, "passed", s.guide.passed);
+    report_send(&rep);
+}
+
+static void new_step(uint32_t step)
+{
+    if (step == s.cfg.aim_step)
+        return;
+    s.cfg.aim_step = step;
+    s.cfg.aim_turn = TURN_HOUR;
+    s.cfg.aim_far = 0;
+    s.cfg.aim_side = 0;
+}
+
+/* Is this share good? A height that was missed goes on with a smaller turn
+ * each time it changed sides. When even the smallest turn goes past the
+ * middle, it can't get better. */
+static bool good_aim(uint32_t pin, float share)
+{
+    int side = share < AIM_EDGE(pin) ? -1 : share > 1 - AIM_EDGE(pin) ? 1 : 0;
+    if (pin == PIN_CENTRE) {
+        s.cfg.aim_far |= share < AIM_FAR || share > 1 - AIM_FAR;
+        return !side;
+    }
+    bool turned = side && side == -s.cfg.aim_side, last = s.cfg.aim_turn == TURN_FRONT;
+    if (!side || (turned && last)) {
+        s.cfg.aim_turn = TURN_HOUR;
+        s.cfg.aim_side = 0;
+        return true;
+    }
+    s.cfg.aim_turn += turned;
+    s.cfg.aim_side = side;
+    return false;
+}
+
+/* The sheets moved, or may have: numbers from the spheres no longer hold. */
+static void aim_result(void)
+{
+    uint32_t k = s.guide.laser, pin = s.guide.pin;
+    float v = s.lasers.probe_v[k];
+    s.save_due = true; /* a bad reading and the step must outlast a power cut too */
+    if (pin == PIN_BLANK) {
+        if (!(v >= AIM_REF_LEAST_V)) {
+            guide_end(isnan(v) ? "too much light at the beam trap for this reading"
+                               : "hardly any light at the beam trap: is another pin in, or is the laser far off?");
+            return;
+        }
+        s.cfg.aim_ref_v[k] = v;
+        s.guide.share = 1;
+        s.guide.passed = true;
+    } else {
+        float share = fmaxf(0, v / s.cfg.aim_ref_v[k]);
+        if (!(share < AIM_MOST)) {
+            guide_end("more light than with the blank pin: measure with the blank pin again");
+            return;
+        }
+        s.guide.share = share;
+        s.guide.passed = good_aim(pin, share);
+        if (s.guide.passed)
+            did(AIM_BIT(k, pin));
+        else
+            undo(AIM_BIT(k, pin) | DONE_SPHERES | DONE_CHECKED);
+    }
+    guide_end(NULL);
+}
+
+static void poll_guide(uint32_t now)
+{
+    if (s.save_due && really_off() && s.measuring == M_IDLE) {
+        s.save_due = false;
+        settings_seal(&s.cfg);
+        if (!board_store_settings(&s.cfg, sizeof s.cfg))
+            event("flash", "could not store the calibration");
+    }
+    if (s.guide.state != GUIDE_WORKING)
+        return;
+    if (s.guide.job == GUIDE_AIM) {
+        if (!lasers_off())
+            return;
+        if (s.lasers.why == WHY_READ && s.lasers.store_done)
+            aim_result();
+        else
+            guide_end(why_line());
+        return;
+    }
+    if (s.pump.state == PUMP_OFF) {
+        guide_end(pump_fault_text(s.pump.fault));
+        return;
+    }
+    if (s.guide_ms && now - s.guide_ms >= FLOW_SETTLE_MS && s.fast_ms == now) {
+        s.guide_flow += s.sample_flow;
+        s.guide_speed += s.speed;
+        s.guide_n++;
+    }
+    if (!s.guide_ms) {
+        if (pump_steady(&s.pump))
+            s.guide_ms = now;
+        else if (now - s.state_ms > AIR_WAIT_MS)
+            stop_all(), guide_end("the air speed did not settle");
+        return;
+    }
+    if (now - s.guide_ms < FLOW_SETTLE_MS + FLOW_READ_MS)
+        return;
+    stop_all();
+    s.guide.flow = 60 * s.guide_flow / (float)s.guide_n;
+    s.guide.speed = s.guide_speed / (float)s.guide_n / s.cfg.speed;
+    if (!isfinite(s.guide.flow) || !isfinite(s.guide.speed)) {
+        guide_end(isfinite(s.guide.speed) ? "the flow sensor does not answer" : "the nozzle's pressure sensor does not answer");
+        return;
+    }
+    s.guide.passed = fabsf(s.guide.flow / FLOW_CM3_MIN - 1) <= FLOW_SHARE && fabsf(s.guide.speed - 1) <= 0.03f;
+    if (s.guide.passed)
+        did(DONE_FLOW);
+    else
+        undo(DONE_FLOW), s.save_due = true;
+    guide_end(NULL);
+}
+
+static void take_calibration(const link_calibration_t *c)
+{
+    if (!link_calibration_ok(c))
+        return;
+    if (c->done & DONE_SPHERES) {
+        uint32_t done = s.cfg.calibration.done;
+        s.cfg.calibration = *c;
+        s.cfg.calibration.done = done;
+        undo(DONE_CHECKED);
+        did(DONE_SPHERES);
+    } else if (c->done & DONE_CHECKED && s.cfg.calibration.done & DONE_SPHERES) {
+        did(DONE_CHECKED);
+    }
+}
+
+static const char *guide_ready(void)
+{
+    if (s.measuring != M_IDLE || s.ask.what || !lasers_off())
+        return "stop first";
+    if (s.input_low)
+        return "supply voltage low";
+    if (s.battery.empty)
+        return "battery empty: plug in the supply";
+    return NULL;
+}
+
+/* Someone has to stand next to it: only right after a press, and for one
+ * reading. */
+static const char *aim_command(int laser, const char *pin)
+{
+    uint32_t p = 0;
+    while (p < PINS && strcmp(pin, pins[p]))
+        p++;
+    if (laser < 0 || p == PINS)
+        return "such as: aim green height";
+    const char *e = guide_ready();
+    if (e)
+        return e;
+    if (!permit_near(&s.permit))
+        return "press button 1 on the instrument first";
+    if (p != PIN_BLANK && !(s.cfg.aim_ref_v[laser] > 0))
+        return "measure this laser with the blank pin first";
+    float ma[LASERS] = {0};
+    ma[laser] = laser_drivers[laser].shine_ma;
+    pump_stop(&s.pump);
+    bias_stop(&s.bias);
+    fan_forgive(&s.fan);
+    s.lasers.store_done = false;
+    e = lasers_start(&s.lasers, LASERS_AIM, ma);
+    if (e)
+        return e;
+    s.fault = false;
+    s.guide = (link_guide_t){.job = GUIDE_AIM, .state = GUIDE_WORKING, .laser = (uint32_t)laser, .pin = p, .share = NAN};
+    new_step(1 + PINS * (uint32_t)laser + p);
+    return NULL;
+}
+
+static const char *flow_command(void)
+{
+    const char *e = guide_ready();
+    if (!e && inside_temp() > PUMP_HOTTEST_C)
+        e = "too hot inside";
+    if (e)
+        return e;
+    permit_end(&s.permit); /* the press was for this, not for the lasers */
+    s.fault = false;
+    s.shown_pump = s.pump.fault = PUMP_OK;
+    fan_forgive(&s.fan);
+    pump_start(&s.pump, s.cfg.speed, s.cfg.pump_start_v);
+    s.guide = (link_guide_t){.job = GUIDE_FLOW, .state = GUIDE_WORKING, .flow = NAN, .speed = NAN};
+    s.guide_ms = 0;
+    s.guide_flow = s.guide_speed = 0;
+    s.guide_n = 0;
+    s.state_ms = board_ms();
+    return NULL;
+}
+
 /* ---- who may start ---- */
 
 static const char *go(const ask_t *a)
@@ -772,6 +1048,7 @@ void control_poll(void)
     poll_measuring(now);
     poll_events();
     poll_store();
+    poll_guide(now);
     poll_counter(now);
     /* The same pin lights the lamps outside the box. Blinking always means
      * that light is about to come. The screen shows faults. */
@@ -984,6 +1261,20 @@ static const char *run(char **w, int n)
     if (!strcmp(w[0], "stop")) {
         stop_all();
         s.fault = s.autostart = false;
+        return NULL;
+    }
+    if (!strcmp(w[0], "aim") && n == 3)
+        return aim_command(which(w[1]), w[2]);
+    if (!strcmp(w[0], "aim") && n == 2 && !strcmp(w[1], "end")) {
+        s.save_due |= s.cfg.aim_step != 0;
+        new_step(0);
+        return NULL;
+    }
+    if (!strcmp(w[0], "flow") && n == 2 && !strcmp(w[1], "test"))
+        return flow_command();
+    if (!strcmp(w[0], "forbid") && n == 1) { /* takes back the permission to start, and ends a start under way */
+        stop_all();
+        permit_end(&s.permit);
         return NULL;
     }
     if (!strcmp(w[0], "time") && n == 2)

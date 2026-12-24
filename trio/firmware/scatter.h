@@ -38,7 +38,7 @@ typedef struct {
     bool rough;                                      /* too many particles at once: sizes come from the violet signal alone */
     uint64_t time;                                   /* violet crossing, in 1/256 of a sample since the start */
     float flight[2];                                 /* green to red and red to violet, samples; 0 if unknown */
-    float height[COLOURS][SENSORS];                  /* converter steps; 0 if not measured, negative if it hit the limit */
+    float height[COLOURS][SENSORS];                  /* converter steps / gain; 0 if not measured, negative if it hit the limit */
     float um;                                        /* best size: brightness and, above 0.6 um, flight time */
     float optical_um;                                /* size from brightness alone */
     float flight_um;                                 /* size of a water drop with this flight time; 0 if unknown or below 0.45 um */
@@ -70,6 +70,13 @@ typedef struct {
 
 extern const instrument trio_design;
 
+typedef struct {                                     /* polystyrene test spheres, density 1.05, one row for each size */
+    int sizes; const float *um, *first, *second;     /* flight times, samples */
+    const float (*log_height)[COLOURS][SENSORS];     /* 0: no signal there */
+    const float (*slope)[COLOURS];                   /* brightness grows with this power of the size */
+} spheres;
+extern const spheres trio_spheres;
+
 typedef struct {                                     /* samples in which finder_search saw something */
     uint64_t from, count_from, count_to;             /* violet signals outside the last two belong to another stretch */
     int n;
@@ -84,6 +91,9 @@ typedef struct {
     const int16_t (*past)[HISTORY];                  /* [SENSORS]; sample n is at n % HISTORY. The converter fills this */
     particle_found tell; void *user;
     float speed;                                     /* air speed / design speed, from the pressure sensor */
+    float gap[2], gap_error;                         /* real / calculated spacing of the sheets, and how well it is known. finder_calibrate sets all */
+    float gain[COLOURS][SENSORS], log_gain[COLOURS]; /* real / calculated brightness. The log is that of the sensor each colour is first judged by */
+    float dim_design; int room_design[3];
 
     /* used by finder_search only */
     uint64_t n;                                      /* samples gone through */
@@ -104,6 +114,8 @@ typedef struct {
 } finder;
 
 void finder_start(finder *f, const instrument *ins, const int16_t (*past)[HISTORY], particle_found tell, void *user);
+/* Numbers from test spheres. `learn`: the spacing may be off by a tenth, for the run with spheres that finds it. At any time from the main loop. */
+void finder_calibrate(finder *f, const float gap[2], const float gain[COLOURS][SENSORS], bool learn);
 void finder_search(finder *f, uint64_t taken);       /* in the interrupt: `taken` samples are in `past` since the start */
 void finder_finish(finder *f);                       /* no more samples will come */
 bool finder_look(finder *f);                         /* in the main loop: work on one stretch; false if none is waiting */
