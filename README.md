@@ -20,7 +20,7 @@ Calculated for ambient aerosol with a refractive index of 1.50. All four go thro
 | Size range (optical diameter) | 0.35 to 10 µm | 0.3 to 40 µm | 0.2 to 10 µm | 0.15 to 20 µm |
 | Sizing accuracy (simulated) | within 8% | within 19% | within 10% | within 8% |
 | Signal-to-noise ratio at 0.3 µm | 5 | 10 | 71 | 145 |
-| Maximum concentration, particles per cm³ | 10,000 | 2,300 | 2,900 | over 10,000 |
+| Maximum concentration, particles per cm³ | 10,000 | 2,300 | 2,900 | 10,000 |
 | **Flow** | | | | |
 | Sample flow per minute | 20 cm³ | 160 cm³ | 60 cm³ | 126 cm³ |
 | Sensing volume | 0.006 mm³ | 0.03 mm³ | 0.02 mm³ | 0.001 mm³ for each laser |
@@ -40,10 +40,10 @@ Calculated for ambient aerosol with a refractive index of 1.50. All four go thro
 | **Box** | | | | |
 | Size | 4.3 x 3.3 x 1.2 cm | 10.5 x 4.3 x 4.5 cm | 17.7 x 8.8 x 9 cm | 25.5 x 13 x 10.8 cm |
 | Power | 5 V, 1 W | 5 V, 1 W | 5 V, 2.5 W | 12 V, or built-in battery for about 6 h |
-| Parts cost | $93 | $274 | $645 plus circuit boards | about $5,400 |
+| Parts cost | $93 | $274 | $645 plus circuit boards | about $5,500 |
 
 Sizing accuracy is the largest error in optical diameter for ambient aerosol. At the maximum concentration, the coincidence loss is about
-10%. Prices are for the parts of one instrument, in US dollars, from December 2026.
+10%. For Trio it is 2%, because the processor load sets its limit. Prices are for the parts of one instrument, in US dollars, from December 2026.
 
 ## OpenOPC Nano
 

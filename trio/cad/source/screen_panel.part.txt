@@ -21,10 +21,10 @@ part "Screen panel" {
   sketch view_plan on view_at { s = rect(60, 36.6, center: [-26, 18.6], corner: 1) }
   view = cut(view_plan, depth: 12)
   frame well_at = place(origin: [0, -53.5, 0], z: [0, -1, 0], x: [1, 0, 0])
-  sketch well_plan on well_at { s = rect(63.2, 44.4, center: [-26, 17.6], corner: 0.5) }
+  sketch well_plan on well_at { s = rect(65.2, 44.4, center: [-27, 17.6], corner: 0.5) }
   well = cut(well_plan, depth: 12)
   frame fold_at = place(origin: [0, -53.5, 0], z: [0, -1, 0], x: [1, 0, 0])
-  sketch fold_plan on fold_at { s = rect(16, 4.02, center: [-26, -6.599999999999998], corner: 0.5) }
+  sketch fold_plan on fold_at { s = rect(37.2, 4.02, center: [-15.4, -6.599999999999998], corner: 0.5) }
   fold = cut(fold_plan, depth: 12)
   frame clamp_holes_at = place(origin: [0, -46.9, 0], z: [0, 1, 0], x: [1, 0, 0])
   sketch clamp_holes_plan on clamp_holes_at { holes = repeat(circle(d: 1.6), at: [[-53, -44], [1, -44]]) }

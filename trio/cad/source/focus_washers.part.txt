@@ -3,9 +3,9 @@ part "Washers for focusing" {
   material "304 stainless" (density: 0.008 g/mm3)
   color "#c9ced6"
   bought
-  designation "M2 washers, 5 mm outside, 0.3 mm thick, three under each screw"
-  // They set how far the violet sensor sits from its lens. Three is the calculated best. Zero to six are possible.
+  designation "M2 washers, 5 mm outside, 0.3 mm thick, four under each screw"
+  // They set how far the violet sensor sits from its lens. Four is the calculated best. Two to six are possible: M2 x 5 screws for four to six, M2 x 4 for two or three.
   sketch plan on xy(33.81) { rings = repeat(circle(d: 5), at: [[5.2, -5.2], [-5.2, 5.2]]) - repeat(circle(d: 2.2), at: [[5.2, -5.2], [-5.2, 5.2]]) }
-  rings = extrude(plan, 0.88)
+  rings = extrude(plan, 1.18)
   frame spot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

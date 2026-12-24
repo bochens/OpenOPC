@@ -107,7 +107,7 @@ def plan():
 
     m = "screen panel"
     hand("start, with window, seal, buttons and antenna", ["screen_panel", *like("screen_window", "screen_seal", "button", "antenna")])
-    add("screen on its board", like("screen_board", "screen_tail") + ["screen"], (Y, 30))
+    add("screen on its board", like("screen_board", "screen_tail", "light_tail") + ["screen"], (Y, 30))
     add("clamp bar behind the screen board", ["screen_clamp"], (Y, 30))
     screws("screws of the clamp bar", like("clamp_screw"))
 

@@ -131,5 +131,5 @@ MATERIALS = [("not a part|^cable|^hose|^tube_|glue|focus_tape|tape|flow_coil|coi
              ("wide_lens|focus_lens|sheet_lens|width_lens|mirror|filter$|front|rear|violet_filter|screen_window|lamp_window|^screen$", "glass"),
              ("^laser_(green|red|violet)|^lens_|gap|ring[123]|barb_chamber|power_socket$|data_socket|spacer|passage", "brass"),
              ("focus_ring", "resin"), ("top_tray|collar|rain_hat|service_frame|fan_lid|card_bracket|card_door|card_hood_lid|port_panel|screen_panel|screen_clamp|filter_rest|probe_cap", "petg"),
-             ("flow_sensor|filter_|socket|plug|switch|button|antenna|^fan$|dust_screen|probe", "plastic"), ("board|sensor|^monitor$|^main_|screen_tail", "board"),
+             ("flow_sensor|filter_|socket|plug|switch|button|antenna|^fan$|dust_screen|probe", "plastic"), ("board|sensor|^monitor$|^main_|screen_tail|light_tail", "board"),
              ("screw|nut|washer|diode|needle$|nozzle|outlet|inlet_tube|barb|vent|aim_|trap_tube|pump_clip", "steel"), (".*", "aluminium")]

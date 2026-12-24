@@ -72,7 +72,7 @@ Conditions for stages 1 and 2, from the laser safety review:
   later repeat with the cord in place, hold the cover down with two of its screws at opposite corners.
 - Never hold a cover switch down, never bridge one, and never look inside with the key in. If a laser does not start, pull the key before you look.
 - Never run a laser with the nozzle seat open: a gauge pin or the nozzle is always in it, on its O-ring and held by two screws.
-- Keep eyewear for all three wavelengths (OD 4 or more at 400 to 410, 515 to 525 and 650 to 665 nm) within reach, and wear it for the first
+- Keep eyewear for all three wavelengths (OD 5 or more at 400 to 410 and 515 to 525 nm, OD 3 or more at 650 to 665 nm) within reach, and wear it for the first
   reading of each laser.
 
 ## Stage 1: focus and coarse aim with the camera
@@ -190,6 +190,8 @@ Nebulize monodisperse PSL spheres from clean water, dry the aerosol in a diffusi
 Every run writes a dated record of type `calibration` to the memory card, with the sizes, spacings and gains.
 
 If the scatter signals of all three colours are weak at both sizes, the jet and the sheets do not coincide: repeat the centre reading of stage 2.
+If only the wide-angle violet detector is weak, its chip is out of focus: the focal length of its rear lens varies from piece to piece. Change the
+number of washers under its board by one, in either direction, and run again. Two to six washers fit, see the [building steps](cad/README.md).
 
 ## When to repeat
 
