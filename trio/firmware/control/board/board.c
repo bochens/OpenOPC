@@ -733,6 +733,10 @@ static const uint32_t (*keep_log(void))[2]
     return (const uint32_t(*)[2])log;
 }
 
+/* Kept by the clock's battery, like the clock */
+uint32_t board_last_alive(void) { return TAMP->BKP0R; }
+void board_alive(uint32_t unix_s) { TAMP->BKP0R = unix_s; }
+
 keep_t board_kept(void) { return keep_read(keep_log()); }
 
 bool board_keep(keep_t k)

@@ -26,4 +26,7 @@ const void *board_stored_settings(void);
 bool board_store_settings(const void *data, uint32_t len); /* 25 ms: only with the lasers off */
 keep_t board_kept(void);
 bool board_keep(keep_t k);             /* the same */
+/* A number that the clock's battery keeps. 0: none */
+uint32_t board_last_alive(void);
+void board_alive(uint32_t unix_s);
 #endif

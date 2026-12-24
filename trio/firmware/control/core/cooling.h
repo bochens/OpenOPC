@@ -1,4 +1,4 @@
-/* The fan that blows through the lasers' heat sink. */
+/* The fan that cools the lasers' heat sink and the charger. */
 #ifndef TRIO_COOLING_H
 #define TRIO_COOLING_H
 #include <stdbool.h>
@@ -19,7 +19,7 @@ typedef struct {
 
 void fan_init(fan_t *f);
 void fan_forgive(fan_t *f);
-/* Every 0.1 s. needed: lasers or pump are on, or about to be. hottest_c: NAN if
+/* Every 0.1 s. needed: lasers, pump or charger are on, or about to be. hottest_c: NAN if
  * unknown, which asks for full speed. pulses: two for each turn, since the last call. */
 void fan_tick(fan_t *f, bool needed, float hottest_c, int pulses, float dt);
 bool fan_turns(const fan_t *f);   /* it has turned well for a second */

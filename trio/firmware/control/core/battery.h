@@ -1,5 +1,6 @@
 /* Trio's battery: four lithium cells in series behind a BQ25798 charger, which
- * also measures. The charger works without this program. A circuit of its own
+ * also measures. The charger works without this program, which only forbids
+ * charging while the fan stands still. A circuit of its own
  * cuts the power off at about 11.2 V. This code stops the instrument earlier,
  * so that the file on the card is closed. */
 #ifndef TRIO_BATTERY_H
@@ -26,7 +27,7 @@ typedef struct {
 
 void battery_init(battery_t *b);
 /* Once a second. Talks to the charger through wires.h, about 5 ms. */
-void battery_poll(battery_t *b, float dt);
+void battery_poll(battery_t *b, bool may_charge, float dt);
 bool battery_low(const battery_t *b);
 /* Charge left in percent, from the voltage of one resting cell */
 float battery_charge(float cell_v);

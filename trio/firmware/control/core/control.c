@@ -24,6 +24,8 @@
 #define RESET_MS 20u
 #define KEEP_RETRY_MS 1000u
 #define AUTOSTART_MS 5000u
+#define AWAY_LEAST_S 60u          /* after a shorter power cut it does not start by itself */
+#define FAN_AGAIN_MS 600000u      /* try a stuck fan again, so that the battery can charge */
 #define INPUT_LOW_V 10.5f         /* as in lasers.c */
 #define INPUT_BACK_V 11.0f
 
@@ -72,6 +74,9 @@ static struct {
     uint32_t samples;              /* of the last packet */
     uint32_t boot_ms, boot_wait;
     bool in_reset;
+    bool away_short;              /* the power came back within AWAY_LEAST_S, or the clock doesn't tell */
+    uint32_t fan_ms;              /* when the fan was found stuck */
+    bool fan_told;
     bool autostart;                /* still to do after this power-up */
     uint32_t born_ms;
     float pressure_drop, speed, sample_flow, flow_temp, nozzle_temp;
@@ -149,6 +154,9 @@ void control_init(void)
     s.weather_found = board_read_air_cal(a, b);
     if (s.weather_found)
         bme_parse_cal(&s.weather_cal, a, b);
+    uint32_t now = clock_now(), last = board_last_alive();
+    s.away_short = !now || now - last < AWAY_LEAST_S || now < last;
+    board_alive(now);
     s.autostart = s.cfg.autostart > 0 && board_power_up() && !s.kept.empty;
     s.born_ms = s.boot_ms = board_ms();
     s.boot_wait = COUNTER_BOOT_MS;
@@ -232,7 +240,20 @@ static const char *autostart_ready(void)
     for (int k = 0; k < LASERS; k++)
         if (s.cfg.laser_ma[k] > 0 && !s.cfg.lasers.points[k])
             return "autostart needs the stored light of every laser in use: laser store";
+    if (!clock_now())
+        return "autostart needs the clock: set it with time";
     return s.cfg.lasers.stray > 0 ? NULL : "autostart needs the stored stray light: laser stray store";
+}
+
+/* A weak battery or a fault can make the supply come and go. Then somebody has
+ * to come and start it. */
+static const char *supply_doubtful(void)
+{
+    if (s.away_short)
+        return "no autostart: the power was away for less than a minute";
+    if (!s.battery.known)
+        return "no autostart: the battery charger does not answer";
+    return s.battery.external || !battery_low(&s.battery) ? NULL : "no autostart: battery low";
 }
 
 /* Once after a power-up, and never again after a stop */
@@ -244,6 +265,8 @@ static void poll_autostart(uint32_t now)
     if (s.measuring != M_IDLE || !lasers_off())
         return;
     const char *e = autostart_ready();
+    if (!e)
+        e = supply_doubtful();
     if (!e)
         e = start_measuring();
     if (e)
@@ -343,7 +366,8 @@ static void read_air(float dt)
         if (!outside_read(&s.air_temp, &s.air_rh))
             s.air_temp = s.air_rh = NAN;
         board_wires(BUS_POWER);
-        battery_poll(&s.battery, 1);
+        battery_poll(&s.battery, !s.fan.blocked, 1);
+        board_alive(clock_now());
     }
 }
 
@@ -394,8 +418,18 @@ static float hottest(void)
 static void watch_fan(float dt)
 {
     s.busy = busy();
-    fan_tick(&s.fan, s.busy, hottest(), board_fan_pulses(), dt);
+    fan_tick(&s.fan, s.busy || s.battery.charging, hottest(), board_fan_pulses(), dt);
     board_fan(s.fan.share);
+    if (!s.fan.blocked) {
+        s.fan_told = false;
+    } else if (!s.fan_told) {
+        s.fan_told = true;
+        s.fan_ms = s.ms;
+        if (s.battery.charging)
+            event("charging stopped", fan_text);
+    } else if (!s.busy && s.ms - s.fan_ms >= FAN_AGAIN_MS) {
+        fan_forgive(&s.fan);
+    }
     if (s.fan.blocked && s.measuring == M_IDLE && s.busy) {
         stop_all();
         set_fault();

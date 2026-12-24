@@ -80,8 +80,9 @@ of them opens while the lasers are off, the program can't see it. The board stil
 
 **Starting by itself.** With `set autostart 1` and `save`, the instrument starts to measure 5 s after the power comes on, so no computer is needed. **This
 switches the lasers on without a command**, so it is off by default. It needs the stored light of every laser in use and the stored stray light. All checks still apply. It
-tries only once, and not after a stop, a dip of the supply or a restart by the watchdog. A power cut that is long enough to reset the processor counts as
-a new power-up, so the lasers come on 5 s after it. **Pull the plug before you open the box, and put a label on the box: "Starts by itself".**
+tries only once, and not after a stop, a dip of the supply or a restart by the watchdog. It also needs the clock and an answer from the battery charger, and it does not start with a
+low battery or when the power was away for less than a minute. So a supply that comes and goes can't switch the lasers on. After a longer power cut they come on
+5 s after the power. **Pull the plug before you open the box, and put a label on the box: "Starts by itself".**
 
 **Steady light.** Each laser is watched alone once a minute, by switching the other two off for a third of a second. No particles are counted during
 that time. Small changes of the current keep the light at its stored value. The current never goes above its limit, nor far past the highest
@@ -94,7 +95,8 @@ for the flow.
 
 **Opened during a start.** If the cover is opened while the pump gets up to speed, the start ends, and closing the cover brings no light.
 
-**Fan.** It has to turn before the lasers come on. It runs at 40% of its speed in cool air and at full speed from 48 °C inside.
+**Fan.** It cools the lasers and the charger, so it also turns while the battery charges. If it stands still, lasers and pump go off and charging stops. The program tries again
+every 10 minutes, or at the next `start`. It has to turn before the lasers come on. It runs at 40% of its speed in cool air and at full speed from 48 °C inside.
 
 **Battery.** `status` shows its charge and the minutes left. Below 10% the results carry a warning. Below 12.0 V under load the instrument finishes its file and
 stops. After that it does not start by itself until button 1 has been pressed.

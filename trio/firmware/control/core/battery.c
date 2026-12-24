@@ -5,6 +5,7 @@
 #include <string.h>
 
 /* Registers of the BQ25798. Two-byte numbers come high byte first. */
+#define R_CONTROL_0 0x0F          /* bit 5: may charge */
 #define R_CONTROL_1 0x10          /* bit 3: resets its watchdog */
 #define R_CONTROL_5 0x14          /* bit 5: also measure the current out of the battery */
 #define R_STATUS_0 0x1B           /* bit 3: the supply is good. Then R_STATUS_1, bits 7 to 5: charging */
@@ -41,11 +42,13 @@ static bool get(uint8_t reg, uint8_t *to, int n) { return wires_transfer(CHARGER
 static bool put(uint8_t reg, uint8_t v) { return wires_transfer(CHARGER_ADDR, (const uint8_t[]){reg, v}, 2, NULL, 0); }
 
 /* The charger forgets both settings when its watchdog runs out after 40 s, and
- * then charges with the values that its resistors set. That is what it should
- * do anyway. No setting that matters for charging is ever changed here. */
-static bool keep_measuring(void)
+ * then charges with the values that its resistors set. The only thing changed
+ * here is whether it charges at all. */
+static bool keep_measuring(bool may_charge)
 {
-    uint8_t c1, c5, adc;
+    uint8_t c0, c1, c5, adc;
+    if (!get(R_CONTROL_0, &c0, 1) || (!(c0 & 0x20) == may_charge && !put(R_CONTROL_0, c0 ^ 0x20)))
+        return false;
     if (!get(R_CONTROL_1, &c1, 1) || !get(R_CONTROL_5, &c5, 1) || !get(R_ADC_CONTROL, &adc, 1))
         return false;
     bool on = adc == ADC_ON && c5 & 0x20;
@@ -62,11 +65,11 @@ static void smooth(float *x, float to, float dt)
     *x = isnan(*x) ? to : *x + (to - *x) * fminf(1, dt / SMOOTH_S);
 }
 
-void battery_poll(battery_t *b, float dt)
+void battery_poll(battery_t *b, bool may_charge, float dt)
 {
     uint8_t s[2], i[2], v[2];
     float volts = 0;
-    bool ok = keep_measuring() && get(R_STATUS_0, s, 2) && get(R_IBAT, i, 2) && get(R_VBAT, v, 2);
+    bool ok = keep_measuring(may_charge) && get(R_STATUS_0, s, 2) && get(R_IBAT, i, 2) && get(R_VBAT, v, 2);
     if (ok) {
         volts = (float)(v[0] << 8 | v[1]) / 1000;
         ok = volts > 8 && volts < 18;

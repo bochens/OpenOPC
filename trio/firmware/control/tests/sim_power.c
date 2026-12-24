@@ -15,6 +15,7 @@ static struct {
 
 static void defaults(void)
 {
+    reg[0x0F] = 0xA2;
     reg[0x10] = 0x85;
     reg[0x14] = 0x16;
     reg[0x2E] = 0x30;
@@ -36,6 +37,8 @@ void charger_ms(void)
         defaults();
 }
 
+bool charger_may(void) { return reg[0x0F] & 0x20; }
+
 static void number(uint8_t at, float x)
 {
     int16_t v = (int16_t)lroundf(x * 1000);
@@ -46,7 +49,7 @@ static void number(uint8_t at, float x)
 static void measure(void)
 {
     reg[0x1B] = charger.external ? 0x0B : 0;
-    reg[0x1C] = charger.external && charger.amps > 0 ? 3 << 5 : 0;
+    reg[0x1C] = charger.external && charger.amps > 0 && charger_may() ? 3 << 5 : 0;
     if (!(reg[0x2E] & 0x80))
         return;
     number(0x3B, charger.volts);
@@ -59,7 +62,7 @@ static void take(uint8_t v)
         charger.watchdog_ms = 0;
         v &= 0xF7;
     }
-    uint8_t may = w.at == 0x14 ? 0x20 : w.at == 0x2E ? 0xFF : 0;
+    uint8_t may = w.at == 0x14 || w.at == 0x0F ? 0x20 : w.at == 0x2E ? 0xFF : 0;
     charger.others += ((reg[w.at] ^ v) & ~may & 0xFF) != 0;
     reg[w.at++] = v;
 }

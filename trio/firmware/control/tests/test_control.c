@@ -54,6 +54,7 @@ static struct {
     float fan, fan_rpm, fan_pulse, pump_c;
     bool fan_stuck, no_pump_temp, button;
     bool any_order, may;              /* may: pressed since the power-up and the last open cover */
+    uint32_t alive;
     bool auto_may;                    /* autostart needs no press */
     uint32_t hot_ms, open_ms;
     int pulses;
@@ -182,6 +183,8 @@ bool board_clock_read(date_t *d)
     *d = date_from_unix(b.clock_at + (b.ms - b.clock_ms) / 1000);
     return true;
 }
+uint32_t board_last_alive(void) { return b.alive; }
+void board_alive(uint32_t unix_s) { b.alive = unix_s; }
 bool board_clock_write(const date_t *d)
 {
     if (!b.clock_runs)
@@ -355,8 +358,10 @@ static void refused(const char *line, const char *why)
     CHECK(until("\"type\":\"error\"", 5000) && told(why), "%s: %s", line, b.log);
 }
 
-static void power_up(void)
+/* After an hour without power, or a shorter time */
+static void power_up_after(uint32_t away_s)
 {
+    b.clock_at += away_s;
     memset(&b.out, 0, sizeof b.out);
     b.pump_on = b.bias_on = b.trig = false;
     b.booted_ms = b.ms;
@@ -365,6 +370,7 @@ static void power_up(void)
     memset(&b.link, 0, sizeof b.link);
     control_init();
 }
+static void power_up(void) { power_up_after(3600); }
 
 static void fresh(uint64_t seed)
 {
@@ -714,6 +720,7 @@ static void supply(void)
 }
 
 /* Locks and the cover are remembered, also when the flash fails at first */
+#define FAN_AGAIN 600000
 static void fan(void)
 {
     begin(50);
@@ -739,7 +746,24 @@ static void fan(void)
     CHECK(until("\"counting\"", 60000), "%s", b.log);
     ok("stop");
     run(5000);
+    CHECK_NEAR(b.fan, 0.4f, 0.02); /* for the charger */
+    b.fan_stuck = true;
+    run(6000);
+    CHECK(!charger_may() && told("charging stopped") && !(b.air.state & STATE_CHARGING), "charges without a fan: %s", b.log);
+    clear();
+    run(FAN_AGAIN + 8000);
+    CHECK(!charger_may() && told("charging stopped"), "didn't try again");
+    b.fan_stuck = false;
+    run(FAN_AGAIN + 3000);
+    CHECK(charger_may() && b.air.state & STATE_CHARGING, "never charges again");
+    charger.external = false;
+    run(5000);
     CHECK(b.fan == 0, "the fan stays on in a cool instrument");
+    begin(53);
+    b.fan_stuck = true;
+    stops("fan blocked while charging", "fan does not turn", 6000);
+    run(1500);
+    CHECK(!charger_may(), "goes on charging");
     begin(51);
     b.pump_c = 56;
     stops("pump at 56 C", "pump is too hot", 1500);
@@ -783,6 +807,7 @@ static void battery(void)
     begin(61);
     ok("stop");
     run(1000);
+    ok("time 1800000000");
     ok("set autostart 1");
     ok("save");
     charger.external = false;
@@ -936,6 +961,7 @@ static void autostart(void)
     begin(31);
     ok("stop");
     run(3000);
+    ok("time 1800000000");
     ok("set autostart 1");
     ok("save");
     b.auto_may = true;
@@ -947,6 +973,27 @@ static void autostart(void)
     CHECK(until("\"counting\"", 60000), "%s", b.log);
     run(300);
     CHECK(b.air.measuring && b.air.interval_s == 10 && b.air.raw == 100, "not passed on");
+    for (int i = 0; i < 4; i++) { /* the supply comes and goes */
+        power_up_after(i ? 0 : 59);
+        run(i < 3 ? 400 : 60000);
+        CHECK(b.lit < 3 && !b.pump_on, "started by itself with a supply that comes and goes");
+    }
+    CHECK(told("less than a minute"), "%s", b.log);
+    charger.external = false;
+    charger.volts = 12.4f;
+    power_up();
+    run(60000);
+    CHECK(b.lit < 3 && !b.pump_on && told("battery low"), "started with a weak battery: %s", b.log);
+    charger.fitted = false;
+    power_up();
+    run(60000);
+    CHECK(b.lit < 3 && !b.pump_on && told("does not answer"), "started without knowing the battery: %s", b.log);
+    charger_reset();
+    b.clock_set = false;
+    power_up();
+    run(60000);
+    CHECK(b.lit < 3 && !b.pump_on && told("needs the clock"), "started without a clock: %s", b.log);
+    ok("time 1800000000");
     b.watchdog = true; /* restarted because it hung */
     power_up();
     run(60000);

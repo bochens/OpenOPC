@@ -35,6 +35,7 @@ class Charger:
 
     def __init__(self):
         self.reg = bytearray(256)
+        self.reg[0x0F] = 0xA2
         self.volts, self.amps, self.external, self.reads = 15.6, 1.0, True, 0
         self.lines, self.low, self.bits, self.state, self.at = self.DATA | self.CLOCK, False, [], "", 0
         self.last_edge, self.shortest = 0, 1e9
