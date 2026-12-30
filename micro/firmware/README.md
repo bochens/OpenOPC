@@ -141,7 +141,9 @@ up to about 6 µm), the second up to 0.63 µA, and the third beyond. `core/merge
 
 **Air.** The fan is only on or off, and there is no flow meter. A particle crosses a sheet of light of known thickness, so a longer scatter signal means slower
 air. The median signal length of 0.35 to 1 µm particles is compared with the one stored by the command `flow`. This needs
-500 particles, so in clean air the stored flow is used, and the result says so.
+500 particles. Until the first estimate, results use the stored flow and `flow_age_s` is `null`. After that, `flow_age_s`
+counts seconds since the last pulse used in the estimate. At 60 s the result warns that the flow and concentrations
+use an old estimate. Check the fan before interpreting a low count. The `flow` command requires a fresh estimate.
 
 **Size.** The height of a scatter signal is compared with a table for outdoor particles or, on request, for moist ones, and corrected for the present light. Balls of 0.41 to 0.54 µm all give the same
 light in this design. No program can sort them, so there is one class from 0.37 to 0.60 µm, and **no edge at 0.5 µm**. There are 13 classes up to 37 µm. No class is narrower than two

@@ -8,13 +8,14 @@
 
 void scatter_clear(scatter_t *f) { memset(f, 0, sizeof *f); }
 
-void scatter_add(scatter_t *f, float width_us)
+bool scatter_add(scatter_t *f, float width_us)
 {
     int i = (int)(width_us / AIR_BIN_US);
     if (i < 0 || i >= AIR_BINS)
-        return;
+        return false;
     f->n[i]++;
     f->all++;
+    return true;
 }
 
 float scatter_median(const scatter_t *f)
