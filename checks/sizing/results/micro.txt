@@ -66,10 +66,12 @@ bad case: photodiode, stray 77.9 nW, noise 0.0619 nA (light 31%, flicker 6%, amp
     smoke                    PM1  -28% of  101.0 ug/m3 (0%, 0%)   PM2.5  -25% of  107.2 ug/m3 (0%, 0%)   PM10  -25% of  107.3 ug/m3 (0%, 0%)
     dust                     PM1  -23% of    2.9 ug/m3 (0%, 2%)   PM2.5   -6% of   28.8 ug/m3 (0%, 2%)   PM10  -17% of  565.1 ug/m3 (0%, 3%)
 
+Outdoor sweep, 489 diameters: largest median bias +82.4% at 2.796563 um (16th to 84th percentiles +48.1% to +84.7%, 1500/1500 detected)
+
 Pass or fail, expected case, required 0.3 to 40 um
   pass  smallest size, um                           0.262   at most 0.3
   pass  largest size, um                               45   at least 40
-  pass  largest size error, %                        17.8   at most 20
+  FAIL  largest absolute median bias, %              82.4   at most 20
   pass  sizes told apart from a ratio of             1.51   at most 1.6
   pass  missed at 1,000 per cm3, %                   4.24   at most 10
   pass  worst count error in known mixtures, %      -4.86   within 20

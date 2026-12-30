@@ -1,6 +1,6 @@
 """Test scatter.c with simulated particles: sizes one by one, two at a time, and made-up outdoor air.
 
-    python test_scatter.py [height | sizes | pairs | air | empty | spread | swings | jump] [good | expected | bad]
+    python test_scatter.py [height | sizes | sweep | pairs | air | empty | spread | swings | jump] [good | expected | bad]
 
 Writes results/<test>_<case>.csv. A simulation: it can't show how real light, sensors and amplifiers behave.
 """
@@ -8,7 +8,7 @@ import csv, pathlib, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import design as D, simulate as S
-from common import AIR, PARTICLES, draw
+from common import AIR, PARTICLES, draw, sweep_grid
 
 OUT = pathlib.Path(__file__).parent/"results"; DENSITY = {"outdoor": 1.5, "sulfate-like": 1.77, "moist": 1.2, "mineral dust": 2.6}
 CASE = sys.argv[2] if len(sys.argv) > 2 else "expected"; FLOW = D.ins.flow; BALL = 5       # row of the 1 um spheres in trio_spheres
@@ -27,14 +27,45 @@ def balls(farad):
     return S.Air(CASE, PARTICLES["calibration spheres"], 1.05, farad).samples(rng, d, t, 62000 + 700*m)[0]
 
 
+def isolated(air, rng, dd):
+    """Run separated particles through the converter simulation and match the firmware reports."""
+    m = len(dd)
+    t = 60000 + np.arange(m)*700. + rng.random(m)
+    x, tv = air.samples(rng, dd, t, 62000 + 700*m)
+    p, _ = S.count(x)
+    k = S.pair_up(tv[:, 2], dd, p)
+    found = k >= 0
+    return p[k[found]], dd[found], len(p) - found.sum()
+
+
+def sweep_density(density):
+    """Keep optics fixed and change the flight times. The firmware assumes 1.5 g/cm³ throughout."""
+    S.build()
+    grid = sweep_grid(D.ins)
+    air = S.Air(CASE, PARTICLES["outdoor"], density, grid=grid)
+    rows = []
+    for d in grid:
+        q, true, extra = isolated(air, np.random.default_rng(int(d*1e6)), np.full(500, d))
+        errors = [100 * np.median(q[k] / true - 1) if len(q) > 30 else np.nan for k in ("optical", "um")]
+        rows.append([density, d, len(q), (q["flight_um"] > 0.6).sum(), extra, *errors])
+    return rows
+
+
+def sweep(pool):
+    """Compare both diameter estimates on the same isolated pulses at exact test diameters."""
+    runs = pool.map(sweep_density, (DENSITY["outdoor"], 1.2, 1.8))
+    save("sweep", ["density_g_cm3", "um", "found", "timed", "extra_counts", "optical_bias_pct", "reported_bias_pct"],
+         [row for run in runs for row in run])
+
+
 def one_size(a):
     kind, d, farad, calibrated = (*a, D.FARAD, False)[:4] if len(a) == 2 else a; S.build(); air = S.Air(CASE, PARTICLES[kind], DENSITY[kind], farad); m = 500
     if calibrated: S.calibrate(balls(farad), BALL)
     rng = np.random.default_rng(int(d*1000))
-    dd = d*np.exp(rng.uniform(-.05, .05, m)); t = 60000 + np.arange(m)*700. + rng.random(m); x, tv = air.samples(rng, dd, t, 62000 + 700*m)
-    p, _ = S.count(x); k = S.pair_up(tv[:, 2], dd, p); q, dq = p[k[k >= 0]], dd[k >= 0]; full = q["flight_um"] > 0; pc = lambda e: [100*float(v) for v in np.percentile(e, (50, 16, 84))] if len(e) else [np.nan]*3
+    q, dq, extra = isolated(air, rng, d*np.exp(rng.uniform(-.05, .05, m)))
+    full = q["flight_um"] > 0; pc = lambda e: [100*float(v) for v in np.percentile(e, (50, 16, 84))] if len(e) else [np.nan]*3
     fl = q["flight_um"][full]/dq[full]/np.sqrt(DENSITY[kind]) - 1
-    return [kind, d, 100*len(q)/m, 100*float((q["kind"] == 1).sum())/m, 100*float((abs(fl) > .15).sum())/m, *pc(q["um"]/dq - 1), *pc(fl), *pc((q["flight_um"][full]/q["optical"][full])**2/DENSITY[kind] - 1), len(p) - len(q)]
+    return [kind, d, 100*len(q)/m, 100*float((q["kind"] == 1).sum())/m, 100*float((abs(fl) > .15).sum())/m, *pc(q["um"]/dq - 1), *pc(fl), *pc((q["flight_um"][full]/q["optical"][full])**2/DENSITY[kind] - 1), extra]
 
 
 def sizes(pool):

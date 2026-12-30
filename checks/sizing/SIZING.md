@@ -1,8 +1,7 @@
 # One sizing test for Nano, Micro, Light and Trio
 
-Every size range, size error or counting claim for an OpenOPC instrument comes from this test. The rules are the
-same for all four. Only the instrument's own numbers differ. It is a calculation, from the laser's brightness to the size
-classes. Each instrument is then calibrated with spheres of known size.
+This test compares all four optical designs using the same particles and rules. It simulates the path from laser
+brightness to size classes. Firmware tests run separately. A physical instrument needs calibration with spheres of known size.
 
     pip install numpy scipy miepython
     python scatter.py                 # checks the light scattering code against known values
@@ -67,11 +66,17 @@ Steady stray light also uses up part of each amplifier's range. The result says 
 | --- | --- | --- |
 | Smallest size | half of the particles are counted, and at least half at every larger size. The threshold allows one false count in 5 minutes, about 6 times the noise | outdoor particles, expected case: at or below the required size |
 | Largest size | 95 of 100 scatter signals stay within what the electronics can measure, on the signal used for size (Trio: on three signals) | outdoor particles: at or above the required size |
-| Size error | 1,500 equal particles at random places in the air stream, with noise | outdoor particles: the middle result is within 20% at every tested size in the range |
+| Size error | 1,500 particles per diameter, with random positions and noise | outdoor particles in the expected case, more than 30 detected and median diameter within 20% at each tested size |
 | Sizes told apart | smallest ratio between two sphere sizes that can be sorted 90% right | 1.6 or less, so that neighbouring size classes stay separate. An instrument with wider classes of its own (`classes`) only has to tell those apart |
 | Dense air | scatter signals in random order, with overlaps, at 100 to 10,000 particles per cm3 | at most 10% missed at 1,000 per cm3 |
 | Known mixtures | made-up clean, city, smoky and dusty air, from scatter signal to size classes | the count from the smallest required size up is within 20% |
 | Particle mass | PM1, PM2.5 and PM10 in the same air, added up particle by particle | reported for all four. Only an instrument made for PM10 (`claims_pm`) must pass: PM10 within 50% |
+
+**Diameter sweep.** The pass criterion uses 481 logarithmically spaced diameters including the two range limits,
+plus the in-range reference sizes and 0.6, 2 and 2.16 µm. Scattering is calculated directly at each diameter so the
+lookup grid cannot smooth away a resonance in the simulated input. The summary gives the largest absolute median
+bias among these tests. At that diameter it also gives the detected count and the 16th and 84th percentiles of
+relative diameter error. The shorter table by material is a separate check at nine reference sizes.
 
 **How mass is counted.** Every particle weighs 1.65 g/cm3. PM10 counts half of the mass at 10 um of air-equivalent size, which is a real
 size of 7.8 um at that density, and the edge is soft. Nothing is added for particles that are too small to see, and no factor is fitted.
@@ -94,4 +99,32 @@ rule in Python. Where an instrument's firmware exists, its own code is also run 
 - The optics are clean, in focus and in place.
 - The instrument is calibrated with particles of known size.
 
-Trio's second size, from the flight time between its lasers, has its own script: `../trio_numbers.py`.
+The shared test fits Trio's optical signals on the full diameter grid. The [firmware tests](../../trio/firmware/README.md#results)
+also use flight time. The firmware keeps the brightness-only diameter (`optical_um`) and flight-time diameter (`flight_um`)
+separate. Its reported diameter (`um`) can use both, assuming a density of 1.5 g/cm³.
+
+## Comparing single-channel retrievals
+
+With [SizeDistMerge](https://github.com/bochens/SizeDistMerge/tree/e31722daeabe68c0cf4a6df2dae2caae60917105) installed, run
+`python compare.py nano micro light` from this directory. The [results](results/comparison.txt) compare
+three ways of estimating a distribution from the same isolated pulses in the expected noise case.
+
+- `lookup` applies the shared test's monotone curve.
+- `smooth` uses SizeDistMerge's `make_monotone_sigma_interpolator` with 40 log-diameter groups, as in [Light](../../light/analysis/instrument_model.py).
+  It fits a nondecreasing response to the group medians, pools flat sections and inverts a shape-preserving cubic curve.
+- `matrix` fits the pulse-height histogram. Each column gives the probability of a trigger in each amplitude interval
+  for one diameter interval, averaged over 20 sizes with 500 particles each. Missing triggers reduce the column sum.
+  The fit starts with equal counts and stops after 40 Poisson expectation-maximization iterations.
+
+All three assume refractive index 1.50. The broad mixture has 95% of its particles in a 0.6 µm mode and 5% in a
+2.5 µm mode (geometric standard deviations 1.6 and 1.5). The narrow mode is centred at 2.16 µm with geometric
+standard deviation 1.015. The moist case repeats the broad mixture at index 1.45. Test diameters are separate
+lognormal quantiles, restricted to each instrument's range. The matrix assumes all particles lie in that range.
+The two lookup methods can return diameters outside it.
+
+For each of five noise and position draws, sum the absolute count discrepancies across the firmware bins, including
+underflow and overflow, then divide by the total true count. Repeat with particle volume using diameter cubed.
+The table reports the mean of each error in percent. Moving a particle between bins contributes twice, so the
+error can exceed 100%. These are simulations using the same optical model for training and testing.
+The matrix estimates a distribution. It cannot assign a unique size to an ambiguous pulse. Trio fits multiple
+signals and is evaluated separately in the diameter sweep.

@@ -59,7 +59,7 @@ are not included. The cycles are an estimate from the emulated machine code.
 
 ## Results
 
-Round outdoor particles, 500 of each size, with the usual noise. The ranges cover about two of three particles. The code knew its instrument
+Round outdoor particles, 500 per nominal size with a spread of about ±5% in diameter and the usual noise. The ranges cover about two of three particles. The code knew its instrument
 exactly here. Calibrating a real one leaves a few percent more.
 
 | Size | Counted | Size error | Flight-time size error | Density error |
@@ -79,10 +79,25 @@ exactly here. Calibrating a real one leaves a few percent more.
 | 10 µm | 100% | -1 to +8% | -0.5 to +0.5% | -20 to +2% |
 | 20 µm | 100% | -6 to +3% | -0.4 to +0.5% | -12 to +15% |
 
-The size to quote for Trio is the one from the [sizing test](../../checks/sizing/SIZING.md) shared by all four instruments: half of the
-particles are counted at 0.128 µm, and all six rules pass from 0.15 to 20 µm.
+In the [shared optical simulation](../../checks/sizing/SIZING.md), half of the particles are counted at 0.128 µm.
+Five of six rules pass. The median diameter bias exceeds 20% near 5.7084 µm. That test uses a different optical fit and omits flight time.
 
-- **No particle is counted twice,** and none was counted in 100 seconds without particles.
+The [firmware sweep](results/sweep_expected.csv) compares both estimates from the same pulses, with 500 isolated
+spheres at each of 491 exact diameters, refractive index 1.50 and expected noise. Only the simulated particle density
+changes between runs. The firmware assumes 1.5 g/cm³ when using flight time.
+
+| Simulated density (g/cm³) | Largest absolute median bias from brightness | Largest absolute median bias reported with flight time when available | Diameters over 20% after combining |
+| --- | --- | --- | --- |
+| 1.2 | 89.8% | 23.3% | 1 |
+| 1.5 | 101.0% | 19.6% | 0 |
+| 1.8 | 110.6% | 21.8% | 2 |
+
+The maxima occur at different sizes. At 1.7145 µm and 1.5 g/cm³, flight time reduces the bias from +101.0% to +17.3%.
+
+### Other firmware tests
+
+- **Extra counts.** The sweep gave two extra counts in 245,500 particles at each of 1.2 and 1.8 g/cm³ and none at 1.5 g/cm³.
+  No particles were counted in 100 seconds of empty air.
 - **Mixed air.** In city air, smoke and dust, the count above 0.3 µm is within 2%, or within 5% with 1 dB more noise and more stray light.
   Clean room air has too few particles for a fair count. The density found is within 2%.
 - **Counting efficiency at 0.15 µm** depends on the refractive index: 100% for sulfate and for dust, 99% for the ambient mixture, and 93% for
@@ -122,7 +137,8 @@ Needs a C compiler and Python with numpy and scipy, and for the speed test `arm-
 
 ```sh
 python make_tables.py                    # only after a change to the design
-python test_scatter.py                   # all tests, about 20 minutes. Or one: sizes, pairs, air, empty, height, spread, swings, jump
+python test_scatter.py                   # standard tests, about 20 minutes. Or one: sizes, pairs, air, empty, height, spread, swings, jump
+python test_scatter.py sweep             # exact diameters at three particle densities
 python test_scatter.py air bad           # the same with 1 dB more noise and more stray light
 python test_outdoor.py                   # outdoor air, about 15 minutes. "bad" works here too
 python test_speed.py                     # about 1 minute

@@ -92,13 +92,13 @@ copper is thin, so little of the board's warmth gets there. The pressure sensor 
 
 The sizes come from the [size test](../checks/sizing/) that every OpenOPC design uses. Micro's input is
 [`checks/sizing/instruments/micro.py`](../checks/sizing/instruments/micro.py), and the full answer is in
-[`checks/sizing/results/micro.txt`](../checks/sizing/results/micro.txt). Micro passes all six of its rules.
+[`checks/sizing/results/micro.txt`](../checks/sizing/results/micro.txt). Micro passes five of the six rules. The median diameter bias exceeds 20% in the sweep.
 
 | | |
 | --- | --- |
 | Size range (optical diameter) | 0.3 to 40 µm |
 | 50% counting efficiency at | 0.26 µm for ambient aerosol (refractive index 1.50), 0.27 µm with ten times more stray light |
-| Sizing error (simulated) | up to 19% for ambient aerosol |
+| Largest median bias in the simulation | +82% at 2.7966 µm for ambient aerosol |
 | Sizing resolution | separates two diameters with a ratio of 1.51 (limit 1.6) |
 | Inlet transmission, still air | at least 96% from 1 to 50 µm aerodynamic diameter |
 | Coincidence loss | 4% at 1000 particles per cm³, 13% at 3000 per cm³ |
@@ -145,7 +145,7 @@ Inlet efficiency of the funnel in the same model, in still air and in a crosswin
 | Gaps that let room air into the air path | passed | none of 0.15 mm or more | `analysis/leaks.py` |
 | Rays through the drawn parts | passed | 97 to 99% of the light that the size test counts on | `analysis/traced_light.py` |
 | Stray light | passed | 0.4 nW, 3.8 nW with dusty glass. The size test allows 8 nW | `analysis/stray_light.py` |
-| Parts out of place | passed | 16 of 16 careful builds keep the size rules, 14 of 16 loose ones | `analysis/build_errors.py` |
+| Parts out of place | passed | 16 of 16 careful builds and 14 of 16 loose ones pass the check at five reference sizes | `analysis/build_errors.py` |
 | Flow velocity with a weak and a strong fan | passed | 0.78 to 1.37 times the design, limits 0.75 and 1.4 | `analysis/air_speed.py` |
 | Particle trajectories in 3D | passed | all particles from 0.3 to 40 µm cross the laser sheet | 3D flow model |
 | Inlet transmission, still air | passed | at least 96% from 1 to 50 µm at the design flow | the same |

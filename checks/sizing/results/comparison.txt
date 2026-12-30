@@ -1,0 +1,30 @@
+nano    mixture  method    number error %   volume error %
+       broad   lookup           1.42             5.15
+       broad   smooth           2.62             2.67
+       broad   matrix           0.28             3.17
+      narrow   lookup          38.34            70.10
+      narrow   smooth          56.95            77.15
+      narrow   matrix          30.72            46.30
+       moist   lookup           5.23            13.39
+       moist   smooth           6.50             7.64
+       moist   matrix           3.83            10.91
+micro    mixture  method    number error %   volume error %
+       broad   lookup          10.42            30.32
+       broad   smooth          11.95            22.24
+       broad   matrix           2.12             9.26
+      narrow   lookup          81.95           146.91
+      narrow   smooth          87.26           149.73
+      narrow   matrix          48.93            92.07
+       moist   lookup          24.05            27.91
+       moist   smooth          19.39            12.74
+       moist   matrix          12.73            17.98
+light    mixture  method    number error %   volume error %
+       broad   lookup           8.93            25.48
+       broad   smooth           5.08            16.36
+       broad   matrix           2.04             9.32
+      narrow   lookup          81.80           149.61
+      narrow   smooth         121.90           200.28
+      narrow   matrix          82.31           119.57
+       moist   lookup          18.24            24.38
+       moist   smooth          20.48            19.33
+       moist   matrix          20.24            17.70

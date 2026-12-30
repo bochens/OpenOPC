@@ -177,7 +177,7 @@ class FitSizer:
 
     def __init__(self, op, chans, outdoor):
         self.one, self.fit_from = TableSizer(op, chans, outdoor), op.ins.fit_from
-        self.d = np.geomspace(0.06, 14, 260)
+        self.d = C.GRID
         n, k = np.meshgrid(np.arange(1.37, 1.64, 0.02), (0, 0.005, 0.05))       # outdoor particles fall between two steps
         m = (n + 1j * k).ravel()
         self.model = np.log(op.table(lambda nm: m, self.d).mean(3)).transpose(2, 1, 0).reshape(len(op.channels), -1)
@@ -248,20 +248,48 @@ class Run:
         shot = np.array([C.Q * c.excess / (c.sigma_t * 2 * math.sqrt(math.pi)) for c in self.ch])
         return clean + np.sqrt(self.noise**2 + shot * clean) * self.rng.standard_normal(clean.shape)
 
+    def observe(self, x, minimum=1):
+        """Apply the trigger, speed response and noise to one pulse per particle."""
+        c, v = self.ch[self.t], draw_speeds(self.op.ins, self.rng.random(len(x)))
+        hit = x[:, self.t] * c.find_at(v)[0] + c.find.noise * self.rng.standard_normal(len(x)) > c.trigger
+        x, v = x[hit], v[hit]
+        if len(x) < minimum:
+            return x[:0]
+        x = x * np.column_stack([q.measure_at(v)[0] for q in self.ch])
+        return self.measured(x)
+
+    def pulses(self, current, n):
+        """Sample positions from the optical calculation at the requested diameter."""
+        return self.observe(current[:, self.rng.integers(0, len(self.op.at), n)].T)
+
     def sizes(self, kind, d, n=1500):
         """Reported sizes of n equal particles that were counted."""
-        x, c, v = self.heights(kind, np.full(n, float(d))), self.ch[self.t], draw_speeds(self.op.ins, self.rng.random(n))
-        hit = x[:, self.t] * c.find_at(v)[0] + c.find.noise * self.rng.standard_normal(n) > c.trigger
-        x, v = x[hit], v[hit]
-        x = x * np.column_stack([q.measure_at(v)[0] for q in self.ch])
-        return self.sizer(self.measured(x), self.noise, self.full) if len(x) > 30 else np.zeros(0)
+        x = self.observe(self.heights(kind, np.full(n, float(d))), minimum=31)
+        return self.sizer(x, self.noise, self.full) if len(x) else np.zeros(0)
 
-    def error(self, kind, d):
-        r = self.sizes(kind, d)
+    @staticmethod
+    def bias(r, d):
         if not len(r):
             return None
         a, b, c = np.percentile(r, [16, 50, 84]) / d - 1
         return [float(x) for x in (b, a, c)]
+
+    def error(self, kind, d):
+        return self.bias(self.sizes(kind, d), d)
+
+    def sweep(self):
+        """Direct scatter calculations between lookup points, including both range limits."""
+        grid = C.sweep_grid(self.op.ins)
+        for d, current in zip(grid, self.op.table(C.PARTICLES[C.TABLE], grid)[0]):
+            h = self.pulses(current, 1500)
+            err = self.bias(self.sizer(h, self.noise, self.full), d) if len(h) > 30 else None
+            yield d, len(h), err
+
+    def sweep_summary(self):
+        self.rng = np.random.default_rng(7)
+        sweep = list(self.sweep())
+        worst = max((row for row in sweep if row[2]), key=lambda row: abs(row[2][0]), default=None)
+        return dict(tested=len(sweep), missing=[d for d, _, e in sweep if e is None], worst=worst)
 
     def apart(self, d):
         """Smallest ratio of two sphere sizes that a line between them sorts 90% right on both sides."""
@@ -394,6 +422,8 @@ def test(ins, quick=False):
         o["pm"] = {a: r.mass(a) for a in C.AIR}
         if ins.classes:
             o["right_class"] = right_class(r, ins.classes)
+        if name == "expected":
+            o["sweep"] = r.sweep_summary()
     out["verdict"] = verdict(out)
     return out
 
@@ -405,10 +435,9 @@ def verdict(o):
     rows.append(("smallest size, um", v, f"at most {low}", v <= low))
     v = c["largest"][C.TABLE]
     rows.append(("largest size, um", v, f"at least {high}", v >= high))
-    e = {d: x[0] for d, x in c["size_error"][C.TABLE].items() if x and low <= float(d) <= high}
-    lost = [d for d in C.SIZES if low <= d <= high and not c["size_error"][C.TABLE][str(d)]]
-    v = max(map(abs, e.values())) if e else 1.0
-    rows.append(("largest size error, %", 100 * v, "at most 20", v <= C.LIMITS["size_error"] and not lost))
+    sweep = c["sweep"]
+    v = abs(sweep["worst"][2][0]) if sweep["worst"] else 1.0
+    rows.append(("largest absolute median bias, %", 100 * v, "at most 20", v <= C.LIMITS["size_error"] and not sweep["missing"]))
     a = [c["apart"][str(d)] for d in C.SIZES if low <= d <= high / 1.6]
     v = max(x or 9.99 for x in a)
     limit = max(C.LIMITS["apart"], o.get("narrowest_class") or 0)
@@ -455,6 +484,13 @@ def show(o, ins):
             print(f"    {a:24s} " + "   ".join(f"PM{k} {100 * x['error']:+4.0f}% of {x['true']:6.1f} ug/m3 ({100 * (x['chance_hour'] or 0):.0f}%, {100 * (x['chance_minute'] or 0):.0f}%)" for k, x in m.items()))
         if "right_class" in c:
             print("  outdoor particles in the right class: " + ", ".join(f"{a} to {b} um {100 * v:.0f}%" for a, b, v in zip(o["own_classes"], o["own_classes"][1:], c["right_class"])))
+    sweep = o["cases"]["expected"]["sweep"]
+    if sweep["worst"]:
+        d, found, (bias, lo, hi) = sweep["worst"]
+        print(f"\nOutdoor sweep, {sweep['tested']} diameters: largest median bias {bias:+.1%} at {d:.7g} um "
+              f"(16th to 84th percentiles {lo:+.1%} to {hi:+.1%}, {found}/1500 detected)")
+    if sweep["missing"]:
+        print("Too few detections at", sweep["missing"])
     print(f"\nPass or fail, expected case, required {o['claimed'][0]} to {o['claimed'][1]} um")
     for n, v, t, good in o["verdict"]:
         print(f"  {'pass' if good else 'FAIL'}  {n:40s} {v:8.3g}   {t}")
@@ -475,7 +511,7 @@ def file(o, name, version, note=None):
                          "and counts back. Then ran made-up city, smoke, dust and clean air through it with overlapping scatter signals.",
         "numbers": [E.number(n[0].upper() + n[1:], round(v, 3), "", t, good) for n, v, t, good in o["verdict"]],
         "series": [{"title": "Outdoor particles counted, expected case", "x": "Size (um)", "y": "Counted (%)", "points": c["counted"], "limit": 50},
-                   {"title": "Size read back, outdoor particles, expected case", "x": "True size (um)", "y": "Error of the middle result (%)",
+                   {"title": "Median error at reference diameters, outdoor particles, expected case", "x": "True size (um)", "y": "Error of the middle result (%)",
                     "points": [[float(d), 100 * x[0]] for d, x in c["size_error"][C.TABLE].items() if x], "limit": 20}],
         "assumptions": [f"{i['what']}: {i['value']} {i['unit']}".strip() + f" ({i['why']})" for i in o["inputs"] if i["kind"] == "assumed"]
                        + ["Stray light and flicker are the same three guessed cases for every instrument. Traced stray light replaces the guess if it is more"]
