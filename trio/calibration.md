@@ -72,8 +72,8 @@ Conditions for stages 1 and 2, from the laser safety review:
   later repeat with the cord in place, hold the cover down with two of its screws at opposite corners.
 - Never hold a cover switch down, never bridge one, and never look inside with the key in. If a laser does not start, pull the key before you look.
 - Never run a laser with the nozzle seat open: a gauge pin or the nozzle is always in it, on its O-ring and held by two screws.
-- Keep eyewear for all three wavelengths (OD 5 or more at 400 to 410 and 515 to 525 nm, OD 3 or more at 650 to 665 nm) within reach, and wear it for the first
-  reading of each laser.
+- Keep eyewear for all three wavelengths (OD 5 or more at 395 to 415 and 505 to 535 nm, OD 3 or more at 650 to 675 nm) within reach, and wear it for the first
+  reading of each laser. Run the lasers with eyewear on only at 10 °C or warmer.
 
 ## Stage 1: focus and coarse aim with the camera
 

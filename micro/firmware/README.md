@@ -98,7 +98,7 @@ photodiode at the trap should then still stop normal use, but don't rely on it: 
 Do this once, at 20 to 25 °C, with the cover on and **after** the checks 1 to 9 below. Every laser is a little different, so
 the instrument has to learn its own.
 
-**Cover on and trap in place. Wear [verified laser eyewear](../../SAFETY.md#nano-and-micro-eyewear) covering at least 650–670 nm at OD 2 or higher. Don't look into the inlet, and put nothing shiny in it.**
+**Cover on and trap in place. Wear [laser eyewear](../../SAFETY.md#nano-and-micro-eyewear) marked for at least OD 2 over 645–680 nm. Don't look into the inlet, and put nothing shiny in it.**
 
 1. Fit JP1. The electronics then allow 35 mA at most. Send `laser setup 10`, then 2 mA more at a time. While the laser is on, a new
    `laser setup` changes the current. Once laser light has begun, `status` shows `laser_threshold_ma`, the current at which it
@@ -169,7 +169,7 @@ These numbers show that the code does what it should with calculated signals. Th
 - **Particles through the real circuit** (`tests/chain_test.py`): the light of each particle from the [sizing test](../../checks/sizing/SIZING.md),
   the response of the sensor board from its schematic, and this program. The full list is in [`tests/chain_test_output.txt`](tests/chain_test_output.txt).
   - 92% of 0.30 µm particles are found, 64% at 0.28 µm and 9% at 0.25 µm.
-  - Outdoor particles of 0.35 to 35 µm come out within 10% of their size on average, except that 0.5 µm reads 0.43 µm, for the reason above.
+  - At the tested sizes from 0.35 to 35 µm, outdoor particles come out within 10% of their size on average, except that 0.5 µm reads 0.43 µm, for the reason above.
   - Made-up city air, smoke and dust are counted 8 to 13% too high above 0.3 µm. Many particles are just below 0.3 µm, and some of them look a little
     larger than they are. The volume of the particles from 0.3 to 2.5 µm, which PM2.5 follows, is 108% of the real one in city air, 127% in smoke and 101% in dust.
   - Particles that are not like the table shift the counts: -9% for moist ones and +26% for sulfate-like ones in the same air.

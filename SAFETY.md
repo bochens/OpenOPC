@@ -27,14 +27,14 @@ so do the firmware checks too.
 
 ### Nano and Micro eyewear
 
-Before applying power, have a laser safety specialist verify the required optical density (OD) and wavelength
-coverage for the installed diode over its operating temperatures and currents. Check the markings on the eyewear.
-Leave the laser unplugged if coverage is uncertain.
+Before applying power, check the marking on your eyewear. It must show an optical density (OD) of at least 2 over
+the whole band below. The bands are wider than the makers' figures at 25 °C, because a red diode's wavelength rises
+by about 0.2 nm per °C. Leave the laser unplugged if the marking is missing or doesn't cover the band. Local rules
+may ask for more.
 
-- Nano uses the [ADL-65075TL](https://www.arimalasers.com/tw/product/detail/17), specified at 645–660 nm at 25 °C and 7 mW.
-- Micro uses the [RLD65NZN5](https://www.rohm.com/products/laser-diodes/red-lasers/rld65nzn5-product), specified at 650–670 nm.
+- **Nano: 640–670 nm.** It uses the [ADL-65075TL](https://www.arimalasers.com/tw/product/detail/17), specified at 645–660 nm at 25 °C and 7 mW.
+- **Micro: 645–680 nm.** It uses the [RLD65NZN5](https://www.rohm.com/products/laser-diodes/red-lasers/rld65nzn5-product), specified at 650–670 nm at 25 °C.
 
-The alignment procedures require at least OD 2 over these bands. Use the wider band or higher OD required by the safety review.
 The OD 4 checklist below applies to Light.
 
 ## What you are dealing with
@@ -100,7 +100,7 @@ December 2026.
 ## 3. Eyewear and room
 
 - [ ] Everyone who will be in the room has eyewear marked OD 4 or more for
-      650 to 665 nm. The marking is on the frame or lens, and nothing is
+      645 to 675 nm. The marking is on the frame or lens, and nothing is
       scratched or cracked.
 - [ ] The room has a door I can close, and a sign on it. No children, pets or
       visitors can walk in.

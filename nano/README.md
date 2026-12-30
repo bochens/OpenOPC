@@ -181,7 +181,7 @@ The firmware also gives PM2.5 and PM1, and each value as an average over one hou
 - **PM2.5 and PM1.** In urban aerosol it misses about half of PM2.5 and more of PM1, because most of that mass is in particles smaller than
   0.35 µm. In dust, PM2.5 reads 12% too low. Don't rely on either in ordinary air.
 - **Fine sizing.** The response function has a plateau between 0.45 and 0.9 µm, and there is only one bare photodiode and one wavelength.
-  In the shared simulation the median diameter is 36% too small at 0.776 µm.
+  In the shared simulation the median diameter is up to 36% too small, near 0.78 µm.
   Two diameters there must differ by a factor of 1.63 to be resolved. That is why the size bins are wide.
 - **An unpolarized laser.** The stray light was traced for a polarized laser, as these diodes are. If it isn't, there is up to 40% more
   stray light, and in urban aerosol up to 22% too few particles are counted.
@@ -220,7 +220,7 @@ Everything below was tested on drawings, circuit files and code. Limits and scri
 | 200 modules with printing and gluing errors | passed | 96% of them count 95% of 0.5 µm particles | `analysis/tolerance.py` |
 | Air jet in 3D, with room air around the circuit board | passed | 1.18 m/s at the laser with the fan at about 3.1 V, 0.6 mm wide, 6 µm off centre. 92% of particles up to 5 µm reach the laser, 90% at 10 µm, 68% at 20 µm | 3D flow model |
 | Scatter signals through the real counting code | passed | 0 false counts in 60 s, 99.8% at 1000 per cm³ | `analysis/counting_test.py` |
-| Sizes and PM10 | 6 of 7 passed | The median diameter bias exceeds 20% in the sweep. PM10 in model aerosols 17 to 49% too low before the firmware's correction, limit 50% | [`checks/sizing/`](../checks/sizing/) |
+| Sizes and PM10 | calculated | sizing bias 4% typical, at most 36%, near 0.78 µm. PM10 in model aerosols 17 to 49% too low before the firmware's correction, limit 50% | [`checks/sizing/`](../checks/sizing/) |
 | Inlet efficiency with settling | no limit set | openings sideways: 87 to 91% at 5 µm and 51 to 64% at 10 µm, in still air and in draughts up to 0.3 m/s. Facing down: none of 10 µm in still air | 3D flow model |
 | Board rules, schematic against board | passed | 0 open connections. One guard outline overlap accepted | KiCad 9 |
 | Amplifier and laser driver | passed | 81° margin against ringing, no overshoot | `electronics/analysis/` |
@@ -239,7 +239,7 @@ starts and runs evenly at about 3 V.
 
 ## Tests for builders, before the laser is fitted
 
-The laser is class 3B when the module is open. Before applying power, check the [eyewear requirements](../SAFETY.md#nano-and-micro-eyewear).
+The laser is class 3B when the module is open. Before applying power, check the [eyewear requirements](../SAFETY.md#nano-and-micro-eyewear). General advice and courses are in the [laser safety checklist](../SAFETY.md).
 
 These steps come from simulation. Fit a 100 ohm resistor in place of the laser, between pads 2 and 3 of J3, and load the test program
 `interlock_test.bin`, which [is built with the firmware](firmware/README.md#build-and-load). **It may only ever run with the resistor

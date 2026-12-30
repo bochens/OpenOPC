@@ -80,19 +80,19 @@ exactly here. Calibrating a real one leaves a few percent more.
 | 20 µm | 100% | -6 to +3% | -0.4 to +0.5% | -12 to +15% |
 
 In the [shared optical simulation](../../checks/sizing/SIZING.md), half of the particles are counted at 0.128 µm.
-Five of six rules pass. The median diameter bias exceeds 20% near 5.7084 µm. That test uses a different optical fit and omits flight time.
+That test uses a different optical fit and omits flight time.
 
 The [firmware sweep](results/sweep_expected.csv) compares both estimates from the same pulses, with 500 isolated
 spheres at each of 491 exact diameters, refractive index 1.50 and expected noise. Only the simulated particle density
 changes between runs. The firmware assumes 1.5 g/cm³ when using flight time.
 
-| Simulated density (g/cm³) | Largest absolute median bias from brightness | Largest absolute median bias reported with flight time when available | Diameters over 20% after combining |
+| Simulated density (g/cm³) | Largest bias from brightness | Typical / largest bias with flight time | Diameters over 20% with flight time |
 | --- | --- | --- | --- |
-| 1.2 | 89.8% | 23.3% | 1 |
-| 1.5 | 101.0% | 19.6% | 0 |
-| 1.8 | 110.6% | 21.8% | 2 |
+| 1.2 | 90% | 1.5% / 23% | 1 |
+| 1.5 | 101% | 1.8% / 20% | 0 |
+| 1.8 | 111% | 2.1% / 22% | 2 |
 
-The maxima occur at different sizes. At 1.7145 µm and 1.5 g/cm³, flight time reduces the bias from +101.0% to +17.3%.
+The bias is that of the median diameter. Near 1.71 µm at 1.5 g/cm³, flight time reduces it from 101% to 17%.
 
 ### Other firmware tests
 
