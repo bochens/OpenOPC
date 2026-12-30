@@ -204,6 +204,11 @@ In simulation, test 2 gives at most 0.022 V on a good board and about 1.3 V with
 
 ### Fitting the sensor boards
 
+Order six identical bare boards. For assembly use the matching `-bom.csv` and `-positions.csv` pair in
+[`sensor-board/output/`](sensor-board/output/). Order one `ring`, one `45`, three `90-135-tilted` and one `violet`.
+The shared schematic and assembly drawing show both bias paths. A direct KiCad export includes both resistors.
+Regenerate the four pairs with `python sensor-board/assemblies.py` and KiCad 9 on the path.
+
 | Sensor position | Sensor | R2 | C2 | Fit | Leave out |
 | --- | --- | --- | --- | --- | --- |
 | Ring, 12 to 18° | S5971 | 75 kΩ | 0.8 pF | R7 | R1, wire J2 |
@@ -211,12 +216,12 @@ In simulation, test 2 gives at most 0.022 V on a good board and about 1.3 V with
 | 90°, 135° and tilted | S5971 | 499 kΩ | 0.3 pF | R7 | R1, wire J2 |
 | Violet | S12053-10 | 200 kΩ | 0.3 pF | R1, wire J2 | R7 |
 
-- The parts list shows the 499 kΩ version. The ring and 45° boards must be equally fast (about 60 ns),
+- The ring and 45° boards must be equally fast (about 60 ns),
   because their signals are added to time the particles. C1 is fitted on all of them.
-- Never fit R1 and R7 together: that would put the 184 V supply on the 5 V parts.
+- **Never fit R1 and R7 together.** With J2 wired, this would feed current into the 5 V rail and could overload R1.
 - Push the sensor `D1` down until its can sits flush on the board, then solder it from the back. There is no
   copper under the can, because it is joined to one of the pins.
-- `J2` is a single wire for the 184 V. Its return runs through `J1`.
+- `J2` is a solder pad. Wire it by hand only on the violet board after checking that R7 is absent. The 184 V return runs through `J1`.
 - The two holes take M2 screws and are 2.8 mm wide, so the board can be shifted to centre the sensor.
   Use washers of at most 4.5 mm: a larger one could touch the plug.
 
