@@ -216,7 +216,7 @@ The mirror and the photodiode have no adjusters, so these limits matter: mirror 
 
 ### Tests for builders, before the laser is plugged in
 
-The laser is class 3B when the box is open. Before applying power, check the [eyewear requirements](../SAFETY.md#nano-and-micro-eyewear).
+The laser is class 3B when the box is open. Before applying power, check the [eyewear requirements](../SAFETY.md#nano-and-micro-eyewear). General advice and courses are in the [laser safety checklist](../SAFETY.md).
 
 Do all of these on every board you build. Fit a 47 ohm, 1/4 W resistor in place of the laser, between pins 1 and 3 of J6, and load `interlock_test.bin`, which
 is built with the [firmware](firmware/README.md). **It may only ever run with the resistor, never with the laser,** because it keeps the laser lines switched on.
@@ -239,7 +239,7 @@ Then follow the firmware's own [checks on a new board](firmware/README.md#checks
 
 ### Focus and aim
 
-**Put on [verified laser eyewear](../SAFETY.md#nano-and-micro-eyewear) covering at least 650–670 nm at OD 2 or higher before the power goes on. Keep them on until step 4 has shown less than 0.2 mW everywhere.**
+**Put on [laser eyewear](../SAFETY.md#nano-and-micro-eyewear) marked for at least OD 2 over 645–680 nm before the power goes on. Keep them on until step 4 has shown less than 0.2 mW everywhere.**
 
 Only with the cover closed, except to turn something, and **with all power unplugged while you turn it**. Never look into the funnel.
 
