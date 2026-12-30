@@ -66,6 +66,7 @@ bad case: violet lens, violet, stray 1.69e+03 nW, noise 0.769 nA (light 48%, fli
     dust                     PM1  -10% of    2.9 ug/m3 (0%, 1%)   PM2.5   -1% of   27.9 ug/m3 (0%, 2%)   PM10   -2% of  547.2 ug/m3 (1%, 4%)
 
 Outdoor sweep, 491 diameters: largest median bias +53.3% at 5.708401 um (16th to 84th percentiles +13.6% to +65.6%, 1500/1500 detected)
+  typical (median) absolute bias 0.6%, above 20% at 0.2% of the diameters
 
 Pass or fail, expected case, required 0.15 to 20 um
   pass  smallest size, um                           0.128   at most 0.15

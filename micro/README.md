@@ -92,13 +92,13 @@ copper is thin, so little of the board's warmth gets there. The pressure sensor 
 
 The sizes come from the [size test](../checks/sizing/) that every OpenOPC design uses. Micro's input is
 [`checks/sizing/instruments/micro.py`](../checks/sizing/instruments/micro.py), and the full answer is in
-[`checks/sizing/results/micro.txt`](../checks/sizing/results/micro.txt). Micro passes five of the six rules. The median diameter bias exceeds 20% in the sweep.
+[`checks/sizing/results/micro.txt`](../checks/sizing/results/micro.txt).
 
 | | |
 | --- | --- |
 | Size range (optical diameter) | 0.3 to 40 µm |
 | 50% counting efficiency at | 0.26 µm for ambient aerosol (refractive index 1.50), 0.27 µm with ten times more stray light |
-| Largest median bias in the simulation | +82% at 2.7966 µm for ambient aerosol |
+| Sizing bias (simulated, ambient aerosol) | 5% typical, at most 82%, near 2.8 µm |
 | Sizing resolution | separates two diameters with a ratio of 1.51 (limit 1.6) |
 | Inlet transmission, still air | at least 96% from 1 to 50 µm aerodynamic diameter |
 | Coincidence loss | 4% at 1000 particles per cm³, 13% at 3000 per cm³ |

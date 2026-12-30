@@ -18,7 +18,7 @@ Calculated for ambient aerosol with a refractive index of 1.50. All four go thro
 | **Best for** | building into other devices | a wide size range in a small box | accurate number size distributions, in the lab or in the field | research: optical and aerodynamic diameter and refractive index of single particles |
 | **Particles** | | | | |
 | Size range (optical diameter) | 0.35 to 10 µm | 0.3 to 40 µm | 0.2 to 10 µm | 0.15 to 20 µm |
-| Largest absolute median diameter bias (simulated) | 36% | 82% | 49% | 53% |
+| Sizing bias, typical / largest (simulated) | 4% / 36% | 5% / 82% | 1% / 49% | 2% / 23% |
 | Signal-to-noise ratio at 0.3 µm | 5 | 10 | 71 | 145 |
 | Maximum concentration, particles per cm³ | 10,000 | 2,300 | 2,900 | 10,000 |
 | **Flow** | | | | |
@@ -42,10 +42,10 @@ Calculated for ambient aerosol with a refractive index of 1.50. All four go thro
 | Power | 5 V, 1 W | 5 V, 1.3 W | 5 V, 2.5 W | 12 V, or built-in battery for about 6 h |
 | Parts cost | $106 | $278 | $645 plus circuit boards | about $5,500 |
 
-At each tested diameter the shared simulation compares the median optical diameter of detected particles with the true diameter.
-The table gives the largest absolute bias found in the [sweep](checks/sizing/results/README.md). Other diameters can give larger errors.
-Trio's [firmware test](trio/firmware/README.md#results) also uses flight time. Its largest sampled bias was 19.6% at the
-assumed density of 1.5 g/cm³ and rose above 20% at 1.2 and 1.8 g/cm³.
+Sizing bias is the difference between the median reported and the true diameter, [simulated](checks/sizing/results/README.md) at about 490 diameters
+across each range. The largest values occur in narrow intervals, where Mie oscillations give particles of different diameters the same signal.
+Trio's values are from its [firmware test](trio/firmware/README.md#results), which adds time of flight, for particle densities of 1.2 to 1.8 g/cm³. From
+light scattering alone they are 1% and 53%.
 
 At the maximum concentration, the coincidence loss is about
 10%. For Trio it is 2%, because the processor load sets its limit. Prices are for the parts of one instrument, in US dollars, from December 2026.

@@ -66,6 +66,7 @@ bad case: photodiode, stray 583 nW, noise 0.12 nA (light 34%, flicker 49%, ampli
     dust                     PM1  -12% of    2.9 ug/m3 (0%, 2%)   PM2.5   -1% of   28.9 ug/m3 (0%, 4%)   PM10  -19% of  538.7 ug/m3 (1%, 6%)
 
 Outdoor sweep, 489 diameters: largest median bias +48.7% at 3.247477 um (16th to 84th percentiles +27.7% to +52.6%, 1500/1500 detected)
+  typical (median) absolute bias 0.8%, above 20% at 5.5% of the diameters
 
 Pass or fail, expected case, required 0.2 to 10 um
   pass  smallest size, um                           0.181   at most 0.2

@@ -289,7 +289,10 @@ class Run:
         self.rng = np.random.default_rng(7)
         sweep = list(self.sweep())
         worst = max((row for row in sweep if row[2]), key=lambda row: abs(row[2][0]), default=None)
-        return dict(tested=len(sweep), missing=[d for d, _, e in sweep if e is None], worst=worst)
+        bias = np.abs([e[0] for _, _, e in sweep if e])
+        return dict(tested=len(sweep), missing=[d for d, _, e in sweep if e is None], worst=worst,
+                    typical=np.median(bias) if len(bias) else None,
+                    over_limit=np.mean(bias > C.LIMITS["size_error"]) if len(bias) else None)
 
     def apart(self, d):
         """Smallest ratio of two sphere sizes that a line between them sorts 90% right on both sides."""
@@ -489,6 +492,7 @@ def show(o, ins):
         d, found, (bias, lo, hi) = sweep["worst"]
         print(f"\nOutdoor sweep, {sweep['tested']} diameters: largest median bias {bias:+.1%} at {d:.7g} um "
               f"(16th to 84th percentiles {lo:+.1%} to {hi:+.1%}, {found}/1500 detected)")
+        print(f"  typical (median) absolute bias {sweep['typical']:.1%}, above {C.LIMITS['size_error']:.0%} at {sweep['over_limit']:.1%} of the diameters")
     if sweep["missing"]:
         print("Too few detections at", sweep["missing"])
     print(f"\nPass or fail, expected case, required {o['claimed'][0]} to {o['claimed'][1]} um")

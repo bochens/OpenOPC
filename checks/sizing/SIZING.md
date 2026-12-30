@@ -75,7 +75,7 @@ Steady stray light also uses up part of each amplifier's range. The result says 
 **Diameter sweep.** The pass criterion uses 481 logarithmically spaced diameters including the two range limits,
 plus the in-range reference sizes and 0.6, 2 and 2.16 µm. Scattering is calculated directly at each diameter so the
 lookup grid cannot smooth away a resonance in the simulated input. The summary gives the largest absolute median
-bias among these tests. At that diameter it also gives the detected count and the 16th and 84th percentiles of
+bias among these tests, its typical (median) value and the share of diameters above 20%. At the largest bias it also gives the detected count and the 16th and 84th percentiles of
 relative diameter error. The shorter table by material is a separate check at nine reference sizes.
 
 **How mass is counted.** Every particle weighs 1.65 g/cm3. PM10 counts half of the mass at 10 um of air-equivalent size, which is a real
