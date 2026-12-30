@@ -98,7 +98,7 @@ photodiode at the trap should then still stop normal use, but don't rely on it: 
 Do this once, at 20 to 25 °C, with the cover on and **after** the checks 1 to 9 below. Every laser is a little different, so
 the instrument has to learn its own.
 
-**Cover on and trap in place. Wear laser glasses with OD 2 or more from 650 to 665 nm. Don't look into the inlet, and put nothing shiny in it.**
+**Cover on and trap in place. Wear [verified laser eyewear](../../SAFETY.md#nano-and-micro-eyewear) covering at least 650–670 nm at OD 2 or higher. Don't look into the inlet, and put nothing shiny in it.**
 
 1. Fit JP1. The electronics then allow 35 mA at most. Send `laser setup 10`, then 2 mA more at a time. While the laser is on, a new
    `laser setup` changes the current. Once laser light has begun, `status` shows `laser_threshold_ma`, the current at which it

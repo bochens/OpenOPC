@@ -73,7 +73,7 @@ send `stop` when its door opens.
 Do this once, at 20 to 25 °C, with the lid closed and **after** the checks 1 to 8 below. Every laser is a little different, so
 the module has to learn its own.
 
-**Lid on and seams sealed. Wear laser glasses for 650 nm, OD 2 or more. Don't look into the inlet, and put nothing shiny in it.**
+**Lid on and seams sealed. Wear [verified laser eyewear](../../SAFETY.md#nano-and-micro-eyewear) covering at least 645–660 nm at OD 2 or higher. Don't look into the inlet, and put nothing shiny in it.**
 
 1. **Start with R36 left empty.** The electronics then allow 22 mA at most.
 2. `laser setup 12`, then 2 mA more at a time. While the laser is on, a new `laser setup` changes the current. Once laser

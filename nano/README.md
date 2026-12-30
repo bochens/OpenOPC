@@ -238,7 +238,7 @@ starts and runs evenly at about 3 V.
 
 ## Tests for builders, before the laser is fitted
 
-The laser is class 3B when the module is open. General advice, courses and eyewear are in the [laser safety checklist](../SAFETY.md).
+The laser is class 3B when the module is open. Before applying power, check the [eyewear requirements](../SAFETY.md#nano-and-micro-eyewear).
 
 These steps come from simulation. Fit a 100 ohm resistor in place of the laser, between pads 2 and 3 of J3, and load the test program
 `interlock_test.bin`, which [is built with the firmware](firmware/README.md#build-and-load). **It may only ever run with the resistor
