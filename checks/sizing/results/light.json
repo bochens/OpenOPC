@@ -1113,6 +1113,19 @@
       "chance_hour": 0.007354757801952021
      }
     }
+   },
+   "sweep": {
+    "tested": 489,
+    "missing": [],
+    "worst": [
+     3.247477298011142,
+     1500,
+     [
+      0.48716834940742415,
+      0.27748595331118886,
+      0.5255768322410559
+     ]
+    ]
    }
   },
   "bad": {
@@ -1951,10 +1964,10 @@
    true
   ],
   [
-   "largest size error, %",
-   9.749531930353728,
+   "largest absolute median bias, %",
+   48.716834940742416,
    "at most 20",
-   true
+   false
   ],
   [
    "sizes told apart from a ratio of",

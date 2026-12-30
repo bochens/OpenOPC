@@ -98,7 +98,7 @@ photodiode at the trap should then still stop normal use, but don't rely on it: 
 Do this once, at 20 to 25 °C, with the cover on and **after** the checks 1 to 9 below. Every laser is a little different, so
 the instrument has to learn its own.
 
-**Cover on and trap in place. Wear laser glasses with OD 2 or more from 650 to 665 nm. Don't look into the inlet, and put nothing shiny in it.**
+**Cover on and trap in place. Wear [verified laser eyewear](../../SAFETY.md#nano-and-micro-eyewear) covering at least 650–670 nm at OD 2 or higher. Don't look into the inlet, and put nothing shiny in it.**
 
 1. Fit JP1. The electronics then allow 35 mA at most. Send `laser setup 10`, then 2 mA more at a time. While the laser is on, a new
    `laser setup` changes the current. Once laser light has begun, `status` shows `laser_threshold_ma`, the current at which it
@@ -141,7 +141,9 @@ up to about 6 µm), the second up to 0.63 µA, and the third beyond. `core/merge
 
 **Air.** The fan is only on or off, and there is no flow meter. A particle crosses a sheet of light of known thickness, so a longer scatter signal means slower
 air. The median signal length of 0.35 to 1 µm particles is compared with the one stored by the command `flow`. This needs
-500 particles, so in clean air the stored flow is used, and the result says so.
+500 particles. Until the first estimate, results use the stored flow and `flow_age_s` is `null`. After that, `flow_age_s`
+counts seconds since the last pulse used in the estimate. At 60 s the result warns that the flow and concentrations
+use an old estimate. Check the fan before interpreting a low count. The `flow` command requires a fresh estimate.
 
 **Size.** The height of a scatter signal is compared with a table for outdoor particles or, on request, for moist ones, and corrected for the present light. Balls of 0.41 to 0.54 µm all give the same
 light in this design. No program can sort them, so there is one class from 0.37 to 0.60 µm, and **no edge at 0.5 µm**. There are 13 classes up to 37 µm. No class is narrower than two

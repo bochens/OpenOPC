@@ -18,7 +18,7 @@ through the USB-C port, from a charger or a power bank. A light in the front win
 | --- | --- |
 | Size range (optical diameter) | 0.2 to 10 µm |
 | 50% counting efficiency at | 0.18 µm for ambient aerosol |
-| Sizing accuracy (simulated) | within 10% for ambient aerosol |
+| Largest median bias in the simulation | +49% at 3.2475 µm for ambient aerosol |
 | Sizing resolution | separates two diameters with a ratio of 1.4 |
 | Coincidence loss | 3% at 1,000 particles per cm³, 10% at 2,900 per cm³ |
 | Flow | sample 1 cm³/s, sheath 2 cm³/s |

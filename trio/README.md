@@ -50,7 +50,8 @@ fourth at 90°, 55° out of that plane, senses the polarization dependence. The 
 | | Value | From |
 | --- | --- | --- |
 | Size range (optical diameter) | 0.15 to 20 µm | the [sizing test](../checks/sizing/SIZING.md) shared by all four instruments, and air flow simulation |
-| Sizing error (simulated) | within 8% for ambient aerosol (refractive index 1.50) | the sizing test |
+| Largest median bias in the simulation | +53% at 5.7084 µm for ambient aerosol (refractive index 1.50) | the shared optical test without flight time |
+| Largest median bias with flight time when available | 19.6% at the assumed 1.5 g/cm³, 23.3% at 1.2 and 21.8% at 1.8 g/cm³ | [simulated particles run through the firmware](firmware/README.md#results) |
 | 50% counting efficiency at | 0.13 µm for ambient aerosol | the sizing test |
 | Coincidence loss | 0.2% at 1,000 particles per cm³, 2% at 10,000 per cm³ | the sizing test |
 | Maximum concentration | 10,000 particles per cm³, set by the processor load of 76% | [`firmware/test_speed.py`](firmware/README.md#is-the-processor-fast-enough) |

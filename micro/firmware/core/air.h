@@ -21,7 +21,7 @@
 typedef struct { uint32_t n[AIR_BINS], all; } scatter_t;
 void scatter_clear(scatter_t *f);
 /* One scatter signal: its area divided by its height, in us */
-void scatter_add(scatter_t *f, float width_us);
+bool scatter_add(scatter_t *f, float width_us);
 float scatter_median(const scatter_t *f); /* NAN with fewer than AIR_LEAST */
 
 /* Air speed as a share of the speed on the day that gave ref_us */

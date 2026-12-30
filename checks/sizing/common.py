@@ -1,5 +1,7 @@
 """The rules that are the same for every instrument. Change them here or not at all."""
 import math
+import pathlib
+import re
 
 import numpy as np
 from scipy.special import ndtr
@@ -24,6 +26,22 @@ TABLE = "outdoor"
 GRID = np.geomspace(0.04, 45, 420)                     # um, sizes that are calculated
 SIZES = (0.1, 0.15, 0.2, 0.3, 0.5, 1.0, 2.5, 5.0, 10.0)
 CLASSES = (0.2, 0.3, 0.5, 1.0, 2.5, 5.0, 10.0)         # um, edges for the mixture test. The first class starts at the claimed smallest size
+
+
+def sweep_grid(ins):
+    """Diameters for both the optical test and the firmware comparison, in um."""
+    low, high = ins.claimed
+    grid = np.unique(np.r_[np.geomspace(low, high, 481), SIZES, 0.6, 2.0, 2.16])
+    return grid[(grid >= low) & (grid <= high)]
+
+
+def firmware_edges(name):
+    """Read the bin edges used by both the response plots and sizing comparisons."""
+    prefix = "" if name == "light" else name
+    table = pathlib.Path(__file__).resolve().parents[2] / prefix / "firmware/core/response_table.c"
+    text = re.search(r"bin_edges_um\[BINS \+ 1\] = \{(.*?)\}", table.read_text(), re.S)[1]
+    return [float(x) for x in re.findall(r"[\d.]+(?=f)", text)]
+
 
 # ---- noise -----------------------------------------------------------------------------------------
 # stray: share of each laser's power that something near the beam scatters evenly in all directions.

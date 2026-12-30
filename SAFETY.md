@@ -25,6 +25,18 @@ This project checked the housings of all three, and the boards of Nano and Micro
 No independent specialist has checked them. Some rules that keep these lasers safe are in the firmware,
 so do the firmware checks too.
 
+### Nano and Micro eyewear
+
+Before applying power, have a laser safety specialist verify the required optical density (OD) and wavelength
+coverage for the installed diode over its operating temperatures and currents. Check the markings on the eyewear.
+Leave the laser unplugged if coverage is uncertain.
+
+- Nano uses the [ADL-65075TL](https://www.arimalasers.com/tw/product/detail/17), specified at 645–660 nm at 25 °C and 7 mW.
+- Micro uses the [RLD65NZN5](https://www.rohm.com/products/laser-diodes/red-lasers/rld65nzn5-product), specified at 650–670 nm.
+
+The alignment procedures require at least OD 2 over these bands. Use the wider band or higher OD required by the safety review.
+The OD 4 checklist below applies to Light.
+
 ## What you are dealing with
 
 The laser is a 658 nm, class 3B diode. It gives about 80 mW at 150 mA, and

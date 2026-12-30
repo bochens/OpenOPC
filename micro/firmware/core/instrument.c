@@ -41,6 +41,7 @@
 /* Unlikely air speeds, as a share of the stored one */
 #define AIR_SLOW 0.6f
 #define AIR_FAST 1.5f
+#define AIR_MAX_AGE (60ULL * DET_SAMPLE_HZ)
 
 typedef enum { M_IDLE, M_FAN, M_LASER, M_SETTLE, M_COUNT } measure_t;
 typedef enum { P_OFF, P_LIST, P_RAW } pulse_mode_t;
@@ -90,6 +91,7 @@ static struct {
     scatter_t scatter;           /* with a good length, for the air speed */
     float air_from_na, air_to_na, clear_na;
     float width, share;          /* median scatter signal, and the air speed from it */
+    uint64_t last_width_sample, estimate_sample;
     float light;                 /* share of the stored light, for the sizes */
     uint64_t start_samples, start_busy, end_samples, end_busy;
     uint32_t start_lost, end_lost, start_lines_lost, results_lost;
@@ -361,8 +363,12 @@ static void take_pulse(const pulse_t *p)
     counts_add(&s.counts, &s.sizing, p);
     if (!(p->flags & (PULSE_TOO_LARGE | PULSE_TOO_SHORT | PULSE_TOO_LONG))) {
         float na = sizing_na(&s.sizing, p);
-        if (na > s.air_from_na && na < s.air_to_na && na > s.clear_na)
-            scatter_add(&s.scatter, (float)p->width_x16 / 16.0f);
+        if (na > s.air_from_na && na < s.air_to_na && na > s.clear_na) {
+            if (s.scatter.all && p->start - s.last_width_sample >= AIR_MAX_AGE)
+                scatter_clear(&s.scatter);
+            if (scatter_add(&s.scatter, (float)p->width_x16 / 16.0f))
+                s.last_width_sample = p->start;
+        }
     }
     if (s.pulse_mode == P_LIST)
         s.raws_lost += !list_pulse(p, NULL);
@@ -392,6 +398,11 @@ void instrument_drain(void)
     drain_pulses(UINT64_MAX);
 }
 
+static bool flow_stale(void)
+{
+    return !isnan(s.width) && s.end_samples - s.estimate_sample >= AIR_MAX_AGE;
+}
+
 static void result_warnings(uint32_t total, float live)
 {
     report_words(&rep, "warnings");
@@ -401,6 +412,8 @@ static void result_warnings(uint32_t total, float live)
         report_word(&rep, "flow not calibrated");
     else if (isnan(s.share))
         report_word(&rep, "air speed not known yet: too few particles");
+    else if (flow_stale())
+        report_word(&rep, "air speed is an old value: too few particles, or the fan stands still");
     else if (s.share < AIR_SLOW)
         report_word(&rep, "air much too slow: is the inlet blocked, or the fan standing still?");
     else if (s.share > AIR_FAST)
@@ -442,6 +455,7 @@ static void send_result(void)
     float width = scatter_median(&s.scatter);
     if (!isnan(width)) {
         s.width = width;
+        s.estimate_sample = s.last_width_sample;
         s.share = s.cfg.scatter_us > 0 ? air_share(s.cfg.scatter_us, width) : NAN;
         scatter_clear(&s.scatter);
     }
@@ -478,6 +492,7 @@ static void send_result(void)
     report_num(&rep, "pressure_hpa", s.air_pa / 100, 1);
     report_num(&rep, "flow_cm3_s", flow, 3);
     report_num(&rep, "scatter_us", s.width, 2);
+    report_num(&rep, "flow_age_s", isnan(s.width) ? NAN : (double)(s.end_samples - s.estimate_sample) / DET_SAMPLE_HZ, 2);
     report_num(&rep, "live", live, 4);
     report_num(&rep, "light", s.laser.light, 3);
     report_num(&rep, "laser_ma", s.laser.current_ma, 2);
@@ -803,6 +818,8 @@ static const char *flow_command(const char *word)
         return "give the flow in cm3/s, 0.5 to 6";
     if (s.measuring != M_COUNT || isnan(s.width))
         return "needs: start, and a result with scatter_us in it";
+    if (flow_stale())
+        return "needs a recent scatter_us measurement";
     s.cfg.flow_cm3_s = v;
     s.cfg.scatter_us = s.width;
     s.share = 1;

@@ -194,6 +194,19 @@ static void air(void)
     sim_run(6000);
     one_result();
     CHECK(sim_saw("air much too slow"), "%s", sim_log);
+    sim.per_cm3 = 0;
+    one_result();
+    CHECK(!sim_saw("air speed is an old value"), "%s", sim_log);
+    sim_run(55000);
+    one_result();
+    CHECK(sim_saw("air speed is an old value") && sim_value("flow_age_s") >= 60, "%s", sim_log);
+    sim_command("flow 2.69");
+    CHECK(sim_saw("needs a recent"), "%s", sim_log);
+    sim.per_cm3 = 300;
+    sim.wind = 1;
+    one_result();
+    CHECK(!sim_saw("air speed is an old value") && sim_value("flow_age_s") < 1, "%s", sim_log);
+    CHECK_NEAR(sim_value("flow_cm3_s"), 2.69, 0.05 * 2.69);
     /* it survives a restart */
     sim_command("stop");
     sim_run(100);
@@ -206,7 +219,7 @@ static void air(void)
     sim.um = 0.5;
     start(4);
     one_result();
-    CHECK(sim_saw("air speed not known yet"), "%s", sim_log);
+    CHECK(sim_saw("air speed not known yet") && sim_saw("\"flow_age_s\":null"), "%s", sim_log);
     CHECK_NEAR(sim_value("flow_cm3_s"), 2.69, 0.001);
 }
 

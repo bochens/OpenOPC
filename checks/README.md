@@ -14,6 +14,14 @@ venv/bin/pip install numpy scipy matplotlib pillow "cadquery-ocp<8" trimesh mani
 The circuit checks also need `ngspice` and a C compiler. Export a netlist with
 `kicad-cli sch export netlist --format kicadsexpr -o board.net board.kicad_sch`.
 
+## Board clearances
+
+Run `python drc.py` from this directory with KiCad 9's Python and the matching `kicad-cli` on PATH.
+It checks saved and refilled copper zones, unconnected pads and schematic parity in temporary copies.
+KiCad 9.0.9, used for the Gerbers, reported no clearance errors on any of the ten boards in either check.
+The script reports Nano's documented SW2/D2 courtyard overlap separately. Recheck zone errors from
+[KiCad 9.0.5](https://gitlab.com/kicad/code/kicad/-/issues/21946) with the export version before modifying copper.
+
 ## Figures
 
 `python figures/figures.py size`, `air` and `strength` draw the figures on the README pages. The airflow figures use the solved air of the 3D flow

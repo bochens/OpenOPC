@@ -92,13 +92,13 @@ copper is thin, so little of the board's warmth gets there. The pressure sensor 
 
 The sizes come from the [size test](../checks/sizing/) that every OpenOPC design uses. Micro's input is
 [`checks/sizing/instruments/micro.py`](../checks/sizing/instruments/micro.py), and the full answer is in
-[`checks/sizing/results/micro.txt`](../checks/sizing/results/micro.txt). Micro passes all six of its rules.
+[`checks/sizing/results/micro.txt`](../checks/sizing/results/micro.txt). Micro passes five of the six rules. The median diameter bias exceeds 20% in the sweep.
 
 | | |
 | --- | --- |
 | Size range (optical diameter) | 0.3 to 40 µm |
 | 50% counting efficiency at | 0.26 µm for ambient aerosol (refractive index 1.50), 0.27 µm with ten times more stray light |
-| Sizing error (simulated) | up to 19% for ambient aerosol |
+| Largest median bias in the simulation | +82% at 2.7966 µm for ambient aerosol |
 | Sizing resolution | separates two diameters with a ratio of 1.51 (limit 1.6) |
 | Inlet transmission, still air | at least 96% from 1 to 50 µm aerodynamic diameter |
 | Coincidence loss | 4% at 1000 particles per cm³, 13% at 3000 per cm³ |
@@ -145,7 +145,7 @@ Inlet efficiency of the funnel in the same model, in still air and in a crosswin
 | Gaps that let room air into the air path | passed | none of 0.15 mm or more | `analysis/leaks.py` |
 | Rays through the drawn parts | passed | 97 to 99% of the light that the size test counts on | `analysis/traced_light.py` |
 | Stray light | passed | 0.4 nW, 3.8 nW with dusty glass. The size test allows 8 nW | `analysis/stray_light.py` |
-| Parts out of place | passed | 16 of 16 careful builds keep the size rules, 14 of 16 loose ones | `analysis/build_errors.py` |
+| Parts out of place | passed | 16 of 16 careful builds and 14 of 16 loose ones pass the check at five reference sizes | `analysis/build_errors.py` |
 | Flow velocity with a weak and a strong fan | passed | 0.78 to 1.37 times the design, limits 0.75 and 1.4 | `analysis/air_speed.py` |
 | Particle trajectories in 3D | passed | all particles from 0.3 to 40 µm cross the laser sheet | 3D flow model |
 | Inlet transmission, still air | passed | at least 96% from 1 to 50 µm at the design flow | the same |
@@ -216,7 +216,7 @@ The mirror and the photodiode have no adjusters, so these limits matter: mirror 
 
 ### Tests for builders, before the laser is plugged in
 
-The laser is class 3B when the box is open. General advice, courses and eyewear are in the [laser safety checklist](../SAFETY.md).
+The laser is class 3B when the box is open. Before applying power, check the [eyewear requirements](../SAFETY.md#nano-and-micro-eyewear).
 
 Do all of these on every board you build. Fit a 47 ohm, 1/4 W resistor in place of the laser, between pins 1 and 3 of J6, and load `interlock_test.bin`, which
 is built with the [firmware](firmware/README.md). **It may only ever run with the resistor, never with the laser,** because it keeps the laser lines switched on.
@@ -239,7 +239,7 @@ Then follow the firmware's own [checks on a new board](firmware/README.md#checks
 
 ### Focus and aim
 
-**Put on laser glasses with OD 2 or more from 650 to 665 nm before the power goes on. Keep them on until step 4 has shown less than 0.2 mW everywhere.**
+**Put on [verified laser eyewear](../SAFETY.md#nano-and-micro-eyewear) covering at least 650–670 nm at OD 2 or higher before the power goes on. Keep them on until step 4 has shown less than 0.2 mW everywhere.**
 
 Only with the cover closed, except to turn something, and **with all power unplugged while you turn it**. Never look into the funnel.
 

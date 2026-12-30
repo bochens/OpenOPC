@@ -18,7 +18,7 @@ Calculated for ambient aerosol with a refractive index of 1.50. All four go thro
 | **Best for** | building into other devices | a wide size range in a small box | accurate number size distributions, in the lab or in the field | research: optical and aerodynamic diameter and refractive index of single particles |
 | **Particles** | | | | |
 | Size range (optical diameter) | 0.35 to 10 µm | 0.3 to 40 µm | 0.2 to 10 µm | 0.15 to 20 µm |
-| Sizing accuracy (simulated) | within 8% | within 19% | within 10% | within 8% |
+| Largest absolute median diameter bias (simulated) | 36% | 82% | 49% | 53% |
 | Signal-to-noise ratio at 0.3 µm | 5 | 10 | 71 | 145 |
 | Maximum concentration, particles per cm³ | 10,000 | 2,300 | 2,900 | 10,000 |
 | **Flow** | | | | |
@@ -42,7 +42,12 @@ Calculated for ambient aerosol with a refractive index of 1.50. All four go thro
 | Power | 5 V, 1 W | 5 V, 1.3 W | 5 V, 2.5 W | 12 V, or built-in battery for about 6 h |
 | Parts cost | $106 | $278 | $645 plus circuit boards | about $5,500 |
 
-Sizing accuracy is the largest error in optical diameter for ambient aerosol. At the maximum concentration, the coincidence loss is about
+At each tested diameter the shared simulation compares the median optical diameter of detected particles with the true diameter.
+The table gives the largest absolute bias found in the [sweep](checks/sizing/results/README.md). Other diameters can give larger errors.
+Trio's [firmware test](trio/firmware/README.md#results) also uses flight time. Its largest sampled bias was 19.6% at the
+assumed density of 1.5 g/cm³ and rose above 20% at 1.2 and 1.8 g/cm³.
+
+At the maximum concentration, the coincidence loss is about
 10%. For Trio it is 2%, because the processor load sets its limit. Prices are for the parts of one instrument, in US dollars, from December 2026.
 
 ## OpenOPC Nano
@@ -113,7 +118,7 @@ humidity, and a sensor inside measures air pressure. Results go to a memory card
 ## OpenOPC Trio
 
 **A research instrument that sizes and characterizes single particles from 0.15 to 20 µm.** Each particle crosses three laser sheets in a row, at 520, 658
-and 405 nm. Its scattering at three wavelengths and several angles gives the optical diameter, within 8%, and constrains the refractive index. From
+and 405 nm. Its scattering at three wavelengths and several angles gives the optical diameter and constrains the refractive index. From
 0.5 to 10 µm, the time of flight between the sheets gives the aerodynamic diameter as an independent measurement.
 
 <a href="https://claude.ai/artifact/YYovkTvBVShBkPWUU4fkpD"><img src="trio/images/closed.png" width="560" alt="Trio's closed housing: a black box with a screen and three buttons on the front, the aerosol inlet and the temperature and humidity probe on top, and the red laser key on the left"></a>
@@ -141,14 +146,15 @@ All results in this section are calculated or simulated from the CAD models and 
 ![Four charts of scatter signal against optical diameter, for Nano, Micro, Light and Trio](images/response.png)
 
 The response function converts pulse height into optical diameter. It is calculated with Mie theory for spheres, integrated over each
-instrument's collection angles. The curves show the Mie oscillations: broad ones from interference and sharp ones from resonances. The grey lines are the bin edges, placed so that the oscillations and
-the plateaus cause little misclassification between bins. The shaded band shows how the signal varies with the particle's position in the laser sheet. For
+instrument's collection angles. The curves show the Mie oscillations: broad ones from interference and sharp ones from resonances. The grey lines mark bin edges. Several diameters can give
+the same pulse height and fall in the same bin. The [comparison](checks/sizing/SIZING.md#comparing-single-channel-retrievals) tests
+how this affects number and volume distributions. The shaded band shows how the signal varies with the particle's position in the laser sheet. For
 Trio, one detector is shown for each of its three lasers.
 
 ![Three charts of Trio's scatter signal against optical diameter at 405, 520 and 658 nm, with one curve for each detector](trio/images/response.png)
 
 Trio's six detectors cover different scattering angles, so each has its own response function. The forward detectors keep a stronger signal for
-large particles, and at 90° and 135° the plateaus and Mie resonances fall at other diameters. The ratios between the angles and wavelengths resolve sizing ambiguities and
+large particles, and at 90° and 135° the plateaus and Mie resonances fall at other diameters. The ratios between the angles and wavelengths reduce sizing ambiguities and
 constrain the refractive index.
 
 All four go through the [same size test](checks/sizing/SIZING.md), with the same aerosols, the same rules and the noise of their own

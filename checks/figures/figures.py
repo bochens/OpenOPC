@@ -12,7 +12,6 @@ Everything in them is calculated. data/air.npz holds upright cuts through the so
 import importlib.util
 import json
 import pathlib
-import re
 import sys
 
 import matplotlib
@@ -24,10 +23,12 @@ from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+sys.path[:0] = [str(ROOT / "checks/sizing")]
+import common as C
+
 INK, SOFT, GRID, HOUSING, LASER = "#191919", "#666666", "#e4e4e4", "#d3d5d8", "#dc3c3d"
 COLOUR = {"Nano": "#257de0", "Micro": "#f47230", "Light": "#00b894", "Trio": "#6a4ce2"}
 SPEED = LinearSegmentedColormap.from_list("speed", [(0, "#ffffff"), (0.08, "#cce3fd"), (0.25, "#84b9f3"), (0.5, "#338ced"), (0.75, "#1757ac"), (1, "#0a2c5e")])
-EDGES = {"Nano": "nano/firmware/core/response_table.c", "Micro": "micro/firmware/core/response_table.c", "Light": "firmware/core/response_table.c"}
 plt.rcParams.update({"font.family": ["Inter", "DejaVu Sans"], "font.size": 13, "text.color": INK, "axes.labelcolor": INK, "axes.edgecolor": "#b5b5b5",
                      "xtick.color": SOFT, "ytick.color": SOFT, "axes.spines.top": False, "axes.spines.right": False, "axes.titlesize": 15,
                      "axes.titleweight": "bold", "axes.titlelocation": "left", "axes.titlepad": 10, "lines.linewidth": 2.4, "savefig.dpi": 220})
@@ -50,8 +51,6 @@ def save(f, path):
 # ---- size test ------------------------------------------------------------------------------------
 def signals(name):
     """Scatter signals of one instrument in nA, [size][channel][place in the air], with the names and the counting threshold."""
-    sys.path[:0] = [str(ROOT / "checks/sizing")]
-    import common as C
     import sizing as Z
     s = importlib.util.spec_from_file_location(name, ROOT / f"checks/sizing/instruments/{name.lower()}.py")
     m = importlib.util.module_from_spec(s)
@@ -68,9 +67,8 @@ def response():
         on = (d >= low * 0.75) & (d <= high * 1.15)
         shown = [("", names[0], COLOUR[name])] if name != "Trio" else [
             ("violet laser", "violet lens, violet", COLOUR["Trio"]), ("green laser", "45 degrees, green", "#008a17"), ("red laser", "45 degrees, red", "#ec4647")]
-        if name in EDGES:
-            text = re.search(r"bin_edges_um\[BINS \+ 1\] = \{(.*?)\}", (ROOT / EDGES[name]).read_text(), re.S)[1]
-            edges = [float(x) for x in re.findall(r"[\d.]+(?=f)", text)]
+        if name != "Trio":
+            edges = C.firmware_edges(name.lower())
             for e in edges:
                 ax.axvline(e, color="#c9c9c9", lw=0.9, zorder=0)
             ax.set_title(f"{name}, {len(edges) - 1} size bins")
