@@ -23,7 +23,7 @@ The three lasers are class 3B. The housing is meant to enclose them completely. 
 - The focus slots are closed with black foil tape, except during stage 1 of the calibration with the camera holder in place.
 - The cover must be aluminium. A printed cover is not a laser enclosure and does not carry the heat.
 - Pull the key before you take off the rain hat or a hose at the inlet. Put nothing into the inlet and do not look into it.
-- Eyewear: OD 5 or more at 400 to 410 and 515 to 525 nm, and OD 3 or more at 650 to 665 nm, marked on the frame or lens. Wear it whenever a laser can run and the search for light leaks in section 8 is not done.
+- Eyewear: OD 5 or more at 395 to 415 and 505 to 535 nm, and OD 3 or more at 650 to 675 nm, marked on the frame or lens. Wear it whenever a laser can run and the search for light leaks in section 8 is not done.
 
 ## Making the parts
 

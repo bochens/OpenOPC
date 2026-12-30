@@ -100,7 +100,7 @@ December 2026.
 ## 3. Eyewear and room
 
 - [ ] Everyone who will be in the room has eyewear marked OD 4 or more for
-      650 to 665 nm. The marking is on the frame or lens, and nothing is
+      645 to 675 nm. The marking is on the frame or lens, and nothing is
       scratched or cracked.
 - [ ] The room has a door I can close, and a sign on it. No children, pets or
       visitors can walk in.
